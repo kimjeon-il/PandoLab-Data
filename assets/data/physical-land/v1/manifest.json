@@ -89,7 +89,7 @@
             "id": "waterbody:caspian"
           },
           "validFrom": "1930-01-01",
-          "validTo": null,
+          "validTo": "2026-10-31",
           "geometryRef": {
             "id": "waterbody:caspian:modern",
             "version": 1
@@ -106,6 +106,19 @@
           "geometryRef": {
             "id": "waterbody:aral:prasolov1926",
             "version": 1
+          }
+        },
+        {
+          "id": "waterbody:caspian:waterbody:caspian:shoreline-2026-11",
+          "objectRef": {
+            "domain": "hydroBuiltin",
+            "id": "waterbody:caspian"
+          },
+          "validFrom": "2026-11-01",
+          "validTo": null,
+          "geometryRef": {
+            "id": "waterbody:caspian:modern",
+            "version": 2
           }
         }
       ],
@@ -214,6 +227,91 @@
             "id": "lakes_base:1729982865"
           }
         ]
+      },
+      {
+        "geometryRef": {
+          "id": "waterbody:caspian:modern",
+          "version": 2
+        },
+        "asset": {
+          "url": "assets/data/physical-land/v1/caspian-water-sha256-2463f1fc830963c834001f5b592e4f652f12af59438bf7ef29d9196690e6ec99.json.gz",
+          "encoding": "gzip",
+          "compressedBytes": 22802,
+          "decodedBytes": 60955,
+          "sha256": "2463f1fc830963c834001f5b592e4f652f12af59438bf7ef29d9196690e6ec99"
+        },
+        "land": {
+          "url": "assets/data/physical-land/v1/geometry.json.gz",
+          "encoding": "gzip",
+          "compressedBytes": 4357309,
+          "decodedBytes": 12385591,
+          "sha256": "aeb0905d1f95d387261c3c798aa7847d9c15fb3203858b10bfc5c21a94578f98"
+        },
+        "coastlineProvenance": {
+          "method": "enclosed water polygon bounded by current sovereign shorelines",
+          "type": "display-coast-alignment",
+          "baselineRevision": "36f3648fbb993b36fa002d7c8505a515cc060b44",
+          "previousAsset": "4d3709e31f9ce7185722ae36a0d26088bca6c93c6d3317aba3bc77999a265ed2",
+          "sourceAssets": {
+            "AZE": {
+              "geometryRef": {
+                "id": "historical-world:6a3c8f7fcf3126c7495ac4abe109d1454ee620dea15e5743eb4be6f24d58ebc5",
+                "version": 1
+              },
+              "contentSha256": "86b375aaa6d6121ab1249b5035251e02871e63aa61dac74c95f369087e4c1d56"
+            },
+            "IRN": {
+              "geometryRef": {
+                "id": "historical-world:fef0793cf6c7c8d407d74fbace945e9bb4e19674e136e88a3475e7df1a35d262",
+                "version": 1
+              },
+              "contentSha256": "d0ff14a9e8c67872c80f35c7b54755dac335ba447649380fe25b67a28f6b637f"
+            },
+            "KAZ": {
+              "geometryRef": {
+                "id": "historical-world:994d38e792eec3b6e67cd7a0910edd9f43a266f615296712d74b98c01e9828dc",
+                "version": 1
+              },
+              "contentSha256": "e47df21c96326d6714c5768ff43351f99da5bcd20d21b8f6363da48d2c0cd5b2"
+            },
+            "RUS": {
+              "geometryRef": {
+                "id": "historical-world:a45c8daea40332ed693894e850924e7579f57a0d58a4b97568ce2461e9b21254",
+                "version": 1
+              },
+              "contentSha256": "b6b8cf697e7a6de2068e37179406ffc8007a010ba3cc671f8423191f1db2bf04"
+            },
+            "TKM": {
+              "geometryRef": {
+                "id": "historical-world:9335632ed2354a8827b405772e692d00de6996f140adc4830643bfbda5cf08f6",
+                "version": 1
+              },
+              "contentSha256": "83d7c19ae83001c19ac5f8deec7c87a3a259f0a23bbe52fffbf2bd3dd8811db9"
+            }
+          },
+          "checks": {
+            "coveredBefore": {
+              "AZE": 231.08494,
+              "IRN": 0,
+              "KAZ": 0,
+              "RUS": 0,
+              "TKM": 0
+            },
+            "coveredAfter": {
+              "AZE": 0,
+              "IRN": 0,
+              "KAZ": 0,
+              "RUS": 0,
+              "TKM": 0
+            },
+            "exposedIslandKm2": 35.0363,
+            "waterAddedKm2": 322.6577,
+            "waterRemovedKm2": 231.0849,
+            "exteriorVertices": 2389,
+            "previousHoles": 11,
+            "currentHoles": 12
+          }
+        }
       }
     ]
   }
