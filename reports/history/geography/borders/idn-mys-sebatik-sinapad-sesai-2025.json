@@ -1,0 +1,129 @@
+{
+  "schema": "pando-history-report-v1",
+  "status": {
+    "research": "provisional",
+    "application": "not-applied",
+    "phase": "timeline-2025-asia"
+  },
+  "provenance": {
+    "legacyReportId": "none-new-structured-record",
+    "snapshotUrl": "",
+    "createdInRun": "timeline-2025-asia-2026-12-02",
+    "createdOn": "2026-12-02"
+  },
+  "id": "GEO-2025-IDN-MYS-SEBATIK-SINAPAD-SESAI",
+  "type": "geography",
+  "title": "2025 세바틱·시나파드–세사이 국제 육상경계 벡터 확보 후보",
+  "entityKeys": [
+    "state:IDN",
+    "state:MYS"
+  ],
+  "feature": {
+    "key": "idn-mys-sebatik-sinapad-sesai",
+    "kind": "international-land-boundary",
+    "eventIds": [
+      "EVT-2025-IDN-MYS-SEBATIK-SINAPAD-SESAI"
+    ],
+    "segments": [
+      "Sebatik",
+      "Sungai Sinapad–Sungai Sesai / B2700–B3100"
+    ]
+  },
+  "changes": [
+    {
+      "entityKey": "state:IDN",
+      "field": "territory.geometry",
+      "summary": "2025 합의 전후 공유 육상 경계 형상 교체 후보; 면적 수치만으로 폴리곤 생성 금지.",
+      "assessment": "provisional",
+      "uncertainty": "원부속 좌표 및 해당 시기 양국 원벡터 미확보."
+    },
+    {
+      "entityKey": "state:MYS",
+      "field": "territory.geometry",
+      "summary": "2025 합의 전후 공유 육상 경계 형상 교체 후보; 면적 수치만으로 폴리곤 생성 금지.",
+      "assessment": "provisional",
+      "uncertainty": "원부속 좌표 및 해당 시기 양국 원벡터 미확보."
+    }
+  ],
+  "sourceIds": [
+    "SRC-508",
+    "SRC-509",
+    "SRC-510",
+    "SRC-513",
+    "SRC-514",
+    "SRC-515",
+    "SRC-516"
+  ],
+  "sourceCandidates": [
+    {
+      "provider": "Badan Informasi Geospasial (BIG)",
+      "dataset": "BATASNEGARA_DARAT_LN / layer 7",
+      "originalUrl": "https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/BATAS_WILAYAH/MapServer/7",
+      "version": null,
+      "editionPublished": null,
+      "boundaryEffectiveDate": null,
+      "format": "ArcGIS REST GeoJSON query",
+      "crs": "EPSG:4326 서비스 메타데이터",
+      "featureId": null,
+      "coverage": "btsngr=1 RI–Malaysia; stsbts=1 합의/2 미합의",
+      "rights": "Copyright Text 공란; 허가를 뜻하지 않음",
+      "redistribution": "미승인",
+      "sharedBorderVerified": false,
+      "suitability": "공식 후보, 2025 전후 고정판과 개별 피처 미검증"
+    },
+    {
+      "provider": "JUPEM 2012 / Sabah Lands and Surveys Department (2025 update 표기); 실제 서비스 게시 주체 미확인",
+      "dataset": "Administrative_Boundaries FeatureServer / layer 0",
+      "originalUrl": "https://services3.arcgis.com/JIcLMRci6mdcGKgX/ArcGIS/rest/services/Administrative_Boundaries/FeatureServer",
+      "metadataUrl": "https://services3.arcgis.com/JIcLMRci6mdcGKgX/ArcGIS/rest/services/Administrative_Boundaries/FeatureServer/layers",
+      "version": "2025 갱신 표기, 특정 판본·날짜 미확정",
+      "editionPublished": null,
+      "boundaryEffectiveDate": null,
+      "format": "ArcGIS REST / GeoJSON",
+      "crs": "EPSG:4326 서비스 메타데이터",
+      "featureId": null,
+      "coverage": "Sabah 국제·행정·해양 경계 혼합, Boundary_type 필드",
+      "rights": "JUPEM copyright 표기, 복제·재배포 미확정",
+      "redistribution": "미승인",
+      "sharedBorderVerified": false,
+      "suitability": "말레이시아측 비교 후보; 원본 공급자 및 실제 2025 합의선 포함 여부 미검증"
+    },
+    {
+      "provider": "JUPEM / BIG 공동 경계 지도(JBM) 및 CBDRF",
+      "dataset": "JIM-45 MOU 부속 공동경계 원자료",
+      "originalUrl": "https://www.jupem.gov.my/en/info-korp",
+      "version": "2025-02-18 MOU",
+      "editionPublished": null,
+      "boundaryEffectiveDate": null,
+      "format": "미확인; 원본 요청 필요",
+      "crs": null,
+      "featureId": null,
+      "rights": "JUPEM eBiz 복제 허가 별도 신청 창구",
+      "redistribution": "미승인",
+      "sharedBorderVerified": false,
+      "suitability": "공동 측량 원본 우선 확보; 적합한 벡터 부재 구간에 한해 도면 중첩 검토"
+    }
+  ],
+  "finding": "공식 BIG REST 및 2025 갱신 표기 Sabah 경계 REST 메타데이터 확보. 실제 벡터 파일 및 해당 시기 피처·양국 공유선·권리 미확보. 원본과 파생 구분: 변환·파생 파일 생성 없음.",
+  "unresolved": [
+    "2025-02-18 MOU 전문, 효력 조항, 부속 경계 좌표·구획별 실효일 미확보. 2025년 당시 BNPP는 주민 영향과 귀속 변경을 보고했으나 정확한 법적 효력일은 미확정.",
+    "세바틱 면적은 BIG 127.3/4.9ha와 MYS NRES 123/5ha의 수치·분류가 다름; 2025 ANTARA의 127ha 방향도 충돌. 원면적표로 대조 전 확정 금지.",
+    "Sinapad–Sesai 780ha 및 세 마을 일부의 귀속은 MYS 의회 설명 기준. 인도네시아측 원부속서와 실제 구획, 과거 법적 권원과 행정관리 변화 구별 필요.",
+    "기존 1891·1915 조약의 경계 권원 확인과 2025년 정렬·실효 관리 변경을 구분. 주권 양도라는 법적 성격을 단정하지 않음.",
+    "양국 공유경계의 해당 시기 벡터, CRS, 피처, 재배포 허가 및 Pando 현행 형상 대비 미검증."
+  ],
+  "verification": {
+    "originalFileDownloaded": false,
+    "originalCrsInspected": false,
+    "featureIdsChecked": false,
+    "sharedBorderVerified": false,
+    "hashComputed": false,
+    "conversionRun": false,
+    "topologyRun": false,
+    "visualComparisonRun": false,
+    "redistributionCleared": false
+  },
+  "eventIds": [
+    "EVT-2025-IDN-MYS-SEBATIK-SINAPAD-SESAI"
+  ]
+}
