@@ -1,0 +1,940 @@
+{
+  "baseline": "0d5dfc1b0873dfa35af8dbd421ab5d615e19271e",
+  "edition": "f39698ed7fc667b7f70d0f8fb89903c0f54a07a549d33d081dc7ef59e4c1d8ac",
+  "storage": "Read-only local content-addressed edition built using buildReviewedSplineAlignment on its explicit baseline; application pin and public data branch independent.",
+  "sourceCommit": "1dfbc25cc",
+  "selection": "Modern Russian coast, international land boundaries and reciprocal neighbors only. No change of sovereignty or dated bindings. Named sea groups are regional display sectors.",
+  "sources": {
+    "geometryPackage": "U.S. Department of State LSIB 11.4 / World Polygons 11.4, named Russian polygon sides, separately bound Caspian surface. Source references per corrected reach in the reviewed receipt.",
+    "packageSHA256": "55fab422ef09e35eb48d68141b9ece0ace86d4276dfe332a04dfd401c0bfc80c",
+    "officialURL": "https://data.geodata.state.gov/LSIB.zip",
+    "independent": "GSHHG 2.3.7 shoreline/lake banks and WDBII national borders, full resolution. A dated independent comparator; nearest distances alone do not certify legal correspondence.",
+    "independentSHA256": "28600e8f7a08645aab43079326df6504212ec5ccb2b4bcf3b5f4f12ed60e82bc",
+    "independentURL": "https://www.soest.hawaii.edu/pwessel/gshhg/"
+  },
+  "history": {
+    "priorReceiptsWithRussia": 24,
+    "priorDecisions": 1119,
+    "reconciliation": {
+      "initialUniqueEdges": 28991,
+      "europeanFlagsMatched": 1380,
+      "reopenedAfterLaterAsiaDecisions": 1399,
+      "inheritedEdges": 27592,
+      "neighborDecisions": {
+        "asia-central-south-1tom": {
+          "held": 290,
+          "corrected": 272,
+          "retained": 78
+        },
+        "asia-east-southeast-1tom": {
+          "held": 337,
+          "corrected": 186,
+          "retained": 26
+        }
+      }
+    },
+    "originalBoundaryEdges": 52182,
+    "lockedEdgesVerifiedAfterSave": 27592
+  },
+  "statuses": {
+    "held": 7735,
+    "inherited": 3569,
+    "corrected": 886,
+    "retained": 887,
+    "outside-scope": 20
+  },
+  "changed": {
+    "land": 28,
+    "coast": 858
+  },
+  "regions": {
+    "CHN": {
+      "held": 139,
+      "inherited": 259,
+      "retained": 15,
+      "corrected": 6
+    },
+    "KAZ": {
+      "held": 277,
+      "corrected": 11,
+      "retained": 15,
+      "inherited": 502
+    },
+    "Caspian": {
+      "inherited": 104,
+      "retained": 12
+    },
+    "AZE": {
+      "inherited": 30
+    },
+    "GEO": {
+      "inherited": 80
+    },
+    "Black and Azov seas": {
+      "inherited": 210
+    },
+    "UKR": {
+      "inherited": 176,
+      "held": 28
+    },
+    "BLR": {
+      "inherited": 115
+    },
+    "LVA": {
+      "inherited": 26
+    },
+    "EST": {
+      "inherited": 26
+    },
+    "Baltic and Kaliningrad": {
+      "inherited": 111,
+      "held": 10
+    },
+    "FIN": {
+      "inherited": 102,
+      "corrected": 2
+    },
+    "NOR": {
+      "inherited": 17
+    },
+    "Barents and White seas": {
+      "inherited": 1268,
+      "held": 350,
+      "retained": 3
+    },
+    "Kara Sea and Arctic archipelagos": {
+      "inherited": 434,
+      "held": 2407,
+      "retained": 221,
+      "corrected": 127
+    },
+    "Laptev and East Siberian seas": {
+      "held": 2019,
+      "retained": 164,
+      "corrected": 117
+    },
+    "Bering and Chukchi": {
+      "held": 1044,
+      "corrected": 103,
+      "retained": 114
+    },
+    "SEAM": {
+      "outside-scope": 20
+    },
+    "Pacific, Okhotsk and Japan seas": {
+      "held": 1273,
+      "retained": 331,
+      "corrected": 511
+    },
+    "PRK": {
+      "inherited": 2,
+      "retained": 1,
+      "held": 6
+    },
+    "MNG": {
+      "held": 182,
+      "inherited": 72,
+      "retained": 11,
+      "corrected": 9
+    },
+    "POL": {
+      "inherited": 12
+    },
+    "LTU": {
+      "inherited": 23
+    }
+  },
+  "landPairs": {
+    "RUS/KAZ": 11,
+    "RUS/FIN": 2,
+    "RUS/CHN": 6,
+    "RUS/MNG": 9
+  },
+  "metrics": {
+    "definition": "Edited reaches sampled in both directions at intervals up to 50 metres. Equal weight per reach. Larger directed P95 then median across reaches. WGS84 cross-check for encoded geometry.",
+    "beforeP95Median": 795.64,
+    "afterP95Median": 188.59,
+    "sampledGeodesicMaximum": 996.5993204111692,
+    "geodesicP95Max": 499.468281088735,
+    "independentBeforeP95Median": 836.05,
+    "independentAfterP95Median": 378.0,
+    "independentPairedCount": 886
+  },
+  "geometryReadback": {
+    "revision": "f39698ed7fc667b7f70d0f8fb89903c0f54a07a549d33d081dc7ef59e4c1d8ac",
+    "oldVerts": 89759,
+    "newVerts": 98138,
+    "shared": 28,
+    "coast": 858,
+    "owners": 5,
+    "catalogHash": "cb91eb0183748f4871db446ad5b52d4df0a770d9b0ff3fa9c3c1ab5a7f2a6a7b"
+  },
+  "topology": {
+    "components": 214,
+    "holes": 0,
+    "seamEdges": 22,
+    "seamCrossSection": "{\"type\":\"MultiLineString\",\"coordinates\":[[[180.0,65.066229],[180.0,65.06619]],[[180.0,68.98105],[180.0,68.98237]],[[180.0,71.53642],[180.0,71.536688]],[[180.0,70.99201],[180.0,70.992423]],[[180.0,65.066229],[180.0,68.98105]],[[180.0,70.992423],[180.0,71.53642]]]}",
+    "bankCandidates": [],
+    "acceptedCaspianShore": 0,
+    "waterBinding": "assets/data/physical-land/v1/caspian-water-sha256-2463f1fc830963c834001f5b592e4f652f12af59438bf7ef29d9196690e6ec99.json.gz",
+    "sites": [
+      {
+        "site": "kaliningrad",
+        "label": "칼리닌그라드",
+        "bounds": [
+          19.35,
+          54.38,
+          21.45,
+          55.36
+        ],
+        "sea": [
+          19.67,
+          54.87
+        ],
+        "sourceFeatureIds": [
+          240,
+          234,
+          177
+        ],
+        "observations": [
+          {
+            "location": [
+              19.859,
+              54.644
+            ],
+            "kind": "fixed",
+            "openToSea": [
+              true,
+              true,
+              true
+            ],
+            "physicalCaspianWater": null
+          },
+          {
+            "location": [
+              20.85,
+              55.17
+            ],
+            "kind": "fixed",
+            "openToSea": [
+              false,
+              false,
+              false
+            ],
+            "physicalCaspianWater": null
+          },
+          {
+            "location": [
+              20.84069955641262,
+              55.183973310722344
+            ],
+            "kind": "nearest original open water, offset 1.66 km",
+            "openToSea": [
+              true,
+              false,
+              false
+            ],
+            "physicalCaspianWater": null
+          }
+        ]
+      },
+      {
+        "site": "volga",
+        "label": "볼가 하구",
+        "bounds": [
+          46.9,
+          45.05,
+          49.7,
+          46.72
+        ],
+        "sea": [
+          48.59,
+          45.28
+        ],
+        "sourceFeatureIds": [
+          240,
+          156
+        ],
+        "observations": [
+          {
+            "location": [
+              48.56,
+              46.08
+            ],
+            "kind": "fixed",
+            "openToSea": [
+              false,
+              false,
+              false
+            ],
+            "physicalCaspianWater": false
+          },
+          {
+            "location": [
+              48.628866427887395,
+              46.08690700000007
+            ],
+            "kind": "nearest original open water, offset 5.38 km",
+            "openToSea": [
+              true,
+              true,
+              true
+            ],
+            "physicalCaspianWater": true
+          },
+          {
+            "location": [
+              48.64,
+              45.75
+            ],
+            "kind": "fixed",
+            "openToSea": [
+              true,
+              true,
+              true
+            ],
+            "physicalCaspianWater": true
+          }
+        ]
+      },
+      {
+        "site": "lena",
+        "label": "레나 삼각주",
+        "bounds": [
+          122.5,
+          71.65,
+          130.7,
+          74.0
+        ],
+        "sea": [
+          129.6,
+          73.45
+        ],
+        "sourceFeatureIds": [
+          240
+        ],
+        "observations": [
+          {
+            "location": [
+              126.6,
+              72.9
+            ],
+            "kind": "fixed",
+            "openToSea": [
+              false,
+              false,
+              false
+            ],
+            "physicalCaspianWater": null
+          },
+          {
+            "location": [
+              126.6100117286951,
+              72.87524780000008
+            ],
+            "kind": "nearest original open water, offset 2.78 km",
+            "openToSea": [
+              true,
+              false,
+              false
+            ],
+            "physicalCaspianWater": null
+          },
+          {
+            "location": [
+              129.29,
+              72.57
+            ],
+            "kind": "fixed",
+            "openToSea": [
+              true,
+              true,
+              true
+            ],
+            "physicalCaspianWater": null
+          }
+        ]
+      },
+      {
+        "site": "chukotka",
+        "label": "추코트카 날짜변경선",
+        "bounds": [
+          177.0,
+          64.2,
+          183.0,
+          70.6
+        ],
+        "sea": [
+          181.0,
+          70.47
+        ],
+        "sourceFeatureIds": [
+          240
+        ],
+        "observations": [
+          {
+            "location": [
+              179.95,
+              69.36
+            ],
+            "kind": "fixed",
+            "openToSea": [
+              true,
+              true,
+              true
+            ],
+            "physicalCaspianWater": null
+          },
+          {
+            "location": [
+              180.05,
+              69.39
+            ],
+            "kind": "fixed",
+            "openToSea": [
+              true,
+              true,
+              true
+            ],
+            "physicalCaspianWater": null
+          }
+        ]
+      },
+      {
+        "site": "sakhalin",
+        "label": "사할린–아무르 하구",
+        "bounds": [
+          139.4,
+          51.95,
+          142.15,
+          54.24
+        ],
+        "sea": [
+          141.35,
+          54.1
+        ],
+        "sourceFeatureIds": [
+          240
+        ],
+        "observations": [
+          {
+            "location": [
+              140.79,
+              53.04
+            ],
+            "kind": "fixed",
+            "openToSea": [
+              false,
+              false,
+              false
+            ],
+            "physicalCaspianWater": null
+          },
+          {
+            "location": [
+              140.8194480610255,
+              53.05455322245606
+            ],
+            "kind": "nearest original open water, offset 2.55 km",
+            "openToSea": [
+              true,
+              false,
+              false
+            ],
+            "physicalCaspianWater": null
+          },
+          {
+            "location": [
+              141.31,
+              52.27
+            ],
+            "kind": "fixed",
+            "openToSea": [
+              false,
+              false,
+              false
+            ],
+            "physicalCaspianWater": null
+          },
+          {
+            "location": [
+              141.31960796992718,
+              52.27976092552139
+            ],
+            "kind": "nearest original open water, offset 1.27 km",
+            "openToSea": [
+              true,
+              true,
+              true
+            ],
+            "physicalCaspianWater": null
+          }
+        ]
+      }
+    ]
+  },
+  "viewer": {
+    "cameras": [
+      [
+        "russia",
+        [
+          96,
+          62
+        ],
+        3
+      ],
+      [
+        "kaliningrad",
+        [
+          20.45,
+          54.86
+        ],
+        8
+      ],
+      [
+        "volga",
+        [
+          48.3,
+          46.05
+        ],
+        8
+      ],
+      [
+        "lena",
+        [
+          126.7,
+          72.9
+        ],
+        7
+      ],
+      [
+        "chukotka",
+        [
+          179.7,
+          66.7
+        ],
+        6
+      ],
+      [
+        "sakhalin",
+        [
+          141.45,
+          52.97
+        ],
+        7
+      ],
+      [
+        "detail-coast",
+        [
+          -174.46854108521842,
+          64.675381
+        ],
+        10.46
+      ],
+      [
+        "detail-land",
+        [
+          92.97542569993158,
+          50.70258160000006
+        ],
+        10.23
+      ]
+    ],
+    "client": {
+      "modules": 222,
+      "differences": []
+    },
+    "inspector": {
+      "catalog": "cb91eb0183748f4871db446ad5b52d4df0a770d9b0ff3fa9c3c1ab5a7f2a6a7b",
+      "source": "f39698ed7fc667b7f70d0f8fb89903c0f54a07a549d33d081dc7ef59e4c1d8ac",
+      "readOnly": true,
+      "reviewPanelVisible": true,
+      "center": [
+        48.31,
+        46.03
+      ],
+      "zoom": 8
+    },
+    "method": "Edge 1280x800 DPR 1. Three fresh local processes per edition, alternating order, no throttling; four seconds of camera motion per scene. FPS uses map presentations.",
+    "performance": {
+      "baseline": {
+        "firstMs": 2476.2,
+        "readyMs": 2653.4,
+        "readyBytes": 30957448.0,
+        "fps": {
+          "russia": 99.42,
+          "kaliningrad": 99.77,
+          "volga": 99.85,
+          "lena": 99.81,
+          "chukotka": 99.58,
+          "sakhalin": 99.78
+        },
+        "runs": [
+          {
+            "first": 2425.800000011921,
+            "ready": 2653.4000000059605,
+            "bytes": 30957448,
+            "issues": [],
+            "scenes": {
+              "russia": true,
+              "kaliningrad": true,
+              "volga": true,
+              "lena": true,
+              "chukotka": true,
+              "sakhalin": true
+            },
+            "motions": {
+              "russia": {
+                "draws": 398,
+                "ms": 4003.4000000059605,
+                "p95": 10.100000000000364
+              },
+              "kaliningrad": {
+                "draws": 400,
+                "ms": 4007.399999976158,
+                "p95": 10.100000000000364
+              },
+              "volga": {
+                "draws": 400,
+                "ms": 4007.9000000059605,
+                "p95": 10.100000000000364
+              },
+              "lena": {
+                "draws": 400,
+                "ms": 4006.899999976158,
+                "p95": 10.100000000002183
+              },
+              "chukotka": {
+                "draws": 399,
+                "ms": 4004.5999999940395,
+                "p95": 10.100000000002183
+              },
+              "sakhalin": {
+                "draws": 400,
+                "ms": 4007.2000000178814,
+                "p95": 10.100000000002183
+              }
+            },
+            "totalBytes": 44152364,
+            "motion": {
+              "draws": 398,
+              "ms": 4003.4000000059605,
+              "p95": 10.100000000000364
+            }
+          },
+          {
+            "first": 2476.2000000178814,
+            "ready": 2791.5,
+            "bytes": 31004936,
+            "issues": [],
+            "scenes": {
+              "russia": true,
+              "kaliningrad": true,
+              "volga": true,
+              "lena": true,
+              "chukotka": true,
+              "sakhalin": true
+            },
+            "motions": {
+              "russia": {
+                "draws": 399,
+                "ms": 4012.800000011921,
+                "p95": 10.100000000000364
+              },
+              "kaliningrad": {
+                "draws": 400,
+                "ms": 4011.2000000178814,
+                "p95": 10.100000000000364
+              },
+              "volga": {
+                "draws": 400,
+                "ms": 4004.5999999940395,
+                "p95": 10.100000000000364
+              },
+              "lena": {
+                "draws": 400,
+                "ms": 4007.699999988079,
+                "p95": 10.100000000000364
+              },
+              "chukotka": {
+                "draws": 399,
+                "ms": 4008,
+                "p95": 10.100000000002183
+              },
+              "sakhalin": {
+                "draws": 400,
+                "ms": 4008.800000011921,
+                "p95": 10.100000000002183
+              }
+            },
+            "totalBytes": 44202928,
+            "motion": {
+              "draws": 399,
+              "ms": 4012.800000011921,
+              "p95": 10.100000000000364
+            }
+          },
+          {
+            "first": 2513.199999988079,
+            "ready": 2556.399999976158,
+            "bytes": 30832777,
+            "issues": [],
+            "scenes": {
+              "russia": true,
+              "kaliningrad": true,
+              "volga": true,
+              "lena": true,
+              "chukotka": true,
+              "sakhalin": true
+            },
+            "motions": {
+              "russia": {
+                "draws": 398,
+                "ms": 4011.5,
+                "p95": 10.100000000000364
+              },
+              "kaliningrad": {
+                "draws": 400,
+                "ms": 4009.2999999821186,
+                "p95": 10.100000000000364
+              },
+              "volga": {
+                "draws": 400,
+                "ms": 4005.9000000059605,
+                "p95": 10.100000000000364
+              },
+              "lena": {
+                "draws": 399,
+                "ms": 4005.699999988079,
+                "p95": 10.100000000002183
+              },
+              "chukotka": {
+                "draws": 399,
+                "ms": 4007,
+                "p95": 10.100000000002183
+              },
+              "sakhalin": {
+                "draws": 400,
+                "ms": 4008.800000011921,
+                "p95": 10.100000000002183
+              }
+            },
+            "totalBytes": 43339021,
+            "motion": {
+              "draws": 398,
+              "ms": 4011.5,
+              "p95": 10.100000000000364
+            }
+          }
+        ]
+      },
+      "candidate": {
+        "firstMs": 2396.3,
+        "readyMs": 2616.8,
+        "readyBytes": 31021065.0,
+        "fps": {
+          "russia": 99.41,
+          "kaliningrad": 99.93,
+          "volga": 99.84,
+          "lena": 99.56,
+          "chukotka": 99.07,
+          "sakhalin": 99.81
+        },
+        "runs": [
+          {
+            "first": 2385.800000011921,
+            "ready": 2702.4000000059605,
+            "bytes": 31201522,
+            "issues": [],
+            "scenes": {
+              "russia": true,
+              "kaliningrad": true,
+              "volga": true,
+              "lena": true,
+              "chukotka": true,
+              "sakhalin": true
+            },
+            "motions": {
+              "russia": {
+                "draws": 398,
+                "ms": 4003.7000000178814,
+                "p95": 10.100000000000364
+              },
+              "kaliningrad": {
+                "draws": 400,
+                "ms": 4006.699999988079,
+                "p95": 10.100000000000364
+              },
+              "volga": {
+                "draws": 400,
+                "ms": 4006.4000000059605,
+                "p95": 10.100000000000364
+              },
+              "lena": {
+                "draws": 400,
+                "ms": 4007.199999988079,
+                "p95": 10.100000000002183
+              },
+              "chukotka": {
+                "draws": 399,
+                "ms": 4006.7999999821186,
+                "p95": 10.100000000002183
+              },
+              "sakhalin": {
+                "draws": 400,
+                "ms": 4007.7999999821186,
+                "p95": 10.100000000002183
+              }
+            },
+            "totalBytes": 45013268,
+            "motion": {
+              "draws": 398,
+              "ms": 4003.7000000178814,
+              "p95": 10.100000000000364
+            }
+          },
+          {
+            "first": 2396.2999999821186,
+            "ready": 2539.5999999940395,
+            "bytes": 31021065,
+            "issues": [],
+            "scenes": {
+              "russia": true,
+              "kaliningrad": true,
+              "volga": true,
+              "lena": true,
+              "chukotka": true,
+              "sakhalin": true
+            },
+            "motions": {
+              "russia": {
+                "draws": 398,
+                "ms": 4010.899999976158,
+                "p95": 10.100000000000364
+              },
+              "kaliningrad": {
+                "draws": 400,
+                "ms": 4002.800000011921,
+                "p95": 10.100000000000364
+              },
+              "volga": {
+                "draws": 400,
+                "ms": 4008.0999999940395,
+                "p95": 10.100000000000364
+              },
+              "lena": {
+                "draws": 398,
+                "ms": 4008.2000000178814,
+                "p95": 10.100000000002183
+              },
+              "chukotka": {
+                "draws": 397,
+                "ms": 4007.4000000059605,
+                "p95": 10.100000000002183
+              },
+              "sakhalin": {
+                "draws": 400,
+                "ms": 4007.7999999821186,
+                "p95": 10.100000000002183
+              }
+            },
+            "totalBytes": 44829213,
+            "motion": {
+              "draws": 398,
+              "ms": 4010.899999976158,
+              "p95": 10.100000000000364
+            }
+          },
+          {
+            "first": 2457,
+            "ready": 2616.7999999821186,
+            "bytes": 31021065,
+            "issues": [],
+            "scenes": {
+              "russia": true,
+              "kaliningrad": true,
+              "volga": true,
+              "lena": true,
+              "chukotka": true,
+              "sakhalin": true
+            },
+            "motions": {
+              "russia": {
+                "draws": 399,
+                "ms": 4012.4000000059605,
+                "p95": 10.100000000000364
+              },
+              "kaliningrad": {
+                "draws": 401,
+                "ms": 4006.100000023842,
+                "p95": 10.100000000000364
+              },
+              "volga": {
+                "draws": 400,
+                "ms": 4004.9000000059605,
+                "p95": 10.100000000000364
+              },
+              "lena": {
+                "draws": 399,
+                "ms": 4007.5999999940395,
+                "p95": 10.100000000002183
+              },
+              "chukotka": {
+                "draws": 397,
+                "ms": 4008.199999988079,
+                "p95": 10.100000000002183
+              },
+              "sakhalin": {
+                "draws": 400,
+                "ms": 4008.100000023842,
+                "p95": 10.100000000002183
+              }
+            },
+            "totalBytes": 44829213,
+            "motion": {
+              "draws": 399,
+              "ms": 4012.4000000059605,
+              "p95": 10.100000000000364
+            }
+          }
+        ]
+      }
+    }
+  },
+  "files": {
+    "reviewedReceipt": "reviewed-receipt.json.gz",
+    "sectionDecisions": "sections.json.gz",
+    "scale": "scale-1.png through scale-3.png; 1:10M at 96 dpi",
+    "probes": "water-and-seam.png",
+    "examples": "viewer-examples.png",
+    "detail": "viewer-detail.png",
+    "fullFrames": "viewer-captures.zip"
+  },
+  "exampleSites": {
+    "kaliningrad": {
+      "reachesIntersectingReferenceWindow": 0,
+      "changedCentralCropPixels": 0,
+      "centralCropPixels": 524160
+    },
+    "volga": {
+      "reachesIntersectingReferenceWindow": 0,
+      "changedCentralCropPixels": 0,
+      "centralCropPixels": 524160
+    },
+    "lena": {
+      "reachesIntersectingReferenceWindow": 12,
+      "changedCentralCropPixels": 316,
+      "centralCropPixels": 524160
+    },
+    "chukotka": {
+      "reachesIntersectingReferenceWindow": 15,
+      "changedCentralCropPixels": 331,
+      "centralCropPixels": 524160
+    },
+    "sakhalin": {
+      "reachesIntersectingReferenceWindow": 20,
+      "changedCentralCropPixels": 1934,
+      "centralCropPixels": 524160
+    }
+  }
+}
