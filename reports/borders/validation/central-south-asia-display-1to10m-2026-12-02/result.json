@@ -1,0 +1,5858 @@
+{
+  "baseline": "957cb120f04a1069c7c66aa2e86565be1d310dcb",
+  "edition": "e7ea7703d3434447caf50359715d81798f0ef32e",
+  "viewerSource": "1dfbc25cc",
+  "scale": "1:10,000,000 print-equivalent panels sampled at 96 dpi (2645.83 m per pixel). Viewer example pairs use identical local cameras at enlarged detail; they are not fixed print-scale images.",
+  "scope": "Modern coastlines, islands and land boundaries of 14 selected Central and South Asian display owners. Neighbor geometry changes refer to reciprocal shared arcs. Dataset ownership/line types unchanged. Interior hydrography excluded.",
+  "sources": {
+    "boundary": "US Department of State LSIB 11.4, DoS_LSIB_11_4 international boundaries and explicitly matched lines of international separation",
+    "special": "Existing Kashmir polygon ownership was preserved. Kashmir references retain their official LSIB class and require both named World Polygons sides to match.",
+    "officialPackageSHA256": "55fab422ef09e35eb48d68141b9ece0ace86d4276dfe332a04dfd401c0bfc80c",
+    "coast": "DoS_WP_Shoreline from the byte-verified World Polygons GeoPackage; Caspian candidates use the matching DoS_WP_11_4 country shore and the independent lake bank",
+    "independent": "GSHHG 2.3.7 full-resolution shoreline and WDBII national borders. Comparators can differ in date and attribution. Nearest lines do not establish legal ownership.",
+    "independentSHA256": "28600e8f7a08645aab43079326df6504212ec5ccb2b4bcf3b5f4f12ed60e82bc",
+    "independentUrl": "https://www.soest.hawaii.edu/pwessel/gshhg/",
+    "sourceURL": "https://data.geodata.state.gov/LSIB.zip",
+    "independentComparisonCountry": "WDBII has a different vintage and is used as an independent comparator only."
+  },
+  "metrics": {
+    "method": "Per edited reach each direction sampled at <=50 m. P95 is the larger of the two directed percentiles. Overall medians give each reach equal weight. Corresponding foot points cross-checked on the WGS84 ellipsoid.",
+    "beforeP95Median": 949.53,
+    "afterP95Median": 168.32,
+    "geodesicP95Maximum": 499.80908015438274,
+    "geodesicSampleMax": 992.1657353791901
+  },
+  "geometryReadback": {
+    "revision": "e7ea7703d3434447caf50359715d81798f0ef32e",
+    "oldVerts": 102307,
+    "newVerts": 117539,
+    "shared": 692,
+    "coast": 277,
+    "owners": 18,
+    "catalogHash": "f4187d5d10563d60f49cf2e913e79f1cd78ee3bb60dee1c72640a0c13576cb23"
+  },
+  "countries": [
+    {
+      "id": "TKM",
+      "name": "투르크메니스탄",
+      "region": "central-asia",
+      "projection": "EPSG:32640",
+      "coast": 0,
+      "land": 61,
+      "retained": 152,
+      "sharedReused": 50,
+      "heldAtReview": 221,
+      "laterFullyResolved": 9,
+      "laterPartlyResolved": 10,
+      "stillAtLeastPartlyHeld": 212,
+      "independentRechecks": 221
+    },
+    {
+      "id": "KAZ",
+      "name": "카자흐스탄",
+      "region": "central-asia",
+      "projection": "EPSG:32642",
+      "coast": 0,
+      "land": 332,
+      "retained": 256,
+      "sharedReused": 17,
+      "heldAtReview": 765,
+      "laterFullyResolved": 4,
+      "laterPartlyResolved": 10,
+      "stillAtLeastPartlyHeld": 761,
+      "independentRechecks": 765
+    },
+    {
+      "id": "UZB",
+      "name": "우즈베키스탄",
+      "region": "central-asia",
+      "projection": "EPSG:32641",
+      "coast": 0,
+      "land": 42,
+      "retained": 19,
+      "sharedReused": 127,
+      "heldAtReview": 556,
+      "laterFullyResolved": 11,
+      "laterPartlyResolved": 10,
+      "stillAtLeastPartlyHeld": 545,
+      "independentRechecks": 556
+    },
+    {
+      "id": "KGZ",
+      "name": "키르기스스탄",
+      "region": "central-asia",
+      "projection": "EPSG:32643",
+      "coast": 0,
+      "land": 32,
+      "retained": 16,
+      "sharedReused": 68,
+      "heldAtReview": 347,
+      "laterFullyResolved": 0,
+      "laterPartlyResolved": 3,
+      "stillAtLeastPartlyHeld": 347,
+      "independentRechecks": 347
+    },
+    {
+      "id": "TJK",
+      "name": "타지키스탄",
+      "region": "central-asia",
+      "projection": "EPSG:32642",
+      "coast": 0,
+      "land": 46,
+      "retained": 6,
+      "sharedReused": 64,
+      "heldAtReview": 297,
+      "laterFullyResolved": 1,
+      "laterPartlyResolved": 3,
+      "stillAtLeastPartlyHeld": 296,
+      "independentRechecks": 297
+    },
+    {
+      "id": "AFG",
+      "name": "아프가니스탄",
+      "region": "south-asia",
+      "projection": "EPSG:32642",
+      "coast": 0,
+      "land": 35,
+      "retained": 36,
+      "sharedReused": 145,
+      "heldAtReview": 322,
+      "laterFullyResolved": 8,
+      "laterPartlyResolved": 6,
+      "stillAtLeastPartlyHeld": 314,
+      "independentRechecks": 322
+    },
+    {
+      "id": "PAK",
+      "name": "파키스탄",
+      "region": "south-asia",
+      "projection": "EPSG:32642",
+      "coast": 26,
+      "land": 41,
+      "retained": 42,
+      "sharedReused": 74,
+      "heldAtReview": 725,
+      "laterFullyResolved": 6,
+      "laterPartlyResolved": 10,
+      "stillAtLeastPartlyHeld": 719,
+      "independentRechecks": 725
+    },
+    {
+      "id": "IND",
+      "name": "인도",
+      "region": "south-asia",
+      "projection": "EPSG:32644",
+      "coast": 160,
+      "land": 66,
+      "retained": 187,
+      "sharedReused": 76,
+      "heldAtReview": 2628,
+      "laterFullyResolved": 4,
+      "laterPartlyResolved": 31,
+      "stillAtLeastPartlyHeld": 2624,
+      "independentRechecks": 2628
+    },
+    {
+      "id": "KAS",
+      "name": "시아첸빙하",
+      "region": "south-asia",
+      "projection": "EPSG:32643",
+      "coast": 0,
+      "land": 1,
+      "retained": 0,
+      "sharedReused": 0,
+      "heldAtReview": 17,
+      "laterFullyResolved": 0,
+      "laterPartlyResolved": 0,
+      "stillAtLeastPartlyHeld": 17,
+      "independentRechecks": 17
+    },
+    {
+      "id": "NPL",
+      "name": "네팔",
+      "region": "south-asia",
+      "projection": "EPSG:32644",
+      "coast": 0,
+      "land": 20,
+      "retained": 11,
+      "sharedReused": 35,
+      "heldAtReview": 333,
+      "laterFullyResolved": 0,
+      "laterPartlyResolved": 0,
+      "stillAtLeastPartlyHeld": 333,
+      "independentRechecks": 333
+    },
+    {
+      "id": "BTN",
+      "name": "부탄",
+      "region": "south-asia",
+      "projection": "EPSG:32646",
+      "coast": 0,
+      "land": 6,
+      "retained": 7,
+      "sharedReused": 23,
+      "heldAtReview": 110,
+      "laterFullyResolved": 0,
+      "laterPartlyResolved": 0,
+      "stillAtLeastPartlyHeld": 110,
+      "independentRechecks": 110
+    },
+    {
+      "id": "BGD",
+      "name": "방글라데시",
+      "region": "south-asia",
+      "projection": "EPSG:32646",
+      "coast": 49,
+      "land": 10,
+      "retained": 49,
+      "sharedReused": 52,
+      "heldAtReview": 782,
+      "laterFullyResolved": 0,
+      "laterPartlyResolved": 0,
+      "stillAtLeastPartlyHeld": 782,
+      "independentRechecks": 782
+    },
+    {
+      "id": "LKA",
+      "name": "스리랑카",
+      "region": "south-asia",
+      "projection": "EPSG:32644",
+      "coast": 40,
+      "land": 0,
+      "retained": 23,
+      "sharedReused": 0,
+      "heldAtReview": 194,
+      "laterFullyResolved": 0,
+      "laterPartlyResolved": 0,
+      "stillAtLeastPartlyHeld": 194,
+      "independentRechecks": 194
+    },
+    {
+      "id": "MDV",
+      "name": "몰디브",
+      "region": "south-asia",
+      "projection": "EPSG:32643",
+      "coast": 2,
+      "land": 0,
+      "retained": 17,
+      "sharedReused": 0,
+      "heldAtReview": 706,
+      "laterFullyResolved": 0,
+      "laterPartlyResolved": 0,
+      "stillAtLeastPartlyHeld": 706,
+      "independentRechecks": 706
+    }
+  ],
+  "sections": "sections.json.gz",
+  "ambiguity": "Held counts are country review records, not unique physical borders. Per-record laterSharedDecision identifies reciprocal edits by a following country. All held records have source proximity measurements or an explicit empty search within 15 km; these diagnose unresolved routes rather than certify correspondence.",
+  "rendering": {
+    "inspector": {
+      "catalog": "f4187d5d10563d60f49cf2e913e79f1cd78ee3bb60dee1c72640a0c13576cb23",
+      "source": "e7ea7703d3434447caf50359715d81798f0ef32e",
+      "readOnly": true,
+      "reviewPanelVisible": true,
+      "center": [
+        77.25,
+        35.4
+      ],
+      "zoom": 8
+    },
+    "client": {
+      "modules": 222,
+      "differences": []
+    },
+    "method": "Local Edge headless, 1280x800, DPR 1, three fresh browser processes per edition in alternating order. No network throttling. Four seconds camera movement in each of six windows. Renderer draw-count frames per elapsed second.",
+    "performance": {
+      "baseline": {
+        "firstMs": 2478.9000000059605,
+        "completeMs": 2573.0999999940395,
+        "readyBytes": 29779020,
+        "panFps": {
+          "CentralAsia": 25.065120165098197,
+          "SouthAsia": 27.91984779968551,
+          "Fergana": 69.51168044446332,
+          "Indus": 73.59177767755462,
+          "Meghna": 72.72365012972378,
+          "Maldives": 76.63887363357392
+        },
+        "runs": [
+          {
+            "first": 2409.199999988079,
+            "ready": 2573.0999999940395,
+            "bytes": 29779020,
+            "issues": [],
+            "scenes": {
+              "CentralAsia": true,
+              "SouthAsia": true,
+              "Fergana": true,
+              "Indus": true,
+              "Meghna": true,
+              "Maldives": true
+            },
+            "motions": {
+              "CentralAsia": {
+                "draws": 102,
+                "ms": 4069.4000000059605,
+                "p95": 50
+              },
+              "SouthAsia": {
+                "draws": 113,
+                "ms": 4072,
+                "p95": 40.100000000000364
+              },
+              "Fergana": {
+                "draws": 274,
+                "ms": 4022.5999999940395,
+                "p95": 20.099999999998545
+              },
+              "Indus": {
+                "draws": 286,
+                "ms": 4014.600000023842,
+                "p95": 20.099999999998545
+              },
+              "Meghna": {
+                "draws": 284,
+                "ms": 4029.800000011921,
+                "p95": 20.099999999998545
+              },
+              "Maldives": {
+                "draws": 307,
+                "ms": 4018.899999976158,
+                "p95": 20.099999999998545
+              }
+            },
+            "totalBytes": 50425308,
+            "motion": {
+              "draws": 102,
+              "ms": 4069.4000000059605,
+              "p95": 50
+            }
+          },
+          {
+            "first": 2478.9000000059605,
+            "ready": 2560.2999999821186,
+            "bytes": 29779020,
+            "issues": [],
+            "scenes": {
+              "CentralAsia": true,
+              "SouthAsia": true,
+              "Fergana": true,
+              "Indus": true,
+              "Meghna": true,
+              "Maldives": true
+            },
+            "motions": {
+              "CentralAsia": {
+                "draws": 102,
+                "ms": 4048.300000011921,
+                "p95": 49.899999999999636
+              },
+              "SouthAsia": {
+                "draws": 113,
+                "ms": 4047.300000011921,
+                "p95": 40.100000000000364
+              },
+              "Fergana": {
+                "draws": 280,
+                "ms": 4028.100000023842,
+                "p95": 20.099999999998545
+              },
+              "Indus": {
+                "draws": 295,
+                "ms": 4008.600000023842,
+                "p95": 20.099999999998545
+              },
+              "Meghna": {
+                "draws": 292,
+                "ms": 4015.199999988079,
+                "p95": 20.099999999998545
+              },
+              "Maldives": {
+                "draws": 311,
+                "ms": 4019.5,
+                "p95": 20.099999999998545
+              }
+            },
+            "totalBytes": 49773901,
+            "motion": {
+              "draws": 102,
+              "ms": 4048.300000011921,
+              "p95": 49.899999999999636
+            }
+          },
+          {
+            "first": 2597.699999988079,
+            "ready": 2767.5,
+            "bytes": 29779020,
+            "issues": [],
+            "scenes": {
+              "CentralAsia": true,
+              "SouthAsia": true,
+              "Fergana": true,
+              "Indus": true,
+              "Meghna": true,
+              "Maldives": true
+            },
+            "motions": {
+              "CentralAsia": {
+                "draws": 100,
+                "ms": 4066.699999988079,
+                "p95": 50
+              },
+              "SouthAsia": {
+                "draws": 114,
+                "ms": 4058.5999999940395,
+                "p95": 40.100000000000364
+              },
+              "Fergana": {
+                "draws": 282,
+                "ms": 4031.5999999940395,
+                "p95": 20.099999999998545
+              },
+              "Indus": {
+                "draws": 298,
+                "ms": 4032,
+                "p95": 20.099999999998545
+              },
+              "Meghna": {
+                "draws": 295,
+                "ms": 4029.199999988079,
+                "p95": 20.099999999998545
+              },
+              "Maldives": {
+                "draws": 307,
+                "ms": 4005.7999999821186,
+                "p95": 20.099999999998545
+              }
+            },
+            "totalBytes": 49774257,
+            "motion": {
+              "draws": 100,
+              "ms": 4066.699999988079,
+              "p95": 50
+            }
+          }
+        ]
+      },
+      "candidate": {
+        "firstMs": 2548,
+        "completeMs": 2671.800000011921,
+        "readyBytes": 30244533,
+        "panFps": {
+          "CentralAsia": 25.365084837477884,
+          "SouthAsia": 28.22917178077097,
+          "Fergana": 69.56867421963096,
+          "Indus": 73.90449647863201,
+          "Meghna": 72.30532226762314,
+          "Maldives": 77.61773266627164
+        },
+        "runs": [
+          {
+            "first": 2605.600000023842,
+            "ready": 2671.800000011921,
+            "bytes": 30244533,
+            "issues": [],
+            "scenes": {
+              "CentralAsia": true,
+              "SouthAsia": true,
+              "Fergana": true,
+              "Indus": true,
+              "Meghna": true,
+              "Maldives": true
+            },
+            "motions": {
+              "CentralAsia": {
+                "draws": 100,
+                "ms": 4051.5999999940395,
+                "p95": 50.099999999999454
+              },
+              "SouthAsia": {
+                "draws": 112,
+                "ms": 4060.9000000059605,
+                "p95": 40.100000000000364
+              },
+              "Fergana": {
+                "draws": 274,
+                "ms": 4028.199999988079,
+                "p95": 20.100000000000364
+              },
+              "Indus": {
+                "draws": 292,
+                "ms": 4015.5,
+                "p95": 20.099999999998545
+              },
+              "Meghna": {
+                "draws": 291,
+                "ms": 4028.100000023842,
+                "p95": 20.099999999998545
+              },
+              "Maldives": {
+                "draws": 312,
+                "ms": 4016.5,
+                "p95": 20.099999999998545
+              }
+            },
+            "totalBytes": 51810075,
+            "motion": {
+              "draws": 100,
+              "ms": 4051.5999999940395,
+              "p95": 50.099999999999454
+            }
+          },
+          {
+            "first": 2403.7000000178814,
+            "ready": 2521,
+            "bytes": 30244533,
+            "issues": [],
+            "scenes": {
+              "CentralAsia": true,
+              "SouthAsia": true,
+              "Fergana": true,
+              "Indus": true,
+              "Meghna": true,
+              "Maldives": true
+            },
+            "motions": {
+              "CentralAsia": {
+                "draws": 104,
+                "ms": 4075.7999999821186,
+                "p95": 49.899999999999636
+              },
+              "SouthAsia": {
+                "draws": 116,
+                "ms": 4075,
+                "p95": 40.100000000000364
+              },
+              "Fergana": {
+                "draws": 280,
+                "ms": 4024.800000011921,
+                "p95": 20.100000000000364
+              },
+              "Indus": {
+                "draws": 301,
+                "ms": 4024.600000023842,
+                "p95": 20.099999999998545
+              },
+              "Meghna": {
+                "draws": 295,
+                "ms": 4019,
+                "p95": 20.099999999998545
+              },
+              "Maldives": {
+                "draws": 312,
+                "ms": 4019.7000000178814,
+                "p95": 20.099999999998545
+              }
+            },
+            "totalBytes": 51809719,
+            "motion": {
+              "draws": 104,
+              "ms": 4075.7999999821186,
+              "p95": 49.899999999999636
+            }
+          },
+          {
+            "first": 2548,
+            "ready": 2672.5999999940395,
+            "bytes": 30244533,
+            "issues": [],
+            "scenes": {
+              "CentralAsia": true,
+              "SouthAsia": true,
+              "Fergana": true,
+              "Indus": true,
+              "Meghna": true,
+              "Maldives": true
+            },
+            "motions": {
+              "CentralAsia": {
+                "draws": 103,
+                "ms": 4060.7000000178814,
+                "p95": 49.900000000000546
+              },
+              "SouthAsia": {
+                "draws": 115,
+                "ms": 4073.7999999821186,
+                "p95": 40.100000000000364
+              },
+              "Fergana": {
+                "draws": 282,
+                "ms": 4022.199999988079,
+                "p95": 20.099999999998545
+              },
+              "Indus": {
+                "draws": 297,
+                "ms": 4018.7000000178814,
+                "p95": 20.099999999998545
+              },
+              "Meghna": {
+                "draws": 291,
+                "ms": 4024.600000023842,
+                "p95": 20.099999999998545
+              },
+              "Maldives": {
+                "draws": 307,
+                "ms": 4022.2999999821186,
+                "p95": 20.100000000002183
+              }
+            },
+            "totalBytes": 51809719,
+            "motion": {
+              "draws": 103,
+              "ms": 4060.7000000178814,
+              "p95": 49.900000000000546
+            }
+          }
+        ]
+      }
+    }
+  },
+  "visualEvidence": {
+    "countryOrder": [
+      "TKM",
+      "KAZ",
+      "UZB",
+      "KGZ",
+      "TJK",
+      "AFG",
+      "PAK",
+      "IND",
+      "KAS",
+      "NPL",
+      "BTN",
+      "BGD",
+      "LKA",
+      "MDV"
+    ],
+    "camera": [
+      [
+        "TKM",
+        [
+          59,
+          39
+        ],
+        5
+      ],
+      [
+        "KAZ",
+        [
+          67,
+          48
+        ],
+        4
+      ],
+      [
+        "UZB",
+        [
+          64,
+          41
+        ],
+        5
+      ],
+      [
+        "KGZ",
+        [
+          74,
+          41
+        ],
+        6
+      ],
+      [
+        "TJK",
+        [
+          71,
+          38.6
+        ],
+        6
+      ],
+      [
+        "AFG",
+        [
+          67,
+          34
+        ],
+        5
+      ],
+      [
+        "PAK",
+        [
+          69.2,
+          29.5
+        ],
+        5
+      ],
+      [
+        "IND",
+        [
+          79,
+          23.6
+        ],
+        4
+      ],
+      [
+        "KAS",
+        [
+          77.25,
+          35.4
+        ],
+        8
+      ],
+      [
+        "NPL",
+        [
+          84,
+          28.3
+        ],
+        6
+      ],
+      [
+        "BTN",
+        [
+          90.4,
+          27.45
+        ],
+        7
+      ],
+      [
+        "BGD",
+        [
+          90.25,
+          23.8
+        ],
+        6
+      ],
+      [
+        "LKA",
+        [
+          80.7,
+          7.7
+        ],
+        6
+      ],
+      [
+        "MDV",
+        [
+          73.45,
+          4.2
+        ],
+        8
+      ],
+      [
+        "TKM-detail",
+        [
+          59.5619765,
+          37.161867
+        ],
+        11.37
+      ],
+      [
+        "KAZ-detail",
+        [
+          67.27582050000001,
+          41.15196200000003
+        ],
+        8.74
+      ],
+      [
+        "UZB-detail",
+        [
+          60.9371895,
+          41.22791032072102
+        ],
+        10.9
+      ],
+      [
+        "KGZ-detail",
+        [
+          70.29987399999999,
+          39.557053138717365
+        ],
+        10.55
+      ],
+      [
+        "TJK-detail",
+        [
+          70.40542893313608,
+          40.409421
+        ],
+        10.71
+      ],
+      [
+        "AFG-detail",
+        [
+          62.2605195,
+          35.22518575061947
+        ],
+        10.35
+      ],
+      [
+        "PAK-detail",
+        [
+          68.6808255,
+          24.148178
+        ],
+        9.24
+      ],
+      [
+        "IND-detail",
+        [
+          88.4822005,
+          24.33799215726455
+        ],
+        10.55
+      ],
+      [
+        "KAS-detail",
+        [
+          77.2141805,
+          35.52555386109073
+        ],
+        11.86
+      ],
+      [
+        "NPL-detail",
+        [
+          84.1669625540681,
+          29.118921
+        ],
+        10.55
+      ],
+      [
+        "BTN-detail",
+        [
+          88.97225429644297,
+          27.4236335
+        ],
+        10.65
+      ],
+      [
+        "BGD-detail",
+        [
+          92.09937,
+          25.158232975491345
+        ],
+        10.87
+      ],
+      [
+        "LKA-detail",
+        [
+          79.6934103527937,
+          9.489467742119118
+        ],
+        11.54
+      ],
+      [
+        "MDV-detail",
+        [
+          73.360647,
+          2.4110575
+        ],
+        12.05
+      ],
+      [
+        "example-0",
+        [
+          70.29987399999999,
+          39.557053138717365
+        ],
+        10.55
+      ],
+      [
+        "example-1",
+        [
+          88.13955283537081,
+          22.10625895200266
+        ],
+        10.34
+      ],
+      [
+        "example-2",
+        [
+          73.360647,
+          2.4110575
+        ],
+        12.05
+      ]
+    ],
+    "countryViewer": "viewer-1.png through viewer-5.png, left baseline and right candidate",
+    "sourceOverlay": "source-1.png through source-5.png",
+    "held": "held-examples.png",
+    "nominalScale": "scale-<country>.png",
+    "fullFrames": "viewer-captures.zip",
+    "estuarySamples": "estuary-probes.png",
+    "examples": "viewer-examples.png"
+  },
+  "iranPredecessorReview": {
+    "counts": {
+      "corrected": {
+        "confirmed": 44
+      },
+      "held": {
+        "held": 174,
+        "partlyConfirmed": 8,
+        "resolvedWithEdit": 5,
+        "confirmed": 1
+      },
+      "retained": {
+        "resolvedWithEdit": 2,
+        "confirmed": 14,
+        "partlyConfirmed": 1,
+        "held": 4
+      }
+    },
+    "records": [
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 5
+        },
+        "start": [
+          53.913748,
+          37.34276
+        ],
+        "end": [
+          54.186594,
+          37.323744
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 17
+        },
+        "start": [
+          54.186594,
+          37.323744
+        ],
+        "end": [
+          54.555977,
+          37.443607
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 3
+        },
+        "start": [
+          54.555977,
+          37.443607
+        ],
+        "end": [
+          54.653956,
+          37.438905
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 22
+        },
+        "start": [
+          54.653956,
+          37.438905
+        ],
+        "end": [
+          54.783663,
+          37.517453
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "retained",
+        "verdict": "resolvedWithEdit",
+        "edgeCounts": {
+          "corrected": 7
+        },
+        "start": [
+          54.783663,
+          37.517453
+        ],
+        "end": [
+          54.80361,
+          37.61693
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "retained",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 4
+        },
+        "start": [
+          54.80361,
+          37.61693
+        ],
+        "end": [
+          54.803714,
+          37.682921
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 6
+        },
+        "start": [
+          54.803714,
+          37.682921
+        ],
+        "end": [
+          55.053518,
+          37.884407
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 13
+        },
+        "start": [
+          55.053518,
+          37.884407
+        ],
+        "end": [
+          55.121731,
+          37.944713
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "partlyConfirmed",
+        "edgeCounts": {
+          "held": 3,
+          "corrected": 1
+        },
+        "start": [
+          55.121731,
+          37.944713
+        ],
+        "end": [
+          55.219709,
+          37.969983
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "resolvedWithEdit",
+        "edgeCounts": {
+          "corrected": 9
+        },
+        "start": [
+          55.219709,
+          37.969983
+        ],
+        "end": [
+          55.510957,
+          38.085842
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 10
+        },
+        "start": [
+          55.510957,
+          38.085842
+        ],
+        "end": [
+          55.738437,
+          38.118605
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 4
+        },
+        "start": [
+          55.738437,
+          38.118605
+        ],
+        "end": [
+          55.905042,
+          38.085583
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 22
+        },
+        "start": [
+          55.905042,
+          38.085583
+        ],
+        "end": [
+          56.121463,
+          38.086462
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 23
+        },
+        "start": [
+          56.121463,
+          38.086462
+        ],
+        "end": [
+          56.299747,
+          38.080235
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "partlyConfirmed",
+        "edgeCounts": {
+          "held": 7,
+          "corrected": 1
+        },
+        "start": [
+          56.299747,
+          38.080235
+        ],
+        "end": [
+          56.400102,
+          38.244127
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 4
+        },
+        "start": [
+          56.400102,
+          38.244127
+        ],
+        "end": [
+          56.436482,
+          38.255082
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 6
+        },
+        "start": [
+          56.436482,
+          38.255082
+        ],
+        "end": [
+          56.60133,
+          38.236866
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "retained",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 2
+        },
+        "start": [
+          56.60133,
+          38.236866
+        ],
+        "end": [
+          56.729384,
+          38.27105
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 6
+        },
+        "start": [
+          56.729384,
+          38.27105
+        ],
+        "end": [
+          57.018049,
+          38.189815
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 39
+        },
+        "start": [
+          57.018049,
+          38.189815
+        ],
+        "end": [
+          57.163983,
+          38.276476
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "partlyConfirmed",
+        "edgeCounts": {
+          "corrected": 2,
+          "held": 9
+        },
+        "start": [
+          57.163983,
+          38.276476
+        ],
+        "end": [
+          57.311364,
+          38.135012
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 8
+        },
+        "start": [
+          57.311364,
+          38.135012
+        ],
+        "end": [
+          57.512076,
+          37.924069
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 6
+        },
+        "start": [
+          57.512076,
+          37.924069
+        ],
+        "end": [
+          57.676097,
+          37.920477
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 51
+        },
+        "start": [
+          57.676097,
+          37.920477
+        ],
+        "end": [
+          57.849523,
+          37.872728
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "retained",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 2
+        },
+        "start": [
+          57.849523,
+          37.872728
+        ],
+        "end": [
+          58.040932,
+          37.805704
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "retained",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 1
+        },
+        "start": [
+          58.040932,
+          37.805704
+        ],
+        "end": [
+          58.106871,
+          37.793431
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "retained",
+        "verdict": "partlyConfirmed",
+        "edgeCounts": {
+          "retained": 3,
+          "held": 1
+        },
+        "start": [
+          58.106871,
+          37.793431
+        ],
+        "end": [
+          58.181182,
+          37.774853
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 11
+        },
+        "start": [
+          58.181182,
+          37.774853
+        ],
+        "end": [
+          58.318848,
+          37.653052
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 4
+        },
+        "start": [
+          58.318848,
+          37.653052
+        ],
+        "end": [
+          58.462302,
+          37.637497
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 20
+        },
+        "start": [
+          58.462302,
+          37.637497
+        ],
+        "end": [
+          58.549325,
+          37.701576
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 17
+        },
+        "start": [
+          58.549325,
+          37.701576
+        ],
+        "end": [
+          58.659086,
+          37.645404
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "retained",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 2
+        },
+        "start": [
+          58.659086,
+          37.645404
+        ],
+        "end": [
+          58.704251,
+          37.644628
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          58.704251,
+          37.644628
+        ],
+        "end": [
+          58.719237,
+          37.654783
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          58.719237,
+          37.654783
+        ],
+        "end": [
+          58.737737,
+          37.659408
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "retained",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 2
+        },
+        "start": [
+          58.737737,
+          37.659408
+        ],
+        "end": [
+          58.76926,
+          37.656798
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 6
+        },
+        "start": [
+          58.76926,
+          37.656798
+        ],
+        "end": [
+          58.938655,
+          37.65393
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 4
+        },
+        "start": [
+          58.938655,
+          37.65393
+        ],
+        "end": [
+          59.045625,
+          37.619617
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 3
+        },
+        "start": [
+          59.045625,
+          37.619617
+        ],
+        "end": [
+          59.233108,
+          37.514714
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 13
+        },
+        "start": [
+          59.233108,
+          37.514714
+        ],
+        "end": [
+          59.312276,
+          37.530346
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          59.312276,
+          37.530346
+        ],
+        "end": [
+          59.351653,
+          37.493837
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          59.351653,
+          37.493837
+        ],
+        "end": [
+          59.353204,
+          37.458438
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          59.353204,
+          37.458438
+        ],
+        "end": [
+          59.359198,
+          37.447509
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          59.359198,
+          37.447509
+        ],
+        "end": [
+          59.357854,
+          37.430275
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          59.357854,
+          37.430275
+        ],
+        "end": [
+          59.351653,
+          37.42043
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          59.351653,
+          37.42043
+        ],
+        "end": [
+          59.350723,
+          37.388365
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          59.350723,
+          37.388365
+        ],
+        "end": [
+          59.37036,
+          37.319429
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          59.37036,
+          37.319429
+        ],
+        "end": [
+          59.444671,
+          37.264187
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 49
+        },
+        "start": [
+          59.444671,
+          37.264187
+        ],
+        "end": [
+          59.509473,
+          37.189824
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "resolvedWithEdit",
+        "edgeCounts": {
+          "corrected": 2
+        },
+        "start": [
+          59.509473,
+          37.189824
+        ],
+        "end": [
+          59.555982,
+          37.197782
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "resolvedWithEdit",
+        "edgeCounts": {
+          "corrected": 1
+        },
+        "start": [
+          59.555982,
+          37.197782
+        ],
+        "end": [
+          59.572725,
+          37.18339
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "resolvedWithEdit",
+        "edgeCounts": {
+          "corrected": 2
+        },
+        "start": [
+          59.572725,
+          37.18339
+        ],
+        "end": [
+          59.584611,
+          37.148896
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "resolvedWithEdit",
+        "edgeCounts": {
+          "corrected": 1
+        },
+        "start": [
+          59.584611,
+          37.148896
+        ],
+        "end": [
+          59.591535,
+          37.132334
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "partlyConfirmed",
+        "edgeCounts": {
+          "corrected": 2,
+          "held": 5
+        },
+        "start": [
+          59.591535,
+          37.132334
+        ],
+        "end": [
+          59.797207,
+          37.112206
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 8
+        },
+        "start": [
+          59.797207,
+          37.112206
+        ],
+        "end": [
+          59.899527,
+          37.050556
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 11
+        },
+        "start": [
+          59.899527,
+          37.050556
+        ],
+        "end": [
+          60.019209,
+          37.025803
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 5
+        },
+        "start": [
+          60.019209,
+          37.025803
+        ],
+        "end": [
+          60.259608,
+          36.74241
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 7
+        },
+        "start": [
+          60.259608,
+          36.74241
+        ],
+        "end": [
+          60.34229,
+          36.637145
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 17
+        },
+        "start": [
+          60.34229,
+          36.637145
+        ],
+        "end": [
+          61.125188,
+          36.640762
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 8
+        },
+        "start": [
+          61.125188,
+          36.640762
+        ],
+        "end": [
+          61.176865,
+          36.532035
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 19
+        },
+        "start": [
+          61.176865,
+          36.532035
+        ],
+        "end": [
+          61.152474,
+          36.406306
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "retained",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 4
+        },
+        "start": [
+          61.152474,
+          36.406306
+        ],
+        "end": [
+          61.156194,
+          36.321867
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 8
+        },
+        "start": [
+          61.156194,
+          36.321867
+        ],
+        "end": [
+          61.187614,
+          36.250347
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 6
+        },
+        "start": [
+          61.187614,
+          36.250347
+        ],
+        "end": [
+          61.222754,
+          36.117538
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 11
+        },
+        "start": [
+          61.222754,
+          36.117538
+        ],
+        "end": [
+          61.174591,
+          36.015839
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 10
+        },
+        "start": [
+          61.174591,
+          36.015839
+        ],
+        "end": [
+          61.232159,
+          35.910677
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 5
+        },
+        "start": [
+          61.232159,
+          35.910677
+        ],
+        "end": [
+          61.256137,
+          35.809133
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 6
+        },
+        "start": [
+          61.256137,
+          35.809133
+        ],
+        "end": [
+          61.249729,
+          35.722472
+        ]
+      },
+      {
+        "peer": "TKM",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 6
+        },
+        "start": [
+          61.249729,
+          35.722472
+        ],
+        "end": [
+          61.269676,
+          35.618499
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.269676,
+          35.618499
+        ],
+        "end": [
+          61.287556,
+          35.568269
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.287556,
+          35.568269
+        ],
+        "end": [
+          61.290036,
+          35.548064
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 6
+        },
+        "start": [
+          61.290036,
+          35.548064
+        ],
+        "end": [
+          61.270503,
+          35.508428
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "retained",
+        "verdict": "resolvedWithEdit",
+        "edgeCounts": {
+          "corrected": 2,
+          "retained": 4
+        },
+        "start": [
+          61.270503,
+          35.508428
+        ],
+        "end": [
+          61.195055,
+          35.390089
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 3
+        },
+        "start": [
+          61.195055,
+          35.390089
+        ],
+        "end": [
+          61.187097,
+          35.300379
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 6
+        },
+        "start": [
+          61.187097,
+          35.300379
+        ],
+        "end": [
+          61.101624,
+          35.235318
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 12
+        },
+        "start": [
+          61.101624,
+          35.235318
+        ],
+        "end": [
+          61.136764,
+          35.111191
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "partlyConfirmed",
+        "edgeCounts": {
+          "held": 2,
+          "retained": 2
+        },
+        "start": [
+          61.136764,
+          35.111191
+        ],
+        "end": [
+          61.109892,
+          35.018535
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 5
+        },
+        "start": [
+          61.109892,
+          35.018535
+        ],
+        "end": [
+          61.071548,
+          34.920557
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 4
+        },
+        "start": [
+          61.071548,
+          34.920557
+        ],
+        "end": [
+          61.073409,
+          34.847693
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 14
+        },
+        "start": [
+          61.073409,
+          34.847693
+        ],
+        "end": [
+          61.06545,
+          34.814724
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.06545,
+          34.814724
+        ],
+        "end": [
+          61.02907,
+          34.789712
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.02907,
+          34.789712
+        ],
+        "end": [
+          61.00964,
+          34.76098
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.00964,
+          34.76098
+        ],
+        "end": [
+          60.959927,
+          34.723205
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.959927,
+          34.723205
+        ],
+        "end": [
+          60.961994,
+          34.67375
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.961994,
+          34.67375
+        ],
+        "end": [
+          60.947525,
+          34.63799
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.947525,
+          34.63799
+        ],
+        "end": [
+          60.922824,
+          34.636543
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.922824,
+          34.636543
+        ],
+        "end": [
+          60.895435,
+          34.628327
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.895435,
+          34.628327
+        ],
+        "end": [
+          60.883859,
+          34.613702
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.883859,
+          34.613702
+        ],
+        "end": [
+          60.818954,
+          34.559907
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.818954,
+          34.559907
+        ],
+        "end": [
+          60.794046,
+          34.554119
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.794046,
+          34.554119
+        ],
+        "end": [
+          60.739269,
+          34.548022
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.739269,
+          34.548022
+        ],
+        "end": [
+          60.699685,
+          34.516396
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.699685,
+          34.516396
+        ],
+        "end": [
+          60.71033,
+          34.515129
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.71033,
+          34.515129
+        ],
+        "end": [
+          60.725316,
+          34.504277
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.725316,
+          34.504277
+        ],
+        "end": [
+          60.733894,
+          34.480429
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.733894,
+          34.480429
+        ],
+        "end": [
+          60.767277,
+          34.464151
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.767277,
+          34.464151
+        ],
+        "end": [
+          60.77937,
+          34.455081
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.77937,
+          34.455081
+        ],
+        "end": [
+          60.804898,
+          34.417487
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.804898,
+          34.417487
+        ],
+        "end": [
+          60.890474,
+          34.318914
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 17
+        },
+        "start": [
+          60.890474,
+          34.318914
+        ],
+        "end": [
+          60.714361,
+          34.310129
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.714361,
+          34.310129
+        ],
+        "end": [
+          60.650592,
+          34.28535
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.650592,
+          34.28535
+        ],
+        "end": [
+          60.634986,
+          34.271217
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.634986,
+          34.271217
+        ],
+        "end": [
+          60.587443,
+          34.250262
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.587443,
+          34.250262
+        ],
+        "end": [
+          60.552407,
+          34.220057
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.552407,
+          34.220057
+        ],
+        "end": [
+          60.520884,
+          34.186131
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.520884,
+          34.186131
+        ],
+        "end": [
+          60.486778,
+          34.094277
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.486778,
+          34.094277
+        ],
+        "end": [
+          60.488461,
+          34.080927
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.488461,
+          34.080927
+        ],
+        "end": [
+          60.528016,
+          33.84145
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.528016,
+          33.84145
+        ],
+        "end": [
+          60.494943,
+          33.744117
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.494943,
+          33.744117
+        ],
+        "end": [
+          60.486881,
+          33.71138
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.486881,
+          33.71138
+        ],
+        "end": [
+          60.574834,
+          33.587796
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.574834,
+          33.587796
+        ],
+        "end": [
+          60.655553,
+          33.559891
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 7
+        },
+        "start": [
+          60.655553,
+          33.559891
+        ],
+        "end": [
+          60.895125,
+          33.541132
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 15
+        },
+        "start": [
+          60.895125,
+          33.541132
+        ],
+        "end": [
+          60.912075,
+          33.501522
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 8
+        },
+        "start": [
+          60.912075,
+          33.501522
+        ],
+        "end": [
+          60.818644,
+          33.404887
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 14
+        },
+        "start": [
+          60.818644,
+          33.404887
+        ],
+        "end": [
+          60.670332,
+          33.267712
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 16
+        },
+        "start": [
+          60.670332,
+          33.267712
+        ],
+        "end": [
+          60.615969,
+          33.206191
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.615969,
+          33.206191
+        ],
+        "end": [
+          60.561502,
+          33.137307
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.561502,
+          33.137307
+        ],
+        "end": [
+          60.577522,
+          32.994344
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.577522,
+          32.994344
+        ],
+        "end": [
+          60.60615,
+          32.912359
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.60615,
+          32.912359
+        ],
+        "end": [
+          60.67488,
+          32.715601
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.67488,
+          32.715601
+        ],
+        "end": [
+          60.752291,
+          32.494581
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.752291,
+          32.494581
+        ],
+        "end": [
+          60.830323,
+          32.248885
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.830323,
+          32.248885
+        ],
+        "end": [
+          60.81482,
+          32.087862
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.81482,
+          32.087862
+        ],
+        "end": [
+          60.808825,
+          32.07117
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.808825,
+          32.07117
+        ],
+        "end": [
+          60.774926,
+          32.027194
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.774926,
+          32.027194
+        ],
+        "end": [
+          60.778336,
+          32.021044
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.778336,
+          32.021044
+        ],
+        "end": [
+          60.792599,
+          32.011277
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.792599,
+          32.011277
+        ],
+        "end": [
+          60.786088,
+          31.978979
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.786088,
+          31.978979
+        ],
+        "end": [
+          60.794976,
+          31.958464
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.794976,
+          31.958464
+        ],
+        "end": [
+          60.789292,
+          31.874955
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.789292,
+          31.874955
+        ],
+        "end": [
+          60.805311,
+          31.733981
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 18
+        },
+        "start": [
+          60.805311,
+          31.733981
+        ],
+        "end": [
+          61.123535,
+          31.449089
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "retained",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 4
+        },
+        "start": [
+          61.123535,
+          31.449089
+        ],
+        "end": [
+          61.606259,
+          31.388741
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "retained",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 1
+        },
+        "start": [
+          61.606259,
+          31.388741
+        ],
+        "end": [
+          61.661176,
+          31.38191
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "retained",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 1
+        },
+        "start": [
+          61.661176,
+          31.38191
+        ],
+        "end": [
+          61.686911,
+          31.373177
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.686911,
+          31.373177
+        ],
+        "end": [
+          61.706548,
+          31.359844
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.706548,
+          31.359844
+        ],
+        "end": [
+          61.742308,
+          31.32088
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.742308,
+          31.32088
+        ],
+        "end": [
+          61.742308,
+          31.259437
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.742308,
+          31.259437
+        ],
+        "end": [
+          61.742722,
+          31.239541
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.742722,
+          31.239541
+        ],
+        "end": [
+          61.779205,
+          31.181095
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.779205,
+          31.181095
+        ],
+        "end": [
+          61.789334,
+          31.129315
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.789334,
+          31.129315
+        ],
+        "end": [
+          61.809281,
+          31.087148
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.809281,
+          31.087148
+        ],
+        "end": [
+          61.826334,
+          31.034593
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 13
+        },
+        "start": [
+          61.826334,
+          31.034593
+        ],
+        "end": [
+          61.826438,
+          31.014956
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 12
+        },
+        "start": [
+          61.826438,
+          31.014956
+        ],
+        "end": [
+          61.804527,
+          30.94974
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 19
+        },
+        "start": [
+          61.804527,
+          30.94974
+        ],
+        "end": [
+          61.798429,
+          30.853467
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 8
+        },
+        "start": [
+          61.798429,
+          30.853467
+        ],
+        "end": [
+          61.802253,
+          30.847059
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 14
+        },
+        "start": [
+          61.802253,
+          30.847059
+        ],
+        "end": [
+          61.702621,
+          30.745515
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "retained",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 1
+        },
+        "start": [
+          61.702621,
+          30.745515
+        ],
+        "end": [
+          61.57622,
+          30.613895
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "retained",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 1
+        },
+        "start": [
+          61.57622,
+          30.613895
+        ],
+        "end": [
+          61.461705,
+          30.494522
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "retained",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 1
+        },
+        "start": [
+          61.461705,
+          30.494522
+        ],
+        "end": [
+          61.380367,
+          30.41029
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.380367,
+          30.41029
+        ],
+        "end": [
+          61.272156,
+          30.298307
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.272156,
+          30.298307
+        ],
+        "end": [
+          61.215622,
+          30.239706
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.215622,
+          30.239706
+        ],
+        "end": [
+          61.133043,
+          30.154285
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.133043,
+          30.154285
+        ],
+        "end": [
+          60.978427,
+          29.994398
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.978427,
+          29.994398
+        ],
+        "end": [
+          60.978117,
+          29.994139
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.978117,
+          29.994139
+        ],
+        "end": [
+          60.902153,
+          29.916883
+        ]
+      },
+      {
+        "peer": "AFG",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          60.902153,
+          29.916883
+        ],
+        "end": [
+          60.844379,
+          29.858179
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.844379,
+          29.858179
+        ],
+        "end": [
+          60.978014,
+          29.720616
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          60.978014,
+          29.720616
+        ],
+        "end": [
+          61.118677,
+          29.573984
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 19
+        },
+        "start": [
+          61.118677,
+          29.573984
+        ],
+        "end": [
+          61.319802,
+          29.385391
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 11
+        },
+        "start": [
+          61.319802,
+          29.385391
+        ],
+        "end": [
+          61.337372,
+          29.374384
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.337372,
+          29.374384
+        ],
+        "end": [
+          61.34471,
+          29.329529
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.34471,
+          29.329529
+        ],
+        "end": [
+          61.332824,
+          29.294492
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.332824,
+          29.294492
+        ],
+        "end": [
+          61.342333,
+          29.25452
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.342333,
+          29.25452
+        ],
+        "end": [
+          61.374165,
+          29.22385
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.374165,
+          29.22385
+        ],
+        "end": [
+          61.390082,
+          29.195428
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.390082,
+          29.195428
+        ],
+        "end": [
+          61.392769,
+          29.170469
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.392769,
+          29.170469
+        ],
+        "end": [
+          61.408582,
+          29.148558
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "retained",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.408582,
+          29.148558
+        ],
+        "end": [
+          61.417677,
+          29.145664
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 3
+        },
+        "start": [
+          61.417677,
+          29.145664
+        ],
+        "end": [
+          61.447959,
+          29.125407
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.447959,
+          29.125407
+        ],
+        "end": [
+          61.460879,
+          29.093884
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.460879,
+          29.093884
+        ],
+        "end": [
+          61.478035,
+          29.087476
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "retained",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 3
+        },
+        "start": [
+          61.478035,
+          29.087476
+        ],
+        "end": [
+          61.487234,
+          29.06293
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.487234,
+          29.06293
+        ],
+        "end": [
+          61.4708,
+          29.047866
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.4708,
+          29.047866
+        ],
+        "end": [
+          61.470284,
+          29.035903
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.470284,
+          29.035903
+        ],
+        "end": [
+          61.478035,
+          29.030658
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 2
+        },
+        "start": [
+          61.478035,
+          29.030658
+        ],
+        "end": [
+          61.502116,
+          29.017713
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "retained",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.502116,
+          29.017713
+        ],
+        "end": [
+          61.510901,
+          29.007378
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.510901,
+          29.007378
+        ],
+        "end": [
+          61.553173,
+          28.922138
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.553173,
+          28.922138
+        ],
+        "end": [
+          61.561338,
+          28.885938
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.561338,
+          28.885938
+        ],
+        "end": [
+          61.595341,
+          28.842685
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.595341,
+          28.842685
+        ],
+        "end": [
+          61.653012,
+          28.756334
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.653012,
+          28.756334
+        ],
+        "end": [
+          61.797706,
+          28.626574
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.797706,
+          28.626574
+        ],
+        "end": [
+          61.861164,
+          28.574769
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.861164,
+          28.574769
+        ],
+        "end": [
+          61.91129,
+          28.533737
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.91129,
+          28.533737
+        ],
+        "end": [
+          61.971132,
+          28.518984
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.971132,
+          28.518984
+        ],
+        "end": [
+          62.049111,
+          28.486324
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          62.049111,
+          28.486324
+        ],
+        "end": [
+          62.115567,
+          28.481363
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.115567,
+          28.481363
+        ],
+        "end": [
+          62.230702,
+          28.442451
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          62.230702,
+          28.442451
+        ],
+        "end": [
+          62.362787,
+          28.418887
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.362787,
+          28.418887
+        ],
+        "end": [
+          62.402165,
+          28.394108
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          62.402165,
+          28.394108
+        ],
+        "end": [
+          62.410743,
+          28.380698
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.410743,
+          28.380698
+        ],
+        "end": [
+          62.437201,
+          28.360441
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          62.437201,
+          28.360441
+        ],
+        "end": [
+          62.453841,
+          28.355686
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.453841,
+          28.355686
+        ],
+        "end": [
+          62.471204,
+          28.339692
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.471204,
+          28.339692
+        ],
+        "end": [
+          62.492288,
+          28.300703
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.492288,
+          28.300703
+        ],
+        "end": [
+          62.575643,
+          28.229027
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          62.575643,
+          28.229027
+        ],
+        "end": [
+          62.739302,
+          28.258328
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.739302,
+          28.258328
+        ],
+        "end": [
+          62.76638,
+          28.211483
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          62.76638,
+          28.211483
+        ],
+        "end": [
+          62.751704,
+          28.108725
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.751704,
+          28.108725
+        ],
+        "end": [
+          62.754185,
+          27.925842
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          62.754185,
+          27.925842
+        ],
+        "end": [
+          62.780281,
+          27.829724
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.780281,
+          27.829724
+        ],
+        "end": [
+          62.794699,
+          27.689474
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          62.794699,
+          27.689474
+        ],
+        "end": [
+          62.799712,
+          27.63927
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.799712,
+          27.63927
+        ],
+        "end": [
+          62.814698,
+          27.494964
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.814698,
+          27.494964
+        ],
+        "end": [
+          62.756045,
+          27.348099
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.756045,
+          27.348099
+        ],
+        "end": [
+          62.780643,
+          27.31606
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.780643,
+          27.31606
+        ],
+        "end": [
+          62.774132,
+          27.285519
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          62.774132,
+          27.285519
+        ],
+        "end": [
+          62.768086,
+          27.274357
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.768086,
+          27.274357
+        ],
+        "end": [
+          62.742351,
+          27.266812
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          62.742351,
+          27.266812
+        ],
+        "end": [
+          62.785604,
+          27.232499
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "partlyConfirmed",
+        "edgeCounts": {
+          "held": 1,
+          "retained": 1
+        },
+        "start": [
+          62.785604,
+          27.232499
+        ],
+        "end": [
+          62.808548,
+          27.225368
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 15
+        },
+        "start": [
+          62.808548,
+          27.225368
+        ],
+        "end": [
+          62.892419,
+          27.213482
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 12
+        },
+        "start": [
+          62.892419,
+          27.213482
+        ],
+        "end": [
+          63.082743,
+          27.244385
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 11
+        },
+        "start": [
+          63.082743,
+          27.244385
+        ],
+        "end": [
+          63.177105,
+          27.258441
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 6
+        },
+        "start": [
+          63.177105,
+          27.258441
+        ],
+        "end": [
+          63.215448,
+          27.233223
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 7
+        },
+        "start": [
+          63.215448,
+          27.233223
+        ],
+        "end": [
+          63.30242,
+          27.123358
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 31
+        },
+        "start": [
+          63.30242,
+          27.123358
+        ],
+        "end": [
+          63.25648,
+          26.906162
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          63.25648,
+          26.906162
+        ],
+        "end": [
+          63.261647,
+          26.871746
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          63.261647,
+          26.871746
+        ],
+        "end": [
+          63.246661,
+          26.85955
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 9
+        },
+        "start": [
+          63.246661,
+          26.85955
+        ],
+        "end": [
+          63.182272,
+          26.83025
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          63.182272,
+          26.83025
+        ],
+        "end": [
+          63.163772,
+          26.645093
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "partlyConfirmed",
+        "edgeCounts": {
+          "corrected": 8,
+          "held": 2
+        },
+        "start": [
+          63.163772,
+          26.645093
+        ],
+        "end": [
+          62.900016,
+          26.640907
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "retained",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 2
+        },
+        "start": [
+          62.900016,
+          26.640907
+        ],
+        "end": [
+          62.753564,
+          26.644163
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "retained": 5
+        },
+        "start": [
+          62.753564,
+          26.644163
+        ],
+        "end": [
+          62.71057,
+          26.606904
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 32
+        },
+        "start": [
+          62.71057,
+          26.606904
+        ],
+        "end": [
+          62.615795,
+          26.587112
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 6
+        },
+        "start": [
+          62.615795,
+          26.587112
+        ],
+        "end": [
+          62.396687,
+          26.539053
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "corrected",
+        "verdict": "confirmed",
+        "edgeCounts": {
+          "shared-reused": 24
+        },
+        "start": [
+          62.396687,
+          26.539053
+        ],
+        "end": [
+          62.32651,
+          26.520656
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "partlyConfirmed",
+        "edgeCounts": {
+          "corrected": 1,
+          "held": 11
+        },
+        "start": [
+          62.32651,
+          26.520656
+        ],
+        "end": [
+          62.26424,
+          26.375187
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "retained",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.26424,
+          26.375187
+        ],
+        "end": [
+          62.243415,
+          26.350641
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.243415,
+          26.350641
+        ],
+        "end": [
+          62.161456,
+          26.369503
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.161456,
+          26.369503
+        ],
+        "end": [
+          62.106886,
+          26.349711
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.106886,
+          26.349711
+        ],
+        "end": [
+          62.094173,
+          26.314829
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.094173,
+          26.314829
+        ],
+        "end": [
+          62.032265,
+          26.302892
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          62.032265,
+          26.302892
+        ],
+        "end": [
+          61.977746,
+          26.273178
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.977746,
+          26.273178
+        ],
+        "end": [
+          61.857133,
+          26.242379
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.857133,
+          26.242379
+        ],
+        "end": [
+          61.832949,
+          26.225377
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.832949,
+          26.225377
+        ],
+        "end": [
+          61.809901,
+          26.167448
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.809901,
+          26.167448
+        ],
+        "end": [
+          61.800703,
+          26.106625
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.800703,
+          26.106625
+        ],
+        "end": [
+          61.783236,
+          25.990611
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.783236,
+          25.990611
+        ],
+        "end": [
+          61.760085,
+          25.837597
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.760085,
+          25.837597
+        ],
+        "end": [
+          61.739311,
+          25.803284
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.739311,
+          25.803284
+        ],
+        "end": [
+          61.721948,
+          25.799667
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.721948,
+          25.799667
+        ],
+        "end": [
+          61.681434,
+          25.795481
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.681434,
+          25.795481
+        ],
+        "end": [
+          61.665311,
+          25.732384
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.665311,
+          25.732384
+        ],
+        "end": [
+          61.673475,
+          25.65828
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.673475,
+          25.65828
+        ],
+        "end": [
+          61.652495,
+          25.637299
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.652495,
+          25.637299
+        ],
+        "end": [
+          61.643193,
+          25.613321
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.643193,
+          25.613321
+        ],
+        "end": [
+          61.639059,
+          25.554927
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 2
+        },
+        "start": [
+          61.639059,
+          25.554927
+        ],
+        "end": [
+          61.626036,
+          25.36977
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.626036,
+          25.36977
+        ],
+        "end": [
+          61.620042,
+          25.285486
+        ]
+      },
+      {
+        "peer": "PAK",
+        "prior": "held",
+        "verdict": "held",
+        "edgeCounts": {
+          "held": 1
+        },
+        "start": [
+          61.620042,
+          25.285486
+        ],
+        "end": [
+          61.588227,
+          25.202094
+        ]
+      }
+    ]
+  },
+  "topology": {
+    "orientationReplay": 969,
+    "componentCounts": {
+      "TKM": 3,
+      "KAZ": 6,
+      "UZB": 3,
+      "KGZ": 1,
+      "TJK": 3,
+      "AFG": 1,
+      "PAK": 2,
+      "IND": 35,
+      "KAS": 1,
+      "NPL": 1,
+      "BTN": 1,
+      "BGD": 22,
+      "LKA": 5,
+      "MDV": 176
+    },
+    "ferganaEnclaves": [
+      [
+        "UZB",
+        "KGZ",
+        [
+          71.7344172084784,
+          39.941382639874675
+        ]
+      ],
+      [
+        "UZB",
+        "KGZ",
+        [
+          71.08833778713591,
+          40.002035854731865
+        ]
+      ],
+      [
+        "TJK",
+        "UZB",
+        [
+          70.6017547043243,
+          40.979481643178055
+        ]
+      ],
+      [
+        "TJK",
+        "KGZ",
+        [
+          70.59209468208182,
+          39.83091304701942
+        ]
+      ]
+    ],
+    "wakhanConnectedToChina": true,
+    "wakhanLatitudeSpanAtFiveMeridians": [
+      [
+        0.22406311894590658,
+        0.33898056144617783,
+        0.596753828242349,
+        0.49213951757509733,
+        0.1405682435864719
+      ],
+      [
+        0.22406311894590658,
+        0.33898056144617783,
+        0.596753828242349,
+        0.49213951757509733,
+        0.1405682435864719
+      ]
+    ],
+    "waterPaths": [
+      {
+        "site": "Palk Strait",
+        "window": [
+          79.0,
+          9.06,
+          80.61,
+          10.42
+        ],
+        "point": [
+          79.88,
+          9.89
+        ],
+        "sea": [
+          80.49,
+          10.12
+        ],
+        "official": true,
+        "before": true,
+        "after": true
+      },
+      {
+        "site": "Meghna estuary",
+        "window": [
+          90.2,
+          21.56,
+          91.68,
+          23.05
+        ],
+        "point": [
+          90.66,
+          22.55
+        ],
+        "sea": [
+          90.83,
+          21.64
+        ],
+        "official": true,
+        "before": false,
+        "after": false,
+        "innerProbeCoveredByDisplayLand": [
+          true,
+          true
+        ],
+        "additionalFixedProbes": [
+          {
+            "fractionFromSea": 0.25,
+            "point": [
+              90.7875,
+              21.8675
+            ],
+            "sourceBeforeAfter": [
+              false,
+              true,
+              true
+            ]
+          },
+          {
+            "fractionFromSea": 0.5,
+            "point": [
+              90.745,
+              22.095
+            ],
+            "sourceBeforeAfter": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "fractionFromSea": 0.75,
+            "point": [
+              90.7025,
+              22.3225
+            ],
+            "sourceBeforeAfter": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "site": "Sundarbans channels",
+        "window": [
+          88.88,
+          21.41,
+          89.84,
+          22.39
+        ],
+        "point": [
+          89.43,
+          22.03
+        ],
+        "sea": [
+          89.33,
+          21.51
+        ],
+        "official": true,
+        "before": false,
+        "after": false,
+        "innerProbeCoveredByDisplayLand": [
+          true,
+          true
+        ],
+        "additionalFixedProbes": [
+          {
+            "fractionFromSea": 0.25,
+            "point": [
+              89.355,
+              21.64
+            ],
+            "sourceBeforeAfter": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "fractionFromSea": 0.5,
+            "point": [
+              89.38,
+              21.770000000000003
+            ],
+            "sourceBeforeAfter": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "fractionFromSea": 0.75,
+            "point": [
+              89.405,
+              21.900000000000002
+            ],
+            "sourceBeforeAfter": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "site": "Indus estuary",
+        "window": [
+          67.02,
+          23.45,
+          68.24,
+          24.65
+        ],
+        "point": [
+          67.47,
+          24.119999999999997
+        ],
+        "sea": [
+          67.31,
+          23.58
+        ],
+        "official": true,
+        "before": false,
+        "after": false,
+        "innerProbeCoveredByDisplayLand": [
+          true,
+          true
+        ],
+        "additionalFixedProbes": [
+          {
+            "fractionFromSea": 0.25,
+            "point": [
+              67.35,
+              23.714999999999996
+            ],
+            "sourceBeforeAfter": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "fractionFromSea": 0.5,
+            "point": [
+              67.39,
+              23.849999999999998
+            ],
+            "sourceBeforeAfter": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "fractionFromSea": 0.75,
+            "point": [
+              67.43,
+              23.985
+            ],
+            "sourceBeforeAfter": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "site": "Male atoll",
+        "window": [
+          73.28,
+          4.04,
+          73.69,
+          4.36
+        ],
+        "point": [
+          73.5,
+          4.22
+        ],
+        "sea": [
+          73.65,
+          4.29
+        ],
+        "official": true,
+        "before": true,
+        "after": true
+      },
+      {
+        "site": "Addu atoll",
+        "window": [
+          73.04,
+          -0.74,
+          73.28,
+          -0.56
+        ],
+        "point": [
+          73.15,
+          -0.65
+        ],
+        "sea": [
+          73.26,
+          -0.66
+        ],
+        "official": true,
+        "before": true,
+        "after": true
+      }
+    ],
+    "editedLandBySourceClass": {
+      "International Boundary": 683,
+      "Other Line of International Separation": 9
+    }
+  },
+  "caspianWater": {
+    "binding": {
+      "url": "assets/data/physical-land/v1/caspian-water-sha256-2463f1fc830963c834001f5b592e4f652f12af59438bf7ef29d9196690e6ec99.json.gz",
+      "encoding": "gzip",
+      "compressedBytes": 22802,
+      "decodedBytes": 60955,
+      "sha256": "2463f1fc830963c834001f5b592e4f652f12af59438bf7ef29d9196690e6ec99"
+    },
+    "checks": [
+      {
+        "owner": "TKM",
+        "start": [
+          52.960297,
+          41.984361
+        ],
+        "end": [
+          52.937022,
+          41.95539
+        ],
+        "sourceFid": 297,
+        "gainedOverlapDegrees2": 0.0,
+        "gainedGapDegrees2": 5.7240669416307774e-05,
+        "held": true
+      }
+    ],
+    "algorithm": "Every edited reach replayed with the ring orientation gate; Caspian overlap and gap deltas checked against the separately pinned water polygon.",
+    "aral": "The Aral Sea has dated water bindings. No permanent modern bank was inferred from the historical water surfaces for this revision."
+  },
+  "focusAreas": [
+    {
+      "group": "TKM",
+      "name": "카라보가스골만 입구",
+      "owners": [
+        "TKM"
+      ],
+      "bounds": [
+        52.79,
+        40.87,
+        53.12,
+        41.17
+      ],
+      "intersectingCountryReviews": {
+        "retained": 7,
+        "held": 3
+      }
+    },
+    {
+      "group": "TKM",
+      "name": "투르크메니스탄–이란 접경",
+      "owners": [
+        "TKM",
+        "IRN"
+      ],
+      "bounds": [
+        55.1,
+        37,
+        59.2,
+        38.5
+      ],
+      "intersectingCountryReviews": {
+        "held": 11,
+        "shared-reused": 23,
+        "retained": 4,
+        "corrected": 5
+      }
+    },
+    {
+      "group": "KAZ",
+      "name": "망기스타우반도",
+      "owners": [
+        "KAZ"
+      ],
+      "bounds": [
+        50,
+        43,
+        52.85,
+        44.96
+      ],
+      "intersectingCountryReviews": {
+        "retained": 40,
+        "held": 38
+      }
+    },
+    {
+      "group": "KAZ",
+      "name": "북아랄해",
+      "owners": [
+        "KAZ"
+      ],
+      "bounds": [
+        59.7,
+        45.75,
+        62.15,
+        46.9
+      ],
+      "intersectingCountryReviews": {}
+    },
+    {
+      "group": "UZB",
+      "name": "페르가나 분지와 월경지",
+      "owners": [
+        "UZB",
+        "KGZ",
+        "TJK"
+      ],
+      "bounds": [
+        70.1,
+        39.55,
+        73.55,
+        41.18
+      ],
+      "intersectingCountryReviews": {
+        "held": 322,
+        "corrected": 21,
+        "retained": 16,
+        "shared-reused": 36
+      }
+    },
+    {
+      "group": "UZB",
+      "name": "아랄해 접경",
+      "owners": [
+        "UZB",
+        "KAZ"
+      ],
+      "bounds": [
+        57.9,
+        44.24,
+        61.6,
+        46
+      ],
+      "intersectingCountryReviews": {
+        "held": 54
+      }
+    },
+    {
+      "group": "KGZ",
+      "name": "소흐·쇼히마르돈 월경지",
+      "owners": [
+        "KGZ",
+        "UZB"
+      ],
+      "bounds": [
+        70.85,
+        39.77,
+        72,
+        40.24
+      ],
+      "intersectingCountryReviews": {
+        "held": 97,
+        "retained": 4,
+        "shared-reused": 4,
+        "corrected": 1
+      }
+    },
+    {
+      "group": "TJK",
+      "name": "보루흐 월경지",
+      "owners": [
+        "TJK",
+        "KGZ"
+      ],
+      "bounds": [
+        70.38,
+        39.78,
+        70.87,
+        40.15
+      ],
+      "intersectingCountryReviews": {
+        "held": 37,
+        "corrected": 4,
+        "retained": 2,
+        "shared-reused": 8
+      }
+    },
+    {
+      "group": "AFG",
+      "name": "와한 회랑",
+      "owners": [
+        "AFG",
+        "TJK",
+        "PAK",
+        "CHN"
+      ],
+      "bounds": [
+        71.3,
+        36.46,
+        75.05,
+        37.55
+      ],
+      "intersectingCountryReviews": {
+        "held": 104,
+        "corrected": 24,
+        "retained": 1,
+        "shared-reused": 33
+      }
+    },
+    {
+      "group": "PAK",
+      "name": "인더스강 하구",
+      "owners": [
+        "PAK"
+      ],
+      "bounds": [
+        66.92,
+        23.48,
+        68.51,
+        24.91
+      ],
+      "intersectingCountryReviews": {
+        "retained": 15,
+        "held": 108,
+        "corrected": 2
+      }
+    },
+    {
+      "group": "PAK",
+      "name": "카슈미르 통제선",
+      "owners": [
+        "PAK",
+        "IND"
+      ],
+      "bounds": [
+        73.42,
+        33.1,
+        75.22,
+        35.04
+      ],
+      "intersectingCountryReviews": {
+        "corrected": 6,
+        "held": 65,
+        "retained": 4,
+        "shared-reused": 13
+      }
+    },
+    {
+      "group": "IND",
+      "name": "포크 해협",
+      "owners": [
+        "IND",
+        "LKA"
+      ],
+      "bounds": [
+        79.01,
+        8.95,
+        80.31,
+        10.36
+      ],
+      "intersectingCountryReviews": {
+        "held": 70,
+        "corrected": 27,
+        "retained": 8
+      }
+    },
+    {
+      "group": "IND",
+      "name": "안다만 제도",
+      "owners": [
+        "IND"
+      ],
+      "bounds": [
+        92.4,
+        11.4,
+        93.16,
+        13.65
+      ],
+      "intersectingCountryReviews": {
+        "held": 180,
+        "corrected": 5,
+        "retained": 13
+      }
+    },
+    {
+      "group": "KAS",
+      "name": "시아첸빙하 접점",
+      "owners": [
+        "KAS",
+        "IND",
+        "PAK",
+        "CHN"
+      ],
+      "bounds": [
+        76.57,
+        34.98,
+        77.98,
+        35.87
+      ],
+      "intersectingCountryReviews": {
+        "held": 39,
+        "corrected": 1
+      }
+    },
+    {
+      "group": "NPL",
+      "name": "히말라야 국경 중부",
+      "owners": [
+        "NPL",
+        "CHN"
+      ],
+      "bounds": [
+        84.5,
+        27.85,
+        86.96,
+        28.95
+      ],
+      "intersectingCountryReviews": {
+        "held": 65,
+        "retained": 3,
+        "corrected": 6
+      }
+    },
+    {
+      "group": "BTN",
+      "name": "부탄 동부 접경",
+      "owners": [
+        "BTN",
+        "IND",
+        "CHN"
+      ],
+      "bounds": [
+        91.37,
+        26.74,
+        92.26,
+        28.07
+      ],
+      "intersectingCountryReviews": {
+        "held": 91,
+        "corrected": 3,
+        "retained": 2,
+        "shared-reused": 3
+      }
+    },
+    {
+      "group": "BGD",
+      "name": "메그나강 하구",
+      "owners": [
+        "BGD"
+      ],
+      "bounds": [
+        90.37,
+        21.8,
+        91.57,
+        22.83
+      ],
+      "intersectingCountryReviews": {
+        "held": 187,
+        "retained": 16,
+        "corrected": 13
+      }
+    },
+    {
+      "group": "BGD",
+      "name": "순다르반스 국경 수로",
+      "owners": [
+        "BGD",
+        "IND"
+      ],
+      "bounds": [
+        88.62,
+        21.55,
+        89.73,
+        22.56
+      ],
+      "intersectingCountryReviews": {
+        "held": 142,
+        "corrected": 24,
+        "retained": 16,
+        "shared-reused": 3
+      }
+    },
+    {
+      "group": "LKA",
+      "name": "자프나반도와 도서",
+      "owners": [
+        "LKA"
+      ],
+      "bounds": [
+        79.6,
+        9.41,
+        80.57,
+        9.9
+      ],
+      "intersectingCountryReviews": {
+        "corrected": 16,
+        "held": 37,
+        "retained": 5
+      }
+    },
+    {
+      "group": "MDV",
+      "name": "말레 환초",
+      "owners": [
+        "MDV"
+      ],
+      "bounds": [
+        73.28,
+        4,
+        73.72,
+        4.68
+      ],
+      "intersectingCountryReviews": {
+        "held": 52
+      }
+    },
+    {
+      "group": "MDV",
+      "name": "적도 남쪽 아두 환초",
+      "owners": [
+        "MDV"
+      ],
+      "bounds": [
+        73.05,
+        -0.74,
+        73.28,
+        -0.54
+      ],
+      "intersectingCountryReviews": {
+        "held": 17,
+        "retained": 6
+      }
+    }
+  ],
+  "namedViewerCameras": [
+    {
+      "label": "페르가나 분지 국경",
+      "camera": [
+        "example-0",
+        [
+          70.29987399999999,
+          39.557053138717365
+        ],
+        10.55
+      ],
+      "source": {
+        "layer": "DoS_LSIB_11_4",
+        "featureIds": [
+          263
+        ],
+        "interval": [
+          81756.6514607297,
+          56379.35828992158
+        ],
+        "matchedEndsWgs84": [
+          [
+            70.39608954853216,
+            39.58182700186971
+          ],
+          [
+            70.2168780728405,
+            39.57583878974942
+          ]
+        ],
+        "sourcePair": [
+          "KGZ",
+          "TJK"
+        ],
+        "measureBasis": "metres along the indexed source segment in EPSG:32643",
+        "lineType": "International Boundary"
+      },
+      "p95": [
+        3661.26,
+        241.15
+      ]
+    },
+    {
+      "label": "벵골만 삼각주 해안",
+      "camera": [
+        "example-1",
+        [
+          88.13955283537081,
+          22.10625895200266
+        ],
+        10.34
+      ],
+      "source": {
+        "layer": "DoS_WP_Shoreline",
+        "featureIds": [
+          24
+        ],
+        "interval": [
+          2825.7901049028364,
+          34344.83826245933
+        ],
+        "matchedEndsWgs84": [
+          [
+            88.09546240623004,
+            22.190565990828055
+          ],
+          [
+            88.08363470000006,
+            22.02215650000005
+          ]
+        ],
+        "sourcePair": null,
+        "measureBasis": "metres along the indexed source segment in EPSG:32644"
+      },
+      "p95": [
+        2429.47,
+        82.67
+      ]
+    },
+    {
+      "label": "몰디브 도서 해안",
+      "camera": [
+        "example-2",
+        [
+          73.360647,
+          2.4110575
+        ],
+        12.05
+      ],
+      "source": {
+        "layer": "DoS_WP_Shoreline",
+        "featureIds": [
+          214985
+        ],
+        "interval": [
+          2912.1931026603042,
+          8999.2835200485
+        ],
+        "matchedEndsWgs84": [
+          [
+            73.35248092137901,
+            2.436409554673955
+          ],
+          [
+            73.36173410241175,
+            2.3848272708031346
+          ]
+        ],
+        "sourcePair": null,
+        "measureBasis": "metres along the indexed source segment in EPSG:32643"
+      },
+      "p95": [
+        601.12,
+        93.39
+      ]
+    }
+  ],
+  "uniqueSharedArcs": 692,
+  "landByPair": {
+    "IRN / TKM": 8,
+    "KAZ / TKM": 9,
+    "TKM / UZB": 36,
+    "AFG / TKM": 19,
+    "CHN / KAZ": 12,
+    "KAZ / KGZ": 28,
+    "KAZ / UZB": 28,
+    "KAZ / RUS": 272,
+    "TJK / UZB": 19,
+    "AFG / UZB": 9,
+    "KGZ / UZB": 14,
+    "CHN / KGZ": 8,
+    "KGZ / TJK": 14,
+    "CHN / TJK": 3,
+    "AFG / TJK": 43,
+    "AFG / PAK": 29,
+    "AFG / IRN": 1,
+    "AFG / CHN": 4,
+    "IND / PAK": 35,
+    "IRN / PAK": 2,
+    "CHN / PAK": 2,
+    "CHN / IND": 12,
+    "IND / NPL": 17,
+    "BTN / IND": 12,
+    "IND / MMR": 6,
+    "BGD / IND": 29,
+    "CHN / KAS": 1,
+    "CHN / NPL": 15,
+    "BTN / CHN": 4,
+    "BGD / MMR": 1
+  }
+}
