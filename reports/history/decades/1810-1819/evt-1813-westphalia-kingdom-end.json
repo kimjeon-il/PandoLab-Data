@@ -15,13 +15,26 @@
     "note": "10-01 종료 통지가 있었으나 정부가 일시 복귀; 10-26 최종 통치권 상실은 유력한 실효 종료 근거이지 법적 종료 확정일 아님."
   },
   "entityKeys": [
-    "research:state:kingdom-of-westphalia"
+    "research:state:kingdom-of-westphalia",
+    "research:state:hesse-kassel"
   ],
   "changes": [
     {
       "entityKey": "research:state:kingdom-of-westphalia",
       "field": "lifetime.validTo",
       "summary": "1813년 왕국 소멸과 선행 독일 정치체 복구. 정확한 법적 종료일 유보.",
+      "assessment": "provisional"
+    },
+    {
+      "entityKey": "research:state:hesse-kassel",
+      "field": "lifetime.validFrom",
+      "summary": "1813-11-21 선제후 카셀 귀환은 복국 단계의 실효 근거; 1814-01-14 복구령과 국제법적 복국일 구별.",
+      "assessment": "provisional"
+    },
+    {
+      "entityKey": "research:state:hesse-kassel",
+      "field": "territory.assignment",
+      "summary": "베스트팔렌 해체에 따른 헤센카셀 통치 회복. 정확한 영토 범위 및 귀속일 보류.",
       "assessment": "provisional"
     }
   ],
@@ -41,18 +54,26 @@
     {
       "date": "1813-11-21",
       "role": "hessian-elector-return"
+    },
+    {
+      "date": "1814-01-14",
+      "role": "restitution-ordinance-secondary"
     }
   ],
   "sourceIds": [
-    "SRC-433"
+    "SRC-433",
+    "SRC-520"
   ],
   "unresolved": [
-    "종료 통지 StadtA KS Bestand S 10 Nr. 306 원문, 각 후계 정치체 복구의 실제 효력일·영토 귀속 및 국기 미확정."
+    "종료 통지 StadtA KS Bestand S 10 Nr. 306 원문, 각 후계 정치체 복구의 실제 효력일·영토 귀속 및 국기 미확정.",
+    "1813-12-02 연합국과 선제후 조약 원문 및 복국 효력, 1814-01-14 복구령 원문 미확보."
   ],
   "provenance": {
     "legacyReportId": "none-new-structured-record",
     "snapshotUrl": "",
     "createdInRun": "GEO-LIFE-046",
-    "createdOn": "2026-11-27"
+    "createdOn": "2026-11-27",
+    "updatedInRun": "GEO-LIFE-052",
+    "updatedOn": "2026-12-03"
   }
 }

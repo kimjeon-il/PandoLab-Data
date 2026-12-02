@@ -1161,6 +1161,23 @@
       "application": "not-applied"
     },
     {
+      "id": "ENT-FREE-CITY-FRANKFURT",
+      "type": "entity",
+      "path": "reports/history/countries/free-city-frankfurt.json",
+      "title": "프랑크푸르트 자유도시",
+      "entityKeys": [
+        "research:state:free-city-frankfurt"
+      ],
+      "eventIds": [
+        "EVT-1806-RHINE-CONFEDERATION",
+        "EVT-1815-FRANKFURT-FREE-CITY-RESTORATION",
+        "EVT-1866-NASSAU-PRUSSIAN-ANNEXATION"
+      ],
+      "year": null,
+      "research": "provisional",
+      "application": "not-applied"
+    },
+    {
       "id": "ENT-FREE-STATE-FIUME",
       "type": "entity",
       "path": "reports/history/countries/free-state-fiume.json",
@@ -1221,6 +1238,24 @@
       ],
       "year": null,
       "research": "source-reviewed",
+      "application": "not-applied"
+    },
+    {
+      "id": "ENT-HESSE-KASSEL",
+      "type": "entity",
+      "path": "reports/history/countries/hesse-kassel.json",
+      "title": "헤센카셀(헤센 선제후국)",
+      "entityKeys": [
+        "research:state:hesse-kassel"
+      ],
+      "eventIds": [
+        "EVT-1803-HESSE-KASSEL-ELECTORATE",
+        "EVT-1807-WESTPHALIA-KINGDOM-ESTABLISHMENT",
+        "EVT-1813-WESTPHALIA-KINGDOM-END",
+        "EVT-1866-NASSAU-PRUSSIAN-ANNEXATION"
+      ],
+      "year": null,
+      "research": "provisional",
       "application": "not-applied"
     },
     {
@@ -2167,6 +2202,19 @@
       "application": "not-applied"
     },
     {
+      "id": "EVT-1803-HESSE-KASSEL-ELECTORATE",
+      "type": "event",
+      "path": "reports/history/decades/1800-1809/evt-1803-hesse-kassel-electorate.json",
+      "title": "헤센카셀 선제후국 명칭 및 영토 변경",
+      "entityKeys": [
+        "research:state:hesse-kassel"
+      ],
+      "eventIds": [],
+      "year": 1803,
+      "research": "provisional",
+      "application": "not-applied"
+    },
+    {
       "id": "EVT-1806-NASSAU-DUCHY-PROCLAMATION",
       "type": "event",
       "path": "reports/history/decades/1800-1809/evt-1806-nassau-duchy-proclamation.json",
@@ -2183,10 +2231,11 @@
       "id": "EVT-1806-RHINE-CONFEDERATION",
       "type": "event",
       "path": "reports/history/decades/1800-1809/evt-1806-rhine-confederation.json",
-      "title": "라인동맹 체결과 바덴·나사우 지위",
+      "title": "라인동맹 체결과 바덴·나사우·프랑크푸르트 지위",
       "entityKeys": [
         "research:state:baden-grand-duchy",
-        "research:state:nassau-duchy"
+        "research:state:nassau-duchy",
+        "research:state:free-city-frankfurt"
       ],
       "eventIds": [],
       "year": 1806,
@@ -2225,7 +2274,8 @@
       "path": "reports/history/decades/1800-1809/evt-1807-westphalia-kingdom-establishment.json",
       "title": "베스트팔렌 왕국 설치",
       "entityKeys": [
-        "research:state:kingdom-of-westphalia"
+        "research:state:kingdom-of-westphalia",
+        "research:state:hesse-kassel"
       ],
       "eventIds": [],
       "year": 1807,
@@ -2265,7 +2315,8 @@
       "path": "reports/history/decades/1810-1819/evt-1813-westphalia-kingdom-end.json",
       "title": "베스트팔렌 왕국 소멸",
       "entityKeys": [
-        "research:state:kingdom-of-westphalia"
+        "research:state:kingdom-of-westphalia",
+        "research:state:hesse-kassel"
       ],
       "eventIds": [],
       "year": 1813,
@@ -2287,6 +2338,19 @@
       "eventIds": [],
       "year": 1814,
       "research": "source-reviewed",
+      "application": "not-applied"
+    },
+    {
+      "id": "EVT-1815-FRANKFURT-FREE-CITY-RESTORATION",
+      "type": "event",
+      "path": "reports/history/decades/1810-1819/evt-1815-frankfurt-free-city-restoration.json",
+      "title": "프랑크푸르트 자유도시 주권 복원",
+      "entityKeys": [
+        "research:state:free-city-frankfurt"
+      ],
+      "eventIds": [],
+      "year": 1815,
+      "research": "provisional",
       "application": "not-applied"
     },
     {
@@ -2531,9 +2595,11 @@
       "id": "EVT-1866-NASSAU-PRUSSIAN-ANNEXATION",
       "type": "event",
       "path": "reports/history/decades/1860-1869/evt-1866-nassau-prussian-annexation.json",
-      "title": "프로이센의 나사우 병합",
+      "title": "프로이센의 나사우·헤센 선제후국·프랑크푸르트 병합",
       "entityKeys": [
-        "research:state:nassau-duchy"
+        "research:state:nassau-duchy",
+        "research:state:hesse-kassel",
+        "research:state:free-city-frankfurt"
       ],
       "eventIds": [],
       "year": 1866,
@@ -4620,10 +4686,12 @@
       "ENT-FLAG-WSB",
       "ENT-FLAG-YUGOSLAVIA",
       "ENT-FREE-CITY-DANZIG",
+      "ENT-FREE-CITY-FRANKFURT",
       "ENT-FREE-STATE-FIUME",
       "ENT-FREE-TERRITORY-TRIESTE",
       "ENT-GRENADA",
       "ENT-GUYANA",
+      "ENT-HESSE-KASSEL",
       "ENT-INDONESIA",
       "ENT-JULIANA",
       "ENT-KENYA",
@@ -4682,6 +4750,7 @@
     "event": [
       "EVT-1801-ETRURIA-KINGDOM-ESTABLISHMENT",
       "EVT-1802-LCA-AMIENS-RESTORATION",
+      "EVT-1803-HESSE-KASSEL-ELECTORATE",
       "EVT-1806-NASSAU-DUCHY-PROCLAMATION",
       "EVT-1806-RHINE-CONFEDERATION",
       "EVT-1806-SAXONY-ROYAL-STATUS",
@@ -4691,6 +4760,7 @@
       "EVT-1813-PARAGUAY-REPUBLIC-FORMAL-NAME",
       "EVT-1813-WESTPHALIA-KINGDOM-END",
       "EVT-1814-MAURITIUS-BRITISH-CESSION",
+      "EVT-1815-FRANKFURT-FREE-CITY-RESTORATION",
       "EVT-1815-SAXONY-PRUSSIAN-CESSION",
       "EVT-1816-NEPAL-SUGAULI-CESSION",
       "EVT-1823-CENTRAL-AMERICA-UNITED-PROVINCES",
@@ -5175,6 +5245,12 @@
       "EVT-1920-DANZIG-FREE-CITY-ESTABLISHED",
       "EVT-1939-DANZIG-GERMAN-ANNEXATION-ASSERTED"
     ],
+    "research:state:free-city-frankfurt": [
+      "ENT-FREE-CITY-FRANKFURT",
+      "EVT-1806-RHINE-CONFEDERATION",
+      "EVT-1815-FRANKFURT-FREE-CITY-RESTORATION",
+      "EVT-1866-NASSAU-PRUSSIAN-ANNEXATION"
+    ],
     "research:state:free-state-fiume": [
       "ENT-FREE-STATE-FIUME",
       "EVT-1920-FIUME-RAPALLO-STATE-STATUS",
@@ -5193,6 +5269,13 @@
     "state:GUY": [
       "ENT-GUYANA",
       "EVT-1970-GUYANA-REPUBLIC-FORMAL-NAME"
+    ],
+    "research:state:hesse-kassel": [
+      "ENT-HESSE-KASSEL",
+      "EVT-1803-HESSE-KASSEL-ELECTORATE",
+      "EVT-1807-WESTPHALIA-KINGDOM-ESTABLISHMENT",
+      "EVT-1813-WESTPHALIA-KINGDOM-END",
+      "EVT-1866-NASSAU-PRUSSIAN-ANNEXATION"
     ],
     "state:IDN": [
       "ENT-INDONESIA",
@@ -5557,6 +5640,9 @@
     "1802": [
       "EVT-1802-LCA-AMIENS-RESTORATION"
     ],
+    "1803": [
+      "EVT-1803-HESSE-KASSEL-ELECTORATE"
+    ],
     "1806": [
       "EVT-1806-NASSAU-DUCHY-PROCLAMATION",
       "EVT-1806-RHINE-CONFEDERATION",
@@ -5577,6 +5663,7 @@
       "EVT-1814-MAURITIUS-BRITISH-CESSION"
     ],
     "1815": [
+      "EVT-1815-FRANKFURT-FREE-CITY-RESTORATION",
       "EVT-1815-SAXONY-PRUSSIAN-CESSION"
     ],
     "1816": [
@@ -5916,6 +6003,7 @@
     "1800-1809": [
       "EVT-1801-ETRURIA-KINGDOM-ESTABLISHMENT",
       "EVT-1802-LCA-AMIENS-RESTORATION",
+      "EVT-1803-HESSE-KASSEL-ELECTORATE",
       "EVT-1806-NASSAU-DUCHY-PROCLAMATION",
       "EVT-1806-RHINE-CONFEDERATION",
       "EVT-1806-SAXONY-ROYAL-STATUS",
@@ -5927,6 +6015,7 @@
       "EVT-1813-PARAGUAY-REPUBLIC-FORMAL-NAME",
       "EVT-1813-WESTPHALIA-KINGDOM-END",
       "EVT-1814-MAURITIUS-BRITISH-CESSION",
+      "EVT-1815-FRANKFURT-FREE-CITY-RESTORATION",
       "EVT-1815-SAXONY-PRUSSIAN-CESSION",
       "EVT-1816-NEPAL-SUGAULI-CESSION"
     ],
@@ -6204,6 +6293,25 @@
         ]
       }
     },
+    "research:state:free-city-frankfurt": {
+      "recordIds": [
+        "ENT-FREE-CITY-FRANKFURT",
+        "EVT-1806-RHINE-CONFEDERATION",
+        "EVT-1815-FRANKFURT-FREE-CITY-RESTORATION",
+        "EVT-1866-NASSAU-PRUSSIAN-ANNEXATION"
+      ],
+      "byDecade": {
+        "1800-1809": [
+          "EVT-1806-RHINE-CONFEDERATION"
+        ],
+        "1810-1819": [
+          "EVT-1815-FRANKFURT-FREE-CITY-RESTORATION"
+        ],
+        "1860-1869": [
+          "EVT-1866-NASSAU-PRUSSIAN-ANNEXATION"
+        ]
+      }
+    },
     "research:state:free-state-fiume": {
       "recordIds": [
         "ENT-FREE-STATE-FIUME",
@@ -6214,6 +6322,27 @@
         "1920-1929": [
           "EVT-1920-FIUME-RAPALLO-STATE-STATUS",
           "EVT-1924-FIUME-ROME-TREATY-TERRITORIAL-DIVISION"
+        ]
+      }
+    },
+    "research:state:hesse-kassel": {
+      "recordIds": [
+        "ENT-HESSE-KASSEL",
+        "EVT-1803-HESSE-KASSEL-ELECTORATE",
+        "EVT-1807-WESTPHALIA-KINGDOM-ESTABLISHMENT",
+        "EVT-1813-WESTPHALIA-KINGDOM-END",
+        "EVT-1866-NASSAU-PRUSSIAN-ANNEXATION"
+      ],
+      "byDecade": {
+        "1800-1809": [
+          "EVT-1803-HESSE-KASSEL-ELECTORATE",
+          "EVT-1807-WESTPHALIA-KINGDOM-ESTABLISHMENT"
+        ],
+        "1810-1819": [
+          "EVT-1813-WESTPHALIA-KINGDOM-END"
+        ],
+        "1860-1869": [
+          "EVT-1866-NASSAU-PRUSSIAN-ANNEXATION"
         ]
       }
     },
