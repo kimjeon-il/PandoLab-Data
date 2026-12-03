@@ -1,19 +1,30 @@
 {
   "type": "FeatureCollection",
-  "name": "샤르다라 1971년 반환 전 경계: 1967년 소련 지도 판독선",
+  "name": "샤르다라 1971년 반환 전 경계: 1967·1969년 소련 지도 판독선",
   "source": {
     "atlas": "Atlas Mira, GUGK USSR, 1967, pp. 28–29",
     "scale": "1:3000000",
     "catalog": "https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~208028~3001846:28-29--Uzbek-SSR-and-Turkmen-SSR--T",
-    "scan_sha256": "00c8f02b8c3eeb052a2556c16217e797124ecb59d0a762240eb0965b2ac6938c"
+    "scan_sha256": "00c8f02b8c3eeb052a2556c16217e797124ecb59d0a762240eb0965b2ac6938c",
+    "east": {
+      "atlas": "GUGK USSR, Central Asia: political-administrative education map, D-603",
+      "compiled": 1968,
+      "published": 1969,
+      "scale": "1:1500000",
+      "catalog": "https://etomesto.com/map-asia_srednyaya-aziya-1969/",
+      "scan_sha256": "5f46ff337bedfca694d66fa46e153b6f2814c4723cfdc6535cbfef18eb76f909",
+      "registration": "Etomesto registration of scanned map tiles; no independent datum transformation or legal survey precision"
+    }
   },
   "review": {
     "status": "connected_approximate_display_reference_not_official",
     "post_return_included": false,
-    "unresolved": "Shardara Reservoir: the historical route remains unverified; the visible endpoints are joined by a separately labelled approximate straight segment.",
+    "unresolved": "Shardara Reservoir: route across the water remains unverified; straight connection between the available 1967 west and 1969 east endpoints is an explicitly authorized approximation, not an official boundary.",
     "control_method": "15 graticule crossings; local quadratic fit to WGS84 display coordinates, not a historical datum conversion",
     "cross_validation_p95_m": 2897,
-    "cross_validation_max_m": 3547
+    "cross_validation_max_m": 3547,
+    "cross_validation_applies_to": "1967 west trace only; not the 1969 east trace",
+    "east_tie_in": "Near Keles, the source trace meets the existing shared working edge within approximately 0.59 km. The intermediate trial replaces the same edge in both polygons, retains their joint footprint, has zero overlap area and assigns Zhetysai and Atakent to the Uzbek SSR. This file is the source trace, not the Viewer polygon edit."
   },
   "features": [
     {
@@ -111,7 +122,7 @@
         "confidence": "user-approved approximate connector; not visible on source",
         "stroke": "#b06a16",
         "stroke-width": 3,
-        "length_km": 53.3
+        "length_km": 60.1
       },
       "geometry": {
         "type": "LineString",
@@ -121,8 +132,8 @@
             41.219749
           ],
           [
-            68.605982,
-            41.139323
+            68.646092,
+            41.020845
           ]
         ]
       }
@@ -132,48 +143,116 @@
       "properties": {
         "segment": "east",
         "era": "pre-1971 return",
-        "map_edition": 1967,
-        "confidence": "visually-traced, approximate display-scale",
-        "source_page": "28–29"
+        "map_edition": 1969,
+        "confidence": "source-read approximation at display scale",
+        "source_page": "GUGK D-603, Keles / Tashkent east of Chardara Reservoir"
       },
       "geometry": {
         "type": "LineString",
         "coordinates": [
           [
-            68.605982,
-            41.139323
+            68.646092,
+            41.020845
           ],
           [
-            68.653898,
-            41.171638
+            68.680424,
+            41.031233
           ],
           [
-            68.696821,
-            41.212957
+            68.706517,
+            41.046815
           ],
           [
-            68.771468,
-            41.296187
+            68.727116,
+            41.068629
           ],
           [
-            68.851038,
-            41.365975
+            68.761449,
+            41.095638
           ],
           [
-            68.930129,
-            41.426991
+            68.805394,
+            41.124724
           ],
           [
-            69.019783,
-            41.474206
+            68.847966,
+            41.151732
           ],
           [
-            69.113903,
-            41.503576
+            68.889165,
+            41.17874
           ],
           [
-            69.189918,
-            41.520838
+            68.927617,
+            41.20471
+          ],
+          [
+            68.963323,
+            41.226524
+          ],
+          [
+            68.972936,
+            41.246261
+          ],
+          [
+            69.001775,
+            41.278463
+          ],
+          [
+            69.018254,
+            41.313749
+          ],
+          [
+            69.052587,
+            41.345745
+          ],
+          [
+            69.074559,
+            41.36226
+          ],
+          [
+            69.106145,
+            41.366388
+          ],
+          [
+            69.129491,
+            41.37671
+          ],
+          [
+            69.136358,
+            41.403546
+          ],
+          [
+            69.132238,
+            41.42935
+          ],
+          [
+            69.150091,
+            41.4438
+          ],
+          [
+            69.184423,
+            41.442768
+          ],
+          [
+            69.231115,
+            41.448961
+          ],
+          [
+            69.276434,
+            41.454122
+          ],
+          [
+            69.324499,
+            41.45825
+          ],
+          [
+            69.361578,
+            41.463411
+          ],
+          [
+            69.390417,
+            41.464443
           ]
         ]
       }
