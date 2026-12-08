@@ -207,6 +207,24 @@
       "application": "not-applied"
     },
     {
+      "id": "ENT-BRUNSWICK-DUCHY",
+      "type": "entity",
+      "path": "reports/history/countries/brunswick-duchy.json",
+      "title": "브라운슈바이크 공국",
+      "entityKeys": [
+        "research:state:brunswick-duchy"
+      ],
+      "eventIds": [
+        "EVT-1807-WESTPHALIA-KINGDOM-ESTABLISHMENT",
+        "EVT-1813-WESTPHALIA-KINGDOM-END",
+        "EVT-1867-SAXONY-NORTH-GERMAN-CONFEDERATION",
+        "EVT-1871-GERMAN-EMPIRE-MEMBERSHIP"
+      ],
+      "year": null,
+      "research": "provisional",
+      "application": "not-applied"
+    },
+    {
       "id": "ENT-CENTRAL-AMERICAN-FEDERATION",
       "type": "entity",
       "path": "reports/history/countries/central-american-federation.json",
@@ -599,7 +617,9 @@
       "eventIds": [
         "EVT-1808-TUSCANY-FRENCH-IMPERIAL-INCORPORATION",
         "EVT-1814-MAURITIUS-BRITISH-CESSION",
-        "EVT-1802-LCA-AMIENS-RESTORATION"
+        "EVT-1802-LCA-AMIENS-RESTORATION",
+        "EVT-1811-OLDENBURG-FRENCH-ANNEXATION",
+        "EVT-1813-OLDENBURG-RESTORATION"
       ],
       "year": null,
       "research": "provisional",
@@ -1690,6 +1710,28 @@
       "application": "not-applied"
     },
     {
+      "id": "ENT-OLDENBURG",
+      "type": "entity",
+      "path": "reports/history/countries/oldenburg.json",
+      "title": "올덴부르크 공국·대공국",
+      "entityKeys": [
+        "research:state:oldenburg"
+      ],
+      "eventIds": [
+        "EVT-1803-OLDENBURG-TERRITORIAL-GAINS",
+        "EVT-1808-OLDENBURG-RHINE-CONFEDERATION",
+        "EVT-1811-OLDENBURG-FRENCH-ANNEXATION",
+        "EVT-1813-OLDENBURG-RESTORATION",
+        "EVT-1815-OLDENBURG-GRAND-DUCHY",
+        "EVT-1816-OLDENBURG-BIRKENFELD-CESSION",
+        "EVT-1867-SAXONY-NORTH-GERMAN-CONFEDERATION",
+        "EVT-1871-GERMAN-EMPIRE-MEMBERSHIP"
+      ],
+      "year": null,
+      "research": "provisional",
+      "application": "not-applied"
+    },
+    {
       "id": "ENT-PARAGUAY",
       "type": "entity",
       "path": "reports/history/countries/paraguay.json",
@@ -2404,6 +2446,19 @@
       "application": "not-applied"
     },
     {
+      "id": "EVT-1803-OLDENBURG-TERRITORIAL-GAINS",
+      "type": "event",
+      "path": "reports/history/decades/1800-1809/evt-1803-oldenburg-territorial-gains.json",
+      "title": "올덴부르크 공국의 1803년 영토 확대",
+      "entityKeys": [
+        "research:state:oldenburg"
+      ],
+      "eventIds": [],
+      "year": 1803,
+      "research": "provisional",
+      "application": "not-applied"
+    },
+    {
       "id": "EVT-1806-NASSAU-DUCHY-PROCLAMATION",
       "type": "event",
       "path": "reports/history/decades/1800-1809/evt-1806-nassau-duchy-proclamation.json",
@@ -2464,10 +2519,24 @@
       "title": "베스트팔렌 왕국 설치",
       "entityKeys": [
         "research:state:kingdom-of-westphalia",
-        "research:state:hesse-kassel"
+        "research:state:hesse-kassel",
+        "research:state:brunswick-duchy"
       ],
       "eventIds": [],
       "year": 1807,
+      "research": "provisional",
+      "application": "not-applied"
+    },
+    {
+      "id": "EVT-1808-OLDENBURG-RHINE-CONFEDERATION",
+      "type": "event",
+      "path": "reports/history/decades/1800-1809/evt-1808-oldenburg-rhine-confederation.json",
+      "title": "올덴부르크의 라인동맹 가입",
+      "entityKeys": [
+        "research:state:oldenburg"
+      ],
+      "eventIds": [],
+      "year": 1808,
       "research": "provisional",
       "application": "not-applied"
     },
@@ -2500,6 +2569,34 @@
       "application": "not-applied"
     },
     {
+      "id": "EVT-1811-OLDENBURG-FRENCH-ANNEXATION",
+      "type": "event",
+      "path": "reports/history/decades/1810-1819/evt-1811-oldenburg-french-annexation.json",
+      "title": "프랑스의 올덴부르크 공국 편입",
+      "entityKeys": [
+        "research:state:oldenburg",
+        "state:FRA"
+      ],
+      "eventIds": [],
+      "year": 1811,
+      "research": "provisional",
+      "application": "not-applied"
+    },
+    {
+      "id": "EVT-1813-OLDENBURG-RESTORATION",
+      "type": "event",
+      "path": "reports/history/decades/1810-1819/evt-1813-oldenburg-restoration.json",
+      "title": "올덴부르크 공국 통치 복원",
+      "entityKeys": [
+        "research:state:oldenburg",
+        "state:FRA"
+      ],
+      "eventIds": [],
+      "year": 1813,
+      "research": "provisional",
+      "application": "not-applied"
+    },
+    {
       "id": "EVT-1813-PARAGUAY-REPUBLIC-FORMAL-NAME",
       "type": "event",
       "path": "reports/history/decades/1810-1819/evt-1813-paraguay-republic-formal-name.json",
@@ -2519,7 +2616,8 @@
       "title": "베스트팔렌 왕국 소멸",
       "entityKeys": [
         "research:state:kingdom-of-westphalia",
-        "research:state:hesse-kassel"
+        "research:state:hesse-kassel",
+        "research:state:brunswick-duchy"
       ],
       "eventIds": [],
       "year": 1813,
@@ -2557,6 +2655,19 @@
       "application": "not-applied"
     },
     {
+      "id": "EVT-1815-OLDENBURG-GRAND-DUCHY",
+      "type": "event",
+      "path": "reports/history/decades/1810-1819/evt-1815-oldenburg-grand-duchy.json",
+      "title": "올덴부르크 대공국 지위 및 국명 후보",
+      "entityKeys": [
+        "research:state:oldenburg"
+      ],
+      "eventIds": [],
+      "year": 1815,
+      "research": "provisional",
+      "application": "not-applied"
+    },
+    {
       "id": "EVT-1815-SAXONY-PRUSSIAN-CESSION",
       "type": "event",
       "path": "reports/history/decades/1810-1819/evt-1815-saxony-prussian-cession.json",
@@ -2581,6 +2692,19 @@
       "eventIds": [],
       "year": 1816,
       "research": "source-reviewed",
+      "application": "not-applied"
+    },
+    {
+      "id": "EVT-1816-OLDENBURG-BIRKENFELD-CESSION",
+      "type": "event",
+      "path": "reports/history/decades/1810-1819/evt-1816-oldenburg-birkenfeld-cession.json",
+      "title": "비르켄펠트의 올덴부르크 양도",
+      "entityKeys": [
+        "research:state:oldenburg"
+      ],
+      "eventIds": [],
+      "year": 1816,
+      "research": "provisional",
       "application": "not-applied"
     },
     {
@@ -2905,9 +3029,11 @@
       "id": "EVT-1867-SAXONY-NORTH-GERMAN-CONFEDERATION",
       "type": "event",
       "path": "reports/history/decades/1860-1869/evt-1867-saxony-north-german-confederation.json",
-      "title": "작센의 북독일연방 편입",
+      "title": "북독일연방 구성국 지위 변동(작센·브라운슈바이크·올덴부르크)",
       "entityKeys": [
-        "research:state:saxony-kingdom"
+        "research:state:saxony-kingdom",
+        "research:state:brunswick-duchy",
+        "research:state:oldenburg"
       ],
       "eventIds": [],
       "year": 1867,
@@ -2921,7 +3047,9 @@
       "title": "독일제국 구성국 지위 변동",
       "entityKeys": [
         "research:state:saxony-kingdom",
-        "research:state:baden-grand-duchy"
+        "research:state:baden-grand-duchy",
+        "research:state:brunswick-duchy",
+        "research:state:oldenburg"
       ],
       "eventIds": [],
       "year": 1871,
@@ -5250,6 +5378,7 @@
       "ENT-BRAZIL",
       "ENT-BRITISH-INDIAN-OCEAN-TERRITORY",
       "ENT-BRUNEI",
+      "ENT-BRUNSWICK-DUCHY",
       "ENT-CENTRAL-AMERICAN-FEDERATION",
       "ENT-COOK-ISLANDS",
       "ENT-DOMINICA",
@@ -5352,6 +5481,7 @@
       "ENT-NAURU",
       "ENT-NEPAL",
       "ENT-NIUE",
+      "ENT-OLDENBURG",
       "ENT-PARAGUAY",
       "ENT-QATAR",
       "ENT-REPUBLIC-OF-TEXAS",
@@ -5396,19 +5526,25 @@
       "EVT-1801-ETRURIA-KINGDOM-ESTABLISHMENT",
       "EVT-1802-LCA-AMIENS-RESTORATION",
       "EVT-1803-HESSE-KASSEL-ELECTORATE",
+      "EVT-1803-OLDENBURG-TERRITORIAL-GAINS",
       "EVT-1806-NASSAU-DUCHY-PROCLAMATION",
       "EVT-1806-RHINE-CONFEDERATION",
       "EVT-1806-SAXONY-ROYAL-STATUS",
       "EVT-1807-ETRURIA-KINGDOM-END",
       "EVT-1807-WESTPHALIA-KINGDOM-ESTABLISHMENT",
+      "EVT-1808-OLDENBURG-RHINE-CONFEDERATION",
       "EVT-1808-SLE-BRITISH-COLONY",
       "EVT-1808-TUSCANY-FRENCH-IMPERIAL-INCORPORATION",
+      "EVT-1811-OLDENBURG-FRENCH-ANNEXATION",
+      "EVT-1813-OLDENBURG-RESTORATION",
       "EVT-1813-PARAGUAY-REPUBLIC-FORMAL-NAME",
       "EVT-1813-WESTPHALIA-KINGDOM-END",
       "EVT-1814-MAURITIUS-BRITISH-CESSION",
       "EVT-1815-FRANKFURT-FREE-CITY-RESTORATION",
+      "EVT-1815-OLDENBURG-GRAND-DUCHY",
       "EVT-1815-SAXONY-PRUSSIAN-CESSION",
       "EVT-1816-NEPAL-SUGAULI-CESSION",
+      "EVT-1816-OLDENBURG-BIRKENFELD-CESSION",
       "EVT-1820-BHR-FLAG-WHITE-BAND",
       "EVT-1822-BRAZIL-IMPERIAL-CROWN-FLAG",
       "EVT-1822-BRAZIL-NATIONAL-FLAG",
@@ -5683,6 +5819,13 @@
       "EVT-1888-BRUNEI-BRITISH-PROTECTORATE",
       "EVT-1984-BRUNEI-FULL-INDEPENDENCE"
     ],
+    "research:state:brunswick-duchy": [
+      "ENT-BRUNSWICK-DUCHY",
+      "EVT-1807-WESTPHALIA-KINGDOM-ESTABLISHMENT",
+      "EVT-1813-WESTPHALIA-KINGDOM-END",
+      "EVT-1867-SAXONY-NORTH-GERMAN-CONFEDERATION",
+      "EVT-1871-GERMAN-EMPIRE-MEMBERSHIP"
+    ],
     "research:state:central-american-federation": [
       "ENT-CENTRAL-AMERICAN-FEDERATION",
       "EVT-1823-CENTRAL-AMERICA-UNITED-PROVINCES",
@@ -5784,6 +5927,8 @@
       "ENT-FLAG-FRA",
       "EVT-1802-LCA-AMIENS-RESTORATION",
       "EVT-1808-TUSCANY-FRENCH-IMPERIAL-INCORPORATION",
+      "EVT-1811-OLDENBURG-FRENCH-ANNEXATION",
+      "EVT-1813-OLDENBURG-RESTORATION",
       "EVT-1814-MAURITIUS-BRITISH-CESSION"
     ],
     "state:FRO": [
@@ -6122,6 +6267,17 @@
       "ENT-NIUE",
       "EVT-1974-NIUE-SELF-GOVERNMENT"
     ],
+    "research:state:oldenburg": [
+      "ENT-OLDENBURG",
+      "EVT-1803-OLDENBURG-TERRITORIAL-GAINS",
+      "EVT-1808-OLDENBURG-RHINE-CONFEDERATION",
+      "EVT-1811-OLDENBURG-FRENCH-ANNEXATION",
+      "EVT-1813-OLDENBURG-RESTORATION",
+      "EVT-1815-OLDENBURG-GRAND-DUCHY",
+      "EVT-1816-OLDENBURG-BIRKENFELD-CESSION",
+      "EVT-1867-SAXONY-NORTH-GERMAN-CONFEDERATION",
+      "EVT-1871-GERMAN-EMPIRE-MEMBERSHIP"
+    ],
     "state:PRY": [
       "ENT-PARAGUAY",
       "EVT-1813-PARAGUAY-REPUBLIC-FORMAL-NAME",
@@ -6393,7 +6549,8 @@
       "EVT-1802-LCA-AMIENS-RESTORATION"
     ],
     "1803": [
-      "EVT-1803-HESSE-KASSEL-ELECTORATE"
+      "EVT-1803-HESSE-KASSEL-ELECTORATE",
+      "EVT-1803-OLDENBURG-TERRITORIAL-GAINS"
     ],
     "1806": [
       "EVT-1806-NASSAU-DUCHY-PROCLAMATION",
@@ -6405,10 +6562,15 @@
       "EVT-1807-WESTPHALIA-KINGDOM-ESTABLISHMENT"
     ],
     "1808": [
+      "EVT-1808-OLDENBURG-RHINE-CONFEDERATION",
       "EVT-1808-SLE-BRITISH-COLONY",
       "EVT-1808-TUSCANY-FRENCH-IMPERIAL-INCORPORATION"
     ],
+    "1811": [
+      "EVT-1811-OLDENBURG-FRENCH-ANNEXATION"
+    ],
     "1813": [
+      "EVT-1813-OLDENBURG-RESTORATION",
       "EVT-1813-PARAGUAY-REPUBLIC-FORMAL-NAME",
       "EVT-1813-WESTPHALIA-KINGDOM-END"
     ],
@@ -6417,10 +6579,12 @@
     ],
     "1815": [
       "EVT-1815-FRANKFURT-FREE-CITY-RESTORATION",
+      "EVT-1815-OLDENBURG-GRAND-DUCHY",
       "EVT-1815-SAXONY-PRUSSIAN-CESSION"
     ],
     "1816": [
-      "EVT-1816-NEPAL-SUGAULI-CESSION"
+      "EVT-1816-NEPAL-SUGAULI-CESSION",
+      "EVT-1816-OLDENBURG-BIRKENFELD-CESSION"
     ],
     "1820": [
       "EVT-1820-BHR-FLAG-WHITE-BAND"
@@ -6819,21 +6983,27 @@
       "EVT-1801-ETRURIA-KINGDOM-ESTABLISHMENT",
       "EVT-1802-LCA-AMIENS-RESTORATION",
       "EVT-1803-HESSE-KASSEL-ELECTORATE",
+      "EVT-1803-OLDENBURG-TERRITORIAL-GAINS",
       "EVT-1806-NASSAU-DUCHY-PROCLAMATION",
       "EVT-1806-RHINE-CONFEDERATION",
       "EVT-1806-SAXONY-ROYAL-STATUS",
       "EVT-1807-ETRURIA-KINGDOM-END",
       "EVT-1807-WESTPHALIA-KINGDOM-ESTABLISHMENT",
+      "EVT-1808-OLDENBURG-RHINE-CONFEDERATION",
       "EVT-1808-SLE-BRITISH-COLONY",
       "EVT-1808-TUSCANY-FRENCH-IMPERIAL-INCORPORATION"
     ],
     "1810-1819": [
+      "EVT-1811-OLDENBURG-FRENCH-ANNEXATION",
+      "EVT-1813-OLDENBURG-RESTORATION",
       "EVT-1813-PARAGUAY-REPUBLIC-FORMAL-NAME",
       "EVT-1813-WESTPHALIA-KINGDOM-END",
       "EVT-1814-MAURITIUS-BRITISH-CESSION",
       "EVT-1815-FRANKFURT-FREE-CITY-RESTORATION",
+      "EVT-1815-OLDENBURG-GRAND-DUCHY",
       "EVT-1815-SAXONY-PRUSSIAN-CESSION",
-      "EVT-1816-NEPAL-SUGAULI-CESSION"
+      "EVT-1816-NEPAL-SUGAULI-CESSION",
+      "EVT-1816-OLDENBURG-BIRKENFELD-CESSION"
     ],
     "1820-1829": [
       "EVT-1820-BHR-FLAG-WHITE-BAND",
@@ -7115,6 +7285,29 @@
         ]
       }
     },
+    "research:state:brunswick-duchy": {
+      "recordIds": [
+        "ENT-BRUNSWICK-DUCHY",
+        "EVT-1807-WESTPHALIA-KINGDOM-ESTABLISHMENT",
+        "EVT-1813-WESTPHALIA-KINGDOM-END",
+        "EVT-1867-SAXONY-NORTH-GERMAN-CONFEDERATION",
+        "EVT-1871-GERMAN-EMPIRE-MEMBERSHIP"
+      ],
+      "byDecade": {
+        "1800-1809": [
+          "EVT-1807-WESTPHALIA-KINGDOM-ESTABLISHMENT"
+        ],
+        "1810-1819": [
+          "EVT-1813-WESTPHALIA-KINGDOM-END"
+        ],
+        "1860-1869": [
+          "EVT-1867-SAXONY-NORTH-GERMAN-CONFEDERATION"
+        ],
+        "1870-1879": [
+          "EVT-1871-GERMAN-EMPIRE-MEMBERSHIP"
+        ]
+      }
+    },
     "research:state:central-american-federation": {
       "recordIds": [
         "ENT-CENTRAL-AMERICAN-FEDERATION",
@@ -7272,6 +7465,37 @@
         ],
         "1860-1869": [
           "EVT-1866-NASSAU-PRUSSIAN-ANNEXATION"
+        ]
+      }
+    },
+    "research:state:oldenburg": {
+      "recordIds": [
+        "ENT-OLDENBURG",
+        "EVT-1803-OLDENBURG-TERRITORIAL-GAINS",
+        "EVT-1808-OLDENBURG-RHINE-CONFEDERATION",
+        "EVT-1811-OLDENBURG-FRENCH-ANNEXATION",
+        "EVT-1813-OLDENBURG-RESTORATION",
+        "EVT-1815-OLDENBURG-GRAND-DUCHY",
+        "EVT-1816-OLDENBURG-BIRKENFELD-CESSION",
+        "EVT-1867-SAXONY-NORTH-GERMAN-CONFEDERATION",
+        "EVT-1871-GERMAN-EMPIRE-MEMBERSHIP"
+      ],
+      "byDecade": {
+        "1800-1809": [
+          "EVT-1803-OLDENBURG-TERRITORIAL-GAINS",
+          "EVT-1808-OLDENBURG-RHINE-CONFEDERATION"
+        ],
+        "1810-1819": [
+          "EVT-1811-OLDENBURG-FRENCH-ANNEXATION",
+          "EVT-1813-OLDENBURG-RESTORATION",
+          "EVT-1815-OLDENBURG-GRAND-DUCHY",
+          "EVT-1816-OLDENBURG-BIRKENFELD-CESSION"
+        ],
+        "1860-1869": [
+          "EVT-1867-SAXONY-NORTH-GERMAN-CONFEDERATION"
+        ],
+        "1870-1879": [
+          "EVT-1871-GERMAN-EMPIRE-MEMBERSHIP"
         ]
       }
     },
@@ -7766,6 +7990,8 @@
         "ENT-FLAG-FRA",
         "EVT-1802-LCA-AMIENS-RESTORATION",
         "EVT-1808-TUSCANY-FRENCH-IMPERIAL-INCORPORATION",
+        "EVT-1811-OLDENBURG-FRENCH-ANNEXATION",
+        "EVT-1813-OLDENBURG-RESTORATION",
         "EVT-1814-MAURITIUS-BRITISH-CESSION"
       ],
       "byDecade": {
@@ -7774,6 +8000,8 @@
           "EVT-1808-TUSCANY-FRENCH-IMPERIAL-INCORPORATION"
         ],
         "1810-1819": [
+          "EVT-1811-OLDENBURG-FRENCH-ANNEXATION",
+          "EVT-1813-OLDENBURG-RESTORATION",
           "EVT-1814-MAURITIUS-BRITISH-CESSION"
         ]
       }
