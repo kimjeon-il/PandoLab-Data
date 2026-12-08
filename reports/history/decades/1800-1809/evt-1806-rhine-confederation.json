@@ -2,7 +2,7 @@
   "schema": "pando-history-report-v1",
   "id": "EVT-1806-RHINE-CONFEDERATION",
   "type": "event",
-  "title": "라인동맹 체결과 바덴·나사우 지위",
+  "title": "라인동맹 체결과 바덴·나사우·프랑크푸르트 지위",
   "status": {
     "research": "provisional",
     "application": "not-applied",
@@ -16,7 +16,8 @@
   },
   "entityKeys": [
     "research:state:baden-grand-duchy",
-    "research:state:nassau-duchy"
+    "research:state:nassau-duchy",
+    "research:state:free-city-frankfurt"
   ],
   "changes": [
     {
@@ -29,6 +30,18 @@
       "entityKey": "research:state:nassau-duchy",
       "field": "relationship.parent",
       "summary": "나사우 통치자의 라인동맹 조약 참여. 새 공국 합동 형성일과 구별.",
+      "assessment": "provisional"
+    },
+    {
+      "entityKey": "research:state:free-city-frankfurt",
+      "field": "territory.assignment",
+      "summary": "제22조에 의해 프랑크푸르트 도시·영역은 달베르크(제후수석) 국가에 완전한 주권 및 소유로 편입.",
+      "assessment": "source-reviewed"
+    },
+    {
+      "entityKey": "research:state:free-city-frankfurt",
+      "field": "lifetime.validTo",
+      "summary": "기존 자유제국도시로서의 주권 단절 후보. 1806 조약의 실제 발효 및 양도 효력일 미확정.",
       "assessment": "provisional"
     }
   ],
@@ -45,15 +58,21 @@
     "SRC-006",
     "SRC-007",
     "SRC-008",
-    "SRC-009"
+    "SRC-009",
+    "SRC-521",
+    "SRC-523",
+    "SRC-524"
   ],
   "unresolved": [
-    "조약의 비준·시행일을 체결일과 동일시하지 않는다"
+    "조약의 비준·시행일을 체결일과 동일시하지 않는다",
+    "프랑크푸르트 1806 편입·1810 대공국 귀속 및 실제 인도일, 법적 동일성."
   ],
   "provenance": {
     "legacyReportId": "GEO-LIFE-034",
     "legacyPath": "reports/borders/history/lifetimes/country-lifetime-europe-historic-saxony-baden-nassau-2026-11-15.md",
     "snapshotUrl": "https://github.com/kimjeon-il/PandoLab-library/blob/3193bdd1c6de0d26f9128d1acddf254f5a7be15d/reports/borders/history/lifetimes/country-lifetime-europe-historic-saxony-baden-nassau-2026-11-15.md",
-    "snapshotBlobSha": "f6f8a96e55cb3dcc592f59e5874a8da70b6aaeaa"
+    "snapshotBlobSha": "f6f8a96e55cb3dcc592f59e5874a8da70b6aaeaa",
+    "updatedInRun": "GEO-LIFE-052",
+    "updatedOn": "2026-12-03"
   }
 }

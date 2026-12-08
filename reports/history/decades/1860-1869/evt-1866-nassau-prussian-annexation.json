@@ -2,7 +2,7 @@
   "schema": "pando-history-report-v1",
   "id": "EVT-1866-NASSAU-PRUSSIAN-ANNEXATION",
   "type": "event",
-  "title": "프로이센의 나사우 병합",
+  "title": "프로이센의 나사우·헤센 선제후국·프랑크푸르트 병합",
   "status": {
     "research": "provisional",
     "application": "not-applied",
@@ -15,7 +15,9 @@
     "note": "사건 연도는 알려졌지만 실제 변경의 정확한 효력일은 미확정이다."
   },
   "entityKeys": [
-    "research:state:nassau-duchy"
+    "research:state:nassau-duchy",
+    "research:state:hesse-kassel",
+    "research:state:free-city-frankfurt"
   ],
   "changes": [
     {
@@ -29,27 +31,64 @@
       "field": "territory.assignment",
       "summary": "나사우 영토의 프로이센 귀속.",
       "assessment": "provisional"
+    },
+    {
+      "entityKey": "research:state:hesse-kassel",
+      "field": "lifetime.validTo",
+      "summary": "1866-09-20 병합법 제1조 및 10-03 점유 선포. 법률 효력과 실제 주권 종료일 구분.",
+      "assessment": "provisional"
+    },
+    {
+      "entityKey": "research:state:hesse-kassel",
+      "field": "territory.assignment",
+      "summary": "프로이센 왕국으로 귀속; 실제 형상과 효력일 미확정.",
+      "assessment": "source-reviewed"
+    },
+    {
+      "entityKey": "research:state:free-city-frankfurt",
+      "field": "lifetime.validTo",
+      "summary": "1866-09-20 병합법 제1조 및 10-03 점유 선포. 법률 효력과 실제 주권 종료일 구분.",
+      "assessment": "provisional"
+    },
+    {
+      "entityKey": "research:state:free-city-frankfurt",
+      "field": "territory.assignment",
+      "summary": "프로이센 왕국으로 귀속; 실제 형상과 효력일 미확정.",
+      "assessment": "source-reviewed"
     }
   ],
   "evidenceDates": [
     {
       "date": "1866-10-03",
       "role": "annexation-patent-publication"
+    },
+    {
+      "date": "1866-09-20",
+      "role": "annexation-law-dated"
+    },
+    {
+      "date": "1867-10-01",
+      "role": "constitution-effective-not-annexation"
     }
   ],
   "sourceIds": [
     "SRC-006",
     "SRC-007",
     "SRC-008",
-    "SRC-009"
+    "SRC-009",
+    "SRC-526",
+    "SRC-527"
   ],
   "unresolved": [
-    "1866-09-20과 10-03 중 법적 효력일 및 정확한 공간 범위 미확정"
+    "1866-09-20과 10-03 중 법적 효력일 및 정확한 공간 범위 미확정",
+    "헤센카셀·프랑크푸르트의 개별 점유 특허장 원문과 관보 공포·효력일. 하노버 역시 동일 법률 대상이며 해당 객체 상세 조사 시 이 사건에 연결."
   ],
   "provenance": {
     "legacyReportId": "GEO-LIFE-034",
     "legacyPath": "reports/borders/history/lifetimes/country-lifetime-europe-historic-saxony-baden-nassau-2026-11-15.md",
     "snapshotUrl": "https://github.com/kimjeon-il/PandoLab-library/blob/3193bdd1c6de0d26f9128d1acddf254f5a7be15d/reports/borders/history/lifetimes/country-lifetime-europe-historic-saxony-baden-nassau-2026-11-15.md",
-    "snapshotBlobSha": "f6f8a96e55cb3dcc592f59e5874a8da70b6aaeaa"
+    "snapshotBlobSha": "f6f8a96e55cb3dcc592f59e5874a8da70b6aaeaa",
+    "updatedInRun": "GEO-LIFE-052",
+    "updatedOn": "2026-12-03"
   }
 }

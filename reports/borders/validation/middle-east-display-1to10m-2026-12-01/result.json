@@ -1,0 +1,867 @@
+{
+  "baseline": "d4e1f25049bc4209dfe9da64a75fba0981a4d130",
+  "edition": "2cdc21ef1fe0ea7058d225d48365e4edb32e0514",
+  "viewerSource": "1dfbc25cc",
+  "scale": "1:10,000,000 print-equivalent panels sampled at 96 dpi (2645.83 m per pixel). Viewer example pairs use identical local cameras at enlarged detail; they are not fixed print-scale images.",
+  "scope": "Modern coastlines, islands and land boundaries of the 16 selected owners. Neighbor geometry changes refer to reciprocal shared arcs. Dataset ownership/line types unchanged. Interior hydrography excluded.",
+  "sources": {
+    "boundary": "US Department of State LSIB 11.4, DoS_LSIB_11_4 level International Boundary",
+    "special": "XGZ and XWB separation-line types were identified and preserved; only ordinary international borders could receive coordinate edits.",
+    "officialPackageSHA256": "55fab422ef09e35eb48d68141b9ece0ace86d4276dfe332a04dfd401c0bfc80c",
+    "coast": "DoS_WP_Shoreline from the same byte-verified World Polygons GeoPackage",
+    "independent": "GSHHG 2.3.7 full-resolution shoreline and WDBII national borders. Comparators can differ in date and attribution. Nearest lines do not establish legal ownership.",
+    "independentSHA256": "28600e8f7a08645aab43079326df6504212ec5ccb2b4bcf3b5f4f12ed60e82bc",
+    "independentUrl": "https://www.soest.hawaii.edu/pwessel/gshhg/",
+    "sourceURL": "https://data.geodata.state.gov/LSIB.zip"
+  },
+  "metrics": {
+    "method": "Per edited reach each direction sampled at <=50 m. P95 is the larger of the two directed percentiles. Overall medians give each reach equal weight. Corresponding foot points cross-checked on the WGS84 ellipsoid.",
+    "beforeP95Median": 461.46,
+    "afterP95Median": 143.01999999999998,
+    "geodesicP95Maximum": 496.8527814156421,
+    "geodesicSampleMax": 971.5697355408894
+  },
+  "geometryReadback": {
+    "revision": "2cdc21ef1fe0ea7058d225d48365e4edb32e0514",
+    "oldVerts": 46272,
+    "newVerts": 63695,
+    "shared": 393,
+    "coast": 633,
+    "owners": 26,
+    "catalogHash": "722f3f9a541ac3c35aa8269f4593ff8f8227a29dae55d1de42c5da4ad77a230c"
+  },
+  "countries": [
+    {
+      "id": "EGY",
+      "name": "이집트",
+      "projection": "EPSG:32635",
+      "coast": 113,
+      "land": 6,
+      "retained": 81,
+      "sharedReused": 0,
+      "heldAtReview": 456,
+      "laterFullyCorrected": 0,
+      "laterPartlyCorrected": 0,
+      "stillAtLeastPartlyHeld": 456,
+      "independentRechecks": 456
+    },
+    {
+      "id": "ISR",
+      "name": "이스라엘",
+      "projection": "EPSG:32636",
+      "coast": 7,
+      "land": 7,
+      "retained": 26,
+      "sharedReused": 0,
+      "heldAtReview": 163,
+      "laterFullyCorrected": 1,
+      "laterPartlyCorrected": 0,
+      "stillAtLeastPartlyHeld": 162,
+      "independentRechecks": 163
+    },
+    {
+      "id": "PSX",
+      "name": "팔레스타인",
+      "projection": "EPSG:32636",
+      "coast": 2,
+      "land": 0,
+      "retained": 9,
+      "sharedReused": 13,
+      "heldAtReview": 74,
+      "laterFullyCorrected": 0,
+      "laterPartlyCorrected": 0,
+      "stillAtLeastPartlyHeld": 74,
+      "independentRechecks": 74
+    },
+    {
+      "id": "JOR",
+      "name": "요르단",
+      "projection": "EPSG:32637",
+      "coast": 0,
+      "land": 25,
+      "retained": 21,
+      "sharedReused": 16,
+      "heldAtReview": 74,
+      "laterFullyCorrected": 0,
+      "laterPartlyCorrected": 0,
+      "stillAtLeastPartlyHeld": 74,
+      "independentRechecks": 74
+    },
+    {
+      "id": "LBN",
+      "name": "레바논",
+      "projection": "EPSG:32636",
+      "coast": 7,
+      "land": 9,
+      "retained": 7,
+      "sharedReused": 2,
+      "heldAtReview": 45,
+      "laterFullyCorrected": 0,
+      "laterPartlyCorrected": 2,
+      "stillAtLeastPartlyHeld": 45,
+      "independentRechecks": 45
+    },
+    {
+      "id": "SYR",
+      "name": "시리아",
+      "projection": "EPSG:32637",
+      "coast": 10,
+      "land": 66,
+      "retained": 25,
+      "sharedReused": 56,
+      "heldAtReview": 47,
+      "laterFullyCorrected": 0,
+      "laterPartlyCorrected": 0,
+      "stillAtLeastPartlyHeld": 47,
+      "independentRechecks": 47
+    },
+    {
+      "id": "TUR",
+      "name": "튀르키예",
+      "projection": "EPSG:32636",
+      "coast": 191,
+      "land": 126,
+      "retained": 412,
+      "sharedReused": 115,
+      "heldAtReview": 50,
+      "laterFullyCorrected": 0,
+      "laterPartlyCorrected": 0,
+      "stillAtLeastPartlyHeld": 50,
+      "independentRechecks": 50
+    },
+    {
+      "id": "IRQ",
+      "name": "이라크",
+      "projection": "EPSG:32638",
+      "coast": 1,
+      "land": 28,
+      "retained": 28,
+      "sharedReused": 85,
+      "heldAtReview": 213,
+      "laterFullyCorrected": 1,
+      "laterPartlyCorrected": 1,
+      "stillAtLeastPartlyHeld": 212,
+      "independentRechecks": 213
+    },
+    {
+      "id": "IRN",
+      "name": "이란",
+      "projection": "EPSG:32640",
+      "coast": 51,
+      "land": 91,
+      "retained": 85,
+      "sharedReused": 154,
+      "heldAtReview": 630,
+      "laterFullyCorrected": 0,
+      "laterPartlyCorrected": 0,
+      "stillAtLeastPartlyHeld": 630,
+      "independentRechecks": 630
+    },
+    {
+      "id": "KWT",
+      "name": "쿠웨이트",
+      "projection": "EPSG:32638",
+      "coast": 10,
+      "land": 1,
+      "retained": 17,
+      "sharedReused": 6,
+      "heldAtReview": 51,
+      "laterFullyCorrected": 0,
+      "laterPartlyCorrected": 0,
+      "stillAtLeastPartlyHeld": 51,
+      "independentRechecks": 51
+    },
+    {
+      "id": "SAU",
+      "name": "사우디아라비아",
+      "projection": "EPSG:32638",
+      "coast": 87,
+      "land": 12,
+      "retained": 125,
+      "sharedReused": 59,
+      "heldAtReview": 548,
+      "laterFullyCorrected": 10,
+      "laterPartlyCorrected": 0,
+      "stillAtLeastPartlyHeld": 538,
+      "independentRechecks": 548
+    },
+    {
+      "id": "BHR",
+      "name": "바레인",
+      "projection": "EPSG:32639",
+      "coast": 2,
+      "land": 0,
+      "retained": 11,
+      "sharedReused": 0,
+      "heldAtReview": 28,
+      "laterFullyCorrected": 0,
+      "laterPartlyCorrected": 0,
+      "stillAtLeastPartlyHeld": 28,
+      "independentRechecks": 28
+    },
+    {
+      "id": "QAT",
+      "name": "카타르",
+      "projection": "EPSG:32639",
+      "coast": 14,
+      "land": 0,
+      "retained": 5,
+      "sharedReused": 2,
+      "heldAtReview": 36,
+      "laterFullyCorrected": 0,
+      "laterPartlyCorrected": 0,
+      "stillAtLeastPartlyHeld": 36,
+      "independentRechecks": 36
+    },
+    {
+      "id": "ARE",
+      "name": "아랍에미리트",
+      "projection": "EPSG:32640",
+      "coast": 17,
+      "land": 17,
+      "retained": 40,
+      "sharedReused": 1,
+      "heldAtReview": 209,
+      "laterFullyCorrected": 7,
+      "laterPartlyCorrected": 2,
+      "stillAtLeastPartlyHeld": 202,
+      "independentRechecks": 209
+    },
+    {
+      "id": "OMN",
+      "name": "오만",
+      "projection": "EPSG:32640",
+      "coast": 62,
+      "land": 3,
+      "retained": 23,
+      "sharedReused": 47,
+      "heldAtReview": 231,
+      "laterFullyCorrected": 0,
+      "laterPartlyCorrected": 0,
+      "stillAtLeastPartlyHeld": 231,
+      "independentRechecks": 231
+    },
+    {
+      "id": "YEM",
+      "name": "예멘",
+      "projection": "EPSG:32638",
+      "coast": 59,
+      "land": 2,
+      "retained": 43,
+      "sharedReused": 33,
+      "heldAtReview": 192,
+      "laterFullyCorrected": 0,
+      "laterPartlyCorrected": 0,
+      "stillAtLeastPartlyHeld": 192,
+      "independentRechecks": 192
+    }
+  ],
+  "sections": "sections.json.gz",
+  "ambiguity": "Held counts are country review records, not unique physical borders. Per-record laterSharedDecision identifies reciprocal edits by a following country. All held records have source proximity measurements or an explicit empty search within 15 km; these diagnose unresolved routes rather than certify correspondence.",
+  "rendering": {
+    "inspector": {
+      "catalog": "722f3f9a541ac3c35aa8269f4593ff8f8227a29dae55d1de42c5da4ad77a230c",
+      "source": "2cdc21ef1fe0ea7058d225d48365e4edb32e0514",
+      "readOnly": true,
+      "reviewPanelVisible": true,
+      "center": [
+        32.4,
+        30.6
+      ],
+      "zoom": 8
+    },
+    "client": {
+      "modules": 222,
+      "differences": []
+    },
+    "method": "Local Edge headless, 1280x800, DPR 1, three fresh browser processes per edition in alternating order. No network throttling. Four seconds camera movement in each of five windows. Renderer draw-count frames per elapsed second.",
+    "performance": {
+      "baseline": {
+        "firstMs": 2394.7000000029802,
+        "completeMs": 2584.5,
+        "readyBytes": 28218722,
+        "panFps": {
+          "Region": 26.152821297220935,
+          "Egypt": 77.51552795031056,
+          "Levant": 76.9154179318817,
+          "Gulf": 82.53401739930698,
+          "Oman": 81.16721442075396
+        },
+        "runs": [
+          {
+            "first": 2394.7000000029802,
+            "ready": 2500.2000000029802,
+            "bytes": 28124098,
+            "issues": [],
+            "scenes": {
+              "Region": true,
+              "Egypt": true,
+              "Levant": true,
+              "Gulf": true,
+              "Oman": true
+            },
+            "motions": {
+              "Region": {
+                "draws": 102,
+                "ms": 4052.5,
+                "p95": 50
+              },
+              "Egypt": {
+                "draws": 312,
+                "ms": 4025,
+                "p95": 20
+              },
+              "Levant": {
+                "draws": 291,
+                "ms": 4012.300000011921,
+                "p95": 20.100000000000364
+              },
+              "Gulf": {
+                "draws": 333,
+                "ms": 4034.699999988079,
+                "p95": 20
+              },
+              "Oman": {
+                "draws": 326,
+                "ms": 4016.4000000059605,
+                "p95": 20
+              }
+            },
+            "totalBytes": 44381774,
+            "motion": {
+              "draws": 102,
+              "ms": 4052.5,
+              "p95": 50
+            }
+          },
+          {
+            "first": 2613.9000000059605,
+            "ready": 3302.2000000029802,
+            "bytes": 29340764,
+            "issues": [],
+            "scenes": {
+              "Region": true,
+              "Egypt": true,
+              "Levant": true,
+              "Gulf": true,
+              "Oman": true
+            },
+            "motions": {
+              "Region": {
+                "draws": 106,
+                "ms": 4053.1000000089407,
+                "p95": 50
+              },
+              "Egypt": {
+                "draws": 309,
+                "ms": 4026.5999999940395,
+                "p95": 20.099999999998545
+              },
+              "Levant": {
+                "draws": 311,
+                "ms": 4018.0999999940395,
+                "p95": 20.100000000000364
+              },
+              "Gulf": {
+                "draws": 313,
+                "ms": 4022.5,
+                "p95": 20.100000000002183
+              },
+              "Oman": {
+                "draws": 321,
+                "ms": 4023,
+                "p95": 20.099999999998545
+              }
+            },
+            "totalBytes": 46229928,
+            "motion": {
+              "draws": 106,
+              "ms": 4053.1000000089407,
+              "p95": 50
+            }
+          },
+          {
+            "first": 2373.7000000029802,
+            "ready": 2584.5,
+            "bytes": 28218722,
+            "issues": [],
+            "scenes": {
+              "Region": true,
+              "Egypt": true,
+              "Levant": true,
+              "Gulf": true,
+              "Oman": true
+            },
+            "motions": {
+              "Region": {
+                "draws": 108,
+                "ms": 4060.9000000059605,
+                "p95": 40.30000000000018
+              },
+              "Egypt": {
+                "draws": 313,
+                "ms": 4014.0999999940395,
+                "p95": 20.100000000000364
+              },
+              "Levant": {
+                "draws": 309,
+                "ms": 4017.4000000059605,
+                "p95": 20.099999999998545
+              },
+              "Gulf": {
+                "draws": 335,
+                "ms": 4022.5,
+                "p95": 20
+              },
+              "Oman": {
+                "draws": 337,
+                "ms": 4021.0999999940395,
+                "p95": 20
+              }
+            },
+            "totalBytes": 44476754,
+            "motion": {
+              "draws": 108,
+              "ms": 4060.9000000059605,
+              "p95": 40.30000000000018
+            }
+          }
+        ]
+      },
+      "candidate": {
+        "firstMs": 2503.3999999910593,
+        "completeMs": 2819.2999999970198,
+        "readyBytes": 28713565,
+        "panFps": {
+          "Region": 25.401992700028536,
+          "Egypt": 75.49043953315123,
+          "Levant": 74.82350601576589,
+          "Gulf": 80.51489774122908,
+          "Oman": 81.15913164684139
+        },
+        "runs": [
+          {
+            "first": 2277.4000000059605,
+            "ready": 2446.5,
+            "bytes": 28598017,
+            "issues": [],
+            "scenes": {
+              "Region": true,
+              "Egypt": true,
+              "Levant": true,
+              "Gulf": true,
+              "Oman": true
+            },
+            "motions": {
+              "Region": {
+                "draws": 103,
+                "ms": 4054.7999999970198,
+                "p95": 50
+              },
+              "Egypt": {
+                "draws": 301,
+                "ms": 4009.0999999940395,
+                "p95": 20.100000000000364
+              },
+              "Levant": {
+                "draws": 301,
+                "ms": 4022.7999999970198,
+                "p95": 20.100000000000364
+              },
+              "Gulf": {
+                "draws": 324,
+                "ms": 4024.0999999940395,
+                "p95": 20
+              },
+              "Oman": {
+                "draws": 326,
+                "ms": 4016.800000011921,
+                "p95": 20.099999999998545
+              }
+            },
+            "totalBytes": 45845443,
+            "motion": {
+              "draws": 103,
+              "ms": 4054.7999999970198,
+              "p95": 50
+            }
+          },
+          {
+            "first": 2765.5,
+            "ready": 3012.6000000089407,
+            "bytes": 28713565,
+            "issues": [],
+            "scenes": {
+              "Region": true,
+              "Egypt": true,
+              "Levant": true,
+              "Gulf": true,
+              "Oman": true
+            },
+            "motions": {
+              "Region": {
+                "draws": 101,
+                "ms": 4072,
+                "p95": 50
+              },
+              "Egypt": {
+                "draws": 304,
+                "ms": 4027,
+                "p95": 20.100000000000364
+              },
+              "Levant": {
+                "draws": 291,
+                "ms": 4022.5,
+                "p95": 20.100000000000364
+              },
+              "Gulf": {
+                "draws": 317,
+                "ms": 4025.4000000059605,
+                "p95": 20.099999999998545
+              },
+              "Oman": {
+                "draws": 334,
+                "ms": 4016.5,
+                "p95": 20
+              }
+            },
+            "totalBytes": 45968769,
+            "motion": {
+              "draws": 101,
+              "ms": 4072,
+              "p95": 50
+            }
+          },
+          {
+            "first": 2503.3999999910593,
+            "ready": 2819.2999999970198,
+            "bytes": 28759673,
+            "issues": [],
+            "scenes": {
+              "Region": true,
+              "Egypt": true,
+              "Levant": true,
+              "Gulf": true,
+              "Oman": true
+            },
+            "motions": {
+              "Region": {
+                "draws": 107,
+                "ms": 4070.2000000029802,
+                "p95": 40.100000000000364
+              },
+              "Egypt": {
+                "draws": 304,
+                "ms": 4025.5999999940395,
+                "p95": 20.100000000000364
+              },
+              "Levant": {
+                "draws": 312,
+                "ms": 4024.2999999970198,
+                "p95": 20.100000000000364
+              },
+              "Gulf": {
+                "draws": 324,
+                "ms": 4017,
+                "p95": 20.099999999998545
+              },
+              "Oman": {
+                "draws": 297,
+                "ms": 4022.5,
+                "p95": 20.099999999998545
+              }
+            },
+            "totalBytes": 46497473,
+            "motion": {
+              "draws": 107,
+              "ms": 4070.2000000029802,
+              "p95": 40.100000000000364
+            }
+          }
+        ]
+      }
+    }
+  },
+  "visualEvidence": {
+    "countryOrder": [
+      "EGY",
+      "ISR",
+      "PSX",
+      "JOR",
+      "LBN",
+      "SYR",
+      "TUR",
+      "IRQ",
+      "IRN",
+      "KWT",
+      "SAU",
+      "BHR",
+      "QAT",
+      "ARE",
+      "OMN",
+      "YEM"
+    ],
+    "camera": [
+      [
+        "EGY",
+        [
+          30.8,
+          28
+        ],
+        5
+      ],
+      [
+        "ISR",
+        [
+          35,
+          31.5
+        ],
+        7
+      ],
+      [
+        "PSX",
+        [
+          35.2,
+          31.9
+        ],
+        8
+      ],
+      [
+        "JOR",
+        [
+          36.6,
+          31.3
+        ],
+        6
+      ],
+      [
+        "LBN",
+        [
+          35.8,
+          33.9
+        ],
+        7
+      ],
+      [
+        "SYR",
+        [
+          38.5,
+          35.1
+        ],
+        5
+      ],
+      [
+        "TUR",
+        [
+          35,
+          39
+        ],
+        5
+      ],
+      [
+        "IRQ",
+        [
+          43.5,
+          33
+        ],
+        5
+      ],
+      [
+        "IRN",
+        [
+          53.6,
+          32
+        ],
+        4
+      ],
+      [
+        "KWT",
+        [
+          47.8,
+          29.3
+        ],
+        7
+      ],
+      [
+        "SAU",
+        [
+          44,
+          24
+        ],
+        4
+      ],
+      [
+        "BHR",
+        [
+          50.53,
+          26.06
+        ],
+        8
+      ],
+      [
+        "QAT",
+        [
+          51.2,
+          25.4
+        ],
+        7
+      ],
+      [
+        "ARE",
+        [
+          54.4,
+          24.2
+        ],
+        6
+      ],
+      [
+        "OMN",
+        [
+          57.1,
+          21.4
+        ],
+        5
+      ],
+      [
+        "YEM",
+        [
+          46.1,
+          15.4
+        ],
+        5
+      ],
+      [
+        "EGY-detail",
+        [
+          24.855301000000033,
+          29.695062
+        ],
+        9.49
+      ],
+      [
+        "ISR-detail",
+        [
+          35.08842973482865,
+          33.004645499999995
+        ],
+        10.7
+      ],
+      [
+        "PSX-detail",
+        [
+          34.274333999999996,
+          31.375958
+        ],
+        10.77
+      ],
+      [
+        "JOR-detail",
+        [
+          36.0310845,
+          32.58665051767208
+        ],
+        10.54
+      ],
+      [
+        "LBN-detail",
+        [
+          36.3437555,
+          34.65661491588877
+        ],
+        10.86
+      ],
+      [
+        "SYR-detail",
+        [
+          36.5463785,
+          34.341367500000004
+        ],
+        11.68
+      ],
+      [
+        "TUR-detail",
+        [
+          37.268135543750006,
+          41.13171271065
+        ],
+        11.7
+      ],
+      [
+        "IRQ-detail",
+        [
+          45.86705,
+          34.9685385
+        ],
+        10.46
+      ],
+      [
+        "IRN-detail",
+        [
+          60.958067,
+          31.591535
+        ],
+        9.6
+      ],
+      [
+        "KWT-detail",
+        [
+          48.24164597924669,
+          29.645715036330767
+        ],
+        10.11
+      ],
+      [
+        "SAU-detail",
+        [
+          43.69116533248274,
+          17.4142355
+        ],
+        9.97
+      ],
+      [
+        "BHR-detail",
+        [
+          50.77619223159594,
+          25.652034999999998
+        ],
+        11.83
+      ],
+      [
+        "QAT-detail",
+        [
+          51.434296,
+          25.985572475660575
+        ],
+        11.06
+      ],
+      [
+        "ARE-detail",
+        [
+          56.200967000000006,
+          24.8088245
+        ],
+        10.69
+      ],
+      [
+        "OMN-detail",
+        [
+          55.785204,
+          24.032367947493356
+        ],
+        9.78
+      ],
+      [
+        "YEM-detail",
+        [
+          44.3554885,
+          17.412093202686343
+        ],
+        9.13
+      ]
+    ],
+    "countryViewer": "viewer-1.png through viewer-4.png, left baseline and right candidate",
+    "sourceOverlay": "source-1.png through source-4.png",
+    "held": "held-examples.png",
+    "nominalScale": "scale-<country>.png"
+  }
+}

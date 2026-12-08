@@ -1,0 +1,2572 @@
+{
+  "baseline": "2cdc21ef1fe0ea7058d225d48365e4edb32e0514",
+  "edition": "30525bf94679fb31711fe84b425e36e4f02251d9",
+  "viewerSource": "1dfbc25cc",
+  "scale": "1:10,000,000 print-equivalent panels sampled at 96 dpi (2645.83 m per pixel). Viewer example pairs use identical local cameras at enlarged detail; they are not fixed print-scale images.",
+  "scope": "Modern coastlines, islands and land boundaries of the six selected owners. Neighbor geometry changes refer to reciprocal shared arcs. Dataset ownership/line types unchanged. Interior hydrography excluded.",
+  "sources": {
+    "boundary": "US Department of State LSIB 11.4, DoS_LSIB_11_4 level International Boundary",
+    "special": "Existing Western Sahara and Halaib attributions were preserved. Shared land edits require a matching country pair with an international boundary in LSIB.",
+    "officialPackageSHA256": "55fab422ef09e35eb48d68141b9ece0ace86d4276dfe332a04dfd401c0bfc80c",
+    "coast": "DoS_WP_Shoreline from the same byte-verified World Polygons GeoPackage",
+    "independent": "GSHHG 2.3.7 full-resolution shoreline and WDBII national borders. Comparators can differ in date and attribution. Nearest lines do not establish legal ownership.",
+    "independentSHA256": "28600e8f7a08645aab43079326df6504212ec5ccb2b4bcf3b5f4f12ed60e82bc",
+    "independentUrl": "https://www.soest.hawaii.edu/pwessel/gshhg/",
+    "sourceURL": "https://data.geodata.state.gov/LSIB.zip",
+    "independentComparisonCountry": "WDBII has a different vintage and is used as an independent comparator only."
+  },
+  "metrics": {
+    "method": "Per edited reach each direction sampled at <=50 m. P95 is the larger of the two directed percentiles. Overall medians give each reach equal weight. Corresponding foot points cross-checked on the WGS84 ellipsoid.",
+    "beforeP95Median": 990.54,
+    "afterP95Median": 180.17,
+    "geodesicP95Maximum": 497.80863393968167,
+    "geodesicSampleMax": 978.1946666259166
+  },
+  "geometryReadback": {
+    "revision": "30525bf94679fb31711fe84b425e36e4f02251d9",
+    "oldVerts": 16676,
+    "newVerts": 19815,
+    "shared": 73,
+    "coast": 204,
+    "owners": 14,
+    "catalogHash": "4f521d95bc64fceb22e122c6458b1707cc8237850e2710f0918a13515855efb9"
+  },
+  "countries": [
+    {
+      "id": "LBY",
+      "name": "리비아",
+      "projection": "EPSG:32634",
+      "coast": 39,
+      "land": 7,
+      "retained": 27,
+      "sharedReused": 6,
+      "heldAtReview": 245,
+      "laterFullyResolved": 0,
+      "laterPartlyResolved": 1,
+      "stillAtLeastPartlyHeld": 245,
+      "independentRechecks": 245
+    },
+    {
+      "id": "TUN",
+      "name": "튀니지",
+      "projection": "EPSG:32632",
+      "coast": 48,
+      "land": 7,
+      "retained": 16,
+      "sharedReused": 3,
+      "heldAtReview": 150,
+      "laterFullyResolved": 0,
+      "laterPartlyResolved": 3,
+      "stillAtLeastPartlyHeld": 150,
+      "independentRechecks": 150
+    },
+    {
+      "id": "DZA",
+      "name": "알제리",
+      "projection": "EPSG:32631",
+      "coast": 41,
+      "land": 22,
+      "retained": 61,
+      "sharedReused": 17,
+      "heldAtReview": 366,
+      "laterFullyResolved": 0,
+      "laterPartlyResolved": 6,
+      "stillAtLeastPartlyHeld": 366,
+      "independentRechecks": 366
+    },
+    {
+      "id": "MAR",
+      "name": "모로코",
+      "projection": "EPSG:32629",
+      "coast": 70,
+      "land": 2,
+      "retained": 33,
+      "sharedReused": 28,
+      "heldAtReview": 259,
+      "laterFullyResolved": 0,
+      "laterPartlyResolved": 0,
+      "stillAtLeastPartlyHeld": 259,
+      "independentRechecks": 259
+    },
+    {
+      "id": "SAH",
+      "name": "서사하라",
+      "projection": "EPSG:32628",
+      "coast": 1,
+      "land": 0,
+      "retained": 0,
+      "sharedReused": 0,
+      "heldAtReview": 198,
+      "laterFullyResolved": 0,
+      "laterPartlyResolved": 0,
+      "stillAtLeastPartlyHeld": 198,
+      "independentRechecks": 198
+    },
+    {
+      "id": "SDN",
+      "name": "수단",
+      "projection": "EPSG:32635",
+      "coast": 5,
+      "land": 35,
+      "retained": 61,
+      "sharedReused": 45,
+      "heldAtReview": 429,
+      "laterFullyResolved": 0,
+      "laterPartlyResolved": 0,
+      "stillAtLeastPartlyHeld": 429,
+      "independentRechecks": 429
+    }
+  ],
+  "sections": "sections.json.gz",
+  "ambiguity": "Held counts are country review records, not unique physical borders. Per-record laterSharedDecision identifies reciprocal edits by a following country. All held records have source proximity measurements or an explicit empty search within 15 km; these diagnose unresolved routes rather than certify correspondence.",
+  "rendering": {
+    "inspector": {
+      "catalog": "4f521d95bc64fceb22e122c6458b1707cc8237850e2710f0918a13515855efb9",
+      "source": "30525bf94679fb31711fe84b425e36e4f02251d9",
+      "readOnly": true,
+      "reviewPanelVisible": true,
+      "center": [
+        10.8,
+        33.7
+      ],
+      "zoom": 8
+    },
+    "client": {
+      "modules": 222,
+      "differences": []
+    },
+    "method": "Local Edge headless, 1280x800, DPR 1, three fresh browser processes per edition in alternating order. No network throttling. Four seconds camera movement in each of five windows. Renderer draw-count frames per elapsed second.",
+    "performance": {
+      "baseline": {
+        "firstMs": 2421.5,
+        "completeMs": 2601.800000011921,
+        "readyBytes": 28598017,
+        "panFps": {
+          "Region": 29.47806485169915,
+          "Libya": 85.8795204645159,
+          "Tunisia": 89.63250672263753,
+          "Dakhla": 92.1498306434861,
+          "RedSea": 90.84573647242696
+        },
+        "runs": [
+          {
+            "first": 2537.7999999970198,
+            "ready": 2580.2999999970198,
+            "bytes": 28598017,
+            "issues": [],
+            "scenes": {
+              "Region": true,
+              "Libya": true,
+              "Tunisia": true,
+              "Dakhla": true,
+              "RedSea": true
+            },
+            "motions": {
+              "Region": {
+                "draws": 119,
+                "ms": 4036.9000000059605,
+                "p95": 40.099999999999454
+              },
+              "Libya": {
+                "draws": 350,
+                "ms": 4029.5,
+                "p95": 20
+              },
+              "Tunisia": {
+                "draws": 360,
+                "ms": 4016.3999999910593,
+                "p95": 20
+              },
+              "Dakhla": {
+                "draws": 367,
+                "ms": 4019.7000000029802,
+                "p95": 20
+              },
+              "RedSea": {
+                "draws": 365,
+                "ms": 4014.7000000029802,
+                "p95": 20
+              }
+            },
+            "totalBytes": 45867249,
+            "motion": {
+              "draws": 119,
+              "ms": 4036.9000000059605,
+              "p95": 40.099999999999454
+            }
+          },
+          {
+            "first": 2421.5,
+            "ready": 2615.2000000029802,
+            "bytes": 28598017,
+            "issues": [],
+            "scenes": {
+              "Region": true,
+              "Libya": true,
+              "Tunisia": true,
+              "Dakhla": true,
+              "RedSea": true
+            },
+            "motions": {
+              "Region": {
+                "draws": 119,
+                "ms": 4044.7000000029802,
+                "p95": 40.100000000000364
+              },
+              "Libya": {
+                "draws": 346,
+                "ms": 4028.9000000059605,
+                "p95": 20
+              },
+              "Tunisia": {
+                "draws": 358,
+                "ms": 4024.0999999940395,
+                "p95": 20
+              },
+              "Dakhla": {
+                "draws": 370,
+                "ms": 4015.2000000029802,
+                "p95": 20
+              },
+              "RedSea": {
+                "draws": 365,
+                "ms": 4017.800000011921,
+                "p95": 20
+              }
+            },
+            "totalBytes": 45965883,
+            "motion": {
+              "draws": 119,
+              "ms": 4044.7000000029802,
+              "p95": 40.100000000000364
+            }
+          },
+          {
+            "first": 2361.300000011921,
+            "ready": 2601.800000011921,
+            "bytes": 28661236,
+            "issues": [],
+            "scenes": {
+              "Region": true,
+              "Libya": true,
+              "Tunisia": true,
+              "Dakhla": true,
+              "RedSea": true
+            },
+            "motions": {
+              "Region": {
+                "draws": 120,
+                "ms": 4056.5,
+                "p95": 40.099999999999454
+              },
+              "Libya": {
+                "draws": 343,
+                "ms": 4016.2999999970198,
+                "p95": 20
+              },
+              "Tunisia": {
+                "draws": 364,
+                "ms": 4019.9000000059605,
+                "p95": 20
+              },
+              "Dakhla": {
+                "draws": 373,
+                "ms": 4018.3999999910593,
+                "p95": 20
+              },
+              "RedSea": {
+                "draws": 356,
+                "ms": 4020.2000000029802,
+                "p95": 20
+              }
+            },
+            "totalBytes": 45970197,
+            "motion": {
+              "draws": 120,
+              "ms": 4056.5,
+              "p95": 40.099999999999454
+            }
+          }
+        ]
+      },
+      "candidate": {
+        "firstMs": 2605.0999999940395,
+        "completeMs": 2704,
+        "readyBytes": 28687242,
+        "panFps": {
+          "Region": 30.456852791878173,
+          "Libya": 83.412180668541,
+          "Tunisia": 88.63179324233283,
+          "Dakhla": 91.18995415600547,
+          "RedSea": 87.27435476658712
+        },
+        "runs": [
+          {
+            "first": 2583.8999999910593,
+            "ready": 2765.699999988079,
+            "bytes": 28687242,
+            "issues": [],
+            "scenes": {
+              "Region": true,
+              "Libya": true,
+              "Tunisia": true,
+              "Dakhla": true,
+              "RedSea": true
+            },
+            "motions": {
+              "Region": {
+                "draws": 126,
+                "ms": 4056.0999999940395,
+                "p95": 40
+              },
+              "Libya": {
+                "draws": 335,
+                "ms": 4016.199999988079,
+                "p95": 20.100000000000364
+              },
+              "Tunisia": {
+                "draws": 357,
+                "ms": 4017.199999988079,
+                "p95": 20
+              },
+              "Dakhla": {
+                "draws": 366,
+                "ms": 4013.5999999940395,
+                "p95": 20
+              },
+              "RedSea": {
+                "draws": 369,
+                "ms": 4021.7000000029802,
+                "p95": 20
+              }
+            },
+            "totalBytes": 46128065,
+            "motion": {
+              "draws": 126,
+              "ms": 4056.0999999940395,
+              "p95": 40
+            }
+          },
+          {
+            "first": 2646.8999999910593,
+            "ready": 2700.8999999910593,
+            "bytes": 28687242,
+            "issues": [],
+            "scenes": {
+              "Region": true,
+              "Libya": true,
+              "Tunisia": true,
+              "Dakhla": true,
+              "RedSea": true
+            },
+            "motions": {
+              "Region": {
+                "draws": 123,
+                "ms": 4073.5999999940395,
+                "p95": 40.099999999999454
+              },
+              "Libya": {
+                "draws": 346,
+                "ms": 4027,
+                "p95": 20
+              },
+              "Tunisia": {
+                "draws": 357,
+                "ms": 4027.8999999910593,
+                "p95": 20
+              },
+              "Dakhla": {
+                "draws": 359,
+                "ms": 4020.7999999970198,
+                "p95": 20
+              },
+              "RedSea": {
+                "draws": 351,
+                "ms": 4021.7999999970198,
+                "p95": 20
+              }
+            },
+            "totalBytes": 46128065,
+            "motion": {
+              "draws": 123,
+              "ms": 4073.5999999940395,
+              "p95": 40.099999999999454
+            }
+          },
+          {
+            "first": 2605.0999999940395,
+            "ready": 2704,
+            "bytes": 28687242,
+            "issues": [],
+            "scenes": {
+              "Region": true,
+              "Libya": true,
+              "Tunisia": true,
+              "Dakhla": true,
+              "RedSea": true
+            },
+            "motions": {
+              "Region": {
+                "draws": 123,
+                "ms": 4038.5,
+                "p95": 40
+              },
+              "Libya": {
+                "draws": 333,
+                "ms": 4023.0999999940395,
+                "p95": 20.100000000000364
+              },
+              "Tunisia": {
+                "draws": 354,
+                "ms": 4017,
+                "p95": 20
+              },
+              "Dakhla": {
+                "draws": 369,
+                "ms": 4012.7000000029802,
+                "p95": 20
+              },
+              "RedSea": {
+                "draws": 350,
+                "ms": 4030.6000000089407,
+                "p95": 20
+              }
+            },
+            "totalBytes": 46128065,
+            "motion": {
+              "draws": 123,
+              "ms": 4038.5,
+              "p95": 40
+            }
+          }
+        ]
+      }
+    }
+  },
+  "visualEvidence": {
+    "countryOrder": [
+      "LBY",
+      "TUN",
+      "DZA",
+      "MAR",
+      "SAH",
+      "SDN"
+    ],
+    "camera": [
+      [
+        "LBY",
+        [
+          17,
+          28
+        ],
+        5
+      ],
+      [
+        "TUN",
+        [
+          9.5,
+          34.3
+        ],
+        6
+      ],
+      [
+        "DZA",
+        [
+          2.5,
+          28.7
+        ],
+        5
+      ],
+      [
+        "MAR",
+        [
+          -6.3,
+          31.9
+        ],
+        5
+      ],
+      [
+        "SAH",
+        [
+          -13.1,
+          24.9
+        ],
+        6
+      ],
+      [
+        "SDN",
+        [
+          30,
+          15.7
+        ],
+        5
+      ],
+      [
+        "LBY-detail",
+        [
+          13.8778655,
+          22.889883
+        ],
+        8.75
+      ],
+      [
+        "TUN-detail",
+        [
+          8.294589563962216,
+          36.035630999999995
+        ],
+        9.75
+      ],
+      [
+        "DZA-detail",
+        [
+          3.1889951556966096,
+          19.2887205
+        ],
+        11.54
+      ],
+      [
+        "MAR-detail",
+        [
+          -16.8867895,
+          21.9781155
+        ],
+        9.5
+      ],
+      [
+        "SAH-detail",
+        [
+          -17.052126580941803,
+          21.1669895
+        ],
+        8.77
+      ],
+      [
+        "SDN-detail",
+        [
+          22.683977900000027,
+          14.790584500000001
+        ],
+        9.99
+      ],
+      [
+        "focus-view-TUN",
+        [
+          10.842616195344405,
+          33.532742118179534
+        ],
+        10.31
+      ],
+      [
+        "focus-view-MAR",
+        [
+          -15.81843,
+          23.873908
+        ],
+        11.45
+      ],
+      [
+        "focus-view-LBY",
+        [
+          21.105683,
+          32.718207
+        ],
+        8.73
+      ]
+    ],
+    "countryViewer": "viewer-1.png through viewer-2.png, left baseline and right candidate",
+    "sourceOverlay": "source-1.png through source-2.png",
+    "held": "held-examples.png",
+    "nominalScale": "scale-<country>.png"
+  },
+  "egyptPredecessorReview": {
+    "preserved": {
+      "corrected": 6,
+      "retained": 31
+    },
+    "results": {
+      "LBY": {
+        "held": 44,
+        "partlyResolved": 1
+      },
+      "SDN": {
+        "held": 15,
+        "resolvedRetained": 46
+      }
+    },
+    "records": [
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          21.995351
+        ],
+        "end": [
+          24.981245,
+          22.287168
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          22.287168
+        ],
+        "end": [
+          24.981245,
+          22.578985
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          22.578985
+        ],
+        "end": [
+          24.981245,
+          22.870801
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          22.870801
+        ],
+        "end": [
+          24.981245,
+          23.16267
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          23.16267
+        ],
+        "end": [
+          24.981245,
+          23.454435
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          23.454435
+        ],
+        "end": [
+          24.981245,
+          23.746278
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          23.746278
+        ],
+        "end": [
+          24.981245,
+          24.038146
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          24.038146
+        ],
+        "end": [
+          24.981245,
+          24.329963
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          24.329963
+        ],
+        "end": [
+          24.981245,
+          24.621728
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          24.621728
+        ],
+        "end": [
+          24.981245,
+          24.913571
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          24.913571
+        ],
+        "end": [
+          24.981245,
+          25.205439
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          25.205439
+        ],
+        "end": [
+          24.981245,
+          25.497256
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          25.497256
+        ],
+        "end": [
+          24.981245,
+          25.78897
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          25.78897
+        ],
+        "end": [
+          24.981245,
+          26.080838
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          26.080838
+        ],
+        "end": [
+          24.981245,
+          26.372707
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          26.372707
+        ],
+        "end": [
+          24.981245,
+          26.664523
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          26.664523
+        ],
+        "end": [
+          24.981245,
+          26.859964
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          26.859964
+        ],
+        "end": [
+          24.981245,
+          27.049239
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          27.049239
+        ],
+        "end": [
+          24.981245,
+          27.138035
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          27.138035
+        ],
+        "end": [
+          24.981245,
+          27.475456
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          27.475456
+        ],
+        "end": [
+          24.981245,
+          27.627824
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          27.627824
+        ],
+        "end": [
+          24.981245,
+          28.018549
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          28.018549
+        ],
+        "end": [
+          24.981245,
+          28.491544
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          28.491544
+        ],
+        "end": [
+          24.981245,
+          29.057917
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          29.057917
+        ],
+        "end": [
+          24.981245,
+          29.181372
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          29.181372
+        ],
+        "end": [
+          24.956647,
+          29.292683
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.956647,
+          29.292683
+        ],
+        "end": [
+          24.873758,
+          29.468332
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.873758,
+          29.468332
+        ],
+        "end": [
+          24.861562,
+          29.541557
+        ],
+        "result": "partlyResolved",
+        "edges": {
+          "held": 1,
+          "corrected": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.81619,
+          29.868411
+        ],
+        "end": [
+          24.688343,
+          30.144156
+        ],
+        "result": "held",
+        "edges": {
+          "held": 4
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.688343,
+          30.144156
+        ],
+        "end": [
+          24.704672,
+          30.217898
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.704672,
+          30.217898
+        ],
+        "end": [
+          24.746117,
+          30.282752
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.746117,
+          30.282752
+        ],
+        "end": [
+          24.772369,
+          30.331018
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.772369,
+          30.331018
+        ],
+        "end": [
+          24.829729,
+          30.387552
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.829729,
+          30.387552
+        ],
+        "end": [
+          24.888124,
+          30.464343
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.888124,
+          30.464343
+        ],
+        "end": [
+          24.917063,
+          30.532453
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.917063,
+          30.532453
+        ],
+        "end": [
+          24.950652,
+          30.621233
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.950652,
+          30.621233
+        ],
+        "end": [
+          24.973597,
+          30.716266
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.973597,
+          30.716266
+        ],
+        "end": [
+          24.988583,
+          30.750579
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.988583,
+          30.750579
+        ],
+        "end": [
+          24.981245,
+          30.825406
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.981245,
+          30.825406
+        ],
+        "end": [
+          24.924607,
+          30.956768
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.924607,
+          30.956768
+        ],
+        "end": [
+          24.882646,
+          31.039088
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.882646,
+          31.039088
+        ],
+        "end": [
+          24.859495,
+          31.145955
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.859495,
+          31.145955
+        ],
+        "end": [
+          24.848643,
+          31.312043
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          24.848643,
+          31.312043
+        ],
+        "end": [
+          24.861252,
+          31.38036
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "LBY",
+        "start": [
+          25.088422,
+          31.613524
+        ],
+        "end": [
+          25.15089,
+          31.65648
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          36.883637,
+          21.995714
+        ],
+        "end": [
+          36.417239,
+          21.995661
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          36.417239,
+          21.995661
+        ],
+        "end": [
+          36.184592,
+          21.995609
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          36.184592,
+          21.995609
+        ],
+        "end": [
+          35.719194,
+          21.995609
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          35.719194,
+          21.995609
+        ],
+        "end": [
+          35.486443,
+          21.995558
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          35.486443,
+          21.995558
+        ],
+        "end": [
+          35.021149,
+          21.995558
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          35.021149,
+          21.995558
+        ],
+        "end": [
+          34.788501,
+          21.995558
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          34.788501,
+          21.995558
+        ],
+        "end": [
+          34.323103,
+          21.995454
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          34.323103,
+          21.995454
+        ],
+        "end": [
+          34.090456,
+          21.995454
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          34.090456,
+          21.995454
+        ],
+        "end": [
+          34.084179,
+          21.995454
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          33.181136,
+          21.995409
+        ],
+        "end": [
+          33.057393,
+          21.995403
+        ],
+        "result": "held",
+        "edges": {
+          "held": 3
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          31.460901,
+          22.215493
+        ],
+        "end": [
+          31.42328,
+          22.226965
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          31.42328,
+          22.226965
+        ],
+        "end": [
+          31.38535,
+          22.214459
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          31.38535,
+          22.214459
+        ],
+        "end": [
+          31.314388,
+          22.102273
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          31.314388,
+          22.102273
+        ],
+        "end": [
+          31.261637,
+          22.001759
+        ],
+        "result": "held",
+        "edges": {
+          "held": 2
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          29.750308,
+          21.994628
+        ],
+        "end": [
+          29.652949,
+          21.994628
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          29.652949,
+          21.994628
+        ],
+        "end": [
+          29.555591,
+          21.994628
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          29.555591,
+          21.994628
+        ],
+        "end": [
+          29.458232,
+          21.994628
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          29.458232,
+          21.994628
+        ],
+        "end": [
+          29.360822,
+          21.994679
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          29.360822,
+          21.994679
+        ],
+        "end": [
+          29.263619,
+          21.994679
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          29.263619,
+          21.994679
+        ],
+        "end": [
+          29.166364,
+          21.994679
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          29.166364,
+          21.994679
+        ],
+        "end": [
+          29.069006,
+          21.994679
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          29.069006,
+          21.994679
+        ],
+        "end": [
+          28.971647,
+          21.994679
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          28.971647,
+          21.994679
+        ],
+        "end": [
+          28.874392,
+          21.994731
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          28.874392,
+          21.994731
+        ],
+        "end": [
+          28.777034,
+          21.994783
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          28.777034,
+          21.994783
+        ],
+        "end": [
+          28.679675,
+          21.994783
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          28.679675,
+          21.994783
+        ],
+        "end": [
+          28.582317,
+          21.994783
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          28.582317,
+          21.994783
+        ],
+        "end": [
+          28.484907,
+          21.994783
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          28.484907,
+          21.994783
+        ],
+        "end": [
+          28.387703,
+          21.994783
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          28.387703,
+          21.994783
+        ],
+        "end": [
+          28.290345,
+          21.994783
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          28.290345,
+          21.994783
+        ],
+        "end": [
+          28.192935,
+          21.994834
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          28.192935,
+          21.994834
+        ],
+        "end": [
+          28.095732,
+          21.994834
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          28.095732,
+          21.994834
+        ],
+        "end": [
+          27.998373,
+          21.994834
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          27.998373,
+          21.994834
+        ],
+        "end": [
+          27.901015,
+          21.994886
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          27.901015,
+          21.994886
+        ],
+        "end": [
+          27.803656,
+          21.994938
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          27.803656,
+          21.994938
+        ],
+        "end": [
+          27.706401,
+          21.994938
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          27.706401,
+          21.994938
+        ],
+        "end": [
+          27.609043,
+          21.994938
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          27.609043,
+          21.994938
+        ],
+        "end": [
+          27.511685,
+          21.994938
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          27.511685,
+          21.994938
+        ],
+        "end": [
+          27.414326,
+          21.994938
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          27.414326,
+          21.994938
+        ],
+        "end": [
+          27.316968,
+          21.994938
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          27.316968,
+          21.994938
+        ],
+        "end": [
+          27.219713,
+          21.994989
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          27.219713,
+          21.994989
+        ],
+        "end": [
+          27.122354,
+          21.994989
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          27.122354,
+          21.994989
+        ],
+        "end": [
+          27.024996,
+          21.994989
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          27.024996,
+          21.994989
+        ],
+        "end": [
+          26.927741,
+          21.994989
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          26.927741,
+          21.994989
+        ],
+        "end": [
+          26.830383,
+          21.994989
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          26.830383,
+          21.994989
+        ],
+        "end": [
+          26.733127,
+          21.995041
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          26.733127,
+          21.995041
+        ],
+        "end": [
+          26.635769,
+          21.995093
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          26.635769,
+          21.995093
+        ],
+        "end": [
+          26.538411,
+          21.995093
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          26.538411,
+          21.995093
+        ],
+        "end": [
+          26.441052,
+          21.995093
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          26.441052,
+          21.995093
+        ],
+        "end": [
+          26.343797,
+          21.995093
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          26.343797,
+          21.995093
+        ],
+        "end": [
+          26.246542,
+          21.995144
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          26.246542,
+          21.995144
+        ],
+        "end": [
+          26.149184,
+          21.995144
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          26.149184,
+          21.995144
+        ],
+        "end": [
+          26.051929,
+          21.995144
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          26.051929,
+          21.995144
+        ],
+        "end": [
+          25.954467,
+          21.995196
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          25.954467,
+          21.995196
+        ],
+        "end": [
+          25.857109,
+          21.995248
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          25.857109,
+          21.995248
+        ],
+        "end": [
+          25.759854,
+          21.995248
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          25.759854,
+          21.995248
+        ],
+        "end": [
+          25.662599,
+          21.995248
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          25.662599,
+          21.995248
+        ],
+        "end": [
+          25.56524,
+          21.995248
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          25.56524,
+          21.995248
+        ],
+        "end": [
+          25.467933,
+          21.995299
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          25.467933,
+          21.995299
+        ],
+        "end": [
+          25.370678,
+          21.995299
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          25.370678,
+          21.995299
+        ],
+        "end": [
+          25.273217,
+          21.995299
+        ],
+        "result": "resolvedRetained",
+        "edges": {
+          "retained": 1
+        }
+      },
+      {
+        "peer": "SDN",
+        "start": [
+          25.0785,
+          21.995299
+        ],
+        "end": [
+          24.981245,
+          21.995351
+        ],
+        "result": "held",
+        "edges": {
+          "held": 1
+        }
+      }
+    ]
+  },
+  "focusAreas": [
+    {
+      "group": "LBY",
+      "name": "시드라만",
+      "owners": [
+        "LBY"
+      ],
+      "bounds": [
+        15,
+        29.8,
+        20.8,
+        32.8
+      ],
+      "intersectingCountryReviews": {
+        "held": 15,
+        "corrected": 16,
+        "retained": 3
+      }
+    },
+    {
+      "group": "LBY",
+      "name": "키레나이카",
+      "owners": [
+        "LBY"
+      ],
+      "bounds": [
+        19.4,
+        31.9,
+        23.4,
+        33.0
+      ],
+      "intersectingCountryReviews": {
+        "corrected": 13,
+        "held": 13,
+        "retained": 1
+      }
+    },
+    {
+      "group": "LBY",
+      "name": "리비아–이집트",
+      "owners": [
+        "LBY"
+      ],
+      "bounds": [
+        24.4,
+        30.7,
+        25.4,
+        31.8
+      ],
+      "intersectingCountryReviews": {
+        "held": 9,
+        "retained": 1,
+        "shared-reused": 4
+      }
+    },
+    {
+      "group": "TUN",
+      "name": "봉곶반도",
+      "owners": [
+        "TUN"
+      ],
+      "bounds": [
+        10.49,
+        36.4,
+        11.2,
+        37.17
+      ],
+      "intersectingCountryReviews": {
+        "corrected": 9,
+        "held": 6,
+        "retained": 1
+      }
+    },
+    {
+      "group": "TUN",
+      "name": "가베스만",
+      "owners": [
+        "TUN"
+      ],
+      "bounds": [
+        9.85,
+        33.62,
+        11.43,
+        34.94
+      ],
+      "intersectingCountryReviews": {
+        "corrected": 14,
+        "retained": 9,
+        "held": 24
+      }
+    },
+    {
+      "group": "TUN",
+      "name": "제르바섬 남쪽 수로",
+      "owners": [
+        "TUN"
+      ],
+      "bounds": [
+        10.68,
+        33.57,
+        11.02,
+        33.78
+      ],
+      "intersectingCountryReviews": {
+        "corrected": 4,
+        "held": 7,
+        "retained": 2
+      }
+    },
+    {
+      "group": "DZA",
+      "name": "알제리 지중해 연안",
+      "owners": [
+        "DZA"
+      ],
+      "bounds": [
+        4.8,
+        36.52,
+        7.16,
+        37.23
+      ],
+      "intersectingCountryReviews": {
+        "held": 9,
+        "retained": 2,
+        "corrected": 5
+      }
+    },
+    {
+      "group": "DZA",
+      "name": "알제리 남부 말리 접경",
+      "owners": [
+        "DZA"
+      ],
+      "bounds": [
+        0.4,
+        19.2,
+        3.8,
+        21.0
+      ],
+      "intersectingCountryReviews": {
+        "held": 33,
+        "retained": 2,
+        "corrected": 6
+      }
+    },
+    {
+      "group": "DZA",
+      "name": "사하라 삼국 접점",
+      "owners": [
+        "DZA"
+      ],
+      "bounds": [
+        10.9,
+        23.0,
+        12.35,
+        24.0
+      ],
+      "intersectingCountryReviews": {
+        "held": 5,
+        "retained": 1
+      }
+    },
+    {
+      "group": "MAR",
+      "name": "지브롤터 해협·세우타",
+      "owners": [
+        "MAR",
+        "ESP"
+      ],
+      "bounds": [
+        -5.98,
+        35.72,
+        -5.24,
+        35.98
+      ],
+      "intersectingCountryReviews": {
+        "corrected": 3,
+        "retained": 2,
+        "held": 4
+      }
+    },
+    {
+      "group": "MAR",
+      "name": "멜리야",
+      "owners": [
+        "MAR",
+        "ESP"
+      ],
+      "bounds": [
+        -3.05,
+        35.23,
+        -2.89,
+        35.36
+      ],
+      "intersectingCountryReviews": {
+        "corrected": 1,
+        "held": 4
+      }
+    },
+    {
+      "group": "MAR",
+      "name": "다클라반도와 만 입구",
+      "owners": [
+        "MAR",
+        "SAH"
+      ],
+      "bounds": [
+        -16.12,
+        23.52,
+        -15.57,
+        24.0
+      ],
+      "intersectingCountryReviews": {
+        "corrected": 5,
+        "held": 8
+      }
+    },
+    {
+      "group": "SAH",
+      "name": "서사하라 북쪽 경계",
+      "owners": [
+        "SAH",
+        "MAR"
+      ],
+      "bounds": [
+        -10,
+        27.35,
+        -8.6,
+        27.8
+      ],
+      "intersectingCountryReviews": {
+        "held": 17
+      }
+    },
+    {
+      "group": "SAH",
+      "name": "모리타니 접경",
+      "owners": [
+        "SAH",
+        "MAR",
+        "MRT"
+      ],
+      "bounds": [
+        -17.11,
+        20.73,
+        -16.6,
+        21.4
+      ],
+      "intersectingCountryReviews": {
+        "held": 9,
+        "corrected": 1
+      }
+    },
+    {
+      "group": "SAH",
+      "name": "서사하라 동쪽 경계",
+      "owners": [
+        "SAH",
+        "MRT"
+      ],
+      "bounds": [
+        -12.3,
+        24.8,
+        -11.5,
+        25.9
+      ],
+      "intersectingCountryReviews": {
+        "held": 15
+      }
+    },
+    {
+      "group": "SDN",
+      "name": "수단 홍해 연안과 도서",
+      "owners": [
+        "SDN"
+      ],
+      "bounds": [
+        36.87,
+        18.8,
+        38.15,
+        20.12
+      ],
+      "intersectingCountryReviews": {
+        "held": 10,
+        "retained": 2,
+        "corrected": 1
+      }
+    },
+    {
+      "group": "SDN",
+      "name": "북위 22도 국경",
+      "owners": [
+        "SDN",
+        "EGY"
+      ],
+      "bounds": [
+        25,
+        21.84,
+        30,
+        22.16
+      ],
+      "intersectingCountryReviews": {
+        "held": 1,
+        "shared-reused": 5,
+        "retained": 46
+      }
+    },
+    {
+      "group": "SDN",
+      "name": "할라이브 일대",
+      "owners": [
+        "SDN",
+        "EGY"
+      ],
+      "bounds": [
+        34.0,
+        21.8,
+        37.2,
+        23.5
+      ],
+      "intersectingCountryReviews": {
+        "held": 15
+      }
+    }
+  ],
+  "namedViewerCameras": [
+    {
+      "site": "제르바섬 남쪽 수로",
+      "case": [
+        "focus-view-TUN",
+        [
+          10.842616195344405,
+          33.532742118179534
+        ],
+        10.31
+      ],
+      "kind": "coast",
+      "country": "TUN",
+      "sourceFeatureIds": [
+        75
+      ],
+      "priorP95": 1719.59,
+      "newP95": 254.86
+    },
+    {
+      "site": "다클라반도와 만 입구",
+      "case": [
+        "focus-view-MAR",
+        [
+          -15.81843,
+          23.873908
+        ],
+        11.45
+      ],
+      "kind": "coast",
+      "country": "MAR",
+      "sourceFeatureIds": [
+        75
+      ],
+      "priorP95": 2887.88,
+      "newP95": 264.77
+    },
+    {
+      "site": "키레나이카",
+      "case": [
+        "focus-view-LBY",
+        [
+          21.105683,
+          32.718207
+        ],
+        8.73
+      ],
+      "kind": "coast",
+      "country": "LBY",
+      "sourceFeatureIds": [
+        75
+      ],
+      "priorP95": 1732.13,
+      "newP95": 147.22
+    }
+  ]
+}
