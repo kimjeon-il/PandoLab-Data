@@ -16,7 +16,8 @@
   },
   "entityKeys": [
     "research:state:kingdom-of-westphalia",
-    "research:state:hesse-kassel"
+    "research:state:hesse-kassel",
+    "research:state:brunswick-duchy"
   ],
   "changes": [
     {
@@ -35,6 +36,18 @@
       "entityKey": "research:state:hesse-kassel",
       "field": "territory.assignment",
       "summary": "베스트팔렌 해체에 따른 헤센카셀 통치 회복. 정확한 영토 범위 및 귀속일 보류.",
+      "assessment": "provisional"
+    },
+    {
+      "entityKey": "research:state:brunswick-duchy",
+      "field": "lifetime.validFrom",
+      "summary": "1813-11-13 공식 복원 선언에 따른 복국 후보(원선언 미열람).",
+      "assessment": "provisional"
+    },
+    {
+      "entityKey": "research:state:brunswick-duchy",
+      "field": "territory.assignment",
+      "summary": "베스트팔렌 해체 후 기존 공국의 통치권 회복; 1815 국제적 복원 질서와 분리.",
       "assessment": "provisional"
     }
   ],
@@ -58,22 +71,33 @@
     {
       "date": "1814-01-14",
       "role": "restitution-ordinance-secondary"
+    },
+    {
+      "date": "1813-11-06",
+      "role": "brunswick-troops-return"
+    },
+    {
+      "date": "1813-11-13",
+      "role": "brunswick-restoration-proclamation-archive-description"
     }
   ],
   "sourceIds": [
     "SRC-433",
-    "SRC-520"
+    "SRC-520",
+    "SRC-615",
+    "SRC-616"
   ],
   "unresolved": [
     "종료 통지 StadtA KS Bestand S 10 Nr. 306 원문, 각 후계 정치체 복구의 실제 효력일·영토 귀속 및 국기 미확정.",
-    "1813-12-02 연합국과 선제후 조약 원문 및 복국 효력, 1814-01-14 복구령 원문 미확보."
+    "1813-12-02 연합국과 선제후 조약 원문 및 복국 효력, 1814-01-14 복구령 원문 미확보.",
+    "브라운슈바이크 1813-11-13 복원 선언 원문 및 실제 효력일, 역사 형상 미확정."
   ],
   "provenance": {
     "legacyReportId": "none-new-structured-record",
     "snapshotUrl": "",
     "createdInRun": "GEO-LIFE-046",
     "createdOn": "2026-11-27",
-    "updatedInRun": "GEO-LIFE-052",
-    "updatedOn": "2026-12-03"
+    "updatedInRun": "GEO-LIFE-058",
+    "updatedOn": "2026-12-09"
   }
 }
