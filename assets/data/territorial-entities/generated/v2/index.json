@@ -5623,13 +5623,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:395dbf83cb754a3e4693a767dc30ff27cc4aff48fa6f46e81cdbf79486388457",
+              "id": "historical-world:887f5059a9e178ca4242d0f12ec78cdac8a6547cfe33a460774b16fa1583bb16",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -5931,9 +5931,9 @@
       "file": "state-soviet-union-byelorussian-ssr.json.gz",
       "validFrom": "1922-12-30",
       "validTo": "1991-08-24",
-      "compressedBytes": 202475,
-      "decodedBytes": 553548,
-      "sha256": "e7891ea07b8d4aed655df6701099b399b79da00e46d60f1fd6c691e7b9dbf1f9",
+      "compressedBytes": 202131,
+      "decodedBytes": 551778,
+      "sha256": "2bc228e445202d53018b398ea109aecdcad968e87166ff796774208451335319",
       "bbox": [
         23.165645,
         51.235168,
@@ -8421,11 +8421,354 @@
       "geometryVersions": [
         {
           "versionId": "state:czechoslovakia:pilot-successor-union",
-          "validFrom": "1918",
-          "validTo": "1992",
+          "validFrom": "1918-01-01",
+          "validTo": "1919-09-09",
           "certainty": "low",
-          "sourceId": "natural-earth-5.1.1-successor-union",
-          "notes": "현대 후계국 외곽선 합집으로 만든 기능 시험용 근사 경계입니다."
+          "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m-successor-union-temporal-proxy",
+          "notes": "현대 후계국 외곽선 합집으로 만든 기능 시험용 근사 경계입니다. Same successor-country composition rebased to the authorized November 2026 world map; historical accuracy is not newly verified.",
+          "historicalProvenance": {
+            "verifiedHistoricalGeometry": false,
+            "worldMapRebase": {
+              "status": "candidate-pending-display-review",
+              "sourceFile": "reports/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+              "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+              "donorFeatureIds": [
+                "CZE",
+                "SVK"
+              ],
+              "geometryOperation": "canonical-native-successor-union",
+              "oldGeometrySha256": "961cbdedf877f7fb4910212a42dec7f221a8b6e629dfbb21d2c148aa514856b9",
+              "newGeometrySha256": "f4cdb1fc6e54ebe30598ff29a5839f390c1db8e33473c5c96cf3ac3bed7405cb",
+              "previousSourceId": "natural-earth-5.1.1-successor-union",
+              "historicalAccuracyVerified": false,
+              "effectiveDateEstablished": false
+            },
+            "displayDetailReview": {
+              "schemaVersion": 1,
+              "status": "passed",
+              "entityId": "state:czechoslovakia",
+              "versionId": "state:czechoslovakia:pilot-successor-union",
+              "validFrom": "1918",
+              "validTo": "1992",
+              "geometrySha256": "f4cdb1fc6e54ebe30598ff29a5839f390c1db8e33473c5c96cf3ac3bed7405cb",
+              "master": {
+                "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/remaining-historical-review/source-input.json",
+                "sha256": "4e2738953e16716959d1d7fbb3722934f4cfb4227350c30bae08837c3b1c9dff"
+              },
+              "source": {
+                "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+                "sha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e"
+              },
+              "comparison": {
+                "reference": {
+                  "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/remaining-historical-review/reference-arcs.json",
+                  "sha256": "8194bc1a535acdf4aa7a6a82a0ac4ba46d8360a914187bdac3742d5adf26052d"
+                },
+                "arcSha256": "8194bc1a535acdf4aa7a6a82a0ac4ba46d8360a914187bdac3742d5adf26052d",
+                "extent": [
+                  2.7391063842354115,
+                  42.44164429154915,
+                  31.260893615764594,
+                  54.947818267012075
+                ],
+                "scaleDenominator": 10000000,
+                "projection": {
+                  "definition": "+proj=laea +lat_0=49 +lon_0=17 +datum=WGS84 +units=m +no_defs",
+                  "units": "metre",
+                  "evidence": {
+                    "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/remaining-historical-review/visual-review.json",
+                    "sha256": "28006c165bf54895008d664db573b9ba5b88bf73e09b4e295cb02ec40cb6042b"
+                  }
+                }
+              },
+              "method": "preserved-modern-source",
+              "reason": "Exact authorized-donor copy or same modern-successor union replacing an existing approximate temporal proxy. Original dates and political attribution retained; no new historical-accuracy claim.",
+              "parameters": {
+                "simplificationApplied": false,
+                "coordinateRounding": null,
+                "donorIds": [
+                  "CZE",
+                  "SVK"
+                ],
+                "geometryOperation": "modern-successor-union",
+                "historicalAccuracyVerified": false,
+                "effectiveDateEstablished": false,
+                "compiled": false,
+                "counterpartRole": "Proposed new-current-world donor versions for source adjacency, not assertions that modern states existed during the historical interval.",
+                "activationCondition": "Current donor/parent corrections and dated compiler failures remain separate blockers; source receipt alone does not authorize runtime activation."
+              },
+              "visual": {
+                "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/remaining-historical-review/czechoslovakia-1992.png",
+                "sha256": "9187d08733f14d7c7f7161d21c8e1df643d8bb3d640c40c86eb5dd2ea46afa84"
+              },
+              "topology": {
+                "status": "passed",
+                "evidence": {
+                  "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/remaining-historical-review/topology-and-dates-proof.json",
+                  "sha256": "6436cb8696059ee76d8063c58739397c8d6e24d5feb0df99aca5170fc869cdec"
+                },
+                "checks": [
+                  "validity",
+                  "shared-boundary",
+                  "union",
+                  "gaps-overlaps",
+                  "connectivity",
+                  "holes-islands",
+                  "dates"
+                ],
+                "scope": "Source-only exact donor/union coverage, components/holes/interior controls, unchanged dates and metadata. Maximum source neighbor areal residual is explicitly reported, not rounded to zero."
+              },
+              "counterpartVersions": [
+                {
+                  "entityId": "state:DEU",
+                  "versionId": "state:DEU:natural-earth-5.1.1",
+                  "geometrySha256": "963b44db46a6df2317f03320013209278539b054ad78dfa5931491234c4402a2"
+                },
+                {
+                  "entityId": "state:AUT",
+                  "versionId": "state:AUT:natural-earth-5.1.1",
+                  "geometrySha256": "2464eedbb3b1b062d3256d48e1b98fd760d02837d9188263dbfa94fddfe6f3a5"
+                },
+                {
+                  "entityId": "state:POL",
+                  "versionId": "state:POL:natural-earth-5.1.1",
+                  "geometrySha256": "4d5a61b9a0787ae7419e232798e2564276569e1f36ceea188dd15eacf993a279"
+                },
+                {
+                  "entityId": "state:HUN",
+                  "versionId": "state:HUN:natural-earth-5.1.1",
+                  "geometrySha256": "e88941a7950c499d8690be68319f153de85bf05fa42d838779fc1e48db69539e"
+                },
+                {
+                  "entityId": "state:UKR",
+                  "versionId": "state:UKR:2014-03-18-post-crimea-r1",
+                  "geometrySha256": "3e95abd26dbcbc47380eed99af5815f6e75bcf9c69b12bbf77e6e3d40b3f6786"
+                }
+              ],
+              "fixedAnchors": []
+            }
+          }
+        },
+        {
+          "versionId": "state-border:state:czechoslovakia:1919-09-10",
+          "validFrom": "1919-09-10",
+          "validTo": "1920-01-09",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:ca28fe52562b997e5877cdf466654f3e0fde5ba3b73a69f9a1997c0c9a8a7f6b",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:czechoslovakia:1920-01-10",
+          "validFrom": "1920-01-10",
+          "validTo": "1920-01-10",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:4d58830e2afcf42780b75254d54151e511d016a0e4edd4fb7a0324becf16deed",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:czechoslovakia:1920-01-11",
+          "validFrom": "1920-01-11",
+          "validTo": "1920-07-15",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:cca4b0c763e96993074fd7d0e7bf571c974e4559b3eb8b222b15f69c5487b428",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:czechoslovakia:1920-07-16",
+          "validFrom": "1920-07-16",
+          "validTo": "1938-10-07",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:80aa472dfe41589065130afbccc531b115ecca092102effb45c62c57dcf99442",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:czechoslovakia:1938-10-08",
+          "validFrom": "1938-10-08",
+          "validTo": "1938-10-10",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:3878ed55d6d1f372943f35055ae88ebc398c0ef87c85241608b2435b66cca75d",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:czechoslovakia:1938-10-11",
+          "validFrom": "1938-10-11",
+          "validTo": "1938-11-05",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:60272b3764b0e7753797c3e9c7d4b4ad895d1b6fbd8dc3cc18bc82ee4f99ed9a",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:czechoslovakia:1938-11-06",
+          "validFrom": "1938-11-06",
+          "validTo": "1938-11-09",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:67fe0b61037ae303d2be88fcdfac6cc617b535a78361873f8560b0d98363b6f5",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:czechoslovakia:1938-11-10",
+          "validFrom": "1938-11-10",
+          "validTo": "1939-03-17",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:d521ff78205ce509c795b42329fc72a7ce03d44446dbf5f860f8fd1067cc7d26",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:czechoslovakia:1939-03-18",
+          "validFrom": "1939-03-18",
+          "validTo": "1945-01-19",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:926f7ad8c8a48207038d0a29789f5dd7218a844de4903693820df3e728c3833b",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:czechoslovakia:1945-01-20",
+          "validFrom": "1945-01-20",
+          "validTo": "1945-03-29",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:67fe0b61037ae303d2be88fcdfac6cc617b535a78361873f8560b0d98363b6f5",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:czechoslovakia:1945-03-30",
+          "validFrom": "1945-03-30",
+          "validTo": "1946-01-29",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:60272b3764b0e7753797c3e9c7d4b4ad895d1b6fbd8dc3cc18bc82ee4f99ed9a",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:czechoslovakia:1946-01-30",
+          "validFrom": "1946-01-30",
+          "validTo": "1947-10-14",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:0152b4f610cc35c36af626bd6674ff43903c623f7ccfc510aba3e7507fe92f1a",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:czechoslovakia:1947-10-15",
+          "validFrom": "1947-10-15",
+          "validTo": "1992-12-31",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:2fe187d1c7affb3d79611c2efc671df1606cbc281a4984db3ba487df26f6aa6f",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
         }
       ],
       "instantiation": {
@@ -8447,16 +8790,16 @@
       "file": "state-czechoslovakia.json.gz",
       "validFrom": "1918",
       "validTo": "1992",
-      "compressedBytes": 13760,
-      "decodedBytes": 107842,
-      "sha256": "68b760e2ad923236238e8af3a5899647d552ff389e81bd17155b7f1cee58e2b0",
+      "compressedBytes": 558905,
+      "decodedBytes": 1389686,
+      "sha256": "563c9c059039dc653aaa3a3c85920c1bf39cbf5d1976f6d1aba80a0da4e0e0e9",
       "bbox": [
-        12.076141,
-        47.750006,
-        22.539637,
-        51.040012
+        12.090571400000044,
+        47.73119440000005,
+        24.627003351210913,
+        51.0558097754
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 14
     },
     {
       "schemaVersion": 2,
@@ -13551,9 +13894,138 @@
         {
           "versionId": "state:HUN:natural-earth-5.1.1",
           "validFrom": null,
+          "validTo": "1938-11-09",
+          "certainty": "high",
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "HUN",
+            "geometrySha256": "e88941a7950c499d8690be68319f153de85bf05fa42d838779fc1e48db69539e",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
+        },
+        {
+          "versionId": "state-border:HUN:1938-11-10",
+          "validFrom": "1938-11-10",
+          "validTo": "1939-03-17",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:d2e2274dffdb80c4330fa46071bd42cfd6956f0daf6c44a6dbdf2697b7a6fe8f",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:HUN:1939-03-18",
+          "validFrom": "1939-03-18",
+          "validTo": "1941-04-17",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:982123e6a7da855fe870ea2dcc0743063199bbc9c50444e91fedf0c1e4474e21",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:HUN:1941-04-18",
+          "validFrom": "1941-04-18",
+          "validTo": "1941-12-30",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:0c49dc13da82f2f594a612afff780e50b908e701d3226cb90cf03f2b6d712974",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:HUN:1941-12-31",
+          "validFrom": "1941-12-31",
+          "validTo": "1945-01-19",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:3cf0a0b2a4cefe656baad26e4db554bbd8702f56189268efb9931a70ae40c1b9",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state:HUN:natural-earth-5.1.1:1945-01-20",
+          "validFrom": "1945-01-20",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "HUN",
+            "geometrySha256": "e88941a7950c499d8690be68319f153de85bf05fa42d838779fc1e48db69539e",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -13566,23 +14038,23 @@
         "representativeGeometryVersionId": "state:HUN:natural-earth-5.1.1"
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-HUN.json.gz",
       "validFrom": "1000",
       "validTo": null,
-      "compressedBytes": 8857,
-      "decodedBytes": 67921,
-      "sha256": "63d5c6ffa0e6b14c192dbeaed3845df13b20e4f6855ace629ad0a37256df6c7f",
+      "compressedBytes": 151402,
+      "decodedBytes": 393968,
+      "sha256": "b69d34c196c1ab2991a9de1df4c088c5cd1ef554d0f3beda466a24bfe43ce480",
       "bbox": [
-        16.094035,
-        45.741343,
-        22.877601,
-        48.569233
+        15.992583258029294,
+        45.73707890000003,
+        24.627003351210913,
+        49.08514945477048
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 6
     },
     {
       "schemaVersion": 2,
@@ -20659,9 +21131,87 @@
         {
           "versionId": "state:POL:natural-earth-5.1.1",
           "validFrom": null,
+          "validTo": "1939-08-31",
+          "certainty": "high",
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "POL",
+            "geometrySha256": "4d5a61b9a0787ae7419e232798e2564276569e1f36ceea188dd15eacf993a279",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
+        },
+        {
+          "versionId": "state-border:POL:1939-09-01",
+          "validFrom": "1939-09-01",
+          "validTo": "1939-09-16",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:eba5230950f2302147b7c645c2dd89d3065697a616078dbc3afed76404d345ae",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state:POL:natural-earth-5.1.1:1939-09-17",
+          "validFrom": "1939-09-17",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "POL",
+            "geometrySha256": "4d5a61b9a0787ae7419e232798e2564276569e1f36ceea188dd15eacf993a279",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -20674,23 +21224,23 @@
         "representativeGeometryVersionId": "state:POL:natural-earth-5.1.1"
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-POL.json.gz",
       "validFrom": "1917-10-27",
       "validTo": null,
-      "compressedBytes": 13086,
-      "decodedBytes": 105516,
-      "sha256": "e34cda6c02720224faab37a9770cab74114940bd448299ec9c6c5addeb8c8931",
+      "compressedBytes": 104732,
+      "decodedBytes": 308840,
+      "sha256": "fbf6c92ffff6a0245824e0af595f895dd774856b0eeb6b0687af0589efd291c5",
       "bbox": [
-        14.123923,
-        48.994013,
-        24.143156,
-        54.838324
+        14.122930000000053,
+        47.72427504,
+        28.35361192,
+        55.85216428
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 3
     },
     {
       "schemaVersion": 2,
@@ -21815,34 +22365,85 @@
         {
           "versionId": "state-border:state:soviet-union-russian-sfsr:1925-05-13",
           "validFrom": "1925-05-13",
+          "validTo": "1940-03-11",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:13a63d094f6830167d74b53db80a35ebf31a3ccef58f2e9d4a789972585c1086",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:soviet-union-russian-sfsr:1940-03-12",
+          "validFrom": "1940-03-12",
           "validTo": "1944-08-22",
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:a6902b4046403487b2d6ebc7f9015bf75797f0e58c494e7fd4e5718a17f998e6",
+              "id": "historical-world:d1a504851545a7c6ff0d20ecbb291355fe70aa9753fd2abdc54860f4fec1b69f",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
         {
           "versionId": "state-border:state:soviet-union-russian-sfsr:1944-08-23",
           "validFrom": "1944-08-23",
+          "validTo": "1944-09-18",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:0ce702a8a326ab02dabb30d5eddbef4bfc9e4391c57147a1a9f977806bc8192a",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:soviet-union-russian-sfsr:1944-09-19",
+          "validFrom": "1944-09-19",
+          "validTo": "1944-10-10",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:a348adfd073751658a7042f20ef1dd9542bf44bf5f62a9659e65be6dba0644df",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:soviet-union-russian-sfsr:1944-10-11",
+          "validFrom": "1944-10-11",
           "validTo": "1944-11-23",
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:966be0045cb69a383e9b3254d03b0fc1041bfb0d7e22f64ae81697d19b1e6207",
+              "id": "historical-world:d96ebc0dfe3fcc8cd06590a92eaa050be78961e0fdfef8be180b18fb31f4ffbb",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -21853,13 +22454,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:06f9f23c41976f5707481a691daf064ca214e81f33ac5c9f8cbeb686569215a6",
+              "id": "historical-world:ce30a0d4fc9cb5164b3365df8e64aa3baa2dbee8097a391386e1b345699f7804",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -21870,13 +22471,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:4460f8b75c402b4c5be7845d0e2a2c0741f2ba46def3e11971299e28250b6ee6",
+              "id": "historical-world:b96d2f11ed896e50d26dca3fd1ad5d77d9d052c6d442918cd80ba156eba5194f",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -21887,13 +22488,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:2f65cc59d7f0b043b76bc8d9ba8edf7c91dc328b8bd43068b727c42f926c4c0f",
+              "id": "historical-world:3fdfb1d2754ecac10043652d7173d7b9241e1d759b13dd00867dcc075a9d7927",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -21904,13 +22505,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:d8a2613ea71ae9c00ab99911ec40983d6972fef5063d7be15775caf88b05ae6b",
+              "id": "historical-world:8915f32fddfd71ea4041a7770c242d4233fc3c1dcc1ed989d4a1386786ca2335",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -21921,13 +22522,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:d2bdde6dbfabdef18156c88d40b141927deee8386f89f0f807e6ddde84cd2ef5",
+              "id": "historical-world:80925c6c8f52546df5c24877035e68462bd259fc37a785589fd2acf10ab81704",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -21938,13 +22539,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:ef9e57ba96c5f0279bb3617bf9be9c83de395b2c47ad11657ff06a159969c56b",
+              "id": "historical-world:941bad404538cb6a7965102d37a329c02060d31fefaa1e57de7486da9063be79",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -22028,16 +22629,16 @@
       "file": "state-soviet-union-russian-sfsr.json.gz",
       "validFrom": "1922-12-30",
       "validTo": "1991-12-24",
-      "compressedBytes": 4525304,
-      "decodedBytes": 11903339,
-      "sha256": "0b6738938150b3d0b81be9a00ea625e476cedab93f9cd63633cb542938c3ddf7",
+      "compressedBytes": 6054047,
+      "decodedBytes": 15966158,
+      "sha256": "f8acf0b3e5cdf0cb4373244002e08dd4bda0ab80d91ecf46dbc4db8588ba59a8",
       "bbox": [
         -180,
         35.140647,
         180,
         81.85871
       ],
-      "geometryVersionCount": 12
+      "geometryVersionCount": 15
     },
     {
       "schemaVersion": 2,
@@ -22936,13 +23537,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:e99f1b54bc70648e6d05054722b0c727b2369fa790f812e243a939b57f33df18",
+              "id": "historical-world:cb1b96df7dd735d76913f717c3550782227281fae8304e6207cf6e1d5413b933",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -22953,13 +23554,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:569bce4eaf4ab09a7501cc265377e2e1af12884103d91e92d563115a30bc03a0",
+              "id": "historical-world:6b9023a874768e96bf3bee2b397578d1a6205f82026e82a6869ecea17324df27",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -22970,13 +23571,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:1a8436059094b57423e0ae515bd4223d085f627a88f52b99ac0a363d65a26deb",
+              "id": "historical-world:e6dddc872a61ffbf67287f4fb3eb9a92434004f7bc37d0a12a1e751a1c9bc7db",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -22987,13 +23588,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:2d3b1c8c631d9decdb1e79119219134143a2c86cbe27f66db3b4126a447a5a40",
+              "id": "historical-world:28b1fac6f67d01a87aa0db9f657fdcddba4338960dbd4068af8c2584d05e3276",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23004,13 +23605,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:0a03a2145b5c96d8cd03ff5d00d5dd9e05f1415cfd70ed21d71bb509535f25a7",
+              "id": "historical-world:ceb0689a229c4ed2a8ebaa46a9e4e0dc200033eefa4451bab6b750b5aded76ef",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23021,13 +23622,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:ab2b163de02be115a890e904f4c4332cc72dc507132930d7c3d50029c55e35d0",
+              "id": "historical-world:4cc39b1dcdd6ef2d261f235f4d64a988e1965ad80ea33a158db83876940a6039",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23038,13 +23639,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:ff331d360f4e4aa18b4b4f6e0219a4a29641438efa3347096a121de0099db365",
+              "id": "historical-world:d8b813389b079766ca45cbb51fa2b7f1c3224651a614b903d903a1551fab6a59",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23055,13 +23656,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:bb98b8887ef4d8f9dc57f6376afd9b94bd58f4082bd8fc9c01f316abe2a708f6",
+              "id": "historical-world:d32a3f1b4713a93aca10558251154a36f6e8632ddac51148b0bb88182a2b8618",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23072,13 +23673,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:cee18834e7b24cc4131f39d043b6f4bc4376be308d75a8af5a10f278c5c85040",
+              "id": "historical-world:8b4713105bf8675d51715e506577836be6dd694d4bd0bfde5cb7255c59185478",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23089,30 +23690,47 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:66b0228c34c16fee27b8335d1beb59afd859588ee97a8f1ec9ee10325e0f8781",
+              "id": "historical-world:896eb8bad4d1b004ac5235eeba58c00f16c3896fc73a441df4dbb0a4503a9575",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
         {
           "versionId": "state-border:state:soviet-union:1939-10-31",
           "validFrom": "1939-10-31",
+          "validTo": "1940-03-11",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:78a3f8d744e22ea03289563c024acc45c8eb23f7d8558e9314b21b3aff40e2a4",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:soviet-union:1940-03-12",
+          "validFrom": "1940-03-12",
           "validTo": "1940-06-16",
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:38bb435af3c47e7604639b951191f5a43a7d29f699172122aa6f221a10f5208f",
+              "id": "historical-world:b59dd1a14a9eebd11981a26d0ba24f435b2d022c06718f505834966169155905",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23123,13 +23741,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:ea894bcdecfa664712b4560e925bbb3f9cd173d58c63c898cd9a6517479ade7f",
+              "id": "historical-world:18be1f2cb685ef30d5b04a1268f8ba13e301f93784b3bcbc43ab107446256e37",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23140,13 +23758,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:287ec8e02dd6c82f0fd5176eb16b9ea7783446cb8dce0c48da5a823e40b181f7",
+              "id": "historical-world:0d0eeb5d3c4d718dcc9ce4155dc14cc8f3aa4271d13bf0f8ce477a515812489c",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23157,13 +23775,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:a5a4dba410c4478cc9955c91d34ab8b2f0d953032c06f382501952b34eb7a334",
+              "id": "historical-world:fc526a787006f58ddb309ba3895f2a10f24b8419cdde8d395148a29af92dd423",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23174,13 +23792,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:e99e09f1f2b359f3aa3d78b7025521b5d83e4c8e435407046f21855f0ec9a6c4",
+              "id": "historical-world:66cc6f34875f9c6dd3013044aa2288ac0199c6bee8338f19b2ea670417f2772e",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23191,13 +23809,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:087aeb2f2e3b76fa84940c0d47906634dbce836513064f8ab91216ceaf9fe459",
+              "id": "historical-world:babcef51018a99b485b1c534d3a91e19fceca98d79980737c5aa98b4bf771a9c",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23208,13 +23826,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:b67e49930fdf4824e7346d6c03419b41cd516ece43665e6fd298f5f08fff9c48",
+              "id": "historical-world:1be47519bc4a4306bc552131091a475f5827728a82f1d6dc36bba45d7179957d",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23225,13 +23843,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:0b2f0d28956118f54cea32f208eb8f8fe7af142974809024cb333bab48e7ba0d",
+              "id": "historical-world:2b1d2ff4f1a4dba3872b8c25ed1fd3b1790271d4711be519788be5fe7e405132",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23242,30 +23860,64 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:898ad9e6db861449c5424eef121b19057412fd81cc0511c05c360cb3c9226724",
+              "id": "historical-world:b9511f6d5bd332faa5210a3586842d6a25b8e7755bbcca86d993e199b1bf8811",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
         {
           "versionId": "state-border:state:soviet-union:1944-09-06",
           "validFrom": "1944-09-06",
+          "validTo": "1944-09-18",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:ee58e299f5a8d7fac98a18f3d276bd3fc1c4652a042a771fb41ac8e7514db689",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:soviet-union:1944-09-19",
+          "validFrom": "1944-09-19",
+          "validTo": "1944-10-10",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:e0fb3f052e11d83b5d02f71402840f556b3dfeee452f2e23a6593f48e4c52b27",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:soviet-union:1944-10-11",
+          "validFrom": "1944-10-11",
           "validTo": "1944-11-23",
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:b7a3e4bc34c1a78560641f57ddf4c2e0bfa7da7a39db82cfcba4469417bf1d20",
+              "id": "historical-world:3d64e3f9e049aae95164b387bb5d300c4422e95b2f104c70608e5677c770566b",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23276,13 +23928,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:0b2f0d28956118f54cea32f208eb8f8fe7af142974809024cb333bab48e7ba0d",
+              "id": "historical-world:cbcdd952d202fa9c97af040f31f0a4fca6200b4ada55af10e1493fcb36e718bd",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23293,13 +23945,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:f1dbf2cde3a3f485c5af99b288ed59fff3552ebc3a9209291782baa5669e663b",
+              "id": "historical-world:460e775473a2b4f3d999c642d9ca69e85b7c1436864a025e31b16353f756f2c1",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23310,30 +23962,47 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:e28655e7a9c5713214b64c13fc1d247285d73d101561dd74046a2453b317e8f2",
+              "id": "historical-world:54765e64b3d69938d4ad85bacb9d3e2ab6449aea1b70e3eb1ce46f3c74343f42",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
         {
           "versionId": "state-border:state:soviet-union:1945-09-05",
           "validFrom": "1945-09-05",
+          "validTo": "1946-01-29",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:69f49777705ad8d5e89ac37b485441113a379b453bfc8d4192ed27114b3a2b04",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:soviet-union:1946-01-30",
+          "validFrom": "1946-01-30",
           "validTo": "1946-04-06",
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:834ffe686f1a4b3c84a68f4fc28f3242a37167bc9f9e6e12ac725486ca0c89ba",
+              "id": "historical-world:2029b70c5f1e6478f0936dedd0da45417f9d96235497f92429adc118f48c9c97",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23344,13 +24013,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:0921f4b477151e6584c066f78d1f8006f3993c0353c861b86133679427678c3e",
+              "id": "historical-world:9d022fe95fd490475dbc07f7ce7241975884fb4c5624f9f686b125d06ff466d9",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23361,13 +24030,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:69197349106e1fba698a1631a849ee6c06d3e910b0802aad906141c6516c828d",
+              "id": "historical-world:4ff55dc0f2048c0bf54380724860712443f65a4ff888a35528cb4bdb0346641f",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23378,13 +24047,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:76c7512de949044d2b6ec7aba73af1c98d55783b2c8472ba0f10ee17fd58811d",
+              "id": "historical-world:ef5d9457056d9be27c4dd71c638f3bab58961acfb8c4d8b7ca44b2bfa1acc22b",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23395,13 +24064,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:7e93b7edd2c6989f688a8eba66db045b03844c200fead2fcc5ad3fa9fe3bb1b4",
+              "id": "historical-world:0f8336f4e36aeb884c4bd16dfded98cc8c6d55f75b2b83c7add3e82623f4e6bc",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23412,13 +24081,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:a10e8eb86d3b4e43485ba9c3dd6e967a00bd49f66354e65d00ed6d2c61ab822f",
+              "id": "historical-world:610742c3d2aec103c3d1785c6a86607da92c411504e74cd807eb6227adb78694",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23429,13 +24098,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:b264bce385afb3d422216d7fb5e2ed38ae55b00800c8e19acc5f7d8a8f6dbd4a",
+              "id": "historical-world:1e6e6f795ba71b409eec3d5f6dc94725c0073a11eb08ec39c30a95aae27eef0d",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23446,13 +24115,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:39586dc363686b83b602c6ef70cfb9d793b7bf93aad290ba5082687e5ec152d1",
+              "id": "historical-world:1f9ff389138a8ea9a2650d12229052c311d0e8ab179ecb22d8a63a8ff56473e3",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23463,13 +24132,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:8a8d04e6a67e33e486bfdc1eb0f140c8f0f5f6ebe434e574fecda9fcb8302091",
+              "id": "historical-world:b0a16f93e5f5493e2db94e4aa709ed1655b9f0f864c530227bc2cea8e3b4cede",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -23959,16 +24628,16 @@
       "file": "state-soviet-union.json.gz",
       "validFrom": "1922-12-30",
       "validTo": "1991-12-25",
-      "compressedBytes": 18046471,
-      "decodedBytes": 49524308,
-      "sha256": "9fc7e235f2d5d30525c58048fb5308af1c4b230e1f911178c5c925148fc08b8d",
+      "compressedBytes": 20996705,
+      "decodedBytes": 57344763,
+      "sha256": "fac67aed4dbcf9601e38ed500dbf9a2466688fe22b9641ded9fd15e7040b9ccd",
       "bbox": [
         -180,
         35.12909300000007,
         180,
         81.85871
       ],
-      "geometryVersionCount": 44
+      "geometryVersionCount": 48
     },
     {
       "schemaVersion": 2,
@@ -26055,13 +26724,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:04978095f1006d4618f42db2116f039be72d395d8a3f05f9ecbb81ef3ad68ddc",
+              "id": "historical-world:bc779125785fda17d55e88cdf9ff688c52e7e4abc0d17fa81fa5cf2010901bed",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -26072,13 +26741,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:43c00151434c8fbf36ae9bbd61708e52a1a854e2f81b4a3c3eed24dff0ba8efe",
+              "id": "historical-world:b7352b443d6782384a7ce6fd1e6bfb093c45d59ded2223ca18a19ad49ee15026",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -26089,13 +26758,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:b7e998f34814a052b43b8766c3319038b4e876cd0e78058642445bd6c62fa78f",
+              "id": "historical-world:80b21e5db00e14fb23f73483890faba921e24052d22aba19411f9aefe77b965e",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -26106,13 +26775,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:f9bb04a535b8cc78af6a1c400918aa68f94be192a8bb0cb703945baad16875f0",
+              "id": "historical-world:1d2169dc18521e7f5fc228b9fb7dbe2d5c0196504afff8590d0859131b6670cf",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -26123,30 +26792,30 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:7e73fff5059fa7b337cfdb93f42a1f80e5529e94e2cc39711db1b22127c0780b",
+              "id": "historical-world:c6ba1fa017c645697579488ae32d9c0011303ef563f6f7df68cb1e7d460b0c06",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
         {
-          "versionId": "state-border:state:soviet-union-ukrainian-ssr:1939-11-01:1940-06-28",
+          "versionId": "state-border:state:soviet-union-ukrainian-ssr:1940-06-28",
           "validFrom": "1940-06-28",
           "validTo": "1940-08-01",
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:c3556cea1de89f82f8f23353cc1df615652a610b31484db9e2b5c2f71e8df503",
+              "id": "historical-world:d9d23efee4ca2b33797e983ae285e7906de8ab2048c61048cc948b7268dffd2a",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -26157,13 +26826,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:74072690ec9d0d9609d0a9b260c11d0b5e5a416a282cc174018ee4f9c19c149a",
+              "id": "historical-world:309035833ed9646ba5cca2e86c80d8dbbb8e08ecba2974a44e9963265f0c0f89",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -26174,13 +26843,13 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:bbef53d0ddd49d7840e58d0f9e057ffa0d1294f6b627d98471c0c03c65071f3b",
+              "id": "historical-world:725f5a4b6cfe2b31f65c5e902f67aef1fa4f26ccaa51fd5d27cb18b1a2b05b26",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
@@ -26191,30 +26860,47 @@
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6.json.gz",
-            "sourceSha256": "15dd1a39bf695be639b9310b3de1f895bc477cb70161aeb2205c4f30911a9cd6",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:60a24ba5c63c9326da2f51afe839a1bf8fa8410520e8fbcdd01b5da86f320ad5",
+              "id": "historical-world:b406ee6d5db0f44bd7817c70a741fd9fd05e09ffa9e18b076ae041cbf6f593b3",
               "version": 1
             },
-            "baseline": "d483efede55ed89376d142f811f0c5b83a9c0c48",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         },
         {
           "versionId": "state-border:state:soviet-union-ukrainian-ssr:1944-09-06",
           "validFrom": "1944-09-06",
+          "validTo": "1946-01-29",
+          "certainty": "medium",
+          "sourceId": "western-soviet-border-reconstruction-20261209",
+          "historicalProvenance": {
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
+            "displayGeometryRef": {
+              "id": "historical-world:725f5a4b6cfe2b31f65c5e902f67aef1fa4f26ccaa51fd5d27cb18b1a2b05b26",
+              "version": 1
+            },
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
+            "scaleDenominator": 10000000
+          }
+        },
+        {
+          "versionId": "state-border:state:soviet-union-ukrainian-ssr:1946-01-30",
+          "validFrom": "1946-01-30",
           "validTo": "1991-08-23",
           "certainty": "medium",
           "sourceId": "western-soviet-border-reconstruction-20261209",
           "historicalProvenance": {
-            "source": "assets/data/builtin-world/source/historical-display-generalization/6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f.json.gz",
-            "sourceSha256": "6917c6a79b12ee7806a39e698eedd3964a33704729bcc823d8d02d1e8dcb741f",
+            "source": "assets/data/builtin-world/source/historical-display-generalization/81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb.json.gz",
+            "sourceSha256": "81945340ff27223ee6a86f6b4e22fe597ef7c3150fc9e2717f4e5f3655fc00bb",
             "displayGeometryRef": {
-              "id": "historical-world:bbef53d0ddd49d7840e58d0f9e057ffa0d1294f6b627d98471c0c03c65071f3b",
+              "id": "historical-world:bd7c0cd69c363df18a76ec2c373dd90ce5299a1cc75f18c9568462efe287ed20",
               "version": 1
             },
-            "baseline": "0432eae5e7493ba33fa5f2b7f388241cf5a5c817",
+            "baseline": "dca6f3242242dfc1087179487d257f60d17f8c93",
             "scaleDenominator": 10000000
           }
         }
@@ -26247,16 +26933,16 @@
       "file": "state-soviet-union-ukrainian-ssr.json.gz",
       "validFrom": "1922-12-30",
       "validTo": "1991-08-23",
-      "compressedBytes": 434325,
-      "decodedBytes": 1164321,
-      "sha256": "0a41e043c9d6ac443f28e4f11d351e4f1ab60269178bd5cb5f2d90486ee487bb",
+      "compressedBytes": 475623,
+      "decodedBytes": 1288795,
+      "sha256": "eb98412c462c46ba6de2513c676081aa5cf0ec53e28cb38063298a463fdf9018",
       "bbox": [
         22.1373154856,
         44.381049,
         41.13487134652147,
         52.368949
       ],
-      "geometryVersionCount": 11
+      "geometryVersionCount": 12
     },
     {
       "schemaVersion": 2,
