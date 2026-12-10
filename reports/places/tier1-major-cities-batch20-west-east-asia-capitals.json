@@ -11,6 +11,11 @@
   "koreanMapLabelPolicyFile": "reports/places/korean-map-label-policy.json",
   "historicalDisplayStatus": "timeline-staged-not-runtime",
   "historicNameScope": "Sources verify selected changes; unchanged-looking 1801 modern-name slots remain editorial baselines, not attested complete historical name continuity. Political/urban history and city ranks independent.",
+  "difficultySummary": {
+    "A": 15,
+    "B": 5,
+    "C": 5
+  },
   "qualityNotes": [
     "All 25 current GeoNames IDs were separately checked for collisions with the 189 unique IDs from 19 existing batches; no overlap.",
     "Tel Aviv-Yafo municipal history dates Ahuzat Bayit start 1909-04-11; 1910 committee used Tel Aviv. Separate old port Jaffa must not inherit modern new-town founding.",
@@ -77,36 +82,58 @@
       "defaultNativeNames": [
         {
           "text": "تهران",
-          "language": "fa",
-          "script": "Arab"
+          "language": "fa"
         }
       ],
+      "shortDescriptionKo": "카자르 수도 지정과 개칭 구별",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromMonth": "2016-09",
           "nameKo": "테헤란",
-          "nameEn": "Tehran",
           "nameNative": "تهران",
-          "nativeLanguage": "fa",
-          "nativeNames": [
-            {
-              "text": "تهران",
-              "language": "fa",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/112931/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "sourceUrl": "https://unstats.un.org/unsd/demographic-social/products/dyb/documents/DYB2025/table08.xls"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "verified-historical-and-modern",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "reports/places/tier1-major-cities-batch20-west-east-asia-capitals.json",
+        "native": "https://www.iranicaonline.org/articles/capital-cities/"
+      },
+      "siteEvidence": [
+        "https://www.iranicaonline.org/articles/capital-cities/",
+        "https://unstats.un.org/unsd/demographic-social/products/dyb/documents/DYB2025/table08.xls",
+        "https://www.iranicaonline.org/articles/capital-cities/"
+      ],
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1801
+          }
+        ],
+        "sourceUrl": "https://www.iranicaonline.org/articles/capital-cities/"
+      },
+      "reviewedPopulation": {
+        "count": 8693706,
+        "date": "2016-09-24",
+        "source": "https://unstats.un.org/unsd/demographic-social/products/dyb/documents/DYB2025/table08.xls",
+        "scope": "independent census or national city register scope"
+      },
+      "gradePeriods": [
+        {
+          "fromMonth": "1801-01",
+          "untilMonthExclusive": "2016-09",
+          "tier": 5,
+          "population": 0,
+          "source": "https://www.iranicaonline.org/articles/capital-cities/",
+          "populationUnavailable": true
+        }
       ]
     },
     {
@@ -150,32 +177,81 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "아랍어 지명 지속 잠정 검토",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 762,
           "nameKo": "바그다드",
-          "nameEn": "Baghdad",
           "nameNative": "بغداد",
+          "nameEn": "Baghdad",
           "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "بغداد",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/98182/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "sourceUrl": "https://www.iranicaonline.org/articles/baghdad/baghdad-iranian-connection-i-pr-mongol/"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://www.iranicaonline.org/articles/baghdad/baghdad-iranian-connection-i-pr-mongol/"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 762
+          }
+        ],
+        "sourceUrl": "https://www.iranicaonline.org/articles/baghdad/baghdad-iranian-connection-i-pr-mongol/"
+      },
+      "reviewedPopulation": {
+        "count": 6390735,
+        "date": 2025,
+        "source": "https://population.un.org/wup/downloads",
+        "scope": "UN WUP F21 해당 도시 중심권"
+      },
+      "historicalEvidence": [
+        {
+          "name": "مدينة السلام",
+          "nameKo": "마디나트앗살람",
+          "fromYear": 762,
+          "source": "https://www.iranicaonline.org/articles/baghdad/baghdad-iranian-connection-i-pr-mongol/"
+        },
+        {
+          "role": "아바스 왕조 도읍",
+          "fromYear": 762,
+          "relocatedToSamarra": [
+            836,
+            892
+          ],
+          "source": "https://www.islam.museum/en/place/baghdad/"
+        },
+        {
+          "role": "이라크 왕국 수도",
+          "fromYear": 1921,
+          "source": "https://www.islam.museum/en/place/baghdad/"
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "IRQ",
+          "fromDate": "1932-10-03",
+          "source": "https://investpromo.gov.iq/policies-and-laws/iraqi-constitution/"
+        }
+      ],
+      "gradePeriods": [
+        {
+          "fromMonth": "0762-01",
+          "untilMonthExclusive": "2025-01",
+          "tier": 5,
+          "population": 0,
+          "populationUnavailable": true,
+          "source": "https://www.iranicaonline.org/articles/baghdad/baghdad-iranian-connection-i-pr-mongol/"
+        }
       ]
     },
     {
@@ -219,32 +295,58 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "1932년 수도 지위와 지명 구분",
       "displayTimeline": [
         {
-          "fromYear": 1801,
-          "nameKo": "리야드",
-          "nameEn": "Riyadh",
+          "fromYear": 1824,
           "nameNative": "الرياض",
-          "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "الرياض",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/108410/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "nameKo": "리야드",
+          "sourceUrl": "https://saudipedia.com/en/when-was-the-saudi-state-founded"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "documented-names-and-settlement",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-historical-and-current-city",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://yes.icak.or.kr/popup/zcmCodeList.do",
+        "native": "https://ungegn.un.org/dashboard/cities/details?id=85",
+        "koMethod": "attestation"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1824
+          }
+        ],
+        "sourceUrl": "https://saudipedia.com/en/when-was-the-saudi-state-founded"
+      },
+      "reviewedPopulation": {
+        "count": 6924566,
+        "date": "2022-05-09",
+        "source": "https://unstats.un.org/unsd/demographic-social/products/dyb/documents/DYB2025/table08.xls",
+        "scope": "UN DYB country-reported city, original table row 3511"
+      },
+      "gradePeriods": [
+        {
+          "fromMonth": "1824-01",
+          "untilMonthExclusive": "2022-05",
+          "population": 0,
+          "populationUnavailable": true,
+          "tier": 5,
+          "source": "https://saudipedia.com/en/when-was-the-saudi-state-founded"
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "SAU",
+          "fromDate": "1932-09-23",
+          "source": "https://saudipedia.com/en/when-was-the-saudi-state-founded"
+        }
       ]
     },
     {
@@ -288,32 +390,87 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "도시명과 국명 혼동 방지",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1713,
           "nameKo": "쿠웨이트시티",
-          "nameEn": "Kuwait City",
           "nameNative": "مدينة الكويت",
+          "nameEn": "Kuwait City",
           "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "مدينة الكويت",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/285787/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "sourceUrl": "https://kdipa.gov.kw/wp-content/uploads/2024/10/Invest-in-Kuwait-English.pdf#page=4"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://kdipa.gov.kw/wp-content/uploads/2024/10/Invest-in-Kuwait-English.pdf#page=4"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1713
+          }
+        ],
+        "sourceUrl": "https://www.media.gov.kw/files/YearBook/50.pdf#page=19"
+      },
+      "reviewedPopulation": {
+        "count": 4265132,
+        "date": 2025,
+        "source": "https://population.un.org/wup/downloads",
+        "scope": "UN WUP F21 Kuwait City urban centre. 쿠웨이트 국가 총인구와 구별하되 걸쳐 있는 구성 시가지 포함"
+      },
+      "gradePeriods": [
+        {
+          "fromMonth": "1765-01",
+          "untilMonthExclusive": "2025-01",
+          "population": 10000,
+          "tier": 5,
+          "source": "https://www.media.gov.kw/files/YearBook/50.pdf#page=19"
+        },
+        {
+          "fromMonth": "2025-01",
+          "untilMonthExclusive": "9999-12",
+          "population": 4265132,
+          "tier": 1,
+          "source": "https://population.un.org/wup/downloads"
+        }
+      ],
+      "historicalEvidence": [
+        {
+          "name": "القرين",
+          "nameKo": "알쿠라인",
+          "year": 1713,
+          "source": "https://www.media.gov.kw/files/YearBook/50.pdf#page=19"
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "KWT",
+          "fromDate": "1961-06-19",
+          "source": "https://kdipa.gov.kw/wp-content/uploads/2024/10/Invest-in-Kuwait-English.pdf#page=4"
+        }
+      ],
+      "gradeObservations": [
+        {
+          "fromYear": 1765,
+          "population": 10000,
+          "source": "https://www.media.gov.kw/files/YearBook/50.pdf#page=19",
+          "tier": 5
+        },
+        {
+          "fromYear": 2025,
+          "population": 4265132,
+          "source": "https://population.un.org/wup/downloads",
+          "tier": 1
+        }
       ]
     },
     {
@@ -357,32 +514,59 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "아랍어 원어명 잠정 수록",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1919,
           "nameKo": "마나마",
-          "nameEn": "Manama",
           "nameNative": "المنامة",
+          "nameEn": "Manama",
           "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "المنامة",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/290340/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "sourceUrl": "https://www.mun.gov.bh/newportal/newportal/en/capital-municipality/about-municipality"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://www.mun.gov.bh/newportal/newportal/en/capital-municipality/about-municipality"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1919
+          }
+        ],
+        "sourceUrl": "https://www.mun.gov.bh/newportal/newportal/en/capital-municipality/about-municipality"
+      },
+      "reviewedPopulation": {
+        "count": 329510,
+        "date": 2026,
+        "source": "https://www.mun.gov.bh/newportal/newportal/en/capital-municipality/about-municipality",
+        "scope": "바레인 수도 자치단체 웹사이트의 마나마 시 인구. 자료 기준일 미기재로 2026년 열람시점으로 표시"
+      },
+      "historicalEvidence": [
+        {
+          "role": "무하라크에서 수도 이전",
+          "year": 1923,
+          "source": "https://whc.unesco.org/document/169136#page=85"
+        }
+      ],
+      "gradePeriods": [
+        {
+          "fromMonth": "1919-01",
+          "untilMonthExclusive": "2026-01",
+          "tier": 5,
+          "population": 0,
+          "populationUnavailable": true,
+          "source": "https://www.mun.gov.bh/newportal/newportal/en/capital-municipality/about-municipality"
+        }
       ]
     },
     {
@@ -426,32 +610,59 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "현행 수도명·옛 시기 구분",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1823,
           "nameKo": "도하",
-          "nameEn": "Doha",
           "nameNative": "الدوحة",
+          "nameEn": "Doha",
           "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "الدوحة",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/290030/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "sourceUrl": "https://www.gco.gov.qa/wp-content/uploads/2024/11/permanent_constitution_state_qatar_en.pdf#page=8"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://www.gco.gov.qa/wp-content/uploads/2024/11/permanent_constitution_state_qatar_en.pdf#page=8"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1823
+          }
+        ],
+        "sourceUrl": "https://discovery.ucl.ac.uk/id/eprint/10039439/1/Carter_MappingDoha_accepted.pdf#page=5"
+      },
+      "reviewedPopulation": {
+        "count": 2193708,
+        "date": 2025,
+        "source": "https://population.un.org/wup/downloads",
+        "scope": "UN WUP F21 도하 도시 중심권, 카타르 국가 전체와 구별, 알라이얀 연담 시가지 일부 포함 가능"
+      },
+      "capitalPeriods": [
+        {
+          "countryId": "QAT",
+          "fromDate": "2005-06-09",
+          "source": "https://www.gco.gov.qa/wp-content/uploads/2024/11/permanent_constitution_state_qatar_en.pdf#page=8"
+        }
+      ],
+      "gradePeriods": [
+        {
+          "fromMonth": "1823-01",
+          "untilMonthExclusive": "2025-01",
+          "tier": 5,
+          "population": 0,
+          "populationUnavailable": true,
+          "source": "https://discovery.ucl.ac.uk/id/eprint/10039439/1/Carter_MappingDoha_accepted.pdf#page=5"
+        }
       ]
     },
     {
@@ -495,32 +706,70 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "연방 수도 지위와 개칭 구별",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1793,
           "nameKo": "아부다비",
-          "nameEn": "Abu Dhabi",
           "nameNative": "أبو ظبي",
+          "nameEn": "Abu Dhabi",
           "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "أبو ظبي",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/292968/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "sourceUrl": "https://u.ae/en/about-the-uae/the-seven-emirates/abu-dhabi"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://u.ae/en/about-the-uae/the-seven-emirates/abu-dhabi"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1793
+          }
+        ],
+        "sourceUrl": "https://u.ae/en/about-the-uae/the-seven-emirates/abu-dhabi"
+      },
+      "reviewedPopulation": {
+        "count": 1016460,
+        "date": 2025,
+        "source": "https://population.un.org/wup/downloads",
+        "scope": "UN WUP F21 Abu Dhabi urban centre; 토후국 전체와 구별"
+      },
+      "historicalEvidence": [
+        {
+          "role": "임시 연방 소재지",
+          "fromDate": "1971-12-02",
+          "source": "https://www.constituteproject.org/constitution/United_Arab_Emirates_2004?lang=en"
+        },
+        {
+          "role": "헌법상 수도",
+          "source": "https://www.constituteproject.org/constitution/United_Arab_Emirates_2009?lang=en"
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "ARE",
+          "fromDate": "1971-12-02",
+          "source": "https://www.constituteproject.org/constitution/United_Arab_Emirates_2004?lang=en"
+        }
+      ],
+      "gradePeriods": [
+        {
+          "fromMonth": "1793-01",
+          "untilMonthExclusive": "2025-01",
+          "tier": 5,
+          "population": 0,
+          "populationUnavailable": true,
+          "source": "https://u.ae/en/about-the-uae/the-seven-emirates/abu-dhabi"
+        }
       ]
     },
     {
@@ -547,8 +796,8 @@
           "script": "Arab"
         }
       ],
-      "latitude": 25.07725,
-      "longitude": 55.30927,
+      "latitude": 25.26376,
+      "longitude": 55.30045,
       "featureClass": "P",
       "featureCode": "PPLA",
       "sourceCountryCode": "AE",
@@ -564,32 +813,75 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "토후국 행정중심·도시 구분",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1833,
           "nameKo": "두바이",
-          "nameEn": "Dubai",
           "nameNative": "دبي",
+          "nameEn": "Dubai",
           "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "دبي",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/292223/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "sourceUrl": "https://www.dsc.gov.ae/ar-ae/pages/dubainfigure-details.aspx"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://www.dsc.gov.ae/ar-ae/pages/dubainfigure-details.aspx"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1833
+          }
+        ],
+        "sourceUrl": "https://u.ae/en/about-the-uae/the-seven-emirates/dubai"
+      },
+      "reviewedPopulation": {
+        "count": 5283789,
+        "date": 2025,
+        "source": "https://population.un.org/wup/downloads",
+        "scope": "UN WUP F21 두바이 중심 도시권. 두바이 토후국 행정 전체 집계와 구별하며 인접 도시 연담 영향 있음."
+      },
+      "gradePeriods": [
+        {
+          "fromMonth": "1833-01",
+          "untilMonthExclusive": "2025-01",
+          "population": 800,
+          "tier": 5,
+          "source": "https://u.ae/en/about-the-uae/the-seven-emirates/dubai"
+        },
+        {
+          "fromMonth": "2025-01",
+          "untilMonthExclusive": "9999-12",
+          "population": 5283789,
+          "tier": 1,
+          "source": "https://population.un.org/wup/downloads"
+        }
+      ],
+      "siteEvidence": [
+        "https://www.madena.ae/things-to-do/dubai-historic-district"
+      ],
+      "gradeObservations": [
+        {
+          "fromYear": 1833,
+          "population": 800,
+          "source": "https://u.ae/en/about-the-uae/the-seven-emirates/dubai",
+          "tier": 5
+        },
+        {
+          "fromYear": 2025,
+          "population": 5283789,
+          "source": "https://population.un.org/wup/downloads",
+          "tier": 1
+        }
       ]
     },
     {
@@ -616,8 +908,8 @@
           "script": "Arab"
         }
       ],
-      "latitude": 23.58413,
-      "longitude": 58.40778,
+      "latitude": 23.616,
+      "longitude": 58.5947,
       "featureClass": "P",
       "featureCode": "PPLC",
       "sourceCountryCode": "OM",
@@ -633,32 +925,62 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "오만 수도의 원어명 잠정 수록",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1793,
           "nameKo": "무스카트",
-          "nameEn": "Muscat",
           "nameNative": "مسقط",
+          "nameEn": "Muscat",
           "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "مسقط",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/287286/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "sourceUrl": "https://api.ncsi.gov.om/uploads/pdfs/statistical_year_book_2026___issue_54_1778134524.pdf#page=8"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://api.ncsi.gov.om/uploads/pdfs/statistical_year_book_2026___issue_54_1778134524.pdf#page=8"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1793
+          }
+        ],
+        "sourceUrl": "https://www.fm.gov.om/en/about-oman/state/oman-by-region/"
+      },
+      "reviewedPopulation": {
+        "count": 780545,
+        "date": 2025,
+        "source": "https://population.un.org/wup/downloads",
+        "scope": "UN WUP F21 Muscat 도시 중심권. 무스카트주 전역은 제외"
+      },
+      "siteEvidence": [
+        "https://aroundus.com/p/9135703-al-alam-palace"
+      ],
+      "historicalEvidence": [
+        {
+          "role": "오만 술탄국 수도 이전",
+          "year": 1793,
+          "source": "https://www.fm.gov.om/en/about-oman/state/oman-by-region/"
+        }
+      ],
+      "gradePeriods": [
+        {
+          "fromMonth": "1793-01",
+          "untilMonthExclusive": "2025-01",
+          "tier": 5,
+          "population": 0,
+          "populationUnavailable": true,
+          "source": "https://www.fm.gov.om/en/about-oman/state/oman-by-region/"
+        }
       ]
     },
     {
@@ -692,7 +1014,7 @@
       "sourceCountryCode": "YE",
       "sourceUrl": "https://www.geonames.org/71137/",
       "defaultDisplayNameKo": "사나",
-      "defaultDisplayNameEn": "Sanaa",
+      "defaultDisplayNameEn": "Sana’a",
       "defaultDisplayNameNative": "صنعاء",
       "defaultNativeLanguage": "ar",
       "defaultNativeNames": [
@@ -702,32 +1024,98 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "정치적 수도와 실제 통치 구분",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1,
           "nameKo": "사나",
-          "nameEn": "Sanaa",
           "nameNative": "صنعاء",
+          "nameEn": "Sana’a",
           "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "صنعاء",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/71137/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "sourceUrl": "https://whc.unesco.org/ar/list/385"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "historicalGeography": {
+        "events": [
+          {
+            "fromYear": 1990,
+            "type": "unifiedYemenCapitalStatus",
+            "detail": "통일예멘 수도 기능",
+            "researchDetail": "1990년 국가 통일에 따른 수도 지위와 사나 도시 이름 변경을 구분한다. 내전기의 실제 통치권도 별도 확인 대상.",
+            "sourceUrl": "https://www.britannica.com/place/Yemen"
+          }
+        ]
+      },
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://whc.unesco.org/ar/list/385"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1
+          }
+        ],
+        "sourceUrl": "https://whc.unesco.org/en/list/385/"
+      },
+      "reviewedPopulation": {
+        "count": 3406643,
+        "date": 2019,
+        "source": "https://yemenportal.unhabitat.org/wp-content/uploads/2022/02/220217_State-of-Yemeni-Cities.pdf#page=39",
+        "scope": "UN Habitat city estimate including displaced residents"
+      },
+      "gradePeriods": [
+        {
+          "fromMonth": "0001-01",
+          "untilMonthExclusive": "1980-01",
+          "tier": 5,
+          "population": 0,
+          "populationUnavailable": true,
+          "source": "https://whc.unesco.org/en/list/385/"
+        },
+        {
+          "fromMonth": "1980-01",
+          "untilMonthExclusive": "1990-01",
+          "tier": 3,
+          "population": 270737,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "1990-01",
+          "untilMonthExclusive": "2000-01",
+          "tier": 2,
+          "population": 828314,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "2000-01",
+          "untilMonthExclusive": "2004-01",
+          "tier": 1,
+          "population": 1652911,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "2004-01",
+          "untilMonthExclusive": "2019-01",
+          "tier": 1,
+          "population": 1747834,
+          "source": "https://yemenportal.unhabitat.org/wp-content/uploads/2022/02/220217_State-of-Yemeni-Cities.pdf#page=39"
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "YEM",
+          "fromDate": "1990-05-22",
+          "source": "https://treaties-prod.un.org/Pages/HistoricalInfo.aspx?clang=_en"
+        }
       ]
     },
     {
@@ -771,32 +1159,104 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "남예멘 수도·정부 기능 분리",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1839,
           "nameKo": "아덴",
-          "nameEn": "Aden",
           "nameNative": "عدن",
+          "nameEn": "Aden",
           "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "عدن",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/415189/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "sourceUrl": "https://digitallibrary.un.org/record/1478791/files/S_2018_193-AR.pdf#page=37"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "historicalGeography": {
+        "events": [
+          {
+            "fromYear": 1967,
+            "type": "southYemenCapitalStatus",
+            "detail": "남예멘 수도 아덴",
+            "researchDetail": "1967년 독립 남예멘의 수도로 기능했으며 1990년 남북 통일 뒤 사나와 합병된 도시가 아니다.",
+            "sourceUrl": "https://www.britannica.com/place/Yemen"
+          },
+          {
+            "fromYear": 1990,
+            "type": "yemeniUnification",
+            "detail": "1990년 남북예멘 통일",
+            "researchDetail": "정치적 국가 통합은 아덴의 지명 개칭 또는 도시 폐지일이 아니다. 2026년 정부 소재 지위는 유동적이다.",
+            "sourceUrl": "https://www.britannica.com/place/Yemen"
+          }
+        ]
+      },
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://digitallibrary.un.org/record/1478791/files/S_2018_193-AR.pdf#page=37"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1839
+          }
+        ],
+        "sourceUrl": "https://searcharchives.bl.uk/catalog/039-000253809"
+      },
+      "reviewedPopulation": {
+        "count": 997308,
+        "date": 2019,
+        "source": "https://yemenportal.unhabitat.org/wp-content/uploads/2022/02/220217_State-of-Yemeni-Cities.pdf#page=39",
+        "scope": "UN-Habitat within administrative city, including displaced people and physically separate city neighborhoods"
+      },
+      "gradePeriods": [
+        {
+          "fromMonth": "1839-01",
+          "untilMonthExclusive": "1980-01",
+          "tier": 5,
+          "population": 0,
+          "populationUnavailable": true,
+          "source": "https://history.state.gov/countries/yemen"
+        },
+        {
+          "fromMonth": "1980-01",
+          "untilMonthExclusive": "2000-01",
+          "tier": 5,
+          "population": 51192,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "2000-01",
+          "untilMonthExclusive": "2004-01",
+          "tier": 4,
+          "population": 169896,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "2004-01",
+          "untilMonthExclusive": "2019-01",
+          "tier": 2,
+          "population": 589419,
+          "source": "https://www.yemenembassy.ca/eng/YemenProfile/Governorates.htm"
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "state:south-yemen",
+          "fromDate": "1967-11-30",
+          "untilDateExclusive": "1990-05-22",
+          "source": "https://dppa.un.org/sites/default/files/2026-07/UN%20Special%20Political%20Missions%201945-2025_An%20Overview.pdf#page=101"
+        },
+        {
+          "countryId": "YEM",
+          "fromDate": "2015-03-24",
+          "source": "https://documents.un.org/doc/undoc/gen/g22/620/48/pdf/g2262048.pdf#page=2"
+        }
       ]
     },
     {
@@ -840,32 +1300,139 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "옛 역사도시와 현재 시가지",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 661,
           "nameKo": "다마스쿠스",
-          "nameEn": "Damascus",
           "nameNative": "دمشق",
+          "nameEn": "Damascus",
           "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "دمشق",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/170654/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "sourceUrl": "https://www.islam.museum/en/place/damascus/"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://www.islam.museum/en/place/damascus/"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 661
+          }
+        ],
+        "sourceUrl": "https://whc.unesco.org/en/list/20/"
+      },
+      "reviewedPopulation": {
+        "count": 4287746,
+        "date": 2025,
+        "source": "https://population.un.org/wup/downloads",
+        "scope": "UN WUP F21 해당 도시 중심권"
+      },
+      "gradePeriods": [
+        {
+          "fromMonth": "0705-01",
+          "untilMonthExclusive": "1150-01",
+          "population": 300000,
+          "tier": 3,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494"
+        },
+        {
+          "fromMonth": "1150-01",
+          "untilMonthExclusive": "1810-01",
+          "population": 57000,
+          "tier": 5,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494"
+        },
+        {
+          "fromMonth": "1810-01",
+          "untilMonthExclusive": "1950-01",
+          "population": 100000,
+          "tier": 4,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494"
+        },
+        {
+          "fromMonth": "1950-01",
+          "untilMonthExclusive": "1975-01",
+          "population": 335000,
+          "tier": 3,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494"
+        },
+        {
+          "fromMonth": "1975-01",
+          "untilMonthExclusive": "2025-01",
+          "population": 1100000,
+          "tier": 1,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494"
+        },
+        {
+          "fromMonth": "2025-01",
+          "untilMonthExclusive": "9999-12",
+          "population": 4287746,
+          "tier": 1,
+          "source": "https://population.un.org/wup/downloads"
+        }
+      ],
+      "historicalEvidence": [
+        {
+          "role": "우마이야 왕조 수도",
+          "fromYear": 661,
+          "untilYearExclusive": 750,
+          "source": "https://www.islam.museum/en/place/damascus/"
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "SYR",
+          "fromDate": "2025-03-13",
+          "source": "https://www.refworld.org/sites/default/files/2026-06/sryia_constituional_declaration.pdf#page=5"
+        }
+      ],
+      "gradeObservations": [
+        {
+          "fromYear": 705,
+          "population": 300000,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494",
+          "tier": 3
+        },
+        {
+          "fromYear": 1150,
+          "population": 57000,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494",
+          "tier": 5
+        },
+        {
+          "fromYear": 1810,
+          "population": 100000,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494",
+          "tier": 4
+        },
+        {
+          "fromYear": 1950,
+          "population": 335000,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494",
+          "tier": 3
+        },
+        {
+          "fromYear": 1975,
+          "population": 1100000,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494",
+          "tier": 1
+        },
+        {
+          "fromYear": 2025,
+          "population": 4287746,
+          "source": "https://population.un.org/wup/downloads",
+          "tier": 1
+        }
       ]
     },
     {
@@ -909,32 +1476,111 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "레바논 수도의 아랍어명",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1833,
           "nameKo": "베이루트",
-          "nameEn": "Beirut",
           "nameNative": "بيروت",
+          "nameEn": "Beirut",
           "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "بيروت",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/276781/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "sourceUrl": "https://www.britishcouncil.org.lb/sites/default/files/beiruturbandeclaration_en.pdf#page=46"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://www.britishcouncil.org.lb/sites/default/files/beiruturbandeclaration_en.pdf#page=46"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1833
+          }
+        ],
+        "sourceUrl": "https://api.lcps-lebanon.org/content/uploads/files//decentralisation.pdf#page=192"
+      },
+      "reviewedPopulation": {
+        "count": 1794019,
+        "date": 2025,
+        "source": "https://population.un.org/wup/downloads",
+        "scope": "UN WUP F21 해당 도시 중심권"
+      },
+      "gradePeriods": [
+        {
+          "fromMonth": "1920-01",
+          "untilMonthExclusive": "1950-01",
+          "population": 130000,
+          "tier": 4,
+          "source": "https://www.britishcouncil.org.lb/sites/default/files/beiruturbandeclaration_en.pdf#page=46"
+        },
+        {
+          "fromMonth": "1950-01",
+          "untilMonthExclusive": "1975-01",
+          "population": 203000,
+          "tier": 3,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494"
+        },
+        {
+          "fromMonth": "1975-01",
+          "untilMonthExclusive": "2025-01",
+          "population": 800000,
+          "tier": 2,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494"
+        },
+        {
+          "fromMonth": "2025-01",
+          "untilMonthExclusive": "9999-12",
+          "population": 1794019,
+          "tier": 1,
+          "source": "https://population.un.org/wup/downloads"
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "LBN",
+          "fromDate": "1926-05-23",
+          "source": "https://deriv.nls.uk/dcn23/1939/7130/193971308.23.pdf#page=4"
+        }
+      ],
+      "gradeObservations": [
+        {
+          "fromYear": 1920,
+          "population": 130000,
+          "source": "https://www.britishcouncil.org.lb/sites/default/files/beiruturbandeclaration_en.pdf#page=46",
+          "tier": 4
+        },
+        {
+          "fromYear": 1932,
+          "population": 160000,
+          "source": "https://www.britishcouncil.org.lb/sites/default/files/beiruturbandeclaration_en.pdf#page=46",
+          "tier": 4
+        },
+        {
+          "fromYear": 1950,
+          "population": 203000,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494",
+          "tier": 3
+        },
+        {
+          "fromYear": 1975,
+          "population": 800000,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494",
+          "tier": 2
+        },
+        {
+          "fromYear": 2025,
+          "population": 1794019,
+          "source": "https://population.un.org/wup/downloads",
+          "tier": 1
+        }
       ]
     },
     {
@@ -978,32 +1624,64 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "현대 도시 성장·옛 지명 분리",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1909,
           "nameKo": "암만",
-          "nameEn": "Amman",
           "nameNative": "عمّان",
+          "nameEn": "Amman",
           "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "عمّان",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/250441/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "sourceUrl": "https://amman.jo/site_doc/CPI2020.pdf#page=9"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://amman.jo/site_doc/CPI2020.pdf#page=9"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1909
+          }
+        ],
+        "sourceUrl": "https://www.amman.jo/site_doc/cityday2021.pdf#page=2"
+      },
+      "reviewedPopulation": {
+        "count": 6403666,
+        "date": 2025,
+        "source": "https://population.un.org/wup/downloads",
+        "scope": "UN WUP F21 암만 연담 도시 중심권, 자르카·루세이파 별도 시의 지방 통계와 범위 중첩 가능"
+      },
+      "historicalEvidence": [
+        {
+          "role": "트란스요르단 토후국 수도",
+          "fromYear": 1921,
+          "source": "https://amman.jo/site_doc/CPI2020.pdf#page=9"
+        },
+        {
+          "role": "요르단 독립왕국 수도",
+          "fromYear": 1946,
+          "source": "https://amman.jo/site_doc/CPI2020.pdf#page=9"
+        }
+      ],
+      "gradePeriods": [
+        {
+          "fromMonth": "1909-01",
+          "untilMonthExclusive": "2025-01",
+          "tier": 5,
+          "population": 0,
+          "populationUnavailable": true,
+          "source": "https://www.amman.jo/site_doc/cityday2021.pdf#page=2"
+        }
       ]
     },
     {
@@ -1059,13 +1737,15 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "두 원어명과 분쟁 지위 분리",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1917,
           "nameKo": "예루살렘",
-          "nameEn": "Jerusalem",
           "nameNative": "ירושלים",
+          "nameEn": "Jerusalem",
           "nativeLanguage": "he",
+          "sourceUrl": "https://whc.unesco.org/en/list/148",
           "nativeNames": [
             {
               "text": "ירושלים",
@@ -1077,20 +1757,105 @@
               "language": "ar",
               "script": "Arab"
             }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/281184/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          ]
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다.",
         "예루살렘의 히브리어/아랍어 병행 현지명과 이스라엘 기본법·팔레스타인 동예루살렘 주장·유엔 안보리 결의 478을 독립적으로 기록한다. GeoNames IL 코드를 역사 주권에 소급하지 않는다."
+      ],
+      "historicalGeography": {
+        "events": [
+          {
+            "fromYear": 1949,
+            "type": "israeliCapitalClaim",
+            "detail": "이스라엘의 수도 선언",
+            "researchDetail": "1949년 이스라엘 정부가 예루살렘을 수도로 선언했다. 이 사건은 동서 예루살렘 전체의 국제법상 주권을 판정하지 않는다.",
+            "sourceUrl": "https://main.knesset.gov.il/AR/About/Lexicon/Pages/jerusalem_capital.aspx"
+          },
+          {
+            "fromYear": 1980,
+            "type": "israeliCapitalBasicLaw",
+            "detail": "이스라엘 예루살렘 기본법",
+            "researchDetail": "1980년 이스라엘의 수도 기본법은 해당 국가의 국내 법적 주장이다. 동예루살렘 귀속과 유엔의 결의가 별도로 존재한다.",
+            "sourceUrl": "https://main.knesset.gov.il/Activity/Legislation/pages/basiclaws.aspx"
+          },
+          {
+            "fromDate": "1980-08-20",
+            "type": "unSecurityCouncilResolution478",
+            "detail": "유엔 안보리 결의 478",
+            "researchDetail": "안보리는 1980년 결의 478에서 이스라엘의 예루살렘 수도 기본법을 인정하지 않는다고 결정했다. 법정 명칭 개칭일이 아니다.",
+            "sourceUrl": "https://www.un.org/unispal/document/auto-insert-187506/"
+          },
+          {
+            "observationDate": "2026-09-26",
+            "type": "palestinianEastJerusalemCapitalClaim",
+            "detail": "동예루살렘 수도 주장",
+            "researchDetail": "팔레스타인 대통령실은 2026-09-26 동예루살렘을 팔레스타인의 수도라고 재확인했다. 최초 주장 발생일로 해석하지 않는다.",
+            "sourceUrl": "https://www.president.ps/Eng/NewsPage/493162"
+          }
+        ]
+      },
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://whc.unesco.org/en/list/148"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1917
+          }
+        ],
+        "sourceUrl": "https://www.un.org/unispal/document/auto-insert-203463/"
+      },
+      "reviewedPopulation": {
+        "count": 920478,
+        "date": 2025,
+        "source": "https://population.un.org/wup/downloads",
+        "scope": "UN WUP F21 Jerusalem 도시 중심권. 통계상의 동예루살렘 표기는 별도 측정 구역이고 국제법상 귀속이 아님."
+      },
+      "historicalEvidence": [
+        {
+          "role": "이스라엘 정부 소재지 수도 선언",
+          "fromDate": "1950-01-23",
+          "source": "https://fs.knesset.gov.il/1/Plenum/1_ptm_250127.pdf#page=17"
+        },
+        {
+          "role": "팔레스타인 기본법의 수도 명시, 현지 행정정부는 라말라에 소재",
+          "fromDate": "2003-03-18",
+          "source": "https://www.elections.ps/Portals/0/pdf/The_Amended_Basic_Law_2003_EN.pdf#page=3"
+        },
+        {
+          "role": "동서 관할 및 1967년 이후 지위에 대한 UN 기록",
+          "source": "https://www.un.org/unispal/document/auto-insert-203463/"
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "ISR",
+          "fromDate": "1950-01-23",
+          "source": "https://fs.knesset.gov.il/1/Plenum/1_ptm_250127.pdf#page=17"
+        },
+        {
+          "countryId": "PSE",
+          "fromDate": "2003-03-18",
+          "source": "https://www.elections.ps/Portals/0/pdf/The_Amended_Basic_Law_2003_EN.pdf#page=3"
+        }
+      ],
+      "gradePeriods": [
+        {
+          "fromMonth": "1917-01",
+          "untilMonthExclusive": "2025-01",
+          "tier": 5,
+          "population": 0,
+          "populationUnavailable": true,
+          "source": "https://www.un.org/unispal/document/auto-insert-203463/"
+        }
       ]
     },
     {
@@ -1154,6 +1919,7 @@
           "script": "Hebr"
         }
       ],
+      "shortDescriptionKo": "1909년 신시가지·1910년 개칭",
       "displayTimeline": [
         {
           "fromDate": "1909-04-11",
@@ -1193,6 +1959,7 @@
         }
       ],
       "historicalDisplayCoverage": "sourced-selected-historical-periods-not-exhaustive",
+      "researchDifficulty": "B",
       "reviewStatus": "name-transitions-sourced",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
@@ -1259,6 +2026,7 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "자치정부 행정중심·법정수도 구별",
       "displayTimeline": [
         {
           "fromYear": 1801,
@@ -1280,12 +2048,24 @@
         }
       ],
       "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
+      "researchDifficulty": "C",
       "reviewStatus": "historical-baseline-provisional",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
       ],
+      "historicalGeography": {
+        "events": [
+          {
+            "observationDate": "2026-09-26",
+            "type": "palestinianGovernmentHeadquartersObserved",
+            "detail": "자치정부 행정중심 확인",
+            "researchDetail": "팔레스타인 대통령실의 라말라 소재 행정업무를 확인한 기록이며 라말라가 공식 수도로 개칭·지정됐다는 뜻은 아니다.",
+            "sourceUrl": "https://www.president.ps/Eng/NewsPage/493162"
+          }
+        ]
+      },
       "candidatePolicyException": {
         "status": "manual-inclusion-review-only",
         "reason": "GeoNames currently classifies Ramallah as PPL with 43,880 population; below the canonical 50,000 minimum for general PPL cities, but government seat merits separate review. This does not alter candidate() or infer 5-tier rank.",
@@ -1330,38 +2110,47 @@
       "defaultNativeNames": [
         {
           "text": "غزة",
-          "language": "ar",
-          "script": "Arab"
+          "language": "ar"
         }
       ],
-      "displayTimeline": [
-        {
-          "fromYear": 1801,
-          "nameKo": "가자",
-          "nameEn": "Gaza",
-          "nameNative": "غزة",
-          "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "غزة",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/281133/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
-        }
-      ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "shortDescriptionKo": "도시·가자지구·전쟁 피해 구분",
+      "displayTimeline": [],
+      "historicalDisplayCoverage": "modern-observed-month-coverage",
+      "researchDifficulty": "C",
+      "reviewStatus": "modern-city-source-reviewed",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다.",
         "가자 도시와 가자지구를 동일시하지 않으며 전쟁 피해만으로 도시가 사라졌거나 주민이 0이라고 간주하지 않는다."
-      ]
+      ],
+      "historicalGeography": {
+        "events": [
+          {
+            "fromYear": 2023,
+            "type": "warDamageRequiresUrbanValidityReview",
+            "detail": "분쟁기 도시 표시 재검토",
+            "researchDetail": "2023년 이후 전쟁 피해로 시가지 상황이 변했으나 GeoNames 현대 PPLA 도시 Gaza와 Gaza Strip 전체를 동일시하거나 사라진 도시로 자동 숨기지 않는다.",
+            "sourceUrl": "https://www.geonames.org/281133/"
+          }
+        ]
+      },
+      "nameEvidence": {
+        "ko": "https://ko.wikipedia.org/wiki/%EA%B0%80%EC%9E%90",
+        "native": "https://www.wikidata.org/w/index.php?oldid=2575405515"
+      },
+      "modernCoverage": {
+        "observedMonth": "2026-12",
+        "identitySource": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx",
+        "nameSource": "https://www.wikidata.org/w/index.php?oldid=2575405515"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromMonth": "2026-12"
+          }
+        ]
+      }
     },
     {
       "geonameId": 1871859,
@@ -1387,42 +2176,223 @@
       "sourceCountryCode": "KP",
       "sourceUrl": "https://www.geonames.org/1871859/",
       "defaultDisplayNameKo": "평양",
-      "defaultDisplayNameEn": "Pyongyang",
+      "defaultDisplayNameEn": "P'yŏngyang (Pyongyang)",
       "defaultDisplayNameNative": "평양",
       "defaultNativeLanguage": "ko",
       "defaultNativeNames": [
         {
-          "text": "평양",
           "language": "ko",
-          "script": "Hang"
+          "text": "평양"
         }
       ],
+      "shortDescriptionKo": "한국어 도시명·수도 지위 분리",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromMonth": "1801-01",
           "nameKo": "평양",
-          "nameEn": "Pyongyang",
           "nameNative": "평양",
-          "nativeLanguage": "ko",
-          "nativeNames": [
-            {
-              "text": "평양",
-              "language": "ko",
-              "script": "Hang"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/1871859/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
+          "sourceUrl": "https://encykorea.aks.ac.kr/Article/E0060024"
         }
       ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "historicalDisplayCoverage": "source-attested-intervals",
+      "researchDifficulty": "B",
+      "reviewStatus": "reviewed-city-census-observation",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://encykorea.aks.ac.kr/Article/E0060024",
+        "native": "https://encykorea.aks.ac.kr/Article/E0060024"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromMonth": "1801-01",
+            "untilMonthExclusive": "1900-01"
+          },
+          {
+            "fromMonth": "1925-10"
+          }
+        ],
+        "sourceUrl": "https://doi.org/10.6084/m9.figshare.2059494"
+      },
+      "reviewedPopulation": {
+        "count": 2901588,
+        "year": 2025,
+        "datePrecision": "year",
+        "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx",
+        "scope": "UN F21 모델 연속 도시중심 시가지 주민"
+      },
+      "siteEvidence": [
+        "https://encykorea.aks.ac.kr/Article/E0060024",
+        "https://dprkorea.un.org/sites/default/files/2019-07/Census-2008.pdf#page=28",
+        "https://www.govinfo.gov/content/pkg/GOVPUB-D114-PURL-gpo27248/pdf/GOVPUB-D114-PURL-gpo27248.pdf#page=71",
+        "https://www.jcs.mil/Portals/36/Documents/History/Policy/Policy_V003_P001.pdf#page=131",
+        "https://arsof-history.org/articles/v6n1_pyongyang_page_1.html",
+        "https://nationalatlas.ngii.go.kr/pages/page_1842.php",
+        "https://ungegn.un.org/dashboard/cities/details?id=106",
+        "https://www.koreajoongangdaily.com/korea/hungarian-envoy-reports-on-north-korea-in-1951/11520404",
+        "https://encykorea.aks.ac.kr/Article/E0060024",
+        "https://dh.aks.ac.kr/~okehkim/data/paper/mokpo/history/mh-01-3.pdf#page=52",
+        "https://www.archives.go.kr/next/newsearch/searchGuideDetail.do?guideSeq=561",
+        "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+      ],
+      "gradePeriods": [
+        {
+          "fromMonth": "1801-01",
+          "untilMonthExclusive": "1850-01",
+          "tier": 5,
+          "population": 68000,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494"
+        },
+        {
+          "fromMonth": "1850-01",
+          "untilMonthExclusive": "1881-01",
+          "tier": 5,
+          "population": 62000,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494"
+        },
+        {
+          "fromMonth": "1881-01",
+          "untilMonthExclusive": "1900-01",
+          "tier": 5,
+          "population": 75938,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494"
+        },
+        {
+          "fromMonth": "1925-10",
+          "untilMonthExclusive": "1930-10",
+          "tier": 5,
+          "population": 89423,
+          "source": "https://dh.aks.ac.kr/~okehkim/data/paper/mokpo/history/mh-01-3.pdf#page=52"
+        },
+        {
+          "fromMonth": "1930-10",
+          "untilMonthExclusive": "1935-10",
+          "tier": 4,
+          "population": 140703,
+          "source": "https://dh.aks.ac.kr/~okehkim/data/paper/mokpo/history/mh-01-3.pdf#page=52"
+        },
+        {
+          "fromMonth": "1935-10",
+          "untilMonthExclusive": "1940-10",
+          "tier": 4,
+          "population": 182121,
+          "source": "https://dh.aks.ac.kr/~okehkim/data/paper/mokpo/history/mh-01-3.pdf#page=52"
+        },
+        {
+          "fromMonth": "1940-10",
+          "untilMonthExclusive": "1944-05",
+          "tier": 3,
+          "population": 285965,
+          "source": "https://dh.aks.ac.kr/~okehkim/data/paper/mokpo/history/mh-01-3.pdf#page=52"
+        },
+        {
+          "fromMonth": "1944-05",
+          "untilMonthExclusive": "1950-01",
+          "tier": 3,
+          "population": 341654,
+          "source": "https://dh.aks.ac.kr/~okehkim/data/paper/mokpo/history/mh-01-3.pdf#page=52"
+        },
+        {
+          "fromMonth": "1950-01",
+          "untilMonthExclusive": "1975-07",
+          "tier": 3,
+          "population": 400000,
+          "source": "https://doi.org/10.6084/m9.figshare.2059494"
+        },
+        {
+          "fromMonth": "1975-07",
+          "untilMonthExclusive": "1980-07",
+          "tier": 1,
+          "population": 1482374,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "1980-07",
+          "untilMonthExclusive": "1985-07",
+          "tier": 1,
+          "population": 2002402,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "1985-07",
+          "untilMonthExclusive": "1990-07",
+          "tier": 1,
+          "population": 2343362,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "1990-07",
+          "untilMonthExclusive": "1995-07",
+          "tier": 1,
+          "population": 2648331,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "1995-07",
+          "untilMonthExclusive": "2000-07",
+          "tier": 1,
+          "population": 2835217,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "2000-07",
+          "untilMonthExclusive": "2005-07",
+          "tier": 1,
+          "population": 2811681,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "2005-07",
+          "untilMonthExclusive": "2010-07",
+          "tier": 1,
+          "population": 2782509,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "2010-07",
+          "untilMonthExclusive": "2015-07",
+          "tier": 1,
+          "population": 2783447,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "2015-07",
+          "untilMonthExclusive": "2020-07",
+          "tier": 1,
+          "population": 2834492,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "2020-07",
+          "untilMonthExclusive": "2025-07",
+          "tier": 1,
+          "population": 2870201,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        },
+        {
+          "fromMonth": "2025-07",
+          "untilMonthExclusive": "2027-01",
+          "tier": 1,
+          "population": 2901588,
+          "source": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "PRK",
+          "fromDate": "1948-09-09",
+          "untilDateExclusive": "1950-10-19",
+          "source": "https://arsof-history.org/articles/v6n1_pyongyang_page_1.html"
+        },
+        {
+          "countryId": "PRK",
+          "fromDate": "1951-06-12",
+          "source": "https://www.koreajoongangdaily.com/korea/hungarian-envoy-reports-on-north-korea-in-1951/11520404"
+        }
       ]
     },
     {
@@ -1506,6 +2476,7 @@
           "script": "Cyrl"
         }
       ],
+      "shortDescriptionKo": "이흐후레·니슬렐후레·1924 개칭",
       "displayTimeline": [
         {
           "fromYear": 1801,
@@ -1563,6 +2534,7 @@
         }
       ],
       "historicalDisplayCoverage": "sourced-selected-historical-periods-not-exhaustive",
+      "researchDifficulty": "C",
       "reviewStatus": "name-transitions-sourced",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
@@ -1649,6 +2621,7 @@
           "script": "Hant"
         }
       ],
+      "shortDescriptionKo": "일본 통치기 Taihoku 표기 분리",
       "displayTimeline": [
         {
           "fromYear": 1884,
@@ -1706,6 +2679,7 @@
         }
       ],
       "historicalDisplayCoverage": "sourced-selected-historical-periods-not-exhaustive",
+      "researchDifficulty": "C",
       "reviewStatus": "name-transitions-sourced",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
@@ -1795,6 +2769,7 @@
           "script": "Latn"
         }
       ],
+      "shortDescriptionKo": "1970년 10월 4일 공식 개칭",
       "displayTimeline": [
         {
           "fromYear": 1801,
@@ -1834,6 +2809,7 @@
         }
       ],
       "historicalDisplayCoverage": "sourced-selected-historical-periods-not-exhaustive",
+      "researchDifficulty": "B",
       "reviewStatus": "name-transitions-sourced",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
@@ -1878,37 +2854,35 @@
       "defaultNativeNames": [
         {
           "text": "اصفهان",
-          "language": "fa",
-          "script": "Arab"
+          "language": "fa"
         }
       ],
-      "displayTimeline": [
-        {
-          "fromYear": 1801,
-          "nameKo": "이스파한",
-          "nameEn": "Isfahan",
-          "nameNative": "اصفهان",
-          "nativeLanguage": "fa",
-          "nativeNames": [
-            {
-              "text": "اصفهان",
-              "language": "fa",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/418863/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
-        }
-      ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "shortDescriptionKo": "옛 사파비 수도·현재명 구별",
+      "displayTimeline": [],
+      "historicalDisplayCoverage": "modern-observed-month-coverage",
+      "researchDifficulty": "A",
+      "reviewStatus": "modern-city-source-reviewed",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
-      ]
+      ],
+      "nameEvidence": {
+        "ko": "https://ko.wikipedia.org/wiki/%EC%9D%B4%EC%8A%A4%ED%8C%8C%ED%95%9C",
+        "native": "https://ungegn.un.org/dashboard/cities/details?id=3283"
+      },
+      "modernCoverage": {
+        "observedMonth": "2026-12",
+        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=3283",
+        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=3283"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromMonth": "2026-12"
+          }
+        ]
+      }
     },
     {
       "geonameId": 105343,
@@ -1940,44 +2914,42 @@
       "featureCode": "PPL",
       "sourceCountryCode": "SA",
       "sourceUrl": "https://www.geonames.org/105343/",
-      "defaultDisplayNameKo": "제다",
+      "defaultDisplayNameKo": "지다",
       "defaultDisplayNameEn": "Jeddah",
       "defaultDisplayNameNative": "جدة",
       "defaultNativeLanguage": "ar",
       "defaultNativeNames": [
         {
           "text": "جدة",
-          "language": "ar",
-          "script": "Arab"
+          "language": "ar"
         }
       ],
-      "displayTimeline": [
-        {
-          "fromYear": 1801,
-          "nameKo": "제다",
-          "nameEn": "Jeddah",
-          "nameNative": "جدة",
-          "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "جدة",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/105343/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
-        }
-      ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "shortDescriptionKo": "홍해 항구도시와 수도 구분",
+      "displayTimeline": [],
+      "historicalDisplayCoverage": "modern-observed-month-coverage",
+      "researchDifficulty": "A",
+      "reviewStatus": "modern-city-source-reviewed",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
-      ]
+      ],
+      "nameEvidence": {
+        "ko": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/",
+        "native": "https://www.stats.gov.sa/ar/13"
+      },
+      "modernCoverage": {
+        "observedMonth": "2026-12",
+        "identitySource": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx",
+        "nameSource": "https://www.stats.gov.sa/ar/13"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromMonth": "2026-12"
+          }
+        ]
+      }
     },
     {
       "geonameId": 104515,
@@ -2010,7 +2982,7 @@
       "sourceCountryCode": "SA",
       "sourceUrl": "https://www.geonames.org/104515/",
       "defaultDisplayNameKo": "메카",
-      "defaultDisplayNameEn": "Mecca",
+      "defaultDisplayNameEn": "Makkah",
       "defaultDisplayNameNative": "مكة",
       "defaultNativeLanguage": "ar",
       "defaultNativeNames": [
@@ -2020,33 +2992,40 @@
           "script": "Arab"
         }
       ],
-      "displayTimeline": [
-        {
-          "fromYear": 1801,
-          "nameKo": "메카",
-          "nameEn": "Mecca",
-          "nameNative": "مكة",
-          "nativeLanguage": "ar",
-          "nativeNames": [
-            {
-              "text": "مكة",
-              "language": "ar",
-              "script": "Arab"
-            }
-          ],
-          "kind": "historicalLocalNameEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/104515/",
-          "note": "1801년은 현대 GeoNames 현지명·영어명에 ",
-          "researchNote": "1801년은 현대 GeoNames 현지명·영어명에 근거한 지도 조사용 잠정 기준이며 당대 한국어·영문 사용, 도시 창설 및 이후 무개칭을 증명하지 않는다."
-        }
-      ],
-      "historicalDisplayCoverage": "editorial-current-name-baseline-historical-usage-unverified",
-      "reviewStatus": "historical-baseline-provisional",
+      "shortDescriptionKo": "성도와 행정중심 지위 분리",
+      "displayTimeline": [],
+      "historicalDisplayCoverage": "modern-observed-month-coverage",
+      "researchDifficulty": "B",
+      "reviewStatus": "modern-city-source-reviewed",
       "nameSelectionNotes": [
         "연혁 시기별 선택 한국어·영어·원어명만 names[]에 저장한다. 비선택 별칭과 다른 도시의 이름을 동시 보존하지 않는다.",
         "현대 GeoNames 국가코드·좌표·PPLL 식별자로 역사적 주권·경계·도시등급과 과거 인구를 추론하지 않는다.",
         "도시명 전환·행정 수도 지위·도시 자체의 형성·기존 시가지의 병합은 각각 다른 사건이다."
-      ]
+      ],
+      "nameEvidence": {
+        "ko": "reports/places/tier1-major-cities-batch20-west-east-asia-capitals.json",
+        "native": "https://ungegn.un.org/dashboard/cities/details?id=3389",
+        "koMethod": "attestation"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromMonth": "2022-05"
+          }
+        ],
+        "sourceUrl": "https://unstats.un.org/unsd/demographic-social/products/dyb/documents/DYB2025/table08.xls"
+      },
+      "reviewedPopulation": {
+        "count": 2385509,
+        "date": "2022-05-09",
+        "source": "https://unstats.un.org/unsd/demographic-social/products/dyb/documents/DYB2025/table08.xls",
+        "scope": "UN DYB country-reported city, original table row 3509"
+      },
+      "modernCoverage": {
+        "observedMonth": "2022-05",
+        "identitySource": "https://unstats.un.org/unsd/demographic-social/products/dyb/documents/DYB2025/table08.xls",
+        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=3389"
+      }
     }
   ]
 }

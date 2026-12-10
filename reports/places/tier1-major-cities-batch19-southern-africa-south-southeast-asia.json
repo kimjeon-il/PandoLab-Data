@@ -12,6 +12,11 @@
   "historicalDisplayStatus": "timeline-staged-not-runtime",
   "historicNameScope": "Source-grounded label transitions are distinguished from capital relocation, formation and language transcriptions. 1801 single-period baselines only editorial placeholders; not historically validated uninterrupted usage.",
   "reviewMethod": "Cite specific authority for tested changes, reserve exact fromDate for attested events, allow unverified historical periods rather than assume continuity, maintain independent settlement identities.",
+  "difficultySummary": {
+    "A": 10,
+    "B": 11,
+    "C": 4
+  },
   "qualityNotes": [
     "25 newly staged city IDs are absent from all 164 existing records; city names and IDs were compared before create-only GitHub write.",
     "South Africa has separate Pretoria administrative, Cape Town legislative, and Bloemfontein judicial capital cities. These are historicalGeography government roles, not name changes.",
@@ -34,7 +39,12 @@
     "cumulativeCities": 189,
     "cumulativeTimelinePeriods": 388,
     "exactFromDatePeriods": 2,
-    "yearGranularityPeriods": 25
+    "yearGranularityPeriods": 25,
+    "researchDifficulty": {
+      "A": 10,
+      "B": 11,
+      "C": 4
+    }
   },
   "records": [
     {
@@ -67,38 +77,35 @@
       "defaultNativeNames": [
         {
           "text": "Luanda",
-          "language": "pt",
-          "script": "Latn"
+          "language": "pt"
         }
       ],
-      "displayTimeline": [
-        {
-          "fromYear": 1801,
-          "nameKo": "루안다",
-          "nameEn": "Luanda",
-          "nameNative": "Luanda",
-          "nativeLanguage": "pt",
-          "nativeNames": [
-            {
-              "text": "Luanda",
-              "language": "pt",
-              "script": "Latn"
-            }
-          ],
-          "kind": "modernNameHistoricalEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/2240449/",
-          "note": "1801년은 역사 지도명 조사 시작에 놓는 편집 기",
-          "researchNote": "1801년은 역사 지도명 조사 시작에 놓는 편집 기준이고 'Luanda'가 그 연도 당대의 법정 표기 또는 이 도시가 변함없이 존재했다는 증명이 아니다. GeoNames 현대 도시의 대표명이며 이전 지명·별개의 취락·정확 개칭일은 후속 자료 검증이 필요하다.",
-          "evidenceStatus": "unverified-historical-continuity"
-        }
-      ],
-      "historicalDisplayCoverage": "unverified-earlier-name-continuity-modern-map-editorial-baseline",
-      "reviewStatus": "historical-usage-provisional",
+      "shortDescriptionKo": "포르투갈어 이름의 시기별 검토",
+      "displayTimeline": [],
+      "historicalDisplayCoverage": "modern-observed-month-coverage",
+      "researchDifficulty": "A",
+      "reviewStatus": "modern-city-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다."
-      ]
+      ],
+      "nameEvidence": {
+        "ko": "https://www.wikidata.org/w/index.php?oldid=2577487340",
+        "native": "https://ungegn.un.org/dashboard/cities/details?id=22"
+      },
+      "modernCoverage": {
+        "observedMonth": "2026-12",
+        "identitySource": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/",
+        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=22"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromMonth": "2026-12"
+          }
+        ]
+      }
     },
     {
       "geonameId": 964137,
@@ -134,6 +141,7 @@
           "script": "Latn"
         }
       ],
+      "shortDescriptionKo": "남아공 행정부 소재 수도",
       "displayTimeline": [
         {
           "fromYear": 1855,
@@ -156,6 +164,7 @@
         }
       ],
       "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
+      "researchDifficulty": "B",
       "reviewStatus": "selected-transitions-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
@@ -163,6 +172,17 @@
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다.",
         "남아공의 세 수도가 각각 행정·입법·사법 기능을 분담한다. 세 도시를 국가 수도라는 이유로 하나로 병합하지 않는다."
       ],
+      "historicalGeography": {
+        "events": [
+          {
+            "fromYear": 1910,
+            "type": "executiveCapitalStatus",
+            "sourceUrl": "https://www.gov.za/about-sa/south-africas-provinces",
+            "detail": "남아공 행정수도 기능",
+            "researchDetail": "1910년 남아프리카 연방 형성 이후 정부 행정 중심지 프리토리아. Cape Town 입법, Bloemfontein 사법수도와 별도 지역이다. 1910년이 지명 개칭이 아니다."
+          }
+        ]
+      },
       "temporalEligibility": {
         "cityEstablishedFromYear": 1855,
         "sourceUrl": "https://www.sahistory.org.za/place/pretoria",
@@ -202,39 +222,47 @@
       "defaultNativeNames": [
         {
           "text": "Cape Town",
-          "language": "en",
-          "script": "Latn"
+          "language": "en"
         }
       ],
-      "displayTimeline": [
-        {
-          "fromYear": 1801,
-          "nameKo": "케이프타운",
-          "nameEn": "Cape Town",
-          "nameNative": "Cape Town",
-          "nativeLanguage": "en",
-          "nativeNames": [
-            {
-              "text": "Cape Town",
-              "language": "en",
-              "script": "Latn"
-            }
-          ],
-          "kind": "modernNameHistoricalEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/3369157/",
-          "note": "1801년은 역사 지도명 조사 시작에 놓는 편집 기",
-          "researchNote": "1801년은 역사 지도명 조사 시작에 놓는 편집 기준이고 'Cape Town'가 그 연도 당대의 법정 표기 또는 이 도시가 변함없이 존재했다는 증명이 아니다. GeoNames 현대 도시의 대표명이며 이전 지명·별개의 취락·정확 개칭일은 후속 자료 검증이 필요하다.",
-          "evidenceStatus": "unverified-historical-continuity"
-        }
-      ],
-      "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
-      "reviewStatus": "selected-transitions-source-reviewed",
+      "shortDescriptionKo": "남아공 입법부 소재 수도",
+      "displayTimeline": [],
+      "historicalDisplayCoverage": "modern-observed-month-coverage",
+      "researchDifficulty": "B",
+      "reviewStatus": "modern-city-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다.",
         "남아공의 세 수도가 각각 행정·입법·사법 기능을 분담한다. 세 도시를 국가 수도라는 이유로 하나로 병합하지 않는다."
-      ]
+      ],
+      "historicalGeography": {
+        "events": [
+          {
+            "fromYear": 1910,
+            "type": "legislativeCapitalRole",
+            "sourceUrl": "https://www.gov.za/about-sa/south-africas-provinces",
+            "detail": "남아공 입법수도",
+            "researchDetail": "Cape Town은 남아공 국회의 소재지인 입법수도. 별개의 정부 행정수도 Pretoria·사법수도 Bloemfontein과 구분한다."
+          }
+        ]
+      },
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/etcData/etcDataView.do?etc_seq=368",
+        "native": "https://ungegn.un.org/dashboard/cities/details?id=2699"
+      },
+      "modernCoverage": {
+        "observedMonth": "2026-12",
+        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=2699",
+        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=2699"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromMonth": "2026-12"
+          }
+        ]
+      }
     },
     {
       "geonameId": 1018725,
@@ -270,6 +298,7 @@
           "script": "Latn"
         }
       ],
+      "shortDescriptionKo": "남아공 사법부 소재 수도",
       "displayTimeline": [
         {
           "fromYear": 1846,
@@ -292,6 +321,7 @@
         }
       ],
       "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
+      "researchDifficulty": "B",
       "reviewStatus": "selected-transitions-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
@@ -299,6 +329,17 @@
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다.",
         "남아공의 세 수도가 각각 행정·입법·사법 기능을 분담한다. 세 도시를 국가 수도라는 이유로 하나로 병합하지 않는다."
       ],
+      "historicalGeography": {
+        "events": [
+          {
+            "fromYear": 1910,
+            "type": "judicialCapitalRole",
+            "sourceUrl": "https://www.gov.za/about-sa/south-africas-provinces",
+            "detail": "남아공 사법수도",
+            "researchDetail": "Bloemfontein은 남아공 사법수도이며 상고법원이 소재한다. 헌법재판소는 요하네스버그에 있으므로 모든 법원과 동일시하지 않는다."
+          }
+        ]
+      },
       "temporalEligibility": {
         "cityEstablishedFromYear": 1846,
         "sourceUrl": "https://www.britannica.com/place/Bloemfontein-South-Africa",
@@ -342,6 +383,7 @@
           "script": "Latn"
         }
       ],
+      "shortDescriptionKo": "1869년 근대 행정거점 형성",
       "displayTimeline": [
         {
           "fromYear": 1869,
@@ -364,6 +406,7 @@
         }
       ],
       "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
+      "researchDifficulty": "B",
       "reviewStatus": "selected-transitions-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
@@ -413,6 +456,7 @@
           "script": "Latn"
         }
       ],
+      "shortDescriptionKo": "에스와티니 행정부 소재지",
       "displayTimeline": [
         {
           "fromYear": 1801,
@@ -435,13 +479,25 @@
         }
       ],
       "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
+      "researchDifficulty": "B",
       "reviewStatus": "selected-transitions-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다.",
         "에스와티니의 두 도시 이름·좌표를 유지하고 입법 및 행정중심 역할만 별도 기록한다."
-      ]
+      ],
+      "historicalGeography": {
+        "events": [
+          {
+            "fromYear": 1902,
+            "type": "executiveGovernmentSeat",
+            "sourceUrl": "https://www.gov.sz/",
+            "detail": "음바바네 행정부 중심",
+            "researchDetail": "음바바네는 에스와티니의 행정부 소재 중심이며 왕실과 의회의 Lobamba와 별개이다. 정확 연도는 별도 시청 자료로 재검증할 필요가 있다."
+          }
+        ]
+      }
     },
     {
       "geonameId": 935048,
@@ -477,6 +533,7 @@
           "script": "Latn"
         }
       ],
+      "shortDescriptionKo": "왕실·입법부 소재지",
       "displayTimeline": [
         {
           "fromYear": 1801,
@@ -499,13 +556,25 @@
         }
       ],
       "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
+      "researchDifficulty": "B",
       "reviewStatus": "selected-transitions-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다.",
         "에스와티니의 두 도시 이름·좌표를 유지하고 입법 및 행정중심 역할만 별도 기록한다."
-      ]
+      ],
+      "historicalGeography": {
+        "events": [
+          {
+            "fromYear": 1968,
+            "type": "royalAndLegislativeSeat",
+            "sourceUrl": "https://www.gov.sz/",
+            "detail": "왕실·의회 소재",
+            "researchDetail": "Eswatini 왕실과 의회가 있는 Lobamba는 행정부 소재 Mbabane와 다른 도시다. 1968년은 국가 독립 연도일 뿐 최초 왕실 입지일을 의미하지 않는다."
+          }
+        ]
+      }
     },
     {
       "geonameId": 3374333,
@@ -537,38 +606,46 @@
       "defaultNativeNames": [
         {
           "text": "Praia",
-          "language": "pt",
-          "script": "Latn"
+          "language": "pt"
         }
       ],
-      "displayTimeline": [
-        {
-          "fromYear": 1801,
-          "nameKo": "프라이아",
-          "nameEn": "Praia",
-          "nameNative": "Praia",
-          "nativeLanguage": "pt",
-          "nativeNames": [
-            {
-              "text": "Praia",
-              "language": "pt",
-              "script": "Latn"
-            }
-          ],
-          "kind": "sourcedModernTownBaseline",
-          "sourceUrl": "https://www.britannica.com/place/Praia-Cape-Verde",
-          "note": "1801년 Praia 형태를 지명 조사 대표명으로 ",
-          "researchNote": "1801년 Praia 형태를 지명 조사 대표명으로 채택했으나 당시 각 언어별 사용을 독립 사료로 완전 검증한 것은 아니다. 수도 지위 및 1858년 도시 인허가는 명칭 변경이 아니다.",
-          "evidenceStatus": "provisional-source-supported-town-history"
-        }
-      ],
-      "historicalDisplayCoverage": "unverified-earlier-name-continuity-modern-map-editorial-baseline",
-      "reviewStatus": "historical-usage-provisional",
+      "shortDescriptionKo": "도시 이름과 수도 지위 구분",
+      "displayTimeline": [],
+      "historicalDisplayCoverage": "modern-observed-month-coverage",
+      "researchDifficulty": "A",
+      "reviewStatus": "modern-city-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다."
-      ]
+      ],
+      "historicalGeography": {
+        "events": [
+          {
+            "fromYear": 1770,
+            "type": "colonialCapitalDesignation",
+            "sourceUrl": "https://www.britannica.com/place/Praia-Cape-Verde",
+            "detail": "1770년 섬 식민수도 역할",
+            "researchDetail": "Praia의 수도 지위 및 1858년 법정 시 승격과 도시 명칭의 사용은 별도 연혁이다. 연도는 추후 1차 문헌 검증 대상."
+          }
+        ]
+      },
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/etcData/etcDataView.do?etc_seq=368",
+        "native": "https://ungegn.un.org/dashboard/cities/details?id=91"
+      },
+      "modernCoverage": {
+        "observedMonth": "2026-12",
+        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=91",
+        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=91"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromMonth": "2026-12"
+          }
+        ]
+      }
     },
     {
       "geonameId": 921772,
@@ -600,38 +677,35 @@
       "defaultNativeNames": [
         {
           "text": "Moroni",
-          "language": "fr",
-          "script": "Latn"
+          "language": "fr"
         }
       ],
-      "displayTimeline": [
-        {
-          "fromYear": 1801,
-          "nameKo": "모로니",
-          "nameEn": "Moroni",
-          "nameNative": "Moroni",
-          "nativeLanguage": "fr",
-          "nativeNames": [
-            {
-              "text": "Moroni",
-              "language": "fr",
-              "script": "Latn"
-            }
-          ],
-          "kind": "sourcedModernTownBaseline",
-          "sourceUrl": "https://www.britannica.com/place/Moroni",
-          "note": "1801년 Moroni 표기는 현대 출처에 바탕을 ",
-          "researchNote": "1801년 Moroni 표기는 현대 출처에 바탕을 둔 잠정 지도 대표형이며 해당 시기 원어·도시 규모의 확인이 필요하다. Comorian/Arabic 병용 가능성은 별도 검증한다.",
-          "evidenceStatus": "provisional-source-supported-town-history"
-        }
-      ],
-      "historicalDisplayCoverage": "unverified-earlier-name-continuity-modern-map-editorial-baseline",
-      "reviewStatus": "historical-usage-provisional",
+      "shortDescriptionKo": "현대명의 옛 시기 검증 보류",
+      "displayTimeline": [],
+      "historicalDisplayCoverage": "modern-observed-month-coverage",
+      "researchDifficulty": "A",
+      "reviewStatus": "modern-city-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다."
-      ]
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/etcData/etcDataView.do?etc_seq=368",
+        "native": "https://ungegn.un.org/dashboard/cities/details?id=30"
+      },
+      "modernCoverage": {
+        "observedMonth": "2026-12",
+        "identitySource": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/",
+        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=30"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromMonth": "2026-12"
+          }
+        ]
+      }
     },
     {
       "geonameId": 1138958,
@@ -674,33 +748,93 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "다리어 원어명과 영문명 구별",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1504,
           "nameKo": "카불",
-          "nameEn": "Kabul",
           "nameNative": "کابل",
+          "nameEn": "Kabul",
           "nativeLanguage": "fa",
-          "nativeNames": [
-            {
-              "text": "کابل",
-              "language": "fa",
-              "script": "Arab"
-            }
-          ],
-          "kind": "modernNameHistoricalEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/1138958/",
-          "note": "1801년은 역사 지도명 조사 시작에 놓는 편집 기",
-          "researchNote": "1801년은 역사 지도명 조사 시작에 놓는 편집 기준이고 'کابل'가 그 연도 당대의 법정 표기 또는 이 도시가 변함없이 존재했다는 증명이 아니다. GeoNames 현대 도시의 대표명이며 이전 지명·별개의 취락·정확 개칭일은 후속 자료 검증이 필요하다.",
-          "evidenceStatus": "unverified-historical-continuity"
+          "sourceUrl": "https://www.iranicaonline.org/articles/kabul-iii-history/"
         }
       ],
-      "historicalDisplayCoverage": "unverified-earlier-name-continuity-modern-map-editorial-baseline",
-      "reviewStatus": "historical-usage-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://www.iranicaonline.org/articles/kabul-iii-history/"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1504
+          }
+        ],
+        "sourceUrl": "https://www.iranicaonline.org/articles/kabul-iii-history/"
+      },
+      "reviewedPopulation": {
+        "count": 5635737,
+        "date": 2025,
+        "source": "https://population.un.org/wup/downloads",
+        "scope": "UN WUP F21 해당 도시 중심권, 광역 주·군 제외"
+      },
+      "gradePeriods": [
+        {
+          "fromMonth": "1835-01",
+          "untilMonthExclusive": "1876-01",
+          "population": 60000,
+          "tier": 5,
+          "source": "https://www.iranicaonline.org/articles/kabul-iii-history/"
+        },
+        {
+          "fromMonth": "1876-01",
+          "untilMonthExclusive": "2025-01",
+          "population": 140700,
+          "tier": 4,
+          "source": "https://www.iranicaonline.org/articles/kabul-iii-history/"
+        },
+        {
+          "fromMonth": "2025-01",
+          "untilMonthExclusive": "9999-12",
+          "population": 5635737,
+          "tier": 1,
+          "source": "https://population.un.org/wup/downloads"
+        }
+      ],
+      "historicalEvidence": [
+        {
+          "role": "칸다하르에서 두라니 왕조 수도 이전",
+          "agreedByYear": 1775,
+          "possibleEarlierYear": 1773,
+          "source": "https://www.iranicaonline.org/articles/kabul-iii-history/"
+        }
+      ],
+      "gradeObservations": [
+        {
+          "fromYear": 1835,
+          "tier": 5,
+          "population": 60000,
+          "source": "https://www.iranicaonline.org/articles/kabul-iii-history/"
+        },
+        {
+          "fromYear": 1876,
+          "tier": 4,
+          "population": 140700,
+          "source": "https://www.iranicaonline.org/articles/kabul-iii-history/"
+        },
+        {
+          "fromYear": 2025,
+          "tier": 1,
+          "population": 5635737,
+          "source": "https://population.un.org/wup/downloads"
+        }
       ]
     },
     {
@@ -744,6 +878,7 @@
           "script": "Arab"
         }
       ],
+      "shortDescriptionKo": "1960년대 신계획수도 형성",
       "displayTimeline": [
         {
           "fromYear": 1960,
@@ -766,6 +901,7 @@
         }
       ],
       "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
+      "researchDifficulty": "B",
       "reviewStatus": "selected-transitions-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
@@ -854,6 +990,7 @@
           "script": "Beng"
         }
       ],
+      "shortDescriptionKo": "1988년 Dacca 영문법령 개정",
       "displayTimeline": [
         {
           "fromYear": 1801,
@@ -885,6 +1022,7 @@
         }
       ],
       "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
+      "researchDifficulty": "C",
       "reviewStatus": "selected-transitions-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
@@ -925,43 +1063,95 @@
       "sourceCountryCode": "NP",
       "defaultDisplayNameKo": "카트만두",
       "defaultDisplayNameEn": "Kathmandu",
-      "defaultDisplayNameNative": "काठमाडौं",
+      "defaultDisplayNameNative": "काठमाडौँ",
       "defaultNativeLanguage": "ne",
       "defaultNativeNames": [
         {
-          "text": "काठमाडौं",
-          "language": "ne",
-          "script": "Deva"
+          "text": "काठमाडौँ",
+          "language": "ne"
         }
       ],
+      "shortDescriptionKo": "네팔어 원어 지명 유지",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromMonth": "2026-12",
+          "nameNative": "काठमाडौँ",
           "nameKo": "카트만두",
           "nameEn": "Kathmandu",
-          "nameNative": "काठमाडौं",
-          "nativeLanguage": "ne",
-          "nativeNames": [
-            {
-              "text": "काठमाडौं",
-              "language": "ne",
-              "script": "Deva"
-            }
-          ],
-          "kind": "modernNameHistoricalEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/1283240/",
-          "note": "1801년은 역사 지도명 조사 시작에 놓는 편집 기",
-          "researchNote": "1801년은 역사 지도명 조사 시작에 놓는 편집 기준이고 'काठमाडौं'가 그 연도 당대의 법정 표기 또는 이 도시가 변함없이 존재했다는 증명이 아니다. GeoNames 현대 도시의 대표명이며 이전 지명·별개의 취락·정확 개칭일은 후속 자료 검증이 필요하다.",
-          "evidenceStatus": "unverified-historical-continuity"
+          "sourceUrl": "https://kathmandu.gov.np/np/about-us"
         }
       ],
-      "historicalDisplayCoverage": "unverified-earlier-name-continuity-modern-map-editorial-baseline",
-      "reviewStatus": "historical-usage-provisional",
+      "historicalDisplayCoverage": "verified-urban-census-and-current-source",
+      "researchDifficulty": "B",
+      "reviewStatus": "source-reviewed-longitudinal-city-census",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다."
-      ]
+      ],
+      "nameEvidence": {
+        "ko": "https://ko.wikipedia.org/w/index.php?oldid=39026071",
+        "native": "https://kathmandu.gov.np/np/about-us"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1961
+          }
+        ],
+        "sourceUrl": "https://docs.censusnepal.cbs.gov.np/Documents/81e2d137-8133-4ff4-b863-d842c9802eb9.pdf#page=16"
+      },
+      "gradePeriods": [
+        {
+          "fromMonth": "1961-01",
+          "untilMonthExclusive": "1971-01",
+          "tier": 4,
+          "population": 121019,
+          "source": "https://docs.censusnepal.cbs.gov.np/Documents/81e2d137-8133-4ff4-b863-d842c9802eb9.pdf#page=16"
+        },
+        {
+          "fromMonth": "1971-01",
+          "untilMonthExclusive": "1981-01",
+          "tier": 4,
+          "population": 150402,
+          "source": "https://docs.censusnepal.cbs.gov.np/Documents/81e2d137-8133-4ff4-b863-d842c9802eb9.pdf#page=16"
+        },
+        {
+          "fromMonth": "1981-01",
+          "untilMonthExclusive": "2001-01",
+          "tier": 3,
+          "population": 235160,
+          "source": "https://docs.censusnepal.cbs.gov.np/Documents/81e2d137-8133-4ff4-b863-d842c9802eb9.pdf#page=16"
+        },
+        {
+          "fromMonth": "2001-01",
+          "untilMonthExclusive": "2011-01",
+          "tier": 2,
+          "population": 671846,
+          "source": "https://censusnepal.cbs.gov.np/results/files/result-folder/Urbanization%20and%20Development%20in%20Nepal.pdf#page=55"
+        },
+        {
+          "fromMonth": "2011-01",
+          "untilMonthExclusive": "2021-01",
+          "tier": 2,
+          "population": 975453,
+          "source": "https://censusnepal.cbs.gov.np/results/files/result-folder/Final_Population_compostion_12_2.pdf#page=87"
+        },
+        {
+          "fromMonth": "2021-01",
+          "untilMonthExclusive": "2022-01",
+          "tier": 2,
+          "population": 862400,
+          "source": "https://censusnepal.cbs.gov.np/results/files/result-folder/Final_Population_compostion_12_2.pdf#page=87"
+        }
+      ],
+      "reviewedPopulation": {
+        "count": 862400,
+        "year": 2021,
+        "source": "https://censusnepal.cbs.gov.np/results/files/result-folder/Final_Population_compostion_12_2.pdf#page=87",
+        "scope": "Kathmandu urban place / Metropolitan City, excluding Lalitpur",
+        "temporalPrecision": "year"
+      }
     },
     {
       "geonameId": 1252416,
@@ -1004,33 +1194,60 @@
           "script": "Tibt"
         }
       ],
+      "shortDescriptionKo": "종카어 지명과 수도 이전 구별",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1955,
           "nameKo": "팀푸",
-          "nameEn": "Thimphu",
           "nameNative": "ཐིམ་ཕུ",
+          "nameEn": "Thimphu",
           "nativeLanguage": "dz",
-          "nativeNames": [
-            {
-              "text": "ཐིམ་ཕུ",
-              "language": "dz",
-              "script": "Tibt"
-            }
-          ],
-          "kind": "sourcedModernTownBaseline",
-          "sourceUrl": "https://www.geonames.org/1252416/",
-          "note": "종카어 ཐིམ་ཕུ를 오늘날의 공식 지명 표기 기준",
-          "researchNote": "종카어 ཐིམ་ཕུ를 오늘날의 공식 지명 표기 기준으로 수록했다. 1801년 이전/해당 시기의 도시 규모와 공용 문서 언어는 입증되지 않으며 Punakha에서 수도 이전한 사건을 개칭으로 보지 않는다.",
-          "evidenceStatus": "provisional-source-supported-town-history"
+          "sourceUrl": "https://ungegn.un.org/dashboard/cities/details?id=102"
         }
       ],
-      "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
-      "reviewStatus": "selected-transitions-source-reviewed",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://ungegn.un.org/dashboard/cities/details?id=102"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1955
+          }
+        ],
+        "sourceUrl": "https://www.bhutanaudit.gov.bt/wp-content/uploads/2023/04/Performance-Audit-Report-of-Thimphu-Thromde-2023-1.pdf#page=21"
+      },
+      "reviewedPopulation": {
+        "count": 122466,
+        "date": 2022,
+        "source": "https://nsb.gov.bt/wp-content/uploads/2026/08/BLSS-2022-for-WEB.pdf#page=106",
+        "scope": "Bhutan Living Standards Survey 2022 Thimphu Thromde"
+      },
+      "historicalEvidence": [
+        {
+          "role": "푸나카에서 수도 이전",
+          "year": 1955,
+          "precision": "year",
+          "source": "https://www.bhutanaudit.gov.bt/wp-content/uploads/2023/04/Performance-Audit-Report-of-Thimphu-Thromde-2023-1.pdf#page=21"
+        }
+      ],
+      "gradePeriods": [
+        {
+          "fromMonth": "1955-01",
+          "untilMonthExclusive": "2022-01",
+          "tier": 5,
+          "population": 0,
+          "populationUnavailable": true,
+          "source": "https://www.bhutanaudit.gov.bt/wp-content/uploads/2023/04/Performance-Audit-Report-of-Thimphu-Thromde-2023-1.pdf#page=21"
+        }
       ]
     },
     {
@@ -1070,38 +1287,87 @@
       "defaultNativeNames": [
         {
           "text": "කොළඹ",
-          "language": "si",
-          "script": "Sinh"
+          "language": "si"
+        },
+        {
+          "text": "கொழும்பு",
+          "language": "ta"
         }
       ],
+      "shortDescriptionKo": "스리랑카 행정·상업 중심",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromMonth": "2026-12",
+          "nameNative": "කොළඹ",
           "nameKo": "콜롬보",
           "nameEn": "Colombo",
-          "nameNative": "කොළඹ",
-          "nativeLanguage": "si",
+          "sourceUrl": "https://ungegn.un.org/dashboard/cities/details?id=127",
           "nativeNames": [
             {
               "text": "කොළඹ",
-              "language": "si",
-              "script": "Sinh"
+              "language": "si"
+            },
+            {
+              "text": "கொழும்பு",
+              "language": "ta"
             }
-          ],
-          "kind": "modernNameHistoricalEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/1248991/",
-          "note": "1801년은 역사 지도명 조사 시작에 놓는 편집 기",
-          "researchNote": "1801년은 역사 지도명 조사 시작에 놓는 편집 기준이고 'කොළඹ'가 그 연도 당대의 법정 표기 또는 이 도시가 변함없이 존재했다는 증명이 아니다. GeoNames 현대 도시의 대표명이며 이전 지명·별개의 취락·정확 개칭일은 후속 자료 검증이 필요하다.",
-          "evidenceStatus": "unverified-historical-continuity"
+          ]
         }
       ],
-      "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
-      "reviewStatus": "selected-transitions-source-reviewed",
+      "historicalDisplayCoverage": "verified-urban-census-and-current-source",
+      "researchDifficulty": "B",
+      "reviewStatus": "source-reviewed-longitudinal-city-census",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다."
-      ]
+      ],
+      "historicalGeography": {
+        "events": [
+          {
+            "fromDate": "1982-04-29",
+            "type": "parliamentMoveToKotte",
+            "sourceUrl": "https://www.parliament.lk/en/home/parliament-news/view/2548",
+            "detail": "1982년 코테에 국회 개원",
+            "researchDetail": "1982-04-29 국회의사당 이전은 콜롬보의 명칭이나 위치 변화가 아니다. 콜롬보는 별도 역사도시 객체다."
+          }
+        ]
+      },
+      "nameEvidence": {
+        "ko": "https://ko.wikipedia.org/w/index.php?oldid=42108031",
+        "native": "https://ungegn.un.org/dashboard/cities/details?id=127"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 2012
+          }
+        ],
+        "sourceUrl": "https://www.statistics.gov.lk/abstract2024/CHAP2/2.4.pdf#page=1"
+      },
+      "gradePeriods": [
+        {
+          "fromMonth": "2012-01",
+          "untilMonthExclusive": "2024-01",
+          "tier": 2,
+          "population": 561314,
+          "source": "https://www.statistics.gov.lk/abstract2024/CHAP2/2.4.pdf#page=1"
+        },
+        {
+          "fromMonth": "2024-01",
+          "untilMonthExclusive": "2025-01",
+          "tier": 2,
+          "population": 509207,
+          "source": "https://www.statistics.gov.lk/abstract2025/CHAP2/2.4.pdf#page=1"
+        }
+      ],
+      "reviewedPopulation": {
+        "count": 509207,
+        "year": 2024,
+        "source": "https://www.statistics.gov.lk/abstract2025/CHAP2/2.4.pdf#page=1",
+        "scope": "DCS municipal council",
+        "temporalPrecision": "year"
+      }
     },
     {
       "geonameId": 1238992,
@@ -1164,6 +1430,7 @@
           "script": "Sinh"
         }
       ],
+      "shortDescriptionKo": "1982년 국회 개원·1985년 수도",
       "displayTimeline": [
         {
           "fromYear": 1801,
@@ -1205,6 +1472,7 @@
         }
       ],
       "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
+      "researchDifficulty": "C",
       "reviewStatus": "selected-transitions-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
@@ -1214,6 +1482,13 @@
       ],
       "historicalGeography": {
         "events": [
+          {
+            "fromDate": "1982-04-29",
+            "type": "newParliamentOpened",
+            "sourceUrl": "https://www.parliament.lk/en/home/parliament-news/view/2548",
+            "detail": "1982년 새 국회의사당 개원",
+            "researchDetail": "스리랑카 의회 공식 자료의 1982-04-29 개원일. 코테시의 공식 행정수도 지정 효력일과 별개."
+          },
           {
             "fromDate": "1985-01-29",
             "type": "administrativeCapitalDesignationEffective",
@@ -1273,33 +1548,59 @@
           "script": "Thaa"
         }
       ],
+      "shortDescriptionKo": "디베히어 원어 지명 표기",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1965,
           "nameKo": "말레",
-          "nameEn": "Malé",
           "nameNative": "މާލެ",
+          "nameEn": "Malé",
           "nativeLanguage": "dv",
-          "nativeNames": [
-            {
-              "text": "މާލެ",
-              "language": "dv",
-              "script": "Thaa"
-            }
-          ],
-          "kind": "modernNameHistoricalEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/1282027/",
-          "note": "1801년은 역사 지도명 조사 시작에 놓는 편집 기",
-          "researchNote": "1801년은 역사 지도명 조사 시작에 놓는 편집 기준이고 'މާލެ'가 그 연도 당대의 법정 표기 또는 이 도시가 변함없이 존재했다는 증명이 아니다. GeoNames 현대 도시의 대표명이며 이전 지명·별개의 취락·정확 개칭일은 후속 자료 검증이 필요하다.",
-          "evidenceStatus": "unverified-historical-continuity"
+          "sourceUrl": "https://malecity.gov.mv/en/statistics"
         }
       ],
-      "historicalDisplayCoverage": "unverified-earlier-name-continuity-modern-map-editorial-baseline",
-      "reviewStatus": "historical-usage-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://malecity.gov.mv/en/statistics"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1965
+          }
+        ],
+        "sourceUrl": "https://health.gov.mv/storage/uploads/eJYk0QqR/jsqq1kt8.pdf#page=18"
+      },
+      "reviewedPopulation": {
+        "count": 137238,
+        "date": 2022,
+        "source": "https://statisticsmaldives.gov.mv/census-2022-results-summary/",
+        "scope": "Maldives Bureau of Statistics 2022 census Table P5, Malé 본섬 거주 인구"
+      },
+      "capitalPeriods": [
+        {
+          "countryId": "MDV",
+          "fromDate": "2008-08-07",
+          "source": "https://archive.elections.gov.mv/en/core/downloads/Constitution%20of%20Maldives%20English%20Translation.pdf#page=18"
+        }
+      ],
+      "gradePeriods": [
+        {
+          "fromMonth": "1965-01",
+          "untilMonthExclusive": "2022-01",
+          "tier": 5,
+          "population": 0,
+          "populationUnavailable": true,
+          "source": "https://health.gov.mv/storage/uploads/eJYk0QqR/jsqq1kt8.pdf#page=18"
+        }
       ]
     },
     {
@@ -1343,6 +1644,7 @@
           "script": "Mymr"
         }
       ],
+      "shortDescriptionKo": "2005년 신행정도시·수도 이전",
       "displayTimeline": [
         {
           "fromYear": 2005,
@@ -1365,6 +1667,7 @@
         }
       ],
       "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
+      "researchDifficulty": "C",
       "reviewStatus": "selected-transitions-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
@@ -1380,6 +1683,13 @@
             "sourceUrl": "https://2009-2017.state.gov/j/drl/rls/hrrpt/2006/78768.htm",
             "detail": "2005년 행정부 이전 개시",
             "researchDetail": "미국 국무부 2006년 연례 보고서는 2005년 11월에 부처들이 양곤에서 네피도 인근으로 강제 이전됐음을 기록."
+          },
+          {
+            "fromYear": 2006,
+            "type": "officialCapitalAnnouncement",
+            "sourceUrl": "https://www.mlit.go.jp/kokudokeikaku/international/spw/general/myanmar/",
+            "detail": "2006년 수도 이전 공식 발표",
+            "researchDetail": "일본 국토교통성의 미얀마 정책 개요는 2006-10-10 미얀마 정부의 공식 수도이전 발표를 기록. 이름 변경이나 시가지 최초 존재일이 아니다."
           }
         ],
         "linkedPlaces": [
@@ -1434,33 +1744,126 @@
           "script": "Latn"
         }
       ],
+      "shortDescriptionKo": "헌법상 수도·정부 소재지 구분",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromMonth": "1880-03",
           "nameKo": "쿠알라룸푸르",
-          "nameEn": "Kuala Lumpur",
           "nameNative": "Kuala Lumpur",
+          "nameEn": "Kuala Lumpur",
           "nativeLanguage": "ms",
-          "nativeNames": [
-            {
-              "text": "Kuala Lumpur",
-              "language": "ms",
-              "script": "Latn"
-            }
-          ],
-          "kind": "modernNameHistoricalEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/1735161/",
-          "note": "1801년은 역사 지도명 조사 시작에 놓는 편집 기",
-          "researchNote": "1801년은 역사 지도명 조사 시작에 놓는 편집 기준이고 'Kuala Lumpur'가 그 연도 당대의 법정 표기 또는 이 도시가 변함없이 존재했다는 증명이 아니다. GeoNames 현대 도시의 대표명이며 이전 지명·별개의 취락·정확 개칭일은 후속 자료 검증이 필요하다.",
-          "evidenceStatus": "unverified-historical-continuity"
+          "sourceUrl": "https://pustakailmu.arkib.gov.my/index.php/ms/pustaka-ilmu/jendela-sejarah/kuala-lumpur-merakam-sejarah-dan-pembangunan-negara"
         }
       ],
-      "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
-      "reviewStatus": "selected-transitions-source-reviewed",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다."
+      ],
+      "historicalGeography": {
+        "events": [
+          {
+            "fromYear": 1999,
+            "type": "federalGovernmentAdministrativeMove",
+            "sourceUrl": "https://www.pmo.gov.my/en/perdana-putra/",
+            "detail": "정부 부처 푸트라자야 이전",
+            "researchDetail": "말레이시아 연방행정기관이 1999년부터 푸트라자야로 이전했지만 Kuala Lumpur는 별도 연방수도 지위를 유지한다."
+          }
+        ]
+      },
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://pustakailmu.arkib.gov.my/index.php/ms/pustaka-ilmu/jendela-sejarah/kuala-lumpur-merakam-sejarah-dan-pembangunan-negara"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromMonth": "1880-03"
+          }
+        ],
+        "sourceUrl": "https://pustakailmu.arkib.gov.my/index.php/ms/pustaka-ilmu/jendela-sejarah/kuala-lumpur-merakam-sejarah-dan-pembangunan-negara"
+      },
+      "reviewedPopulation": {
+        "count": 1982112,
+        "date": 2020,
+        "source": "https://www.dosm.gov.my/uploads/release-content/file_20230413155436.pdf#page=88",
+        "scope": "DOSM local government area, separate from the larger administrative district"
+      },
+      "gradePeriods": [
+        {
+          "fromMonth": "1891-01",
+          "untilMonthExclusive": "1931-01",
+          "population": 19020,
+          "tier": 5,
+          "source": "https://mjs.um.edu.my/index.php/SEJARAH/article/download/9073/6407/18530#page=6"
+        },
+        {
+          "fromMonth": "1931-01",
+          "untilMonthExclusive": "2010-01",
+          "population": 111418,
+          "tier": 4,
+          "source": "https://mjs.um.edu.my/index.php/SEJARAH/article/download/9073/6407/18530#page=6"
+        },
+        {
+          "fromMonth": "2010-01",
+          "untilMonthExclusive": "9999-12",
+          "population": 1588750,
+          "tier": 1,
+          "source": "https://www.dosm.gov.my/uploads/release-content/file_20230413155436.pdf#page=88"
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "MYS",
+          "fromDate": "1957-08-31",
+          "untilDateExclusive": null,
+          "source": "https://jac.gov.my/sites/default/files/documents/Federal%20Constitution.pdf#page=126"
+        }
+      ],
+      "historicalEvidence": {
+        "source": "https://pustakailmu.arkib.gov.my/index.php/ms/pustaka-ilmu/jendela-sejarah/kuala-lumpur-merakam-sejarah-dan-pembangunan-negara",
+        "notes": "1880년 셀랑고르 행정 수도, 1896년 연합 말레이주 중심, 1957년 연방 수도. 1972년 2월 1일 시 승격, 1974년 2월 1일 연방직할구. 1999년 행정부 이전 이후에도 헌법상 수도."
+      },
+      "gradeObservations": [
+        {
+          "fromYear": 1891,
+          "tier": 5,
+          "population": 19020,
+          "source": "https://mjs.um.edu.my/index.php/SEJARAH/article/download/9073/6407/18530#page=6"
+        },
+        {
+          "fromYear": 1911,
+          "tier": 5,
+          "population": 46718,
+          "source": "https://mjs.um.edu.my/index.php/SEJARAH/article/download/9073/6407/18530#page=6"
+        },
+        {
+          "fromYear": 1921,
+          "tier": 5,
+          "population": 80424,
+          "source": "https://mjs.um.edu.my/index.php/SEJARAH/article/download/9073/6407/18530#page=6"
+        },
+        {
+          "fromYear": 1931,
+          "tier": 4,
+          "population": 111418,
+          "source": "https://mjs.um.edu.my/index.php/SEJARAH/article/download/9073/6407/18530#page=6"
+        },
+        {
+          "fromYear": 2010,
+          "tier": 1,
+          "population": 1588750,
+          "source": "https://www.dosm.gov.my/uploads/release-content/file_20230413155436.pdf#page=88"
+        },
+        {
+          "fromYear": 2020,
+          "tier": 1,
+          "population": 1982112,
+          "source": "https://www.dosm.gov.my/uploads/release-content/file_20230413155436.pdf#page=88"
+        }
       ]
     },
     {
@@ -1497,6 +1900,7 @@
           "script": "Latn"
         }
       ],
+      "shortDescriptionKo": "1995년 계획도시 공식 착수",
       "displayTimeline": [
         {
           "fromDate": "1995-08-29",
@@ -1519,6 +1923,7 @@
         }
       ],
       "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
+      "researchDifficulty": "C",
       "reviewStatus": "selected-transitions-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
@@ -1533,6 +1938,13 @@
             "sourceUrl": "https://www.pmo.gov.my/ucapan/?id=1692&m=p&p=mahathir",
             "detail": "1995년 푸트라자야 개발 착수",
             "researchDetail": "총리 공식 연설에서 확인된 개발 착수 행사; 시가지 전체가 이날 완공된 것은 아니다."
+          },
+          {
+            "fromYear": 1999,
+            "type": "primeMinisterOfficeMovedIn",
+            "sourceUrl": "https://www.pmo.gov.my/en/perdana-putra/",
+            "detail": "1999년 총리실 이전",
+            "researchDetail": "푸트라자야 새 총리실 건물 Perdana Putra 1997년 착공, 1999년 준공과 기능 이전. Kuala Lumpur와 이름·경계를 합치지 않는다."
           }
         ],
         "linkedPlaces": [
@@ -1594,6 +2006,7 @@
           "script": "Latn"
         }
       ],
+      "shortDescriptionKo": "1819년 근대 교역항 형성",
       "displayTimeline": [
         {
           "fromDate": "1819-02-06",
@@ -1616,6 +2029,7 @@
         }
       ],
       "historicalDisplayCoverage": "selected-sourced-periods-not-exhaustive-history",
+      "researchDifficulty": "B",
       "reviewStatus": "selected-transitions-source-reviewed",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
@@ -1674,42 +2088,69 @@
       "sourceCountryCode": "PH",
       "defaultDisplayNameKo": "마닐라",
       "defaultDisplayNameEn": "Manila",
-      "defaultDisplayNameNative": "Maynila",
-      "defaultNativeLanguage": "fil",
+      "defaultDisplayNameNative": "Manila",
+      "defaultNativeLanguage": "en",
       "defaultNativeNames": [
         {
+          "text": "Manila",
+          "language": "en",
+          "script": "Latn"
+        },
+        {
           "text": "Maynila",
-          "language": "fil",
+          "language": "tl",
           "script": "Latn"
         }
       ],
+      "shortDescriptionKo": "필리핀어 원어 지명 표기",
       "displayTimeline": [
         {
           "fromYear": 1801,
           "nameKo": "마닐라",
           "nameEn": "Manila",
-          "nameNative": "Maynila",
-          "nativeLanguage": "fil",
+          "nameNative": "Manila",
+          "nativeLanguage": "es",
           "nativeNames": [
             {
-              "text": "Maynila",
-              "language": "fil",
+              "text": "Manila",
+              "language": "es",
               "script": "Latn"
             }
           ],
-          "kind": "modernNameHistoricalEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/1701668/",
-          "note": "1801년은 역사 지도명 조사 시작에 놓는 편집 기",
-          "researchNote": "1801년은 역사 지도명 조사 시작에 놓는 편집 기준이고 'Maynila'가 그 연도 당대의 법정 표기 또는 이 도시가 변함없이 존재했다는 증명이 아니다. GeoNames 현대 도시의 대표명이며 이전 지명·별개의 취락·정확 개칭일은 후속 자료 검증이 필요하다.",
-          "evidenceStatus": "unverified-historical-continuity"
+          "kind": "historicalLocalNameEditorialBaseline",
+          "sourceUrl": "https://memory.nhcp.gov.ph/a-v-material/450th-araw-ng-maynila-lecture-series-ep-5-manila-in-the-past-tense/"
+        },
+        {
+          "fromDate": "1901-07-31",
+          "nameKo": "마닐라",
+          "nameEn": "Manila",
+          "nameNative": "Manila",
+          "nativeLanguage": "en",
+          "nativeNames": [
+            {
+              "text": "Manila",
+              "language": "en",
+              "script": "Latn"
+            }
+          ],
+          "kind": "historicalLocalNameAttestation",
+          "sourceUrl": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/11/35678"
         }
       ],
-      "historicalDisplayCoverage": "unverified-earlier-name-continuity-modern-map-editorial-baseline",
-      "reviewStatus": "historical-usage-provisional",
+      "historicalDisplayCoverage": "source-grounded-selected-periods-unresolved-eras-not-exhaustive",
+      "researchDifficulty": "B",
+      "reviewStatus": "source-reviewed-selected-historical-periods",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다."
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "PHL",
+          "fromDate": "1976-06-24",
+          "source": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/26/16122"
+        }
       ]
     },
     {
@@ -1753,33 +2194,66 @@
           "script": "Khmr"
         }
       ],
+      "shortDescriptionKo": "크메르어 현지명 선택",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1866,
           "nameKo": "프놈펜",
-          "nameEn": "Phnom Penh",
           "nameNative": "ភ្នំពេញ",
+          "nameEn": "Phnom Penh",
           "nativeLanguage": "km",
-          "nativeNames": [
-            {
-              "text": "ភ្នំពេញ",
-              "language": "km",
-              "script": "Khmr"
-            }
-          ],
-          "kind": "modernNameHistoricalEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/1821306/",
-          "note": "1801년은 역사 지도명 조사 시작에 놓는 편집 기",
-          "researchNote": "1801년은 역사 지도명 조사 시작에 놓는 편집 기준이고 'ភ្នំពេញ'가 그 연도 당대의 법정 표기 또는 이 도시가 변함없이 존재했다는 증명이 아니다. GeoNames 현대 도시의 대표명이며 이전 지명·별개의 취락·정확 개칭일은 후속 자료 검증이 필요하다.",
-          "evidenceStatus": "unverified-historical-continuity"
+          "sourceUrl": "https://tourismcambodia.org/provinces/44/phnom-penh-capital-city"
         }
       ],
-      "historicalDisplayCoverage": "unverified-earlier-name-continuity-modern-map-editorial-baseline",
-      "reviewStatus": "historical-usage-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://tourismcambodia.org/provinces/44/phnom-penh-capital-city"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1866
+          }
+        ],
+        "sourceUrl": "https://tourismcambodia.org/provinces/44/phnom-penh-capital-city"
+      },
+      "reviewedPopulation": {
+        "count": 2261055,
+        "date": 2025,
+        "source": "https://population.un.org/wup/downloads",
+        "scope": "UN WUP F21 Phnom Penh urban centre"
+      },
+      "historicalEvidence": [
+        {
+          "role": "우동에서 왕궁과 도읍 이전",
+          "year": 1866,
+          "source": "https://tourismcambodia.org/provinces/44/phnom-penh-capital-city"
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "KHM",
+          "fromDate": "1993-09-24",
+          "source": "https://cambodia.ohchr.org/sites/default/files/Constitution%20%28ENG%29-1993%20with%20Amendments-1999.pdf#page=3"
+        }
+      ],
+      "gradePeriods": [
+        {
+          "fromMonth": "1866-01",
+          "untilMonthExclusive": "2025-01",
+          "tier": 5,
+          "population": 0,
+          "populationUnavailable": true,
+          "source": "https://tourismcambodia.org/provinces/44/phnom-penh-capital-city"
+        }
       ]
     },
     {
@@ -1823,33 +2297,71 @@
           "script": "Laoo"
         }
       ],
+      "shortDescriptionKo": "라오어 원어와 영어 표기",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromYear": 1560,
           "nameKo": "비엔티안",
-          "nameEn": "Vientiane",
           "nameNative": "ວຽງຈັນ",
+          "nameEn": "Vientiane",
           "nativeLanguage": "lo",
-          "nativeNames": [
-            {
-              "text": "ວຽງຈັນ",
-              "language": "lo",
-              "script": "Laoo"
-            }
-          ],
-          "kind": "modernNameHistoricalEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/1651944/",
-          "note": "1801년은 역사 지도명 조사 시작에 놓는 편집 기",
-          "researchNote": "1801년은 역사 지도명 조사 시작에 놓는 편집 기준이고 'ວຽງຈັນ'가 그 연도 당대의 법정 표기 또는 이 도시가 변함없이 존재했다는 증명이 아니다. GeoNames 현대 도시의 대표명이며 이전 지명·별개의 취락·정확 개칭일은 후속 자료 검증이 필요하다.",
-          "evidenceStatus": "unverified-historical-continuity"
+          "sourceUrl": "https://www.lsb.gov.la/phc/?lang=en&p=1752"
         }
       ],
-      "historicalDisplayCoverage": "unverified-earlier-name-continuity-modern-map-editorial-baseline",
-      "reviewStatus": "historical-usage-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://www.lsb.gov.la/phc/?lang=en&p=1752"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1560
+          }
+        ],
+        "sourceUrl": "https://tourismluangprabang.org/about-luangprabang/"
+      },
+      "reviewedPopulation": {
+        "count": 216305,
+        "date": 2025,
+        "source": "https://population.un.org/wup/downloads",
+        "scope": "UN WUP F21 Viangchan urban centre, 행정구 전역 제외"
+      },
+      "historicalEvidence": [
+        {
+          "role": "란쌍 왕국 수도로 이전",
+          "year": 1560,
+          "source": "https://tourismluangprabang.org/about-luangprabang/"
+        },
+        {
+          "role": "행정 수도",
+          "year": 1946,
+          "source": "https://whc.unesco.org/en/list/479/"
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "LAO",
+          "fromDate": "1991-08-15",
+          "source": "https://kpl.gov.la/En/Detail.aspx?id=61380"
+        }
+      ],
+      "gradePeriods": [
+        {
+          "fromMonth": "1560-01",
+          "untilMonthExclusive": "2025-01",
+          "tier": 5,
+          "population": 0,
+          "populationUnavailable": true,
+          "source": "https://tourismluangprabang.org/about-luangprabang/"
+        }
       ]
     },
     {
@@ -1885,7 +2397,7 @@
       "defaultDisplayNameKo": "딜리",
       "defaultDisplayNameEn": "Dili",
       "defaultDisplayNameNative": "Díli",
-      "defaultNativeLanguage": "pt",
+      "defaultNativeLanguage": "tet",
       "defaultNativeNames": [
         {
           "text": "Díli",
@@ -1893,33 +2405,67 @@
           "script": "Latn"
         }
       ],
+      "shortDescriptionKo": "포르투갈어 악센트 원어명",
       "displayTimeline": [
         {
-          "fromYear": 1801,
+          "fromDate": "1769-10-01",
           "nameKo": "딜리",
-          "nameEn": "Dili",
           "nameNative": "Díli",
-          "nativeLanguage": "pt",
-          "nativeNames": [
-            {
-              "text": "Díli",
-              "language": "pt",
-              "script": "Latn"
-            }
-          ],
-          "kind": "modernNameHistoricalEditorialBaseline",
-          "sourceUrl": "https://www.geonames.org/1645457/",
-          "note": "1801년은 역사 지도명 조사 시작에 놓는 편집 기",
-          "researchNote": "1801년은 역사 지도명 조사 시작에 놓는 편집 기준이고 'Díli'가 그 연도 당대의 법정 표기 또는 이 도시가 변함없이 존재했다는 증명이 아니다. GeoNames 현대 도시의 대표명이며 이전 지명·별개의 취락·정확 개칭일은 후속 자료 검증이 필요하다.",
-          "evidenceStatus": "unverified-historical-continuity"
+          "nameEn": "Dili",
+          "nativeLanguage": "tet",
+          "sourceUrl": "https://dili.gov.tl/en/"
         }
       ],
-      "historicalDisplayCoverage": "unverified-earlier-name-continuity-modern-map-editorial-baseline",
-      "reviewStatus": "historical-usage-provisional",
+      "historicalDisplayCoverage": "verified-scope-only",
+      "researchDifficulty": "B",
+      "reviewStatus": "verified-city-name-and-eligibility",
       "nameSelectionNotes": [
         "현 GeoNames P 클래스 취락 ID를 근거로 하되 역사적 좌표·국가 소속·도시 등급·인구는 자동 추정하지 않는다.",
         "names[]에는 시기별 선택 한국어·영어·원어 대표형만 보관하고 중복 어형과 미선택 검색용 별칭은 제외한다.",
         "이름의 실제 개칭·문자 표기 변경, 도시 성립, 행정수도/정부 소재지 지위, 5등급 도시는 별도 사건이다."
+      ],
+      "nameEvidence": {
+        "ko": "https://www.korean.go.kr/front/page/pageView.do?page_id=P000145",
+        "native": "https://dili.gov.tl/en/"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromDate": "1769-10-01"
+          }
+        ],
+        "sourceUrl": "https://dili.gov.tl/en/"
+      },
+      "reviewedPopulation": {
+        "count": 345038,
+        "date": 2025,
+        "source": "https://population.un.org/wup/downloads",
+        "scope": "UN WUP F21 Dili 도시 중심권 추정치, 동티모르 행정 자치단체 통계와 구별"
+      },
+      "historicalEvidence": [
+        {
+          "role": "포르투갈령 티모르 식민지 수도",
+          "fromDate": "1769-10-01",
+          "announcementDate": "1769-10-10",
+          "source": "https://dili.gov.tl/en/"
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "TLS",
+          "fromDate": "2009-10-08",
+          "source": "https://mj.gov.tl/jornal/lawsTL/RDTL-Law/RDTL-Laws-P/Lei%2011-2009%20.pdf"
+        }
+      ],
+      "gradePeriods": [
+        {
+          "fromMonth": "1769-10",
+          "untilMonthExclusive": "2025-01",
+          "tier": 5,
+          "population": 0,
+          "populationUnavailable": true,
+          "source": "https://dili.gov.tl/en/"
+        }
       ]
     }
   ]
