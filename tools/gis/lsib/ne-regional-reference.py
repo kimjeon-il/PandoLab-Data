@@ -94,11 +94,11 @@ def verify_source(path, expected):
     return digest
 
 
-def encode_geometry(geometry):
-    return pack("<2sBBi", b"GP", 0, 1, EPSG) + sh.to_wkb(geometry, byte_order=1)
+def encode_geometry(geometry, srs=EPSG):
+    return pack("<2sBBi", b"GP", 0, 1, srs) + sh.to_wkb(geometry, byte_order=1)
 
 
-def init_package(db, bounds, metadata):
+def init_package(db, bounds, metadata, *, srs=EPSG, title="NE 1:10M reference features"):
     db.executescript("""
         PRAGMA application_id=1196444487;
         PRAGMA user_version=10300;
@@ -133,22 +133,25 @@ def init_package(db, bounds, metadata):
         ("Undefined Cartesian", -1, "NONE", -1, "undefined"),
         ("Undefined geographic", 0, "NONE", 0, "undefined"),
         ("WGS 84", 4326, "EPSG", 4326, CRS.from_epsg(4326).to_wkt("WKT1_GDAL")),
-        ("ETRS89-extended / LAEA Europe", EPSG, "EPSG", EPSG, CRS.from_epsg(EPSG).to_wkt("WKT1_GDAL")),
     ))
+    if srs != 4326:
+        crs = CRS.from_epsg(srs)
+        db.execute("INSERT INTO gpkg_spatial_ref_sys VALUES (?,?,?,?,?,NULL)",
+                   (crs.name, srs, "EPSG", srs, crs.to_wkt("WKT1_GDAL")))
     db.execute("INSERT INTO gpkg_contents(table_name,data_type,identifier,min_x,min_y,max_x,max_y,srs_id)"
-               " VALUES ('reference_features','features','NE 1:10M reference features',?,?,?,?,?)",
-               (*bounds, EPSG))
-    db.execute("INSERT INTO gpkg_geometry_columns VALUES ('reference_features','geom','GEOMETRY',?,0,0)", (EPSG,))
+               " VALUES ('reference_features','features',?,?,?,?,?,?)",
+               (title, *bounds, srs))
+    db.execute("INSERT INTO gpkg_geometry_columns VALUES ('reference_features','geom','GEOMETRY',?,0,0)", (srs,))
     db.execute("INSERT INTO gpkg_extensions VALUES ('reference_features','geom','gpkg_rtree_index',"
                "'http://www.geopackage.org/spec/#extension_rtree','write-only')")
     db.executemany("INSERT INTO reference_metadata VALUES (?,?)",
                    ((key, json.dumps(value, separators=(",", ":"))) for key, value in metadata.items()))
 
 
-def insert(db, row):
+def insert(db, row, *, srs=EPSG):
     role, owner, source_id, tolerance, geometry = row
     cur = db.execute("INSERT INTO reference_features(geom,role,owner,source_id,tolerance_m) VALUES (?,?,?,?,?)",
-                     (encode_geometry(geometry), role, owner, str(source_id), tolerance))
+                     (encode_geometry(geometry, srs), role, owner, str(source_id), tolerance))
     x0, y0, x1, y1 = geometry.bounds
     db.execute("INSERT INTO rtree_reference_features_geom VALUES (?,?,?,?,?)", (cur.lastrowid, x0, x1, y0, y1))
 

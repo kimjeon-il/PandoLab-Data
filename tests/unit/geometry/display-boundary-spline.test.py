@@ -2,7 +2,9 @@ import importlib.util
 import math
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
+import numpy as np
 from shapely.geometry import LineString
 
 owner = Path(__file__).resolve().parents[3] / 'tools/gis/lsib/display-boundary-spline.py'
@@ -73,6 +75,13 @@ class DisplayBoundarySplineTests(unittest.TestCase):
         self.assertEqual(fitted[-1], raw[-1])
         self.assertLess(len(fitted), len(raw))
         self.assertLess(LineString(fitted).length, LineString(raw).length)
+
+    def test_cubic_fitter_receives_generalized_source_stations(self):
+        raw = [(0, 0), *[(x, 70 if x % 200 else -70) for x in range(100, 1000, 100)], (1000, 0)]
+        with patch.object(spline, 'make_splprep', wraps=spline.make_splprep) as fit:
+            result = spline.fit_arc(raw, raw[0], raw[-1], 45)
+        np.testing.assert_allclose(fit.call_args.args[0][1], 0, atol=1e-9)
+        self.assertEqual(result, [raw[0], raw[-1]])
 
     def test_reciprocal_edit_is_identical_and_keeps_other_edges(self):
         a, b, c, d = [(0, 0), (1, 0), (1, 1), (0, 1)]

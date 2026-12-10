@@ -27,11 +27,14 @@ def load_tool(name):
     return module
 
 
+SCREEN = load_tool('display_coast_screen')
+
 STRENGTHS = (190, 140, 105, 75, 45)
 MAX_P95 = 1000
 MAX_DEVIATION = 2000
 SAMPLE_STEP = 50
 CHORD_ERROR = 55
+SOURCE_GENERALIZATION_TOLERANCES = (500, 250, 125, 62.5, 31.25, 15.625)
 
 
 def peak_turn_degrees(coords):
@@ -46,12 +49,32 @@ def peak_turn_degrees(coords):
     return float(np.degrees(np.abs(np.arctan2(cross, (a*b).sum(axis=1)))).max())
 
 
+def generalize_source_arc(line):
+    """Prepare a 1:10M reference before fitting with a separate display encoding."""
+    closed = line.is_ring
+    original_face = Polygon(line) if closed else None
+    for tolerance in SOURCE_GENERALIZATION_TOLERANCES:
+        candidate = line.simplify(tolerance, preserve_topology=True)
+        if candidate.is_empty or not candidate.is_simple:
+            continue
+        if (candidate.coords[0], candidate.coords[-1]) != (line.coords[0], line.coords[-1]):
+            continue
+        if closed:
+            face = Polygon(candidate)
+            if not candidate.is_ring or not face.is_valid or face.is_empty:
+                continue
+            if face.intersection(original_face).area < .9 * face.union(original_face).area:
+                continue
+        return candidate
+    return line
+
+
 def fit_arc(raw, start, finish, strength):
-    """Fit a cubic along distance stations, then encode its display polyline."""
-    line = LineString(raw)
+    """Fit a cubic to generalized source stations and encode its display polyline."""
+    line = generalize_source_arc(LineString(raw))
     steps = min(1800, max(4, int(np.ceil(line.length / 100))))
     u = np.linspace(0, 1, steps + 1)
-    points = np.asarray(raw)
+    points = np.asarray(line.coords)
     stations = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
     samples = np.column_stack([np.interp(u * line.length, stations, axis) for axis in points.T])
     samples[0], samples[-1] = start, finish
@@ -310,7 +333,9 @@ def country_projection(geometry, region, extent_bounds=None):
     return f'EPSG:{(32600 if center.y >= 0 else 32700) + zone}'
 
 
-def country_edition(document, target, db, helper, read_geometry, locked, extent_bounds=None, projection='EPSG:3035'):
+def country_edition(document, target, db, helper, read_geometry, locked, extent_bounds=None, projection='EPSG:3035',
+                    *, eligible_edges=None, protected_edges=frozenset(), replace_matching=False,
+                    coast_screen=None):
     part_selection = set(extent_bounds['parts']) if isinstance(extent_bounds,dict) and 'parts' in extent_bounds else None
     scope = None if part_selection is not None else (
         shape(extent_bounds) if isinstance(extent_bounds,dict) else (box(*extent_bounds) if extent_bounds else None))
@@ -330,7 +355,10 @@ def country_edition(document, target, db, helper, read_geometry, locked, extent_
         attrs = []
         for a,b in zip(coords, coords[1:]):
             owners = indexed[edge_key(a,b)] - {target}
-            if (part_selection is not None and loc[0] not in part_selection) or (scope is not None and not scope.covers(LineString([a,b]))):
+            key = edge_key(a,b)
+            if (key in protected_edges or (eligible_edges is not None and key not in eligible_edges)
+                    or (part_selection is not None and loc[0] not in part_selection)
+                    or (scope is not None and not scope.covers(LineString([a,b])))):
                 attrs.append('OUTSIDE')
             elif len(owners)>1:
                 attrs.append('AMBIGUOUS')
@@ -408,10 +436,16 @@ def country_edition(document, target, db, helper, read_geometry, locked, extent_
                 fixed = (tuple(old_points[0]),tuple(old_points[-1]))
                 options = []
                 recipients = [target] if peer=='COAST' else [target,peer]
-                for strength in STRENGTHS:
+                screen_fit = coast_screen if peer == 'COAST' else None
+                strengths = screen_fit['smoothingPx'] if screen_fit else STRENGTHS
+                for strength in strengths:
                     try:
-                        fit = fit_arc if peer == 'COAST' else fit_land_arc
-                        candidate = fit(raw,*fixed,strength)
+                        if screen_fit:
+                            candidate = SCREEN.fit_screen_arc(raw, *fixed, strength, screen_fit)
+                        elif peer == 'COAST':
+                            candidate = fit_arc(raw, *fixed, strength)
+                        else:
+                            candidate = fit_land_arc(raw, *fixed, strength)
                     except ValueError:
                         continue
                     xx, yy = from_m.transform(*np.asarray(candidate).T)
@@ -425,14 +459,20 @@ def country_edition(document, target, db, helper, read_geometry, locked, extent_
                         continue
                     angle = angularity(helper, encoded)
                     p95, worst = severity(candidate_metric)
-                    if p95 > old_p95 + 5 or worst > old_worst + 10 or angle > turn_limit:
+                    if angle > turn_limit:
                         continue
-                    if old_worst < 1 and worst > old_worst:
-                        continue
-                    if (p95, worst) >= (old_p95, old_worst) and angle >= old_angles:
-                        continue
+                    if not replace_matching:
+                        if p95 > old_p95 + 5 or worst > old_worst + 10:
+                            continue
+                        if old_worst < 1 and worst > old_worst:
+                            continue
+                        if (p95, worst) >= (old_p95, old_worst) and angle >= old_angles:
+                            continue
                     # At comparable source accuracy, preserve curvature before minimizing vertices.
-                    rank = (int(p95 // CHORD_ERROR), int(angle // 5), worst, len(after))
+                    if screen_fit:
+                        rank = (int(angle // 5), len(after), p95, worst)
+                    else:
+                        rank = (int(p95 // CHORD_ERROR), int(angle // 5), worst, len(after))
                     options.append((rank,strength,after,candidate_metric))
                 accepted = None
                 for _,strength,after,metric in sorted(options,key=lambda option:option[0]):
@@ -460,7 +500,7 @@ def country_edition(document, target, db, helper, read_geometry, locked, extent_
                 edits.append(dict(owners=recipients,before=original,after=after,reference=dict(
                     layer=table,featureIds=ids,interval=[m,n]),metricsBefore=old_metrics,metricsAfter=metric))
                 reviewed.append(dict(section_row,status='corrected',verticesAfter=len(after),
-                                     smoothing=strength,before=old_metrics,after=metric))
+                                     smoothing=strength,smoothingUnit='CSS-px' if screen_fit else 'm',before=old_metrics,after=metric))
     changes = [dict(id=ident,before=document[ident]['ref'],geometry=geo) for ident,geo in work.items()
                if geo is not document[ident]['geometry']]
     return changes, edits, reviewed, sorted(neighbors|{target})
