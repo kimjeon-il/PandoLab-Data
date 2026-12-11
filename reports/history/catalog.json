@@ -5337,6 +5337,39 @@
       "application": "not-applied"
     },
     {
+      "id": "GEO-ARAL-HISTORICAL-SHORELINES",
+      "type": "geography",
+      "path": "reports/history/geography/borders/aral-historical-shorelines.json",
+      "title": "아랄해 역사 수역·해안선 원자료",
+      "entityKeys": [
+        "state:USSR",
+        "state:KAZ",
+        "state:UZB"
+      ],
+      "eventIds": [],
+      "year": null,
+      "research": "source-reviewed",
+      "application": "not-applied"
+    },
+    {
+      "id": "GEO-CASPIAN-HISTORICAL-SHORELINES",
+      "type": "geography",
+      "path": "reports/history/geography/borders/caspian-historical-shorelines.json",
+      "title": "카스피해 역사 수역·해안선 원자료",
+      "entityKeys": [
+        "state:USSR",
+        "state:IRN",
+        "state:AZE",
+        "state:KAZ",
+        "state:RUS",
+        "state:TKM"
+      ],
+      "eventIds": [],
+      "year": null,
+      "research": "source-reviewed",
+      "application": "not-applied"
+    },
+    {
       "id": "GEO-DNK-SCHLESWIG-KONGEAA-1836",
       "type": "geography",
       "path": "reports/history/geography/borders/kongeaa-denmark-schleswig-1836.json",
@@ -5743,6 +5776,8 @@
       "GEO-2025-AUT-LIE-EGELSEE",
       "GEO-2025-IDN-MYS-SEBATIK-SINAPAD-SESAI",
       "GEO-2025-KGZ-TJK-BORDER",
+      "GEO-ARAL-HISTORICAL-SHORELINES",
+      "GEO-CASPIAN-HISTORICAL-SHORELINES",
       "GEO-DNK-SCHLESWIG-KONGEAA-1836",
       "GEO-ISLA-SUAREZ"
     ]
@@ -5867,7 +5902,8 @@
       "ENT-FLAG-AUSTRO-HUNGARIAN-EMPIRE"
     ],
     "state:AZE": [
-      "ENT-FLAG-AZE"
+      "ENT-FLAG-AZE",
+      "GEO-CASPIAN-HISTORICAL-SHORELINES"
     ],
     "state:BEL": [
       "ENT-FLAG-BEL"
@@ -6015,7 +6051,9 @@
       "ENT-FLAG-JEY"
     ],
     "state:KAZ": [
-      "ENT-FLAG-KAZ"
+      "ENT-FLAG-KAZ",
+      "GEO-ARAL-HISTORICAL-SHORELINES",
+      "GEO-CASPIAN-HISTORICAL-SHORELINES"
     ],
     "state:kingdom-of-serbia": [
       "ENT-FLAG-KINGDOM-OF-SERBIA"
@@ -6071,7 +6109,8 @@
       "ENT-FLAG-ROU"
     ],
     "state:RUS": [
-      "ENT-FLAG-RUS"
+      "ENT-FLAG-RUS",
+      "GEO-CASPIAN-HISTORICAL-SHORELINES"
     ],
     "state:SMR": [
       "ENT-FLAG-SMR"
@@ -6515,7 +6554,8 @@
     "state:UZB": [
       "ENT-UZB",
       "EVT-2025-KGZ-TJK-UZB-TRIPOINT",
-      "GEO-2025-KGZ-TJK-BORDER"
+      "GEO-2025-KGZ-TJK-BORDER",
+      "GEO-ARAL-HISTORICAL-SHORELINES"
     ],
     "research:state:zanzibar-sultanate": [
       "ENT-ZANZIBAR",
@@ -6539,6 +6579,16 @@
       "EVT-1920-NAURU-MANDATE",
       "EVT-1947-NAURU-TRUSTEESHIP",
       "EVT-1968-NAURU-TRUSTEESHIP-END"
+    ],
+    "state:USSR": [
+      "GEO-ARAL-HISTORICAL-SHORELINES",
+      "GEO-CASPIAN-HISTORICAL-SHORELINES"
+    ],
+    "state:IRN": [
+      "GEO-CASPIAN-HISTORICAL-SHORELINES"
+    ],
+    "state:TKM": [
+      "GEO-CASPIAN-HISTORICAL-SHORELINES"
     ]
   },
   "byYear": {
@@ -7676,7 +7726,8 @@
     },
     "state:AZE": {
       "recordIds": [
-        "ENT-FLAG-AZE"
+        "ENT-FLAG-AZE",
+        "GEO-CASPIAN-HISTORICAL-SHORELINES"
       ],
       "byDecade": {}
     },
@@ -8286,7 +8337,9 @@
     },
     "state:KAZ": {
       "recordIds": [
-        "ENT-FLAG-KAZ"
+        "ENT-FLAG-KAZ",
+        "GEO-ARAL-HISTORICAL-SHORELINES",
+        "GEO-CASPIAN-HISTORICAL-SHORELINES"
       ],
       "byDecade": {}
     },
@@ -8714,7 +8767,8 @@
     },
     "state:RUS": {
       "recordIds": [
-        "ENT-FLAG-RUS"
+        "ENT-FLAG-RUS",
+        "GEO-CASPIAN-HISTORICAL-SHORELINES"
       ],
       "byDecade": {}
     },
@@ -9321,7 +9375,8 @@
       "recordIds": [
         "ENT-UZB",
         "EVT-2025-KGZ-TJK-UZB-TRIPOINT",
-        "GEO-2025-KGZ-TJK-BORDER"
+        "GEO-2025-KGZ-TJK-BORDER",
+        "GEO-ARAL-HISTORICAL-SHORELINES"
       ],
       "byDecade": {
         "2020-2029": [
@@ -9365,6 +9420,25 @@
     "state:yugoslavia": {
       "recordIds": [
         "ENT-FLAG-YUGOSLAVIA"
+      ],
+      "byDecade": {}
+    },
+    "state:USSR": {
+      "recordIds": [
+        "GEO-ARAL-HISTORICAL-SHORELINES",
+        "GEO-CASPIAN-HISTORICAL-SHORELINES"
+      ],
+      "byDecade": {}
+    },
+    "state:IRN": {
+      "recordIds": [
+        "GEO-CASPIAN-HISTORICAL-SHORELINES"
+      ],
+      "byDecade": {}
+    },
+    "state:TKM": {
+      "recordIds": [
+        "GEO-CASPIAN-HISTORICAL-SHORELINES"
       ],
       "byDecade": {}
     }
