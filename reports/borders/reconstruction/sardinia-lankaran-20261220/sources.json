@@ -1,0 +1,123 @@
+{
+  "title": "사르데냐 왕국 및 란카란군 표시 이력 복원",
+  "status": "Reviewed reconstruction for the selected periods. Exact historical administrative itineraries provisional at 1:10M.",
+  "selection": "The visible intervals represent documented coverage rather than foundation dates. No claim of recognition of the Lankaran local authorities as independent states. Unverified extensions before the coverage windows are omitted.",
+  "sourceOriginals": {
+    "districts.gpkg": "https://dataverse.nl/api/access/datafile/685152",
+    "istat1861.zip": "https://www.istat.it/storage/cartografia/confini-amministrativi-storici/Limiti_1861.zip",
+    "adr.pdf": "https://lib.az/users/1/upload/files/AXC_En._2.pdf",
+    "lenkoran.pdf": "https://aak.gov.az/upload/dissertasion/tarix/M%C3%B6h%C3%BCrl%C3%BC_B%C9%99hman_K%C9%99rimov_Avtoreferat_Az%C9%99rbaycan1.pdf"
+  },
+  "rights": "ISTAT statistical limits, attribution ISTAT. Russian Empire Historical GIS Maps (1897), Electronic Repository of Russian Historical Statistics, https://ristat.org/ and https://doi.org/10.34894/NQOASN (CC0 with source acknowledgment requested). The two publications are retained as research originals. Their redistribution rights are not granted here.",
+  "italy": {
+    "sources": [
+      "https://www.istat.it/notizia/confini-statistico-amministrativi-analisi-storica/",
+      "https://www.ville-thonon.fr/cms_viewFile.php?idtf=12102&path=Dossier-pedagogique-Les-allobroges.pdf#page=15",
+      "https://storia.camera.it/cronologia/leg-sabaudo-VI/1859/10-novembre",
+      "https://www.dircost.unito.it/altriDocumenti/docs/18591201_DecretoTrattatiZurigo_ita.pdf#page=1",
+      "https://storia.camera.it/cronologia/leg-sabaudo-VII/elenco",
+      "https://dircost.di.unito.it/root_subalp/1860.shtml",
+      "https://mjp.univ-perp.fr/traites/1860turin.htm",
+      "https://data.decalog.net/enap1/Liens/Gazette/18600613.pdf#page=1",
+      "https://www.giustizia.it/resources/cms/documents/Atti_Governo_Marche_parte_seconda_ridotta.pdf#page=66",
+      "https://www.senato.it/3380?testo_generico=640",
+      "https://etc.usf.edu/maps/pages/7500/7575/7575.htm",
+      "https://commons.wikimedia.org/wiki/File:TannerMapKingdomSardinia1839.jpg"
+    ],
+    "method": "Reconstructed backwards from Italy 1861-03-17. Matched exact losing side in France, exact Austrian Lombardy including Campione, San Marino hole and Sardinian and Tuscan islands. Newly needed internal borders only use ISTAT Province_1861 COD_PROV in EPSG:32632. Emilia 33-40 and 45. Tuscany 46 and 48-53. Use historical provinces as proxies. Small enclaves not separately restored. Generalized interior arcs by selecting source vertices at 1000m maximum chord offset in EPSG:6933 and fixing contact endpoints to inherited vertices. No changes to unrelated inherited borders.",
+    "dates": "1815-11-20 Second Paris treaty display window. 1859-11-10 Treaty of Zurich signature aligned with existing Austrian layer, not an assertion about subsequent ratification, June/July military control or December publication. 1860-03-18 and 22 royal decrees, 06-12 Turin exchange matching France, 12-17 decrees including mainland south, Sicily, Umbria and Marche, 1861-03-17 Italy. This omits short military intervals and local holdouts."
+  },
+  "caucasus": {
+    "sources": [
+      "https://doi.org/10.34894/NQOASN",
+      "https://commons.wikimedia.org/wiki/File%3A%D0%9A%D0%B0%D1%80%D1%82%D0%B0_%D0%90%D0%94%D0%A0_1919_%D0%B3%D0%BE%D0%B4.jpg",
+      "https://lib.az/users/1/upload/files/AXC_En._2.pdf#page=164",
+      "https://lib.az/users/1/upload/files/AXC_En._2.pdf#page=166",
+      "https://aak.gov.az/upload/dissertasion/tarix/M%C3%B6h%C3%BCrl%C3%BC_B%C9%99hman_K%C9%99rimov_Avtoreferat_Az%C9%99rbaycan1.pdf#page=47",
+      "https://unesco.preslib.az/az/page/ilt6fG4YM9",
+      "https://lsu.edu.az/new/imgg/konfrans%202017%2C%205-6%20may.pdf#page=136",
+      "https://ru.djvu.online/file/VFGQf47v0P7QR",
+      "https://www.kitabxana.net/files/books/file/1592848355.pdf#page=22",
+      "https://mfa.gov.az/en/category/tarixi-icmal/tarixi-icmal",
+      "https://www.iranicaonline.org/articles/baku-pers/baku-ii-history-in-the-19-20th-centuries/",
+      "https://www.preslib.az/en/historical/page/a5SFNLs",
+      "https://www.migration.gov.az/en/page_detail/881",
+      "https://nakhchivan.preslib.az/en_b3.html",
+      "https://www.geostrategiya.az/pdf/2023/0577.pdf#page=79",
+      "https://ca-c.org.ru/c-g-online/2011/journal_rus/c-g-1-2/kigR-1-2.2011.pdf#page=188"
+    ],
+    "method": "Lankaran–Javad district boundary from RISTAT, EPSG:4326, Name_ENG Lenkoranskii and Dzhevatskii. Compared with ADR Encyclopedia vol II p.169 (retrospective 1918-20 map). 850m vertex selection for new internal arc in EPSG:6933. Locked endpoints on the Iranian border and Caspian. Early regional authority is shown within this district only. The scale cannot resolve every village, southern resistance or varying reach of Mughan. No extension across Javad. In the later Azerbaijan outline reuse established 1922 Transcaucasian and 1936 AZE edges as a provisional representation of the main body, retaining Iranian, Georgian and coastal alignment. No claim that the 1919 claims or the later western demarcation exactly reflected actual control. Disputed western edge, Karabakh and Zangezur approximated. No extension to all claimed territory. Small exclaves outside main body omitted, Nakhchivan shown from Moscow treaty entry into force. Omit two sub-0.001 km² degenerate holes in inherited coastal line. Remove retraced spur at 48.553/41.876 from corrected Russian coast. Remainder of Russian rings untouched. Independent preexisting Float32 defects elsewhere noted in north.json. Existing 1922-03-12 Transcaucasian successor has an inherited 0.09747 km² difference at Astara overlapping Iran. No changes to the successor.",
+    "dates": "Regional coverage starts after the recorded end of the Transcaucasian federation in May 1918. Baku-affiliated Soviet, Mughan regional rule from 4 August, Soviet control from 25 April 1919 (May congress distinct), July 27 local reversion. August 12 city entry adopted rather than August 15 consolidation, August 23 ceremonial arrival or completion of district operations. Azerbaijan record restored only from this incorporation, not its May 1918 declaration. April 28 1920 name change at national level. Local Soviet administration recorded May 3, no separate territorial change assumed then. September 22 1921 Moscow treaty ratification exchange. March 12 1922 federation."
+  },
+  "geometry": "Fixed WGS84 display coordinates. EPSG:8857 Natural Earth 1:10M comparison and local Float32 check. EPSG:6933 km². No raster registration or pixel tracing used. Map Toolkit macro-v6 diagnostic only, both maps lacked independent controls. Raw scan position was not used for overlays or geometric decisions. Scale of displayed comparison panels varies. No independent positional accuracy claimed.",
+  "earlierEvidence": "c8204d66b2aed86653dc613e5da7bbca12f01b98:reports/borders/validation/same-country-shifts-20261220/",
+  "files": {
+    "districts.gpkg": "063ffa41856ac5bbbe44d1c2f0d023574fb315f612fef58210f0f34e9254260a",
+    "istat1861.zip": "6b918a2ef80dd023db05ac2165548966260772f68741366b621a2a638c11ed31",
+    "adr.pdf": "8fb4a5fdc8ba0c3face601339758ed603fd4776a23938663dd627b1882dd1661",
+    "lenkoran.pdf": "3d6ed23612ec61303cb6912af594bee0c74edc9ba002f5de804f7cf3c0609bf9",
+    "north.json": "1e7afeff3cd319567ffc60b650fc67ebd6e61e940e3522d1798842f32f31cd8f",
+    "measure.json": "15f8136950d9c7db5b32dea53489d5b0da5e043560c6eb74b44f318ae64bd918",
+    "restoration.png": "169ae336165d84c9321cbb9a94a5f3da09874fdb25cda5bc90d065117185aca7",
+    "shape0.geojson": "c63a6a3afbd5fa6703fd526f37fbfcd1fe96163a049c7701ac9a6eb0c2053200",
+    "shape1.geojson": "73476d463259dfce36b593cf86ee714664d8ac92595230492e6dd084e267e89b",
+    "shape2.geojson": "2d27ea150308cbfd40f8ca85dc1cc5e5178ad70998c7c5aa13e7639e73a59a46",
+    "shape3.geojson": "f608d69f95d31f1764122792c84d9cd13d5a14b19f738b8f4c6fef3dbbeb3248",
+    "shape4.geojson": "5862fe6d7cfb4b885fbf71dd1d71594059a37468da8be54b6081b74c3376d06c",
+    "shape5.geojson": "8b9dad9d4e60bce1c467e78bb391afa8c9dc207b80ad2f400913474abfbcc9f3",
+    "shape6.geojson": "a4e22c9cc28f6739a4e2608925892c43469a1d4ca99377d3ea7706efbd374349",
+    "shape7.geojson": "e2836a20d926848a5b99def6cf473a568a646a3e7f1cfdee9deff1a3768249f1",
+    "shape8.geojson": "b289343b33d7b3cbe23cb7202bcea28dd9b0c0c543a237782d9a9c4477d46ebe"
+  },
+  "prior": {
+    "ne10.zip": "ce1ac7036499a0edd641fbc093cd209a98f96a49d2eca8480aaacad35138a7f6",
+    "sard1839.jpg": "c383f254ddf11493c032b37e6d95669fe785c4aef1f8e198119c80a8773b66c7",
+    "azealt1919.jpg": "36141f12e2a796bba714f49eb2591cca0fd4435647a7befc49853eef49e2ec96"
+  },
+  "toolkit": {
+    "sard": {
+      "status": "needs-georeference",
+      "diagnostics": [
+        {
+          "code": "GAZETTEER_SCOPE",
+          "records": 236849,
+          "reason": "Global modern settlements and source-reviewed historical aliases; missing names do not prove a location or historical existence."
+        },
+        {
+          "code": "PROJECTION_DISCOVERY",
+          "reason": "duplicate-control-observations",
+          "attemptedProjectionCount": 0
+        },
+        {
+          "code": "NEEDS_GEOREFERENCE",
+          "reason": "duplicate-control-observations",
+          "action": "Review locationCandidates/grid or supply original-image UV control points."
+        }
+      ],
+      "candidates": 0,
+      "previewSha256": "6c899bece10080ffe4e246daca30d4151305d1a4d45c06f3f9af79ac88062f4b"
+    },
+    "aze": {
+      "status": "needs-georeference",
+      "diagnostics": [
+        {
+          "code": "GAZETTEER_SCOPE",
+          "records": 236849,
+          "reason": "Global modern settlements and source-reviewed historical aliases; missing names do not prove a location or historical existence."
+        },
+        {
+          "code": "PROJECTION_DISCOVERY",
+          "reason": "duplicate-control-observations",
+          "attemptedProjectionCount": 0
+        },
+        {
+          "code": "NEEDS_GEOREFERENCE",
+          "reason": "duplicate-control-observations",
+          "action": "Review locationCandidates/grid or supply original-image UV control points."
+        }
+      ],
+      "candidates": 0,
+      "previewSha256": "098e50db0112e169a33c88ccba6499a2c938401839d19afc80e529098e8c4341"
+    }
+  }
+}
