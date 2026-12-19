@@ -1,0 +1,53 @@
+{
+  "baseline": "3588157ecaa633f8e3d54765db03cfa7d04b1ca5",
+  "definition": "Remove one verified southern General Government duplicate strip from both contemporaneous Ukrainian and Soviet layers, retaining the documented 1943 occupation display boundary, and changing no dates or other disputed areas.",
+  "references": [
+    "https://data.atlasfontium.pl/layers/geonode:gg0/metadata_detail",
+    "https://polona2.pl/item/generalgouvernement-distrikt-galizien,OTI4NzY3MQ/"
+  ],
+  "checks": "Trim strictly inside the unchanged General Government polygon; union is unchanged, target interior overlap is zero, and existing Hungary, Romania, Poland, and General Government geometries are retained.",
+  "affected": [
+    {
+      "id": "state:soviet-union",
+      "begin": "1941-08-01",
+      "end": "1941-09-03",
+      "preimage": "cafb5ca36b5968561c16941a73f29bfec78bbd79bd68b8ca74279882f07eddf9",
+      "newGeometry": "historical-world:d369102a937f699a92c9b412f746a538d50eb466c1e1aadfa46dc6645cc6b86c"
+    },
+    {
+      "id": "state:soviet-union",
+      "begin": "1944-09-06",
+      "end": "1944-09-18",
+      "preimage": "2d1c6a3ccd89daf22928984481d373a6f35ef102d0f03ec8ea70abf12bfeea2e",
+      "newGeometry": "historical-world:3c2fb578def1109f43d9ee1caffddf6aec25d6f3ef22f80bc3fff29e60da594c"
+    },
+    {
+      "id": "state:soviet-union",
+      "begin": "1944-09-19",
+      "end": "1944-10-10",
+      "preimage": "f700419bced21378524306a95e96bf763fbc28a6f195a88dabbf782029f14d29",
+      "newGeometry": "historical-world:3cadfa59714be6473644ae53b4c696223253a5e617c01b08aad368b3626c340e"
+    },
+    {
+      "id": "state:soviet-union",
+      "begin": "1944-10-11",
+      "end": "1945-01-19",
+      "preimage": "2647b234d798c8760954eafc6ec92c2ef5c3330993cc969fc66d770ecc074292",
+      "newGeometry": "historical-world:c3c86d77188e97e42738443893a02e4bea2924859359237afe9fd5090e02c4c1"
+    },
+    {
+      "id": "UKR",
+      "begin": "1941-08-01",
+      "end": "1941-09-03",
+      "preimage": "f8ad82c14904381a265738ce038140f4b376fcf357866606dfcbaad38baa0415",
+      "newGeometry": "historical-world:d26342f61a097adccd050a92b452bef89a32be64d3c228cfd12e6bdf0b1e5366"
+    },
+    {
+      "id": "UKR",
+      "begin": "1944-09-06",
+      "end": "1945-01-19",
+      "preimage": "47578b7b80f0459060698f52da760a80248c4623af1a5a6b321d0e1ded3ca87a",
+      "newGeometry": "historical-world:dc9d2ad5af2bd039f041dbb82dcd3e815d5f8fa85d8be0d2d7ecf6e6fc45ddd8"
+    }
+  ]
+}
