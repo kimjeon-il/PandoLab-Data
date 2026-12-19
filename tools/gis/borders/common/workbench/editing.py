@@ -16,6 +16,7 @@ import compare
 import history_arcs as arcs
 import history_review as scoped
 import history_sources as sources
+from boundary_migration import project_shared_draft, require_reference
 
 BRANCH = 'refs/heads/work/active'
 PENDING = 'refs/pando/review/pending'
@@ -73,6 +74,10 @@ def modern_single_path(r, rows, old, selection=None):
     modern_rows=[dict(row,geo=[v for v in row['geo'] if not v[1]]) for row in rows]
     source_hashes={h for row in modern_rows for a,b,h in row['geo']} & nearby(r,modern_rows,edge.buffer(.03))
     if selection:source_hashes.intersection_update([selection['hash']])
+    for row in modern_rows:
+        for _,_,h in row['geo']:
+            if h in source_hashes:
+                require_reference(r,row['id'],h)
     old_view=sh.LineString(screen(r,old))
     endpoints=np.asarray([old_view.coords[0],old_view.coords[-1]])
     candidates={}
@@ -426,6 +431,11 @@ def single(rows, old, new, selected, geometries):
     chosen=[t for t in targets if selected is None or t['key'] in selected]
     if not chosen or selected is not None and len(chosen)!=len(selected):
         raise ValueError('수정 대상이 변경됐습니다. 다시 확인하세요.')
+    for h,assembled in project_shared_draft(chosen,old,new).items():
+        prior,edited,sign=changes[h]
+        if not assembled.equals(edited):
+            raise ValueError('공유 경계 조립 결과와 검수 형상이 다릅니다.')
+        changes[h]=prior,assembled,sign
     checks=set()
     deltas={h:a.symmetric_difference(b) for h,(a,b,_) in changes.items()}
     similar=[]
@@ -598,6 +608,14 @@ def apply_queue(command):
             with closing(journal(command)) as db,db:
                 db.execute('UPDATE pending_review SET error=? WHERE record=?',(error,record))
             return 'conflict'
+    from boundary_migration import update_review
+    try:
+        if (queue_path(command).parent/'boundary-recipes.sqlite').exists():
+            update_review(command,git(command,'rev-parse',BRANCH),saved['payload'])
+    except (ValueError,OSError,sqlite3.Error,subprocess.SubprocessError,KeyError) as err:
+        with closing(journal(command)) as db,db:
+            db.execute('UPDATE pending_review SET error=? WHERE record=?',(str(err),record))
+        return 'conflict'
     with closing(journal(command)) as db,db:
         db.execute('DELETE FROM pending_review WHERE record=?',(record,))
     return 'applied'

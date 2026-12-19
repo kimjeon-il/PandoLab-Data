@@ -260,8 +260,11 @@ def query(r,compare,rev,rows,q,db):
     approved=rev
     modern_rows=r.base_catalog(approved)[0]['rows']
     pinned={o['id']:a[2] for o in modern_rows for a in o['geo'] if not a[1] and o['id']!='ATA'}
-    modern={i:v for i,v in pinned.items() if i in selected}
+    from boundary_migration import modern_reference, active_geometry
+    modern={i:modern_reference(r,i,v) for i,v in pinned.items() if i in selected}
     def modern_shape(i):
+        if modern[i]!=pinned[i]:
+            return active_geometry(modern[i])
         return r.original(modern[i]) if modern[i] in r.assets else r.edition(approved,i,'2026-12-31')
     epoch=tuple((x[0],x[1]<=day<=x[2]) for x in compare._zones)
     dates={i:interval([active(allrows[i]['geo'],day),active(allrows[i]['life'],day)]) for i in selected}
