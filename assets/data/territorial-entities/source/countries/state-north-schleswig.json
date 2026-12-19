@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 2,
+  "entityId": "state:north-schleswig",
+  "entityKind": "general",
+  "lineageId": "north-schleswig",
+  "names": {
+    "ko": "북슐레스비히",
+    "en": "North Schleswig",
+    "de": "Nordschleswig",
+    "da": "Nordslesvig"
+  },
+  "alternateNames": [
+    "북슐레스비히",
+    "North Schleswig",
+    "Nordschleswig",
+    "Nordslesvig"
+  ],
+  "lifetime": {
+    "validFrom": "1900-01-01",
+    "validTo": "1900-01-01"
+  },
+  "parentEntityId": "",
+  "geometryVersions": [
+    {
+      "versionId": "north-schleswig-1900-r3",
+      "validFrom": "1900-01-01",
+      "validTo": "1900-01-01",
+      "geometryResource": {
+        "logicalRef": {
+          "id": "state:north-schleswig:north-schleswig-1900-r3",
+          "version": 1
+        },
+        "role": "source",
+        "type": "MultiPolygon",
+        "file": "geometries/sha256-70678803c26ee8eb164039a36844050043c77c62d8494c6461638c9fdde5645f.json",
+        "sha256": "70678803c26ee8eb164039a36844050043c77c62d8494c6461638c9fdde5645f",
+        "bytes": 11023
+      },
+      "certainty": "medium",
+      "sourceId": "north-schleswig-1900-r3",
+      "notes": "1900년 1월 1일 독일 제국령 북슐레스비히 교정 경계입니다. 독립 GeoJSON의 r3 작업본을 라이브러리용 국가 객체로 내장했으며 추가 역사 정확도 검토가 필요합니다.",
+      "historicalProvenance": {
+        "displayDetailReview": {
+          "schemaVersion": 1,
+          "status": "passed",
+          "entityId": "state:north-schleswig",
+          "versionId": "north-schleswig-1900-r3",
+          "validFrom": "1900-01-01",
+          "validTo": "1900-01-01",
+          "geometrySha256": "eaea21c9c4ba0237dc94227d49ad8ee06ae640022d318a9a5f3be507538f9fd2",
+          "master": {
+            "reference": "assets/data/territorial-entities/source/geometries/sha256-dc29a3f87b9fbcf1515fe31f1afa72c3f57453c10d447b76c15fc4fde35986ec.json",
+            "revision": "cf8d49b157bcc368ea367222f9330aa79d821e61",
+            "sha256": "dc29a3f87b9fbcf1515fe31f1afa72c3f57453c10d447b76c15fc4fde35986ec"
+          },
+          "source": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/deu-north-schleswig-east-paired-20261110/source-provenance.json",
+            "sha256": "dfec56a6949887f9ec98c97e88166bb4639274827f77f73074772822e00f083c"
+          },
+          "comparison": {
+            "reference": {
+              "reference": "assets/data/countries-ne-5.1.1.geojson",
+              "revision": "cf8d49b157bcc368ea367222f9330aa79d821e61",
+              "sha256": "52590ce133a779fc678496844c844137aeaa0dca41ceca1621cd7c50169f5efb"
+            },
+            "arcSha256": "7696a8c9e2c1def81348a18f2939f18aa2b218e3a56ad93c8f05e5385912f45c",
+            "extent": [
+              9.43,
+              54.81,
+              9.77,
+              55.24
+            ],
+            "scaleDenominator": 10000000,
+            "projection": {
+              "definition": "EPSG:3035; always_xy longitude,latitude",
+              "units": "metre",
+              "evidence": {
+                "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/deu-north-schleswig-east-paired-20261110/paired-topology-proof.json",
+                "sha256": "db4a768c5f55d27dcc8c9ae4085681fedc37f0d69751aa7c0cce03ae30ceced9"
+              }
+            }
+          },
+          "method": "preserved-modern-source",
+          "reason": "Reuse one identical modern coast sequence in both historical versions without altering political land boundaries.",
+          "parameters": {
+            "operationCount": 1,
+            "sharedOldEdges": 91,
+            "donorVertices": 126,
+            "rationalIntersections": 2,
+            "snapTolerance": null,
+            "coordinateRounding": null,
+            "resimplification": null,
+            "compiled": false
+          },
+          "visual": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/deu-north-schleswig-east-paired-20261110/visual-review.json",
+            "sha256": "a3561ab68475ead05d646ac60e7277462e59862c9138660c091727de8a3b9a0b"
+          },
+          "topology": {
+            "status": "passed",
+            "evidence": {
+              "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/deu-north-schleswig-east-paired-20261110/paired-topology-proof.json",
+              "sha256": "db4a768c5f55d27dcc8c9ae4085681fedc37f0d69751aa7c0cce03ae30ceced9"
+            },
+            "checks": [
+              "validity",
+              "shared-boundary",
+              "union",
+              "gaps-overlaps",
+              "connectivity",
+              "holes-islands",
+              "dates"
+            ],
+            "scope": "Identical shared coast replacement and exact preservation of pre-existing inter-object set differences. Periods preserved, not independently reconstructed."
+          },
+          "counterpartVersions": [
+            {
+              "entityId": "state:DEU",
+              "versionId": "state:DEU:1914-07-31-display-r1",
+              "validFrom": "1871-01-01",
+              "validTo": "1918-11-08",
+              "geometrySha256": "afa85744ce550f32d0e8f579d0f60e82fe3ec5df92e2977db452c601dd3a98b2"
+            }
+          ],
+          "fixedAnchors": [
+            [
+              9.699474,
+              55.229804
+            ],
+            [
+              9.442882,
+              54.831529
+            ]
+          ],
+          "reviewedAt": "2026-11-10T04:22:10.140Z",
+          "reviewScope": "Source display only; matched overlap dates do not extend either version.",
+          "compiledDerivatives": [],
+          "fullPeriodDatedCounterpartClosureVerified": false,
+          "runtimeApproval": false
+        },
+        "pairedNorthSchleswigModernCoastReuse": {
+          "sourceReview": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/deu-north-schleswig-east-paired-20261110/source-provenance.json",
+            "sha256": "dfec56a6949887f9ec98c97e88166bb4639274827f77f73074772822e00f083c"
+          },
+          "pairedCandidate": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/deu-north-schleswig-east-paired-20261110/paired-candidate.json",
+            "sha256": "dff5c29c1f27a297914bd86a09c9d9e795b2e18c5a811b647bbed03cc150f096"
+          },
+          "sourceOnly": true
+        }
+      }
+    }
+  ],
+  "instantiation": {
+    "mode": "territory-replacement",
+    "countryUpdates": {}
+  },
+  "metadata": {
+    "geographicRegion": "Europe",
+    "pilot": true,
+    "approximateGeometry": true,
+    "production": false,
+    "referenceDate": "1900-01-01",
+    "preferredInstanceId": "HIST_DEU_NORTH_SCHLESWIG_1900",
+    "defaultColor": "#8c68d8",
+    "defaultFlagDataUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgMyAyIj48cGF0aCBmaWxsPSIjMDAwIiBkPSJNMCAwaDN2MkgweiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0wIC42NjZoM3YuNjY4SDB6Ii8+PHBhdGggZmlsbD0iI2QwMCIgZD0iTTAgMS4zMzJoM1YySDB6Ii8+PC9zdmc+",
+    "representativeGeometryVersionId": "north-schleswig-1900-r3",
+    "defaultColorSource": {
+      "entityId": "state:north-schleswig",
+      "name": "북슐레스비히",
+      "color": "#003153",
+      "source": "prussian-blue",
+      "sourceObject": "Prussian blue",
+      "report": "reports/borders/data/country-default-colors.json"
+    }
+  },
+  "sourceInfo": {
+    "title": "PandoLab North Schleswig 1900 reconstruction",
+    "license": "Source conditions require review",
+    "notes": "PandoLab_North_Schleswig_1900 독립 산출물의 north-schleswig-1900-r3 geometry를 내장했습니다. 원자료와 정렬 근거는 별도 검토 자료로 보존됩니다.",
+    "geometryRecipes": [
+      {
+        "id": "north-schleswig-1900-r3",
+        "validFrom": "1900-01-01",
+        "validTo": "1900-01-01",
+        "certainty": "medium",
+        "sourceId": "north-schleswig-1900-r3",
+        "notes": "1900년 1월 1일 독일 제국령 북슐레스비히 교정 경계입니다. 독립 GeoJSON의 r3 작업본을 라이브러리용 국가 객체로 내장했으며 추가 역사 정확도 검토가 필요합니다."
+      }
+    ],
+    "importProvenance": {
+      "baseSha": "2091ee2c294df237d844e32f9b926449677c45e4",
+      "entityId": "historical-country:north-schleswig",
+      "versionIds": {
+        "north-schleswig-1900-r3": "north-schleswig-1900-r3"
+      }
+    },
+    "sourceAttributions": [
+      {
+        "sourceId": "paired-deu-north-schleswig-modern-dnk-coast-20261110",
+        "geometryVersionId": "north-schleswig-1900-r3",
+        "sourceReview": {
+          "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/deu-north-schleswig-east-paired-20261110/source-provenance.json",
+          "sha256": "dfec56a6949887f9ec98c97e88166bb4639274827f77f73074772822e00f083c"
+        },
+        "role": "Selected modern display coast only; inherited original-reconstruction/NE attribution and rights retained."
+      }
+    ]
+  },
+  "storageLayout": "geometry-resources-v1"
+}

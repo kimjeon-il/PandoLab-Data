@@ -1,0 +1,588 @@
+{
+  "schemaVersion": 2,
+  "entityId": "state:austro-hungarian-empire",
+  "entityKind": "general",
+  "lineageId": "aut",
+  "names": {
+    "ko": "오스트리아-헝가리",
+    "en": "Austria-Hungary"
+  },
+  "alternateNames": [
+    "오헝",
+    "Austro-Hungarian Empire",
+    "Österreich-Ungarn"
+  ],
+  "lifetime": {
+    "validFrom": "1867-02-17",
+    "validTo": "1918-10-30"
+  },
+  "parentEntityId": "",
+  "geometryVersions": [
+    {
+      "versionId": "state:austro-hungarian-empire:1914-07-28-display-r1",
+      "validFrom": "1867-02-17",
+      "validTo": "1918-10-30",
+      "certainty": "provisional",
+      "sourceId": "histogis-modern-coast-policy-1914",
+      "geometryResource": {
+        "logicalRef": {
+          "id": "state:austro-hungarian-empire:state:austro-hungarian-empire:1914-07-28-display-r1",
+          "version": 1
+        },
+        "role": "source",
+        "type": "MultiPolygon",
+        "file": "geometries/sha256-757d34fd0be78528d439907ff09a1441b04f0b1c49d329447e0bf1fe398e1310.json",
+        "sha256": "757d34fd0be78528d439907ff09a1441b04f0b1c49d329447e0bf1fe398e1310",
+        "bytes": 227087
+      },
+      "historicalProvenance": {
+        "status": "provisional-representative-reuse",
+        "referenceDate": "1914-07-28",
+        "scope": "Provisional representative display reuse across the selected historical identity period; detailed border-change versions are deferred.",
+        "limitations": [
+          "Technical topology and generalization only; not independent historical positional accuracy.",
+          "The 1914 reference-day geometry is reused provisionally; historical borders varied within the display period and detailed versions are deferred.",
+          "Modern coastal/lake proxies retained under policy; detailed historical shoreline not verified.",
+          "Serbia-Montenegro treaty/gross route checked in archived report; detailed map overlays remain unverified and are not a current mandatory research gate."
+        ],
+        "displayDetailReview": {
+          "schemaVersion": 1,
+          "status": "passed",
+          "entityId": "state:austro-hungarian-empire",
+          "versionId": "state:austro-hungarian-empire:1914-07-28-display-r1",
+          "validFrom": "1867-02-17",
+          "validTo": "1918-10-30",
+          "geometrySha256": "89ef312e04de1c8724abf9abce4063dd64c3fd0ccf1cd6204a3928e94c483819",
+          "master": {
+            "reference": "assets/data/territorial-entities/source/geometries/sha256-5c264b1804c72049ce36d0c7bf7e3eff3dfc28719572b480b24c8edbb2b58825.json",
+            "revision": "ebae7be60b7b40a00627028ee16841701c3511a6",
+            "sha256": "5c264b1804c72049ce36d0c7bf7e3eff3dfc28719572b480b24c8edbb2b58825"
+          },
+          "source": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/europe-explicit-omission-audit-20261110/source-provenance.json",
+            "sha256": "43c5dcc22619223d9b46e3fa643ad2415b5bbd18f438c7e9df5162c1156e8f9b"
+          },
+          "comparison": {
+            "reference": {
+              "reference": "assets/data/countries-ne-5.1.1.geojson",
+              "revision": "ebae7be60b7b40a00627028ee16841701c3511a6",
+              "sha256": "52590ce133a779fc678496844c844137aeaa0dca41ceca1621cd7c50169f5efb"
+            },
+            "arcSha256": "a685a5ea3f9ef0c95e9e93d5394ebd94db731d74b1bce89ee81369ee9167ce0c",
+            "extent": [
+              9,
+              42,
+              27,
+              51
+            ],
+            "scaleDenominator": 10000000,
+            "projection": {
+              "definition": "EPSG:3035",
+              "units": "metre",
+              "evidence": {
+                "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/europe-explicit-omission-audit-20261110/projection-execution.json",
+                "sha256": "9f7e4bb9f28e4c8a81d4ea8b3f8af86a62081a1e5c39b2234993cf575f8d2d5f"
+              }
+            }
+          },
+          "method": "preserved-modern-source",
+          "reason": "Restore every explicitly omitted existing approved modern donor component in this verified scope, without display-scale exclusion.",
+          "parameters": {
+            "restoredComponents": 7,
+            "donorIndices": [
+              46,
+              72,
+              164,
+              231,
+              220,
+              212,
+              213
+            ],
+            "existingCoordinatesPreserved": true,
+            "oldNEClipping": false,
+            "newOmissions": 0,
+            "snapTolerance": null,
+            "coordinateRounding": null,
+            "resimplification": null,
+            "areaThreshold": null
+          },
+          "visual": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/europe-explicit-omission-audit-20261110/visual-review.json",
+            "sha256": "1554cdc6d4d156580eb4f977ab7c75a25d54a4a7326d1e53f17674ab6f57baaf"
+          },
+          "topology": {
+            "status": "passed",
+            "evidence": {
+              "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/europe-explicit-omission-audit-20261110/current-topology-proof.json",
+              "sha256": "88fee8314848ccee3c761c8dc5626db42e7a300f4d432175239b414485b75dee"
+            },
+            "checks": [
+              "validity",
+              "shared-boundary",
+              "union",
+              "gaps-overlaps",
+              "connectivity",
+              "holes-islands",
+              "dates"
+            ],
+            "scope": "Original historical coordinates and stored interval preserved; added whole donor polygons have zero area overlap and zero shared boundary with existing geometry. Full candidate is valid."
+          },
+          "counterpartVersions": [],
+          "noSharedBoundaryReason": "Only detached donor components are appended. Original political boundaries and all their coordinates remain exact; restored polygons have no shared boundary with the retained historical geometry.",
+          "fixedAnchors": [],
+          "reviewedAt": "2026-11-10T05:27:16.030Z",
+          "compiledDerivatives": [],
+          "fullPeriodDatedCounterpartClosureVerified": false,
+          "runtimeApproval": false
+        },
+        "representativeReuse": {
+          "status": "provisional-representative-reuse",
+          "referenceDate": "1914-07-28",
+          "displayPeriod": {
+            "validFrom": "1867-02-17",
+            "validTo": "1918-10-30"
+          },
+          "historicalBoundaryValidity": "Only the reference-day shape is reconstructed; this display period does not assert unchanged historical borders.",
+          "detail": "국경 변동별 세부 형상은 후속 작업. 기준일 대표 형상을 존속기간에 잠정 적용합니다.",
+          "periodEvidence": {
+            "calendar": "gregorian",
+            "precision": "date",
+            "validFrom": "1867-02-17",
+            "lastValidDate": "1918-10-30",
+            "endEventDate": "1918-10-31",
+            "endEventBoundary": "exclusive",
+            "storedValidityBounds": "inclusive",
+            "startEvent": "Formation of the dual government selected as the registration event. The 1867 settlement had several constitutional and legislative stages; this date is a documented modeling choice, not the date of every stage.",
+            "endEvent": "Dissolution of the dual union; treated as the first date outside the old identity.",
+            "sourceUrls": [
+              "https://universitaetsverlage.eu/bucher-e-books/titel/die-protokolle-des-cisleithanischen-ministerrates-1867-1918-band-i-1867/",
+              "https://encyclopedia.1914-1918-online.net/article/post-war-turmoil-and-violence-hungary-1-1/"
+            ]
+          },
+          "reviewScope": "Fresh source-only modern-coast island display delta reviewed for the unchanged provisional display period. Historical correctness across the period and compiled interval outputs are not established.",
+          "peerOwnership": "Date-only local availability update; no peer clipping or neighboring geometry regeneration performed."
+        },
+        "modernCoastReuse": {
+          "status": "source-display-delta-reviewed",
+          "donorEntityId": "state:HRV",
+          "donorVersionId": "state:HRV:natural-earth-5.1.1",
+          "donorSourcePath": "assets/data/territorial-entities/source/countries/state-HRV.json",
+          "donorSourceBytesSha256": "82ac1394e9c36b1e24e69fa2ed243f5566a498079a669d8ee1fe11333e3bf5da",
+          "donorGeometrySha256": "b2f026910c1a8114147f3ae2b6ea039e7652667e10597c464db3fac54ab372c1",
+          "originalApprovedDonor": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e"
+          },
+          "selectedGroups": [
+            {
+              "oldIndices": [
+                2,
+                3
+              ],
+              "donorIndex": 31
+            },
+            {
+              "oldIndices": [
+                10,
+                11
+              ],
+              "donorIndex": 66
+            },
+            {
+              "oldIndices": [
+                13
+              ],
+              "donorIndex": 117
+            },
+            {
+              "oldIndices": [
+                1
+              ],
+              "donorIndex": 22
+            },
+            {
+              "oldIndices": [
+                5
+              ],
+              "donorIndex": 5
+            },
+            {
+              "oldIndices": [
+                6
+              ],
+              "donorIndex": 28
+            },
+            {
+              "oldIndices": [
+                7
+              ],
+              "donorIndex": 89
+            },
+            {
+              "oldIndices": [
+                8
+              ],
+              "donorIndex": 2
+            },
+            {
+              "oldIndices": [
+                9
+              ],
+              "donorIndex": 11
+            },
+            {
+              "oldIndices": [
+                16
+              ],
+              "donorIndex": 146
+            },
+            {
+              "oldIndices": [
+                17
+              ],
+              "donorIndex": 153
+            },
+            {
+              "oldIndices": [
+                18
+              ],
+              "donorIndex": 161
+            },
+            {
+              "oldIndices": [
+                20
+              ],
+              "donorIndex": 232
+            },
+            {
+              "oldIndices": [
+                22
+              ],
+              "donorIndex": 199
+            }
+          ],
+          "sourceProvenance": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/source-review/approved-source-provenance.json",
+            "sha256": "51d8e596259921185be128bc4dd8afed81a7a78276a8e82b2ce78b5ec797933b"
+          },
+          "previousSource": {
+            "reference": "assets/data/territorial-entities/source/countries/state-austro-hungarian-empire.json",
+            "sha256": "6eaf3cb3a1e34e4e19f3833cf497d1e3493c089e864125fbf81090c49a724f37",
+            "revision": "d01b02c6feab9b8dfcb71f5e22ca67b4378b3168"
+          },
+          "sourceOnly": true,
+          "historicalOwnershipReverifiedAcrossWholePeriod": false,
+          "fullPeriodDatedCounterpartClosureVerified": false,
+          "compiled": false
+        },
+        "modernCoastArcReuse": {
+          "status": "source-display-delta-reviewed-only",
+          "operations": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/north-schleswig-east-prussia/source-review/reviewed-coast-operations.json",
+            "sha256": "2f058269476f9ce150ac9cc87be6adcd952a57302537145be19866be6a95e09e"
+          },
+          "sourceProvenance": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/north-schleswig-east-prussia/source-review/source-provenance.json",
+            "sha256": "76d351071e33ed3d0c557ea3280d3c0eb95b0d4e68097b602487590a5e0e7cde"
+          },
+          "previousSource": {
+            "reference": "assets/data/territorial-entities/source/countries/state-austro-hungarian-empire.json",
+            "sha256": "d97973c928877f0183c36baef292a67e2168397e1e0accdc9e45c98804d16fa6",
+            "revision": "2d65ccfe2fa57a42bfbe26f8952af2a416b45159",
+            "normalizedVersionSha256": "eb8760230953b2dd46269d3165fd98e7d91bfa73122466bdad1f61929b62413b"
+          },
+          "previousReviewDisposition": "Any previously embedded display receipt applies only to its archived prior geometry; no prior pass is transferred. Previous adopted-island provenance remains unchanged.",
+          "sourceOnly": true,
+          "fullPeriodDatedCounterpartClosureVerified": false,
+          "compiled": false,
+          "runtimeApproval": false
+        },
+        "modernWholeIslandReuse": {
+          "sourceReview": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-six-main-islands-20261110/source-provenance.json",
+            "sha256": "83ee232c59e6d52233f8a045ff284663bedbf649b579f3c8c806aae0359e9998"
+          },
+          "operations": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-six-main-islands-20261110/operations.json",
+            "sha256": "259498fcb5b42be6b679ad8e25cbdf85dfa01fe8be9e749f44d2394d68d67c9d"
+          },
+          "omissions": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-six-main-islands-20261110/topology-projection-and-omission.json",
+            "sha256": "8bd98cbc1abd654f64a740b568193b54e3f6b1432c6c404a4217a450fecdca1d"
+          },
+          "sourceOnly": true
+        },
+        "modernIstriaInteriorReuse": {
+          "sourceReview": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-istria-interior-20261110/source-provenance.json",
+            "sha256": "90fa39e3df84d30ae9fc9c2ce1d716e1f613cd21c4d276473f1e2582f6827aea"
+          },
+          "operations": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-istria-interior-20261110/candidate.json",
+            "sha256": "0ad503b34e5aa222f797c348479d157fc50611aecd345e3fd39b8de6c939c2b6"
+          },
+          "sourceOnly": true
+        },
+        "modernDalmatiaInteriorReuse": {
+          "sourceReview": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-dalmatia-interior-20261110/source-provenance.json",
+            "sha256": "312d1cb14db549539f526eb5e45c58202948ec0ab5f195c76b86dec980780c97"
+          },
+          "operations": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-dalmatia-interior-20261110/candidate.json",
+            "sha256": "5d8e4cbae4e613e1a24d36a07dd8ba3f0a355bab4357bc6c0ec5c3c3551ad3c8"
+          },
+          "sourceOnly": true
+        },
+        "modernSouthDalmatiaInteriorReuse": {
+          "sourceReview": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-south-dalmatia-interior-20261110/source-provenance.json",
+            "sha256": "0c16496876cfd11bba92097cb68307422c0d116448d3e782b212f98cb44a8932"
+          },
+          "operations": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-south-dalmatia-interior-20261110/candidate.json",
+            "sha256": "5b45c26eeb9fc58833f5b576818ee43d61169a8a57194f2421d3209aa814b715"
+          },
+          "sourceOnly": true
+        },
+        "modernMontenegroInteriorReuse": {
+          "sourceReview": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-montenegro-combined-20261110/source-provenance.json",
+            "sha256": "568eb208e3acc7dcaebed5fd8df605b828c6975b64a6c859249e792e72c6049b"
+          },
+          "operations": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-montenegro-combined-20261110/candidate-combined.json",
+            "sha256": "583cb333179add8efbccd84de50f4ab9f78b6175676432199d8d95a2548a2778"
+          },
+          "sourceOnly": true
+        },
+        "modernSlovenianCoastReuse": {
+          "sourceReview": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-slovenian-coast-20261110/source-provenance.json",
+            "sha256": "77442956658612d3c83e2c03db85446e485ecbfa6b743007b1497732c3737cba"
+          },
+          "operations": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-slovenian-coast-20261110/candidate.json",
+            "sha256": "f7636c7fa53a260325b1abf5f771557f78270733a9dfdaad91af3d895f0bcd51"
+          },
+          "sourceOnly": true
+        },
+        "modernTriesteCoastReuse": {
+          "sourceReview": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-trieste-coast-20261110/source-provenance.json",
+            "sha256": "ff58d98bb2b807862e0b9c0efebdf49c70d413c70a88ad1491b9d229f819d626"
+          },
+          "operations": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-trieste-coast-20261110/candidate.json",
+            "sha256": "2a5726b559e8b6fc31a7a43edbeb65bb4c24917c406dd71e07df9654ad95cfd9"
+          },
+          "sourceOnly": true
+        },
+        "explicitModernOmissionRestoration": {
+          "sourceReview": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/europe-explicit-omission-audit-20261110/source-provenance.json",
+            "sha256": "43c5dcc22619223d9b46e3fa643ad2415b5bbd18f438c7e9df5162c1156e8f9b"
+          },
+          "previousSource": {
+            "reference": "assets/data/territorial-entities/source/countries/state-austro-hungarian-empire.json",
+            "revision": "ebae7be60b7b40a00627028ee16841701c3511a6",
+            "sha256": "396b582973dc7188227e1b015252a7910b35a70142bb396f2cee18567bbe7e86"
+          },
+          "donorEntityId": "state:HRV",
+          "donorVersionId": "state:HRV:natural-earth-5.1.1",
+          "restoredDonorIndices": [
+            46,
+            72,
+            164,
+            231,
+            220,
+            212,
+            213
+          ],
+          "sourceOnly": true
+        }
+      }
+    }
+  ],
+  "instantiation": {
+    "mode": "territory-replacement",
+    "countryUpdates": {}
+  },
+  "metadata": {
+    "geographicRegion": "Europe",
+    "approximateGeometry": true,
+    "referenceDate": "1914-07-28",
+    "representativeGeometryVersionId": "state:austro-hungarian-empire:1914-07-28-display-r1",
+    "defaultColor": "#daa64b",
+    "historicalGeometryNotes": "국경 변동별 세부 형상은 후속 작업. 기준일 대표 형상을 존속기간에 잠정 적용합니다. 기준일 1914-07-28.",
+    "representativeGeometryReuse": {
+      "status": "provisional-representative-reuse",
+      "referenceDate": "1914-07-28",
+      "displayPeriod": {
+        "validFrom": "1867-02-17",
+        "validTo": "1918-10-30"
+      },
+      "historicalBoundaryValidity": "Only the reference-day shape is reconstructed; this display period does not assert unchanged historical borders.",
+      "detail": "국경 변동별 세부 형상은 후속 작업. 기준일 대표 형상을 존속기간에 잠정 적용합니다.",
+      "periodEvidence": {
+        "calendar": "gregorian",
+        "precision": "date",
+        "validFrom": "1867-02-17",
+        "lastValidDate": "1918-10-30",
+        "endEventDate": "1918-10-31",
+        "endEventBoundary": "exclusive",
+        "storedValidityBounds": "inclusive",
+        "startEvent": "Formation of the dual government selected as the registration event. The 1867 settlement had several constitutional and legislative stages; this date is a documented modeling choice, not the date of every stage.",
+        "endEvent": "Dissolution of the dual union; treated as the first date outside the old identity.",
+        "sourceUrls": [
+          "https://universitaetsverlage.eu/bucher-e-books/titel/die-protokolle-des-cisleithanischen-ministerrates-1867-1918-band-i-1867/",
+          "https://encyclopedia.1914-1918-online.net/article/post-war-turmoil-and-violence-hungary-1-1/"
+        ]
+      },
+      "reviewScope": "Existing displayDetailReview remains unmodified and refers only to its original reviewed geometry and reference interval.",
+      "peerOwnership": "Date-only local availability update; no peer clipping or neighboring geometry regeneration performed."
+    },
+    "defaultColorSource": {
+      "kind": "existing-object-color"
+    }
+  },
+  "sourceInfo": {
+    "sourceId": "histogis-modern-coast-policy-1914",
+    "title": "ACDH-CH HistoGIS historical land boundaries with Natural Earth v5.1.1 modern Adriatic/Bodensee",
+    "license": "HistoGIS CC BY 4.0; Natural Earth public domain",
+    "attribution": "ACDH-CH HistoGIS",
+    "sourcePath": "tools/historical-library/working/austro-hungarian-empire-1914-base.geojson",
+    "sources": [
+      {
+        "url": "https://github.com/acdh-oeaw/histogis-data",
+        "license": "CC BY 4.0"
+      }
+    ],
+    "lifetimeEvidence": {
+      "calendar": "gregorian",
+      "precision": "date",
+      "validFrom": "1867-02-17",
+      "lastValidDate": "1918-10-30",
+      "endEventDate": "1918-10-31",
+      "endEventBoundary": "exclusive",
+      "storedValidityBounds": "inclusive",
+      "startEvent": "Formation of the dual government selected as the registration event. The 1867 settlement had several constitutional and legislative stages; this date is a documented modeling choice, not the date of every stage.",
+      "endEvent": "Dissolution of the dual union; treated as the first date outside the old identity.",
+      "sourceUrls": [
+        "https://universitaetsverlage.eu/bucher-e-books/titel/die-protokolle-des-cisleithanischen-ministerrates-1867-1918-band-i-1867/",
+        "https://encyclopedia.1914-1918-online.net/article/post-war-turmoil-and-violence-hungary-1-1/"
+      ],
+      "criterion": "Formation of the dual government selected as the registration event. The 1867 settlement had several constitutional and legislative stages; this date is a documented modeling choice, not the date of every stage. Dissolution of the dual union; treated as the first date outside the old identity.",
+      "selection": "State identity lifetime; representative border changes are deferred."
+    },
+    "sourceAttributions": [
+      {
+        "sourceId": "approved-current-world-display-20261107",
+        "title": "Exact approved modern donor islands reused in the historical representative display source",
+        "geometryVersionId": "state:austro-hungarian-empire:1914-07-28-display-r1",
+        "donorEntityId": "state:HRV",
+        "donorGeometryVersionId": "state:HRV:natural-earth-5.1.1",
+        "sourceFile": "reports/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+        "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+        "donorGeometrySha256": "b2f026910c1a8114147f3ae2b6ea039e7652667e10597c464db3fac54ab372c1",
+        "role": "Only the explicitly selected whole-island display-proxy substitutions; other source linework and provenance remain unchanged.",
+        "licenseNotice": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceReview": {
+          "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/source-review/approved-source-provenance.json",
+          "sha256": "51d8e596259921185be128bc4dd8afed81a7a78276a8e82b2ce78b5ec797933b"
+        }
+      },
+      {
+        "sourceId": "approved-current-donor-coastal-arcs-with-computed-intersections-20261110",
+        "geometryVersionId": "state:austro-hungarian-empire:1914-07-28-display-r1",
+        "role": "Only this version coastal display-proxy delta; prior attributions/recipes remain original history. Original version.sourceId is unchanged.",
+        "operations": {
+          "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/north-schleswig-east-prussia/source-review/reviewed-coast-operations.json",
+          "sha256": "2f058269476f9ce150ac9cc87be6adcd952a57302537145be19866be6a95e09e"
+        },
+        "sourceReview": {
+          "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/north-schleswig-east-prussia/source-review/source-provenance.json",
+          "sha256": "76d351071e33ed3d0c557ea3280d3c0eb95b0d4e68097b602487590a5e0e7cde"
+        },
+        "sourceDisposition": {
+          "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/north-schleswig-east-prussia/source-review/source-disposition.json",
+          "sha256": "20adbcb446da64a7f3aa180bd61214280a3b5a0e96c7ae48968a613e30415652"
+        },
+        "licenseNotice": "Current composite modern donor rights and all inherited original-source rights remain in force. EP original LKI redistribution permission remains unconfirmed."
+      },
+      {
+        "sourceId": "current-hrv-six-major-island-display-reuse-20261110",
+        "geometryVersionId": "state:austro-hungarian-empire:1914-07-28-display-r1",
+        "sourceReview": {
+          "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-six-main-islands-20261110/source-provenance.json",
+          "sha256": "83ee232c59e6d52233f8a045ff284663bedbf649b579f3c8c806aae0359e9998"
+        },
+        "role": "Only six current major donor bodies replacing seven whole-NE island proxies; all prior source rights and attribution preserved."
+      },
+      {
+        "sourceId": "current-ah-istria-coast-reuse-20261110",
+        "geometryVersionId": "state:austro-hungarian-empire:1914-07-28-display-r1",
+        "sourceReview": {
+          "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-istria-interior-20261110/source-provenance.json",
+          "sha256": "90fa39e3df84d30ae9fc9c2ce1d716e1f613cd21c4d276473f1e2582f6827aea"
+        },
+        "role": "Only selected interior coastline. All historical identity, dates and inherited source rights preserved."
+      },
+      {
+        "sourceId": "current-ah-dalmatia-coast-reuse-20261110",
+        "geometryVersionId": "state:austro-hungarian-empire:1914-07-28-display-r1",
+        "sourceReview": {
+          "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-dalmatia-interior-20261110/source-provenance.json",
+          "sha256": "312d1cb14db549539f526eb5e45c58202948ec0ab5f195c76b86dec980780c97"
+        },
+        "role": "Only selected interior coastline. All historical identity, dates and inherited source rights preserved."
+      },
+      {
+        "sourceId": "current-ah-south-dalmatia-coast-reuse-20261110",
+        "geometryVersionId": "state:austro-hungarian-empire:1914-07-28-display-r1",
+        "sourceReview": {
+          "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-south-dalmatia-interior-20261110/source-provenance.json",
+          "sha256": "0c16496876cfd11bba92097cb68307422c0d116448d3e782b212f98cb44a8932"
+        },
+        "role": "Only selected interior coastline. All historical identity, dates and inherited source rights preserved."
+      },
+      {
+        "sourceId": "current-ah-two-montenegro-subsections-reuse-20261110",
+        "geometryVersionId": "state:austro-hungarian-empire:1914-07-28-display-r1",
+        "sourceReview": {
+          "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-montenegro-combined-20261110/source-provenance.json",
+          "sha256": "568eb208e3acc7dcaebed5fd8df605b828c6975b64a6c859249e792e72c6049b"
+        },
+        "role": "Only selected two interior coast subsections. All historical identity, dates and inherited source rights preserved."
+      },
+      {
+        "sourceId": "current-ah-slovenian-coast-reuse-20261110",
+        "geometryVersionId": "state:austro-hungarian-empire:1914-07-28-display-r1",
+        "sourceReview": {
+          "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-slovenian-coast-20261110/source-provenance.json",
+          "sha256": "77442956658612d3c83e2c03db85446e485ecbfa6b743007b1497732c3737cba"
+        },
+        "role": "Only selected interior coastline. All historical identity, dates and inherited source rights preserved."
+      },
+      {
+        "sourceId": "current-ah-trieste-coast-reuse-20261110",
+        "geometryVersionId": "state:austro-hungarian-empire:1914-07-28-display-r1",
+        "sourceReview": {
+          "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/ah-trieste-coast-20261110/source-provenance.json",
+          "sha256": "ff58d98bb2b807862e0b9c0efebdf49c70d413c70a88ad1491b9d229f819d626"
+        },
+        "role": "Only selected interior coastline. All historical identity, dates and inherited source rights preserved."
+      },
+      {
+        "sourceId": "europe-explicit-modern-component-restoration-20261110",
+        "geometryVersionId": "state:austro-hungarian-empire:1914-07-28-display-r1",
+        "sourceReview": {
+          "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/europe-explicit-omission-audit-20261110/source-provenance.json",
+          "sha256": "43c5dcc22619223d9b46e3fa643ad2415b5bbd18f438c7e9df5162c1156e8f9b"
+        },
+        "role": "Restore 7 previously omitted approved current donor components; retain original historical scope, all existing geometry and source rights."
+      }
+    ]
+  },
+  "storageLayout": "geometry-resources-v1"
+}

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "entityId": "waterbody:aral",
+  "entityKind": "lake",
+  "lineageId": "aral",
+  "names": {
+    "ko": "아랄해",
+    "en": "Aral Sea"
+  },
+  "alternateNames": [],
+  "lifetime": {
+    "validFrom": null,
+    "validTo": null
+  },
+  "parentEntityId": "",
+  "geometryVersions": [
+    {
+      "versionId": "aral-prasolov1926-approved",
+      "validFrom": "1922-01-01",
+      "validTo": "1929-12-31",
+      "certainty": "reviewed",
+      "sourceId": "prasolov-1926-aral-approved-20261026",
+      "geometryResource": {
+        "logicalRef": {
+          "id": "waterbody:aral:aral-prasolov1926-approved",
+          "version": 1
+        },
+        "role": "source",
+        "type": "Polygon",
+        "file": "geometries/sha256-4b76c9477d7da6e0dcdabb03859cf2a6e8fc71d673ab95a924c36ff22a07df60.json",
+        "sha256": "4b76c9477d7da6e0dcdabb03859cf2a6e8fc71d673ab95a924c36ff22a07df60",
+        "bytes": 25949
+      },
+      "notes": "User-selected display interval, not a surveyed historical validity interval. Approved 1:10M display candidate based on the 1926 printed Prasolov map; source shoreline survey date unknown; southern extrapolation and wetland classification uncertainty retained."
+    }
+  ],
+  "instantiation": {
+    "mode": "independent",
+    "countryUpdates": {}
+  },
+  "metadata": {
+    "builtinHydroId": "waterbody:aral",
+    "representativeGeometryVersionId": "aral-prasolov1926-approved",
+    "geographicRegion": "Asia",
+    "defaultColor": null
+  },
+  "sourceInfo": {
+    "sourceId": "prasolov-1926-aral-approved-20261026",
+    "title": "Approved Aral near-1922 display reconstruction from Prasolov printed 1926 map",
+    "sourceUrl": "https://www.cawater-info.net/aral/pdf/prasolov.pdf",
+    "sourcePublicationYear": 1926,
+    "sourceSurveyYear": null,
+    "approvedDisplaySha256": "21da9602d9125bf512a372bde5623f24c1b635467932f59e5f4922324b274bc4",
+    "originalProperties": {
+      "id": "aral-water-1922-prasolov1926-candidate",
+      "name_ko": "아랄해",
+      "target_snapshot": "1922-12-30",
+      "source_publication_year": 1926,
+      "source_survey_year": null,
+      "source_url": "https://www.cawater-info.net/aral/pdf/prasolov.pdf",
+      "source_pdf_page": 103,
+      "source_scale": 4200000,
+      "status": "provisional representation candidate; not surveyed1922 geometry",
+      "national_territory_subtraction": false,
+      "registration": "empirical LCC+affine fitted to12graticule intersections; sourceprojection notidentified",
+      "uncertain_sectors": [
+        "south of44N: registration extrapolation",
+        "southern delta water/wetland distinction",
+        "small island silhouettes below source resolvability omitted"
+      ],
+      "not_runtime_applied": true,
+      "geometry_role": "display-10m",
+      "simplification_m": 500
+    },
+    "displayPolicy": "1922-01-01 through 1929-12-31 inclusive, explicitly approved by user 2026-10-27; not physical shoreline-change dates",
+    "license": "Preserve original source terms"
+  },
+  "storageLayout": "geometry-resources-v1"
+}

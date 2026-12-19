@@ -1,0 +1,816 @@
+{
+  "schemaVersion": 2,
+  "entityId": "state:PRK",
+  "entityKind": "general",
+  "lineageId": "korea",
+  "names": {
+    "ko": "조선민주주의인민공화국"
+  },
+  "alternateNames": [],
+  "lifetime": {
+    "validFrom": "1948-09-09",
+    "validTo": null
+  },
+  "parentEntityId": "",
+  "geometryVersions": [
+    {
+      "versionId": "state:PRK:38th-parallel-1948",
+      "validFrom": "1948-09-09",
+      "validTo": "1953-07-26",
+      "certainty": "medium",
+      "sourceId": "korean-38th-parallel",
+      "geometryResource": {
+        "logicalRef": {
+          "id": "state:PRK:state:PRK:38th-parallel-1948",
+          "version": 1
+        },
+        "role": "source",
+        "type": "MultiPolygon",
+        "file": "geometries/sha256-5e04c8d0c655e3b8ae746e68a92ce0da5ad9cd5ee63fa88f0e69080755d48a33.json",
+        "sha256": "5e04c8d0c655e3b8ae746e68a92ce0da5ad9cd5ee63fa88f0e69080755d48a33",
+        "bytes": 164041
+      },
+      "historicalProvenance": {
+        "evidenceStatus": "provisional",
+        "sourceIds": [
+          "natural-earth-5.1.1",
+          "ibs022-1963",
+          "dos-lsib-11.4",
+          "authorized-modern-world-donor"
+        ],
+        "reconstructionScope": "Exact latitude-38 partition and existing island allocation rules on the authorized contemporary coastal proxy.",
+        "coastline": "Authorized contemporary world donor coastlines retained as display proxies; period coastlines not reconstructed.",
+        "unresolvedSegments": [
+          "Sino-Korean pre-settlement boundary; modern alignment retained as provisional context"
+        ],
+        "notice": "북중 국경 확정 이전의 북쪽 경계는 미복원 상태이며 현재 경계를 참고용으로 표시합니다.",
+        "independentPeriodScreenDeltaChecked": false,
+        "sourceFile": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/current-world-scoped.geojson",
+        "retiredModernSourceIds": [],
+        "retiredEvidenceFile": "tools/historical-library/sources/korea/lsib-11.4-korean-boundaries.geojson",
+        "lsibDirectReplacementRetirement": {
+          "date": "2026-11-04",
+          "baselineSha256": "985c34f55ace12be51580f420c6b691d03f48bf73c84a88aed65b7ae6cfc5d01",
+          "retiredSourceId": "dos-lsib-11.4",
+          "scope": "Existing 1948 38th-parallel phase retained; Paektu pre-LSIB NE display baseline restored",
+          "report": "reports/borders/validation/korean-lsib-baseline-rollback-2026-11-04/README.md"
+        },
+        "displayMeaning": "Modern LSIB/cartographic display proxy with historical phase dates retained; not an independently measured historical boundary.",
+        "currentDisplayReviewScope": "MDL and straight latitude-38 cartographic review. Modern northern LSIB geometry is included as paired context with independent northern proof; pre-1964 historical alignment remains provisional.",
+        "priorDisplayBaseline": {
+          "sourceFile": "assets/data/countries-ne-5.1.1.geojson",
+          "geometrySha256": "985c34f55ace12be51580f420c6b691d03f48bf73c84a88aed65b7ae6cfc5d01",
+          "displayMeaning": "Pre-LSIB Natural Earth cartographic baseline; not a precise reconstruction of a treaty or surveyed historical boundary"
+        },
+        "displayDetailReview": {
+          "schemaVersion": 1,
+          "status": "passed",
+          "entityId": "state:PRK",
+          "versionId": "state:PRK:38th-parallel-1948",
+          "validFrom": "1948-09-09",
+          "validTo": "1953-07-26",
+          "geometrySha256": "add6fbaf85ec8de641dcfc0558f8a026475bb531aade7452e2ab39a13794178f",
+          "master": {
+            "reference": "tools/historical-library/sources/korea/lsib-11.4-korean-boundaries.geojson",
+            "sha256": "0c9716ee3c9e5bf40b1d625fc11d50961f2a2dd481195815632e8e2138f2eb84"
+          },
+          "source": {
+            "reference": "tools/historical-library/sources/korea/provenance.json",
+            "sha256": "b6067b59a2aed56300d793da667d29fe2ff53343b7d79ee6fb62029d554ea71b"
+          },
+          "comparison": {
+            "reference": {
+              "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/ne-reference.geojson",
+              "sha256": "0b743516f276bb5886b723baa7bbe2e8b9541636761c488a60d11c9e3a7efc0b"
+            },
+            "arcSha256": "96f903803165fc1a64e025a8ec606d47ba1b5726151a414fc20c1bde4f1231fb",
+            "extent": [
+              -550000,
+              -600000,
+              550000,
+              650000
+            ],
+            "scaleDenominator": 10000000,
+            "projection": {
+              "definition": "+proj=laea +lat_0=38 +lon_0=127 +datum=WGS84 +units=m +no_defs",
+              "units": "metre",
+              "evidence": {
+                "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/projection-execution.json",
+                "sha256": "faebe8bde10b9e4088d0233dcfc5d8171c14eca0ed3085f5e1cc23e2edd4532e"
+              }
+            }
+          },
+          "method": "straight-partition",
+          "reason": "Exact latitude-38 partition of the authorized contemporary coastline proxy, preserving original island allocation rules and dates.",
+          "parameters": {
+            "latitude": 38,
+            "booleanEngine": "GEOS",
+            "coordinatePrecision": 17,
+            "significantFigures": 17,
+            "mainland": "largest mainland component",
+            "islandAllocation": "Retain all KOR islands; transfer PRK islands wholly below 38 south",
+            "sameCountryContactDissolve": true
+          },
+          "visual": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/display-review.png",
+            "sha256": "da54ef5e2ce4c4c755fc1f72daa16f3ae8cd1a5e5a08fa7bd5523dbbd2c95bd1"
+          },
+          "topology": {
+            "status": "passed",
+            "evidence": {
+              "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/topology-and-dates-proof.json",
+              "sha256": "72f25448a6c8268b71aa6f5ded236d19570264f3f57c4260f6c9f030a6619643"
+            },
+            "checks": [
+              "validity",
+              "shared-boundary",
+              "union",
+              "gaps-overlaps",
+              "connectivity",
+              "holes-islands",
+              "dates"
+            ]
+          },
+          "counterpartVersions": [
+            {
+              "entityId": "state:KOR",
+              "versionId": "state:KOR:38th-parallel-1948",
+              "geometrySha256": "54891ad8478b1c76afd04ba1a8930c38b9ec5f78321cbc23502c10fccf167e51"
+            }
+          ],
+          "fixedAnchors": [
+            [
+              125.11549573504583,
+              38
+            ],
+            [
+              125.59169376870236,
+              38
+            ],
+            [
+              125.69509848989966,
+              38
+            ],
+            [
+              125.71617312813392,
+              38
+            ],
+            [
+              125.76981945678548,
+              38
+            ],
+            [
+              126.39553488095784,
+              38
+            ],
+            [
+              126.40175134427552,
+              38
+            ],
+            [
+              126.9642532011101,
+              38
+            ],
+            [
+              126.96634034788865,
+              38
+            ],
+            [
+              128.73852039013678,
+              38
+            ]
+          ],
+          "limitations": [
+            "Pre-1964 Sino-Korean alignment and transfer shape remain provisional modern context.",
+            "Modern LSIB island reassignment is not proof of historical ownership.",
+            "Four-country all-period compiler remains blocked by RUS / intermediate."
+          ],
+          "compiledDerivatives": [
+            {
+              "schemaVersion": 1,
+              "status": "passed",
+              "entityId": "PRK",
+              "versionId": "state:PRK:38th-parallel-1948",
+              "validFrom": "1948-09-09",
+              "validTo": "1953-07-26",
+              "geometrySha256": "add6fbaf85ec8de641dcfc0558f8a026475bb531aade7452e2ab39a13794178f",
+              "master": {
+                "reference": "tools/historical-library/sources/korea/lsib-11.4-korean-boundaries.geojson",
+                "sha256": "0c9716ee3c9e5bf40b1d625fc11d50961f2a2dd481195815632e8e2138f2eb84"
+              },
+              "source": {
+                "reference": "tools/historical-library/sources/korea/provenance.json",
+                "sha256": "b6067b59a2aed56300d793da667d29fe2ff53343b7d79ee6fb62029d554ea71b"
+              },
+              "comparison": {
+                "reference": {
+                  "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/ne-reference.geojson",
+                  "sha256": "0b743516f276bb5886b723baa7bbe2e8b9541636761c488a60d11c9e3a7efc0b"
+                },
+                "arcSha256": "96f903803165fc1a64e025a8ec606d47ba1b5726151a414fc20c1bde4f1231fb",
+                "extent": [
+                  -550000,
+                  -600000,
+                  550000,
+                  650000
+                ],
+                "scaleDenominator": 10000000,
+                "projection": {
+                  "definition": "+proj=laea +lat_0=38 +lon_0=127 +datum=WGS84 +units=m +no_defs",
+                  "units": "metre",
+                  "evidence": {
+                    "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/projection-execution.json",
+                    "sha256": "faebe8bde10b9e4088d0233dcfc5d8171c14eca0ed3085f5e1cc23e2edd4532e"
+                  }
+                }
+              },
+              "method": "straight-partition",
+              "reason": "Exact latitude-38 partition of the authorized contemporary coastline proxy, preserving original island allocation rules and dates.",
+              "parameters": {
+                "latitude": 38,
+                "booleanEngine": "GEOS",
+                "coordinatePrecision": 17,
+                "significantFigures": 17,
+                "mainland": "largest mainland component",
+                "islandAllocation": "Retain all KOR islands; transfer PRK islands wholly below 38 south",
+                "sameCountryContactDissolve": true
+              },
+              "visual": {
+                "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/display-review.png",
+                "sha256": "da54ef5e2ce4c4c755fc1f72daa16f3ae8cd1a5e5a08fa7bd5523dbbd2c95bd1"
+              },
+              "topology": {
+                "status": "passed",
+                "evidence": {
+                  "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/topology-and-dates-proof.json",
+                  "sha256": "72f25448a6c8268b71aa6f5ded236d19570264f3f57c4260f6c9f030a6619643"
+                },
+                "checks": [
+                  "validity",
+                  "shared-boundary",
+                  "union",
+                  "gaps-overlaps",
+                  "connectivity",
+                  "holes-islands",
+                  "dates"
+                ]
+              },
+              "counterpartVersions": [
+                {
+                  "entityId": "KOR",
+                  "versionId": "state:KOR:38th-parallel-1948",
+                  "geometrySha256": "54891ad8478b1c76afd04ba1a8930c38b9ec5f78321cbc23502c10fccf167e51"
+                }
+              ],
+              "fixedAnchors": [
+                [
+                  125.11549573504583,
+                  38
+                ],
+                [
+                  125.59169376870236,
+                  38
+                ],
+                [
+                  125.69509848989966,
+                  38
+                ],
+                [
+                  125.71617312813392,
+                  38
+                ],
+                [
+                  125.76981945678548,
+                  38
+                ],
+                [
+                  126.39553488095784,
+                  38
+                ],
+                [
+                  126.40175134427552,
+                  38
+                ],
+                [
+                  126.9642532011101,
+                  38
+                ],
+                [
+                  126.96634034788865,
+                  38
+                ],
+                [
+                  128.73852039013678,
+                  38
+                ]
+              ],
+              "limitations": [
+                "Pre-1964 Sino-Korean alignment and transfer shape remain provisional modern context.",
+                "Modern LSIB island reassignment is not proof of historical ownership.",
+                "Four-country all-period compiler remains blocked by RUS / intermediate."
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "versionId": "state:PRK:armistice-1953",
+      "validFrom": "1953-07-27",
+      "validTo": "1964-03-19",
+      "certainty": "medium",
+      "sourceId": "dos-lsib-11.4-generalized-armistice-display",
+      "geometryResource": {
+        "logicalRef": {
+          "id": "state:PRK:state:PRK:armistice-1953",
+          "version": 1
+        },
+        "role": "source",
+        "type": "MultiPolygon",
+        "file": "geometries/sha256-83b2d7f2f119d2693adc486ff94368823d63717a5e9894e5acf4d2253dfbb1ad.json",
+        "sha256": "83b2d7f2f119d2693adc486ff94368823d63717a5e9894e5acf4d2253dfbb1ad",
+        "bytes": 233337
+      },
+      "historicalProvenance": {
+        "evidenceStatus": "provisional",
+        "sourceIds": [
+          "natural-earth-5.1.1",
+          "korean-armistice-1953",
+          "dos-lsib-11.4",
+          "authorized-modern-world-donor"
+        ],
+        "reconstructionScope": "Shared generalized LSIB MDL with exact retained coastal endpoints; existing phase dates and northern historical uncertainty preserved.",
+        "coastline": "Authorized contemporary world donor coastlines retained as display proxies; period coastlines not reconstructed.",
+        "unresolvedSegments": [
+          "Sino-Korean pre-settlement boundary; modern alignment retained as provisional context"
+        ],
+        "notice": "북중 국경 확정 이전의 북쪽 경계는 미복원 상태이며 현재 경계를 참고용으로 표시합니다.",
+        "independentPeriodScreenDeltaChecked": false,
+        "sourceFile": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/current-world-scoped.geojson",
+        "retiredModernSourceIds": [],
+        "retiredEvidenceFile": "tools/historical-library/sources/korea/lsib-11.4-korean-boundaries.geojson",
+        "lsibDirectReplacementRetirement": {
+          "date": "2026-11-04",
+          "baselineSha256": "985c34f55ace12be51580f420c6b691d03f48bf73c84a88aed65b7ae6cfc5d01",
+          "retiredSourceId": "dos-lsib-11.4",
+          "scope": "Existing 1953/1964 phase dates retained; mutual land boundary uses pre-LSIB NE display baseline",
+          "report": "reports/borders/validation/korean-lsib-baseline-rollback-2026-11-04/README.md"
+        },
+        "displayMeaning": "Modern LSIB/cartographic display proxy with historical phase dates retained; not an independently measured historical boundary.",
+        "currentDisplayReviewScope": "MDL and straight latitude-38 cartographic review. Modern northern LSIB geometry is included as paired context with independent northern proof; pre-1964 historical alignment remains provisional.",
+        "priorDisplayBaseline": {
+          "sourceFile": "assets/data/countries-ne-5.1.1.geojson",
+          "geometrySha256": "985c34f55ace12be51580f420c6b691d03f48bf73c84a88aed65b7ae6cfc5d01",
+          "displayMeaning": "Pre-LSIB Natural Earth cartographic baseline; not a precise reconstruction of a treaty or surveyed historical boundary"
+        },
+        "displayDetailReview": {
+          "schemaVersion": 1,
+          "status": "passed",
+          "entityId": "state:PRK",
+          "versionId": "state:PRK:armistice-1953",
+          "validFrom": "1953-07-27",
+          "validTo": "1964-03-19",
+          "geometrySha256": "33a140631cc1413f46a5cf153a372a5a227f3515da7fabedf131a7a8d3fa3afd",
+          "master": {
+            "reference": "tools/historical-library/sources/korea/lsib-11.4-korean-boundaries.geojson",
+            "sha256": "0c9716ee3c9e5bf40b1d625fc11d50961f2a2dd481195815632e8e2138f2eb84"
+          },
+          "source": {
+            "reference": "tools/historical-library/sources/korea/provenance.json",
+            "sha256": "b6067b59a2aed56300d793da667d29fe2ff53343b7d79ee6fb62029d554ea71b"
+          },
+          "comparison": {
+            "reference": {
+              "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/ne-reference.geojson",
+              "sha256": "0b743516f276bb5886b723baa7bbe2e8b9541636761c488a60d11c9e3a7efc0b"
+            },
+            "arcSha256": "96f903803165fc1a64e025a8ec606d47ba1b5726151a414fc20c1bde4f1231fb",
+            "extent": [
+              -550000,
+              -600000,
+              550000,
+              650000
+            ],
+            "scaleDenominator": 10000000,
+            "projection": {
+              "definition": "+proj=laea +lat_0=38 +lon_0=127 +datum=WGS84 +units=m +no_defs",
+              "units": "metre",
+              "evidence": {
+                "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/projection-execution.json",
+                "sha256": "faebe8bde10b9e4088d0233dcfc5d8171c14eca0ed3085f5e1cc23e2edd4532e"
+              }
+            }
+          },
+          "method": "reviewed-display-generalization",
+          "reason": "Replay of verified prior LSIB 2 km skeleton / 250 m retained-coordinate candidate, with a single shared 138-point MDL and preserved coastal endpoints. Modern display proxy, not independent period-position verification.",
+          "parameters": {
+            "retainedMdlPoints": 138,
+            "priorSkeletonMetres": 2000,
+            "priorCandidateMetres": 250,
+            "newSimplificationPerformed": false
+          },
+          "visual": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/display-review.png",
+            "sha256": "da54ef5e2ce4c4c755fc1f72daa16f3ae8cd1a5e5a08fa7bd5523dbbd2c95bd1"
+          },
+          "topology": {
+            "status": "passed",
+            "evidence": {
+              "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/topology-and-dates-proof.json",
+              "sha256": "72f25448a6c8268b71aa6f5ded236d19570264f3f57c4260f6c9f030a6619643"
+            },
+            "checks": [
+              "validity",
+              "shared-boundary",
+              "union",
+              "gaps-overlaps",
+              "connectivity",
+              "holes-islands",
+              "dates"
+            ]
+          },
+          "counterpartVersions": [
+            {
+              "entityId": "state:KOR",
+              "versionId": "state:KOR:armistice-1953",
+              "geometrySha256": "3e4b48a60fba610df2c25d4ecfd606d0b25a7b2f2d65cf6d0d5508dc1d67189c"
+            }
+          ],
+          "fixedAnchors": [
+            [
+              126.69019500000002,
+              37.84288300000003
+            ],
+            [
+              128.3582272000001,
+              38.617190900000026
+            ]
+          ],
+          "limitations": [
+            "Pre-1964 Sino-Korean alignment and transfer shape remain provisional modern context.",
+            "Modern LSIB island reassignment is not proof of historical ownership.",
+            "Four-country all-period compiler remains blocked by RUS / intermediate."
+          ],
+          "compiledDerivatives": [
+            {
+              "schemaVersion": 1,
+              "status": "passed",
+              "entityId": "PRK",
+              "versionId": "state:PRK:armistice-1953",
+              "validFrom": "1953-07-27",
+              "validTo": "1964-03-19",
+              "geometrySha256": "33a140631cc1413f46a5cf153a372a5a227f3515da7fabedf131a7a8d3fa3afd",
+              "master": {
+                "reference": "tools/historical-library/sources/korea/lsib-11.4-korean-boundaries.geojson",
+                "sha256": "0c9716ee3c9e5bf40b1d625fc11d50961f2a2dd481195815632e8e2138f2eb84"
+              },
+              "source": {
+                "reference": "tools/historical-library/sources/korea/provenance.json",
+                "sha256": "b6067b59a2aed56300d793da667d29fe2ff53343b7d79ee6fb62029d554ea71b"
+              },
+              "comparison": {
+                "reference": {
+                  "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/ne-reference.geojson",
+                  "sha256": "0b743516f276bb5886b723baa7bbe2e8b9541636761c488a60d11c9e3a7efc0b"
+                },
+                "arcSha256": "96f903803165fc1a64e025a8ec606d47ba1b5726151a414fc20c1bde4f1231fb",
+                "extent": [
+                  -550000,
+                  -600000,
+                  550000,
+                  650000
+                ],
+                "scaleDenominator": 10000000,
+                "projection": {
+                  "definition": "+proj=laea +lat_0=38 +lon_0=127 +datum=WGS84 +units=m +no_defs",
+                  "units": "metre",
+                  "evidence": {
+                    "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/projection-execution.json",
+                    "sha256": "faebe8bde10b9e4088d0233dcfc5d8171c14eca0ed3085f5e1cc23e2edd4532e"
+                  }
+                }
+              },
+              "method": "reviewed-display-generalization",
+              "reason": "Replay of verified prior LSIB 2 km skeleton / 250 m retained-coordinate candidate, with a single shared 138-point MDL and preserved coastal endpoints. Modern display proxy, not independent period-position verification.",
+              "parameters": {
+                "retainedMdlPoints": 138,
+                "priorSkeletonMetres": 2000,
+                "priorCandidateMetres": 250,
+                "newSimplificationPerformed": false
+              },
+              "visual": {
+                "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/display-review.png",
+                "sha256": "da54ef5e2ce4c4c755fc1f72daa16f3ae8cd1a5e5a08fa7bd5523dbbd2c95bd1"
+              },
+              "topology": {
+                "status": "passed",
+                "evidence": {
+                  "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/topology-and-dates-proof.json",
+                  "sha256": "72f25448a6c8268b71aa6f5ded236d19570264f3f57c4260f6c9f030a6619643"
+                },
+                "checks": [
+                  "validity",
+                  "shared-boundary",
+                  "union",
+                  "gaps-overlaps",
+                  "connectivity",
+                  "holes-islands",
+                  "dates"
+                ]
+              },
+              "counterpartVersions": [
+                {
+                  "entityId": "KOR",
+                  "versionId": "state:KOR:armistice-1953",
+                  "geometrySha256": "3e4b48a60fba610df2c25d4ecfd606d0b25a7b2f2d65cf6d0d5508dc1d67189c"
+                }
+              ],
+              "fixedAnchors": [
+                [
+                  126.69019500000002,
+                  37.84288300000003
+                ],
+                [
+                  128.3582272000001,
+                  38.617190900000026
+                ]
+              ],
+              "limitations": [
+                "Pre-1964 Sino-Korean alignment and transfer shape remain provisional modern context.",
+                "Modern LSIB island reassignment is not proof of historical ownership.",
+                "Four-country all-period compiler remains blocked by RUS / intermediate."
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "versionId": "state:PRK:sino-korean-protocol-1964",
+      "validFrom": "1964-03-20",
+      "validTo": null,
+      "certainty": "medium",
+      "sourceId": "dos-lsib-11.4-generalized-armistice-display",
+      "geometryResource": {
+        "logicalRef": {
+          "id": "state:PRK:state:PRK:sino-korean-protocol-1964",
+          "version": 1
+        },
+        "role": "source",
+        "type": "MultiPolygon",
+        "file": "geometries/sha256-83b2d7f2f119d2693adc486ff94368823d63717a5e9894e5acf4d2253dfbb1ad.json",
+        "sha256": "83b2d7f2f119d2693adc486ff94368823d63717a5e9894e5acf4d2253dfbb1ad",
+        "bytes": 233337
+      },
+      "historicalProvenance": {
+        "evidenceStatus": "provisional",
+        "sourceIds": [
+          "natural-earth-5.1.1",
+          "korean-armistice-1953",
+          "dos-lsib-11.4",
+          "authorized-modern-world-donor"
+        ],
+        "reconstructionScope": "Shared generalized LSIB MDL with exact retained coastal endpoints; existing phase dates and northern historical uncertainty preserved.",
+        "coastline": "Authorized contemporary world donor coastlines retained as display proxies; period coastlines not reconstructed.",
+        "treatySigned": "1962-10-12",
+        "protocolEffective": "1964-03-20",
+        "notice": "1964-03-20은 북중 국경 확정일입니다. 확정 전후의 영토 차이는 미복원 상태입니다.",
+        "unresolvedSegments": [
+          "Period river-island allocation outside Paektu not independently digitized"
+        ],
+        "independentPeriodScreenDeltaChecked": false,
+        "sourceFile": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/current-world-scoped.geojson",
+        "retiredModernSourceIds": [],
+        "retiredEvidenceFile": "tools/historical-library/sources/korea/lsib-11.4-korean-boundaries.geojson",
+        "lsibDirectReplacementRetirement": {
+          "date": "2026-11-04",
+          "baselineSha256": "985c34f55ace12be51580f420c6b691d03f48bf73c84a88aed65b7ae6cfc5d01",
+          "retiredSourceId": "dos-lsib-11.4",
+          "scope": "Existing 1953/1964 phase dates retained; mutual land boundary uses pre-LSIB NE display baseline",
+          "report": "reports/borders/validation/korean-lsib-baseline-rollback-2026-11-04/README.md"
+        },
+        "displayMeaning": "Modern LSIB/cartographic display proxy with historical phase dates retained; not an independently measured historical boundary.",
+        "currentDisplayReviewScope": "MDL and straight latitude-38 cartographic review. Modern northern LSIB geometry is included as paired context with independent northern proof; pre-1964 historical alignment remains provisional.",
+        "priorDisplayBaseline": {
+          "sourceFile": "assets/data/countries-ne-5.1.1.geojson",
+          "geometrySha256": "985c34f55ace12be51580f420c6b691d03f48bf73c84a88aed65b7ae6cfc5d01",
+          "displayMeaning": "Pre-LSIB Natural Earth cartographic baseline; not a precise reconstruction of a treaty or surveyed historical boundary"
+        },
+        "displayDetailReview": {
+          "schemaVersion": 1,
+          "status": "passed",
+          "entityId": "state:PRK",
+          "versionId": "state:PRK:sino-korean-protocol-1964",
+          "validFrom": "1964-03-20",
+          "validTo": null,
+          "geometrySha256": "33a140631cc1413f46a5cf153a372a5a227f3515da7fabedf131a7a8d3fa3afd",
+          "master": {
+            "reference": "tools/historical-library/sources/korea/lsib-11.4-korean-boundaries.geojson",
+            "sha256": "0c9716ee3c9e5bf40b1d625fc11d50961f2a2dd481195815632e8e2138f2eb84"
+          },
+          "source": {
+            "reference": "tools/historical-library/sources/korea/provenance.json",
+            "sha256": "b6067b59a2aed56300d793da667d29fe2ff53343b7d79ee6fb62029d554ea71b"
+          },
+          "comparison": {
+            "reference": {
+              "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/ne-reference.geojson",
+              "sha256": "0b743516f276bb5886b723baa7bbe2e8b9541636761c488a60d11c9e3a7efc0b"
+            },
+            "arcSha256": "96f903803165fc1a64e025a8ec606d47ba1b5726151a414fc20c1bde4f1231fb",
+            "extent": [
+              -550000,
+              -600000,
+              550000,
+              650000
+            ],
+            "scaleDenominator": 10000000,
+            "projection": {
+              "definition": "+proj=laea +lat_0=38 +lon_0=127 +datum=WGS84 +units=m +no_defs",
+              "units": "metre",
+              "evidence": {
+                "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/projection-execution.json",
+                "sha256": "faebe8bde10b9e4088d0233dcfc5d8171c14eca0ed3085f5e1cc23e2edd4532e"
+              }
+            }
+          },
+          "method": "reviewed-display-generalization",
+          "reason": "Replay of verified prior LSIB 2 km skeleton / 250 m retained-coordinate candidate, with a single shared 138-point MDL and preserved coastal endpoints. Modern display proxy, not independent period-position verification.",
+          "parameters": {
+            "retainedMdlPoints": 138,
+            "priorSkeletonMetres": 2000,
+            "priorCandidateMetres": 250,
+            "newSimplificationPerformed": false
+          },
+          "visual": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/display-review.png",
+            "sha256": "da54ef5e2ce4c4c755fc1f72daa16f3ae8cd1a5e5a08fa7bd5523dbbd2c95bd1"
+          },
+          "topology": {
+            "status": "passed",
+            "evidence": {
+              "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/topology-and-dates-proof.json",
+              "sha256": "72f25448a6c8268b71aa6f5ded236d19570264f3f57c4260f6c9f030a6619643"
+            },
+            "checks": [
+              "validity",
+              "shared-boundary",
+              "union",
+              "gaps-overlaps",
+              "connectivity",
+              "holes-islands",
+              "dates"
+            ]
+          },
+          "counterpartVersions": [
+            {
+              "entityId": "state:KOR",
+              "versionId": "state:KOR:armistice-1953",
+              "geometrySha256": "3e4b48a60fba610df2c25d4ecfd606d0b25a7b2f2d65cf6d0d5508dc1d67189c"
+            }
+          ],
+          "fixedAnchors": [
+            [
+              126.69019500000002,
+              37.84288300000003
+            ],
+            [
+              128.3582272000001,
+              38.617190900000026
+            ]
+          ],
+          "limitations": [
+            "Pre-1964 Sino-Korean alignment and transfer shape remain provisional modern context.",
+            "Modern LSIB island reassignment is not proof of historical ownership.",
+            "Four-country all-period compiler remains blocked by RUS / intermediate."
+          ],
+          "compiledDerivatives": [
+            {
+              "schemaVersion": 1,
+              "status": "passed",
+              "entityId": "PRK",
+              "versionId": "state:PRK:sino-korean-protocol-1964",
+              "validFrom": "1964-03-20",
+              "validTo": null,
+              "geometrySha256": "33a140631cc1413f46a5cf153a372a5a227f3515da7fabedf131a7a8d3fa3afd",
+              "master": {
+                "reference": "tools/historical-library/sources/korea/lsib-11.4-korean-boundaries.geojson",
+                "sha256": "0c9716ee3c9e5bf40b1d625fc11d50961f2a2dd481195815632e8e2138f2eb84"
+              },
+              "source": {
+                "reference": "tools/historical-library/sources/korea/provenance.json",
+                "sha256": "b6067b59a2aed56300d793da667d29fe2ff53343b7d79ee6fb62029d554ea71b"
+              },
+              "comparison": {
+                "reference": {
+                  "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/ne-reference.geojson",
+                  "sha256": "0b743516f276bb5886b723baa7bbe2e8b9541636761c488a60d11c9e3a7efc0b"
+                },
+                "arcSha256": "96f903803165fc1a64e025a8ec606d47ba1b5726151a414fc20c1bde4f1231fb",
+                "extent": [
+                  -550000,
+                  -600000,
+                  550000,
+                  650000
+                ],
+                "scaleDenominator": 10000000,
+                "projection": {
+                  "definition": "+proj=laea +lat_0=38 +lon_0=127 +datum=WGS84 +units=m +no_defs",
+                  "units": "metre",
+                  "evidence": {
+                    "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/projection-execution.json",
+                    "sha256": "faebe8bde10b9e4088d0233dcfc5d8171c14eca0ed3085f5e1cc23e2edd4532e"
+                  }
+                }
+              },
+              "method": "reviewed-display-generalization",
+              "reason": "Replay of verified prior LSIB 2 km skeleton / 250 m retained-coordinate candidate, with a single shared 138-point MDL and preserved coastal endpoints. Modern display proxy, not independent period-position verification.",
+              "parameters": {
+                "retainedMdlPoints": 138,
+                "priorSkeletonMetres": 2000,
+                "priorCandidateMetres": 250,
+                "newSimplificationPerformed": false
+              },
+              "visual": {
+                "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/display-review.png",
+                "sha256": "da54ef5e2ce4c4c755fc1f72daa16f3ae8cd1a5e5a08fa7bd5523dbbd2c95bd1"
+              },
+              "topology": {
+                "status": "passed",
+                "evidence": {
+                  "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/korea-review/topology-and-dates-proof.json",
+                  "sha256": "72f25448a6c8268b71aa6f5ded236d19570264f3f57c4260f6c9f030a6619643"
+                },
+                "checks": [
+                  "validity",
+                  "shared-boundary",
+                  "union",
+                  "gaps-overlaps",
+                  "connectivity",
+                  "holes-islands",
+                  "dates"
+                ]
+              },
+              "counterpartVersions": [
+                {
+                  "entityId": "KOR",
+                  "versionId": "state:KOR:armistice-1953",
+                  "geometrySha256": "3e4b48a60fba610df2c25d4ecfd606d0b25a7b2f2d65cf6d0d5508dc1d67189c"
+                }
+              ],
+              "fixedAnchors": [
+                [
+                  126.69019500000002,
+                  37.84288300000003
+                ],
+                [
+                  128.3582272000001,
+                  38.617190900000026
+                ]
+              ],
+              "limitations": [
+                "Pre-1964 Sino-Korean alignment and transfer shape remain provisional modern context.",
+                "Modern LSIB island reassignment is not proof of historical ownership.",
+                "Four-country all-period compiler remains blocked by RUS / intermediate."
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "instantiation": {
+    "mode": "independent",
+    "countryUpdates": {}
+  },
+  "metadata": {
+    "sourceFeatureId": "PRK",
+    "defaultFlagDataUrl": "assets/vendor/country-flags/c09927e63705529bbf59ca6684cd9b23225dddad/svg/kp.svg",
+    "historicalBoundaryEvidence": "provisional",
+    "boundaryEvidenceFile": "reports/geography/korea-boundaries-2026-10-21.md",
+    "representativeGeometryVersionId": "state:PRK:sino-korean-protocol-1964",
+    "directLsibRollbackReport": "reports/borders/validation/korean-lsib-baseline-rollback-2026-11-04/README.md",
+    "defaultColor": "#a50000",
+    "defaultColorSource": {
+      "id": "PRK",
+      "name": "조선민주주의인민공화국",
+      "color": "#A50000",
+      "source": "millennium-dawn",
+      "sourceObject": "North Korea",
+      "sourceTag": "NKO",
+      "sourcePath": "common/countries/colors.txt",
+      "report": "reports/borders/data/country-default-colors.json"
+    }
+  },
+  "sourceInfo": {
+    "sourceId": "natural-earth-5.1.1",
+    "title": "Natural Earth display baseline with retained Korean historical phase dates",
+    "license": "Public domain",
+    "featureId": "PRK",
+    "featureProperties": {
+      "name": "조선민주주의인민공화국"
+    },
+    "geometrySha256": "4a5c2b88280c5087c4ccf7892454faf548bee046206ba78a2025edcea31520f0"
+  },
+  "storageLayout": "geometry-resources-v1"
+}

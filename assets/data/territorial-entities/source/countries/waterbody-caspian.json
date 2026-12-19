@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 2,
+  "entityId": "waterbody:caspian",
+  "entityKind": "lake",
+  "lineageId": "caspian",
+  "names": {
+    "ko": "카스피해",
+    "en": "Caspian Sea"
+  },
+  "alternateNames": [],
+  "lifetime": {
+    "validFrom": null,
+    "validTo": null
+  },
+  "parentEntityId": "",
+  "geometryVersions": [
+    {
+      "versionId": "waterbody:caspian:modern-before",
+      "validFrom": null,
+      "validTo": "1921-12-31",
+      "certainty": "approximate",
+      "sourceId": "natural-earth-5.1.1",
+      "geometryResource": {
+        "logicalRef": {
+          "id": "waterbody:caspian:waterbody:caspian:modern-before",
+          "version": 1
+        },
+        "role": "source",
+        "type": "Polygon",
+        "file": "geometries/sha256-4874981902465cfd86ef703e167c1e506bf47cc7b5b5227a566395e31cbe1687.json",
+        "sha256": "4874981902465cfd86ef703e167c1e506bf47cc7b5b5227a566395e31cbe1687",
+        "bytes": 57487
+      },
+      "notes": "Existing NE5.1.1 display baseline outside the user-approved restoration window; not a historical survey or a 2026 observed shore."
+    },
+    {
+      "versionId": "caspian-near1922-approved",
+      "validFrom": "1922-01-01",
+      "validTo": "1929-12-31",
+      "certainty": "reviewed",
+      "sourceId": "approved-caspian-completion-20261024",
+      "geometryResource": {
+        "logicalRef": {
+          "id": "waterbody:caspian:caspian-near1922-approved",
+          "version": 1
+        },
+        "role": "source",
+        "type": "Polygon",
+        "file": "geometries/sha256-d0dc8d70fa732c338d219da5f046af42e973fa8d7a6872907032a89dbe57b41b.json",
+        "sha256": "d0dc8d70fa732c338d219da5f046af42e973fa8d7a6872907032a89dbe57b41b",
+        "bytes": 250315
+      },
+      "notes": "User-approved display coverage 1922-01-01 through 1929-12-31 inclusive (2026-10-27). Mixed-period near-1922 cartographic reconstruction; this interval is not surveyed shoreline validity. NOT_COAST partitions remain water limits, never land/bank strokes.",
+      "historicalProvenance": {
+        "priorDisplayDetailReviewEvidence": {
+          "schemaVersion": 1,
+          "status": "passed",
+          "entityId": "waterbody:caspian",
+          "versionId": "caspian-near1922-approved",
+          "validFrom": "1922-01-01",
+          "validTo": "1929-12-31",
+          "geometrySha256": "6719bd380c1a5d96b4369232a22078b056881766159af6e9761f87a4efb9dc4a",
+          "master": {
+            "reference": "kimjeon-il/PandoLab-library-data@c1d25c3f4e2b139fd043a919e411f4a7825f2ecc:objects/9f835a7159b3163d77fe84957073ce4e9e9d2256c2cc6cb115378f2f67a4b55f.json; preserved adopted input, original master ZIP/provenance unchanged",
+            "sha256": "9f835a7159b3163d77fe84957073ce4e9e9d2256c2cc6cb115378f2f67a4b55f"
+          },
+          "source": {
+            "reference": "pinned raw source assets/data/territorial-entities/source/countries/waterbody-caspian.json",
+            "sha256": "c93aed9efcb8af2d80b16cd4d66196629ebdfc241ead25ac50e1bd445079c398"
+          },
+          "comparison": {
+            "reference": {
+              "reference": "local:D:\\dev\\worktrees\\gis\\build-native\\territorial-recipe\\historical-detail-final-metrics.json",
+              "sha256": "855a39665060f34c3d674ff870615cf6ff02dacce2ba1df9dc257d76f5bd4ec1"
+            },
+            "arcSha256": "68b9974a06ed47094b2b0ded75dc2c6fc6a9349a59d160195287039369e19552",
+            "extent": [
+              53.42423457931116,
+              39.00222183502173,
+              53.99786955613653,
+              39.727066257378084
+            ],
+            "scaleDenominator": 10000000,
+            "projection": {
+              "definition": "Per-arc local WGS84 AEQD; actual executed definitions retained in fixed measurement inputs; Darja local center53.7E39.4N",
+              "units": "metre",
+              "evidence": {
+                "reference": "local:D:\\dev\\worktrees\\gis\\build-native\\territorial-recipe\\historical-detail-final-metric-input.json",
+                "sha256": "4a81168cc0fc2d7eecc19ba93b62ecfb97dbe4eb4888e96ddc7129cfc9a01006"
+              }
+            }
+          },
+          "method": "reviewed-display-generalization",
+          "reason": "Separate local Darja-inclusive display candidate. Shared original-coordinate subsets, required anchors, outside coordinates, historical periods, islands and connectivity preserved. No production activation or source-master replacement.",
+          "parameters": {
+            "sourceRevision": "c1d25c3f4e2b139fd043a919e411f4a7825f2ecc",
+            "localRules": "Eastern per-feature modern comparison q25; western bounded50/100m windows; Atrek400m protected interior; Darja400m between geometric locks. No global tolerance or fixed vertex ratio.",
+            "arcs": [
+              "darja-400m-protected"
+            ],
+            "evidenceLayer": "Local candidate validation only; external publication not approved",
+            "physicalDarjaEvidence": {
+              "reference": "local:D:\\dev\\worktrees\\gis\\build-native\\territorial-recipe\\historical-detail-darja-physical-final-exact-proof.json",
+              "sha256": "4137e4244042126972a109918cfa8d2a179eae9937b8b19837328cf17ab72407"
+            }
+          },
+          "visual": {
+            "reference": "local:D:\\dev\\worktrees\\gis\\build-native\\territorial-recipe\\historical-detail-darja-local-comparison.png",
+            "sha256": "ad5baba6069c6d44d056b62e7fd5240ced34a58691005db85147a9cda7aac2cf"
+          },
+          "topology": {
+            "status": "passed",
+            "evidence": {
+              "reference": "local:D:\\dev\\worktrees\\gis\\build-native\\territorial-recipe\\historical-detail-darja-integrated-topology.json",
+              "sha256": "43b846cc37f1d17778ca7cc0cd5e0e694ab5343c4a45387d0d0ee4867f41db68"
+            },
+            "checks": [
+              "validity",
+              "shared-boundary",
+              "union",
+              "gaps-overlaps",
+              "connectivity",
+              "holes-islands",
+              "dates"
+            ],
+            "physicalSurfaceEvidence": {
+              "reference": "local:D:\\dev\\worktrees\\gis\\build-native\\territorial-recipe\\historical-detail-darja-physical-final-exact-proof.json",
+              "sha256": "4137e4244042126972a109918cfa8d2a179eae9937b8b19837328cf17ab72407"
+            },
+            "exactOutsideEvidence": {
+              "reference": "local:D:\\dev\\worktrees\\gis\\build-native\\territorial-recipe\\historical-detail-darja-integrated-exact-outside.json",
+              "sha256": "a707ab52ae520d034a594bdf20b38f5f8d9531ac301841b0cf0028b9928e8ed6"
+            }
+          },
+          "counterpartVersions": [
+            {
+              "entityId": "state:soviet-union",
+              "versionId": "state:soviet-union:1922-1991-baikonur-r1-after-reviewed-day:caspian-1925-05-13",
+              "geometrySha256": "2953e5b3baf11b4b6713a6118af61bc3ab2941bce1b328fda75852d859eca584"
+            },
+            {
+              "entityId": "state:soviet-union",
+              "versionId": "state:soviet-union:1922-12-30-reviewed-v2",
+              "geometrySha256": "2d0734f946edb554b5c77eedba982f557a8ca68fb2cf64300bb595f33951f97c"
+            },
+            {
+              "entityId": "state:soviet-union-russian-sfsr",
+              "versionId": "state:soviet-union-russian-sfsr:1922-12-30-reviewed-v2",
+              "geometrySha256": "0d7df4440a8aa0380bf364537d03aa87774df35082d3998d7538732744e92074"
+            }
+          ],
+          "fixedAnchors": [
+            [
+              53.42423457931116,
+              39.727066257378084
+            ],
+            [
+              53.99786955613653,
+              39.00222183502173
+            ]
+          ]
+        },
+        "priorDisplayDetailResearchReviewEvidence": {
+          "status": "provisional",
+          "adoptionApproved": false,
+          "entityId": "waterbody:caspian",
+          "versionId": "caspian-near1922-approved",
+          "validFrom": "1922-01-01",
+          "validTo": "1929-12-31",
+          "geometrySha256": "6719bd380c1a5d96b4369232a22078b056881766159af6e9761f87a4efb9dc4a",
+          "preservedRegisteredMaster": {
+            "sha256": "9f835a7159b3163d77fe84957073ce4e9e9d2256c2cc6cb115378f2f67a4b55f",
+            "reference": "immutable registered input, raw originals retained"
+          },
+          "comparisonAndParameters": {
+            "reference": "build-native/territorial-recipe/east-followup-final-2026-11-05/selected/../trials.json",
+            "sha256": "94eaf969535f668c56fe219ccca26eccafa2a7081546c68ab6f66bc5f6a0b281",
+            "method": "per-feature constrained exact-subset DP; source-derived hard/contact windows; research-only broad uncertainty handling"
+          },
+          "executedGeometryEvidence": {
+            "reference": "build-native/territorial-recipe/east-followup-final-2026-11-05/selected/topology-checks.json",
+            "sha256": "308b2870bea05a6ea4faad7b5d04298b5f21a1b282da79f6de3a651077118bd0",
+            "scope": "new East incremental topology/parity/foreign proof; prior West/Atrek/Darja proofs reused by unchanged coordinates"
+          },
+          "counterpartVersions": [
+            {
+              "entityId": "state:soviet-union",
+              "versionId": "state:soviet-union:1922-1991-baikonur-r1-after-reviewed-day:caspian-1925-05-13",
+              "geometrySha256": "2953e5b3baf11b4b6713a6118af61bc3ab2941bce1b328fda75852d859eca584"
+            },
+            {
+              "entityId": "state:soviet-union",
+              "versionId": "state:soviet-union:1922-12-30-reviewed-v2",
+              "geometrySha256": "9a566c5578c79ff795e84d04a8abb35bb3d5bfb283316b6f0c71d8af35226db0"
+            },
+            {
+              "entityId": "state:soviet-union-russian-sfsr",
+              "versionId": "state:soviet-union-russian-sfsr:1922-12-30-reviewed-v2",
+              "geometrySha256": "ed21887713b80d3815cb02dfec4ddf93152404fc4c3f1a784fcf648fec081943"
+            },
+            {
+              "entityId": "state:soviet-union-byelorussian-ssr",
+              "versionId": "state:soviet-union-byelorussian-ssr:1922-12-30-reviewed-v2",
+              "geometrySha256": "105d390e738687c7ad5b849d7c96e6ac97e47b5b7c33bc876e7a722ced782bc6"
+            },
+            {
+              "entityId": "state:IRN",
+              "versionId": "state:IRN:natural-earth-5.1.1:caspian-1922-12-30",
+              "geometrySha256": "edd0f60799e29f9fd303277666fba7934edb066b70cd8ad2f73cd0ebf59a5168"
+            },
+            {
+              "entityId": "state:soviet-union-ukrainian-ssr",
+              "versionId": "state:soviet-union-ukrainian-ssr:1922-12-30-reviewed-v2",
+              "geometrySha256": "aeaf1cf13b4b8206d7cbce4c1ffda5f32cc3232c9fb6dfc4d3d1da12e6c00241"
+            }
+          ],
+          "meaningLimit": "Bounded source context and specified anchors only; historical legal accuracy and complete NE parity not certified. No passed gate receipt generated."
+        },
+        "displayDetailReview": {
+          "schemaVersion": 1,
+          "status": "passed",
+          "entityId": "waterbody:caspian",
+          "versionId": "caspian-near1922-approved",
+          "validFrom": "1922-01-01",
+          "validTo": "1929-12-31",
+          "geometrySha256": "6719bd380c1a5d96b4369232a22078b056881766159af6e9761f87a4efb9dc4a",
+          "master": {
+            "reference": "kimjeon-il/PandoLab-library-data@3673ce501c5c2479356414816b5c5daa0ca3e6c6:objects/9f835a7159b3163d77fe84957073ce4e9e9d2256c2cc6cb115378f2f67a4b55f.json; immutable adopted input retained, original map/master provenance unchanged",
+            "sha256": "9f835a7159b3163d77fe84957073ce4e9e9d2256c2cc6cb115378f2f67a4b55f"
+          },
+          "source": {
+            "reference": "kimjeon-il/PandoLab-library-data@3673ce501c5c2479356414816b5c5daa0ca3e6c6:assets/data/territorial-entities/source/countries/waterbody-caspian.json",
+            "sha256": "c93aed9efcb8af2d80b16cd4d66196629ebdfc241ead25ac50e1bd445079c398"
+          },
+          "comparison": {
+            "reference": {
+              "reference": "reports/borders/validation/soviet-display-592-application-2026-11-05/east14-comparison.json",
+              "sha256": "052b100cc64de5513ea50577619355492f58cf13cdd93380399e0cdc74d5bb4b"
+            },
+            "arcSha256": "f89b305f4fa280c9e9aa4379684cea57575fce76f82429e97d4906fb2d57235a",
+            "extent": [
+              53.448076958306444,
+              39.00267599382124,
+              53.99995235050003,
+              39.75391302009303
+            ],
+            "scaleDenominator": 10000000,
+            "projection": {
+              "definition": "Per-line local WGS84 AEQD; exact executed definitions in metric-input.json and atre k metric input",
+              "units": "metre",
+              "evidence": {
+                "reference": "reports/borders/validation/soviet-display-592-application-2026-11-05/metric-input.json",
+                "sha256": "4a81168cc0fc2d7eecc19ba93b62ecfb97dbe4eb4888e96ddc7129cfc9a01006"
+              }
+            },
+            "additionalEvidence": [
+              {
+                "reference": "reports/borders/validation/soviet-display-592-application-2026-11-05/atrek-metric-input.json",
+                "sha256": "f2f6e83ba95f36603bb1f0779bb74b27e1dd9de201191b4f0c8267925b637db6"
+              },
+              {
+                "reference": "reports/borders/validation/soviet-display-592-application-2026-11-05/atrek-metrics.json",
+                "sha256": "d718ff2bba61b176328534e3b3d6cca67be909e079b6a0d4e06d28064bce1be5"
+              },
+              {
+                "reference": "reports/borders/validation/soviet-display-592-application-2026-11-05/changed-boundary-edges.json",
+                "sha256": "d472bdcc036c7e2197aa955f94572f0dd865b49dcb65fb107557927d270d2221"
+              }
+            ]
+          },
+          "method": "reviewed-display-generalization",
+          "reason": "Apply the user-selected bounded592East + Latvia250/Poland250-with-originalPripyatConnector + protectedAtrek/Darja display derivative. Actual meaning/contact safeguards and topology evidence reviewed. This accepts a limited display improvement and disclosed retained uncertainties; it does not certify1922legal accuracy or complete NE parity. Original masters and all important protected connections retained.",
+          "parameters": {
+            "selection": {
+              "East14": 592,
+              "LatviaPoints": 163,
+              "PolandPoints": 671
+            },
+            "perFeatureTrials": {
+              "reference": "reports/borders/validation/soviet-display-592-application-2026-11-05/east-trials.json",
+              "sha256": "94eaf969535f668c56fe219ccca26eccafa2a7081546c68ab6f66bc5f6a0b281"
+            },
+            "atrokCap_m": 400,
+            "darjaProtectedCap_m": 400,
+            "sourceMeaning": "Mapped named contacts and directly recorded bends are protected; broad glyph/ice uncertainty is not an individual surveyed anchor. Previously omitted points are explicitly recorded.",
+            "Sary": "Conservative35 retained; no stronger500m substitution.",
+            "fixedAnchorListScope": "Explicit critical/mapped points surviving the source version; detailed regional protection and original Darja masks remain in referenced proof.",
+            "publicationScope": "work/gis only; no main/deployment permission inferred"
+          },
+          "visual": {
+            "reference": "reports/borders/validation/soviet-display-592-application-2026-11-05/visual-evidence.json",
+            "sha256": "8b1b25417ea41e10b0027541bc4d7f3136cb32e5d58fcd09b524edc6553d92d0"
+          },
+          "topology": {
+            "status": "passed",
+            "evidence": {
+              "reference": "reports/borders/validation/soviet-display-592-application-2026-11-05/validation-evidence.json",
+              "sha256": "69151a6c0a052514b5e0ec9044d19b16cf4a859e8b2eb588fe8896fb187046b5"
+            },
+            "checks": [
+              "validity",
+              "shared-boundary",
+              "union",
+              "gaps-overlaps",
+              "connectivity",
+              "holes-islands",
+              "dates"
+            ]
+          },
+          "counterpartVersions": [
+            {
+              "entityId": "state:soviet-union",
+              "versionId": "state:soviet-union:1922-1991-baikonur-r1-after-reviewed-day:caspian-1925-05-13",
+              "geometrySha256": "2953e5b3baf11b4b6713a6118af61bc3ab2941bce1b328fda75852d859eca584"
+            },
+            {
+              "entityId": "state:soviet-union",
+              "versionId": "state:soviet-union:1922-12-30-reviewed-v2",
+              "geometrySha256": "9a566c5578c79ff795e84d04a8abb35bb3d5bfb283316b6f0c71d8af35226db0"
+            },
+            {
+              "entityId": "state:soviet-union-russian-sfsr",
+              "versionId": "state:soviet-union-russian-sfsr:1922-12-30-reviewed-v2",
+              "geometrySha256": "ed21887713b80d3815cb02dfec4ddf93152404fc4c3f1a784fcf648fec081943"
+            },
+            {
+              "entityId": "state:soviet-union-byelorussian-ssr",
+              "versionId": "state:soviet-union-byelorussian-ssr:1922-12-30-reviewed-v2",
+              "geometrySha256": "105d390e738687c7ad5b849d7c96e6ac97e47b5b7c33bc876e7a722ced782bc6"
+            },
+            {
+              "entityId": "state:IRN",
+              "versionId": "state:IRN:natural-earth-5.1.1:caspian-1922-12-30",
+              "geometrySha256": "edd0f60799e29f9fd303277666fba7934edb066b70cd8ad2f73cd0ebf59a5168"
+            },
+            {
+              "entityId": "state:soviet-union-ukrainian-ssr",
+              "versionId": "state:soviet-union-ukrainian-ssr:1922-12-30-reviewed-v2",
+              "geometrySha256": "aeaf1cf13b4b8206d7cbce4c1ffda5f32cc3232c9fb6dfc4d3d1da12e6c00241"
+            }
+          ],
+          "fixedAnchors": [
+            [
+              53.42423457931116,
+              39.727066257378084
+            ],
+            [
+              53.99786955613653,
+              39.00222183502173
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "versionId": "waterbody:caspian:modern-after",
+      "validFrom": "1930-01-01",
+      "validTo": null,
+      "certainty": "approximate",
+      "sourceId": "natural-earth-5.1.1",
+      "geometryResource": {
+        "logicalRef": {
+          "id": "waterbody:caspian:waterbody:caspian:modern-after",
+          "version": 1
+        },
+        "role": "source",
+        "type": "Polygon",
+        "file": "geometries/sha256-4874981902465cfd86ef703e167c1e506bf47cc7b5b5227a566395e31cbe1687.json",
+        "sha256": "4874981902465cfd86ef703e167c1e506bf47cc7b5b5227a566395e31cbe1687",
+        "bytes": 57487
+      },
+      "notes": "Existing NE5.1.1 display baseline outside the user-approved restoration window; not a historical survey or a 2026 observed shore."
+    }
+  ],
+  "instantiation": {
+    "mode": "independent",
+    "countryUpdates": {}
+  },
+  "metadata": {
+    "representativeGeometryVersionId": "waterbody:caspian:modern-after",
+    "builtinHydroId": "waterbody:caspian",
+    "geographicRegion": "Europe/Asia",
+    "defaultColor": null
+  },
+  "sourceInfo": {
+    "sourceId": "caspian-common-object-history",
+    "title": "NE5.1.1 modern baseline and approved near-1922 Caspian display restoration",
+    "license": "Preserve original source terms",
+    "reconstruction": "Multi-period cartographic approximation around 1922, not an exact 1922 survey.",
+    "notCoast": "Source NOT_COAST partitions remain water limits, not coast/land/banks.",
+    "restoredDisplaySha256": "2a26ae5c949b780816f8e26af0a6d21accd8b1f2f8a218b86eaf998be0a2cda1",
+    "existingLandSha256": "aeb0905d1f95d387261c3c798aa7847d9c15fb3203858b10bfc5c21a94578f98"
+  },
+  "storageLayout": "geometry-resources-v1"
+}

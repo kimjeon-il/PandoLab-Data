@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "source": "central-asia.json",
+  "priorReviewGeoJSON": "8c0725fd64aa07fa67696ecc4fb4aaf80355457504c7bcdcf506fc894d8c964e",
+  "reviewGeoJSON": "613fcb74604f27df544fcd5092e09d3b0efe829303a91be67a13fc6b120081c9",
+  "affected": [
+    "historical-world:geometryBindings:SDN:0",
+    "historical-world:geometryBindings:SDN:1",
+    "historical-world:geometryBindings:TCD:0"
+  ],
+  "change": {
+    "longitudeBefore": 24.000000000000057,
+    "longitudeAfter": 24.00000000000006,
+    "latitudes": [
+      17.19471498625274,
+      17.511790986174944
+    ],
+    "reason": "Resolve the inconsistent representation of one meridian identically for both owners. TCD:0 failed PL-MESH-BOUNDARY before correction."
+  },
+  "checks": {
+    "meshLodsPerBinding": 3,
+    "passed": 9,
+    "packedCoordinatesUnchanged": true,
+    "affectedOverlapCount": 0,
+    "centralAsiaIndonesiaReverifiedSourceIntervals": 20
+  },
+  "scope": "Review geometry only. Mesh checks do not authorize replacement of unrelated compiled historical evidence."
+}

@@ -1,0 +1,4216 @@
+{
+  "schemaVersion": 1,
+  "edition": "soviet-republics-022-2026-12-16",
+  "crs": "EPSG:4326",
+  "sourceRevision": "ff065fbe29fb4006f26171c69d361db00078153f",
+  "sources": [
+    "reports/borders/reconstruction/germany-022-2026-12-15/soviet-1939-counterpart.geojson.gz",
+    "reports/borders/reconstruction/germany-022-2026-12-15/soviet-1941-counterpart.geojson.gz",
+    "reports/borders/reconstruction/soviet-romania-022-2026-12-15/historical-shapes.geojson.gz",
+    "reports/borders/reconstruction/whole-modern-022-2026-12-15/historical-shapes.geojson.gz",
+    "assets/data/builtin-world/generated/v1/index.json",
+    "PandoLab-world-medium-022-coast-quality.html"
+  ],
+  "records": [
+    {
+      "file": "republics-01.geojson.gz",
+      "sha256": "cc07811bd83722a91ea7b20f1038bf68f54b61f4779c0b6a4bbf6f766246eede",
+      "decodedSha256": "e48db4d01f3aa3017050b1a266e81a16e39563b1335c15ae40d44925f508231e",
+      "bytes": 17401432,
+      "featureCount": 61
+    },
+    {
+      "file": "republics-02.geojson.gz",
+      "sha256": "c0d340ba8ded85632206d05cd3a1ff46db09ae62b3302cf90583236ef87c7b10",
+      "decodedSha256": "fe7e1be7c93411f1e7bf3c0fc3835bb3a4aa457160a95cf50a2bcaaad3c6e89f",
+      "bytes": 7708358,
+      "featureCount": 6
+    },
+    {
+      "file": "republics-03.geojson.gz",
+      "sha256": "13021088f598c7c209da3adfa936b4ec65ec96a9d3c040c4b1bd9cbef7e05596",
+      "decodedSha256": "d433ff867280be40d6932a0bb1eab72d0439d790a4dc4ba02aa2b3b33c3608a0",
+      "bytes": 10256409,
+      "featureCount": 8
+    },
+    {
+      "file": "republics-04.geojson.gz",
+      "sha256": "ac34667c719822651ee3574964fc75221ec8b65aaf47ceedef4c271a13627f2a",
+      "decodedSha256": "0f8f351a89bc292167fcdf85841db6cf70a705800a5cac11d95cf5cdc73547ed",
+      "bytes": 2634733,
+      "featureCount": 2
+    },
+    {
+      "file": "republics-05.geojson.gz",
+      "sha256": "e215d32e50ce928f3cf3e9b8a2efec06091c468ac53c8af0999bc67311928182",
+      "decodedSha256": "4680b2cebc2ea8ad3fe8f2fa440349cd972814d56d5a298b3ef5b6f2f658c0b4",
+      "bytes": 12304327,
+      "featureCount": 36
+    },
+    {
+      "file": "bukhara-khorezm.geojson.gz",
+      "bytes": 267231,
+      "featureCount": 5,
+      "sha256": "f66793782496232d5bfb4984bf7e7603fa9c5fdbc187aebdd4b1ffdde4c52d7f",
+      "decodedSha256": "ca50e86a404b5ec0e686c6704b07300a85271ceef1468c798618248eaa6ac870"
+    },
+    {
+      "file": "karelia-karabakh-022.geojson.gz",
+      "bytes": 11454701,
+      "featureCount": 8,
+      "sha256": "04f5e23dcd71511a6e9fa74e6995194fbb5b21db5765c0638513ed2412547106",
+      "decodedSha256": "31a965d722123d616814f397db512057a89999637d45c005236549451c875fa4"
+    },
+    {
+      "file": "ussr-1922-shared-022.geojson.gz",
+      "bytes": 46212789,
+      "featureCount": 18,
+      "sha256": "eac14c107f926a6cfe9f019959e53521c522914774ade7780a54e744600af0f0",
+      "decodedSha256": "82cee09563abdad423b03370e7a18eef593bb71e5d07bfde89f3b2a9d81560ee"
+    }
+  ],
+  "checks": {
+    "states": 78,
+    "originals": 62,
+    "entities": 28,
+    "originalsWithExcess": 55,
+    "features": 144,
+    "areaToleranceDeg2": 1e-13,
+    "unallocatedKm2": [],
+    "parentOnlyPolandKm2": [
+      [
+        "1939-09-28",
+        "1939-10-15",
+        201192.215
+      ],
+      [
+        "1939-10-16",
+        "1939-10-31",
+        194221.795
+      ],
+      [
+        "1939-11-01",
+        "1939-11-01",
+        101140.505
+      ]
+    ]
+  },
+  "method": "Fixed 022 WGS84 coast and common internal borders. Prior territorial changes from source bindings and Soviet period masks. Russian remainder after excluding delayed assignments. Derived 1990-03-11 onward by removing withdrawn republics from 1990-03-10.",
+  "limitations": "Review only. Source registration dates unchanged. Internal historical deltas generalized by connected component size and adjacency. Historical source dates and 022 display dates can differ. See transferDates022. Unallocated polygons indicate source timing or missing bindings, not a jurisdiction claim.",
+  "centralAsia022": {
+    "parentRevision": "cad2006e07b25bba21acf2f2f1263e1d8ffa1b3a",
+    "scope": [
+      "1925-05-13",
+      "1936-12-04"
+    ],
+    "method": "RSFSR includes 1936 Kazakh and Kirghiz SSR outlines and historical Kara-Kalpak territory including Tamdy. Uzbek SSR retains Khorezm and includes the Tajik area through 1929-12-04. Source map manually interpreted and anchored to 022; no automatic map export. Eastern arc interpolated between existing junctions, western route checked against the Amu Darya. Original registered intervals retained via sourceFrom/sourceTo.",
+    "sources": [
+      "https://geoportal.rgo.ru/record/15878",
+      "https://imwerden.de/pdf/karty_sssr_po_rajonam_i_respublikam_na_1935__ocr.pdf#page=66",
+      "atlas pp.108 and 110 (PDF)",
+      "https://www.archontology.org/nations/tajikistan/01_polity1.php",
+      "https://api.ziyonet.uz/uploads/books/49959/611c9f9515e45.pdf#page=69",
+      "Natural Earth 1:10m rivers (Amu Darya, reference only)"
+    ],
+    "atlasSha256": "cb9b6da2344e9f86766c4a457ca944ccf08ba499e0939a0e925b04d31806bb1b",
+    "registration": {
+      "rmsKm": 10.44,
+      "p95Px": 52.8,
+      "recommended": false
+    },
+    "profile": "EPSG:8857 96dpi 1:10M 0.115px / sigma .22px / chord .012px",
+    "status": "provisional",
+    "uncertainty": "Schematic 1935 boundary applied throughout 1925-1936. Local river bends and desert sector approximate. No independent confirmation of changes within this period.",
+    "areaKm2": 257810.98,
+    "coverageDifferenceKm2": [
+      0,
+      0
+    ],
+    "dateStarts": [
+      "1925-05-13",
+      "1929-12-05"
+    ],
+    "points": [
+      40,
+      44
+    ]
+  },
+  "reviewEntities": {
+    "state:khorezm-soviet-republic": {
+      "base": "화레즘",
+      "life": [
+        [
+          "1920-04-26",
+          "1924-10-26"
+        ]
+      ],
+      "names": [
+        [
+          "1920-04-26",
+          "1923-10-19",
+          "화레즘 인민소비에트공화국"
+        ],
+        [
+          "1923-10-20",
+          "1924-10-26",
+          "화레즘 소비에트 사회주의 공화국"
+        ]
+      ],
+      "parents": []
+    },
+    "state:bukhara-soviet-republic": {
+      "base": "부하라",
+      "life": [
+        [
+          "1920-10-08",
+          "1924-10-26"
+        ]
+      ],
+      "names": [
+        [
+          "1920-10-08",
+          "1924-09-18",
+          "부하라 인민소비에트공화국"
+        ],
+        [
+          "1924-09-19",
+          "1924-10-26",
+          "부하라 소비에트 사회주의 공화국"
+        ]
+      ],
+      "parents": []
+    },
+    "state:soviet-union-byelorussian-ssr": {
+      "base": "벨로루시",
+      "names": [
+        [
+          "",
+          "",
+          "벨로루시 소비에트 사회주의 공화국"
+        ]
+      ]
+    },
+    "state:soviet-union-georgian-ssr": {
+      "base": "그루지야",
+      "names": [
+        [
+          "",
+          "",
+          "그루지야 소비에트 사회주의 공화국"
+        ]
+      ]
+    },
+    "state:soviet-union-moldavian-ssr": {
+      "base": "몰도바",
+      "names": [
+        [
+          "",
+          "",
+          "몰도바 소비에트 사회주의 공화국"
+        ]
+      ]
+    },
+    "state:soviet-union-uzbek-ssr": {
+      "base": "우즈베크 소비에트 사회주의 공화국",
+      "life": [
+        [
+          "1924-10-27",
+          "1991-08-30"
+        ]
+      ],
+      "parents": [
+        [
+          "1925-05-13",
+          "1991-08-30",
+          "state:soviet-union",
+          "subdivision"
+        ]
+      ],
+      "names": [
+        [
+          "1924-10-27",
+          "1991-08-30",
+          "우즈베크 소비에트 사회주의 공화국"
+        ]
+      ]
+    },
+    "state:soviet-union-turkmen-ssr": {
+      "base": "투르크멘 소비에트 사회주의 공화국",
+      "life": [
+        [
+          "1924-10-27",
+          "1991-10-26"
+        ]
+      ],
+      "parents": [
+        [
+          "1925-05-13",
+          "1991-10-26",
+          "state:soviet-union",
+          "subdivision"
+        ]
+      ],
+      "names": [
+        [
+          "1924-10-27",
+          "1991-10-26",
+          "투르크멘 소비에트 사회주의 공화국"
+        ]
+      ]
+    },
+    "state:soviet-union-karelo-finnish-ssr": {
+      "base": "카렐리야·핀란드",
+      "life": [
+        [
+          "1940-03-31",
+          "1956-07-15"
+        ]
+      ],
+      "names": [
+        [
+          "1940-03-31",
+          "1956-07-15",
+          "카렐리야·핀란드 소비에트 사회주의 공화국"
+        ]
+      ],
+      "parents": [
+        [
+          "1940-03-31",
+          "1956-07-15",
+          "state:soviet-union",
+          "explicit"
+        ]
+      ]
+    }
+  },
+  "centralAsia1920": {
+    "sourceRevision": "60883b9afa3d17964d82ffe71050413359047889",
+    "source": [
+      "https://commons.wikimedia.org/wiki/File:1922_map_of_South-Western_Asia.jpg",
+      "https://n.ziyouz.com/books/uzbeklib_ru/literatury_po_istorii_tjurkskih_narodov/Usmanov%20K.%2C%20Sadikov%20M.%20Istorija%20Uzbekistana%20%281917-1991%20gody%29.pdf#page=70",
+      "https://www.cawater-info.net/library/rus/khorezm1926.pdf#page=36",
+      "https://nationalatlas.ru/tom1/38-43.html",
+      "https://www.archontology.org/nations/turkmenistan/01_polity1.php",
+      "https://archontology.org/nations/uzbekistan/01_polity1.php",
+      "https://archive.nyu.edu/bitstream/2451/43441/1/isawdca_000974.pdf#page=179",
+      "https://niign.ru/nauchnie-jurnaly/vestnik-niign-3%2C2022-dlya-sajta.pdf#page=123"
+    ],
+    "mapSha256": "2c9ec299ea4c1e74d4416b638c4b6dacefc51e31c37d7438c6691b1ac6b88550",
+    "status": "provisional",
+    "notes": "1922 nominal territory reused from proclamation until 1924-10-26. Times plate 50 crop x7950 y1380 w1610 h1170; local two-leg fit of Amu Darya using 022 contacts and approximate desert turn, no validated global registration. New Urgench correction shared with Russian SFSR and USSR. 1924-10-27 reorganization uses 1925 successor shapes, 1925-05-13 USSR accession. No military front lines.",
+    "chainIds": [
+      1008,
+      1076,
+      1092,
+      1215,
+      1226,
+      1236
+    ],
+    "newUrgenchAreaKm2": 121.08077703631835,
+    "areasKm2": [
+      60510.251476910926,
+      215436.4021249843
+    ],
+    "profile": "EPSG:8857, 1:10M 96dpi, simplify .115, sigma .22, chord .012",
+    "validation": "central Asia coverage, shared line, nonoverlap, city attribution; pre-existing Belarus numerical residual outside region"
+  },
+  "west1924": {
+    "base": "6c226d6cc90919f801326388fefeb993b6c43ba2",
+    "status": "provisional",
+    "events": {
+      "1924-03-07": "BSSR enlargement I",
+      "1924-10-01": "Taganrog and Shakhty",
+      "1924-10-27": "Central Asia unchanged",
+      "1925-05-13": "Central Asia unchanged; parent seam precision only",
+      "1925-10-16": "existing Polesia patches together",
+      "1926-03-01": "Kursk group using Putyvl act",
+      "1926-03-24": "Semenivka commission",
+      "1926-05-26": "Troitske transfer",
+      "1926-12-06": "Gomel and Rechitsa"
+    },
+    "sources": [
+      "https://docs.historyrussia.org/ru/nodes/521300-ob-obedinenii-v-sostave-belorusskoy-sotsialisticheskoy-sovetskoy-respubliki-vseh-territoriy-sovetskogo-soyuza-s-bolshinstvom-belorusskogo-naseleniya-postanovlenie-prezidiuma-tsentralnogo-ispolnitelnogo-komiteta-soyuza-ssr-2-go-sozyva-moskva-7-ma",
+      "https://djvu.online/file/XmE7DslEfEwT7",
+      "https://ru.wikisource.org/wiki/%D0%9F%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%9F%D1%80%D0%B5%D0%B7%D0%B8%D0%B4%D0%B8%D1%83%D0%BC%D0%B0_%D0%A6%D0%98%D0%9A_%D0%A1%D0%A1%D0%A1%D0%A0_%D0%BE%D1%82_16.10.1925_%D0%9E%D0%B1_%D1%83%D1%80%D0%B5%D0%B3%D1%83%D0%BB%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B8_%D0%B3%D1%80%D0%B0%D0%BD%D0%B8%D1%86_%D0%A3%D0%A1%D0%A1%D0%A0_%D1%81_%D0%A0%D0%A1%D0%A4%D0%A1%D0%A0_%D0%B8_%D0%91%D0%A1%D0%A1%D0%A0",
+      "https://old-kursk.ru/book/razdorsky/putivl/page494.html",
+      "https://old.archive-bryansk.ru/docs/atd_t1.pdf#page=112",
+      "https://www.arsvo.ru/informacionnaya_deyatelnost/istoriya_admtert_deleniya_voronezhskoj_oblasti/voronezhskaya_guberniya/",
+      "https://ru.wikisource.org/wiki/%D0%9F%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%9F%D1%80%D0%B5%D0%B7%D0%B8%D0%B4%D0%B8%D1%83%D0%BC%D0%B0_%D0%92%D0%A6%D0%98%D0%9A_%D0%BE%D1%82_06.12.1926_%D0%BE_%D0%BF%D1%80%D0%B8%D1%81%D0%BE%D0%B5%D0%B4%D0%B8%D0%BD%D0%B5%D0%BD%D0%B8%D0%B8_%D0%BA_%D0%91%D0%B5%D0%BB%D0%BE%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%BE%D0%B9_%D0%A1%D0%A1%D0%A0_%D0%A0%D0%B5%D1%87%D0%B8%D1%86%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B8_%D0%93%D0%BE%D0%BC%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D1%83%D0%B5%D0%B7%D0%B4%D0%BE%D0%B2",
+      "https://repozytorium.uwb.edu.pl/jspui/bitstream/11320/8995/1/Gawin2018.pdf#page=24",
+      "https://humancapital.su/wp-content/uploads/2024/11/202411_p026-040.pdf#page=3"
+    ],
+    "registration": "Gawin 2018 p23 dotted 1921 line and pale 1926 area compared with Human Capital 2024 fig 2. Original paper rights retained. Manual local graticule interpolation. Map Toolkit affine validation failed, 20.58 px P95. Historical lines approximate, not independent survey. Source endpoints fixed to 022. Only new lines simplified 0.115 CSS px, Gaussian sigma 0.22, chord 0.012, EPSG:8857 96dpi 1:10M.",
+    "inputs": {
+      "gw.pdf": "b93b1801b1c532447b00799ab9ef23b54b1741f59cf264c5fd23a469d5c9d30a",
+      "bel.pdf": "65c24054eaca40d94f4a628f8bb3b5e5bd398531d22e02c5cd2726200c488674",
+      "br.pdf": "4742ca66d56e82dfa4f1151dc335b8281fdc13a83b9814af5550c91a0d19523a"
+    },
+    "modern022": "b9a941c24afae3bff06ea9a958ffe5aac7d9b2c5dbbc043cef2bf6cea2a39839",
+    "sharedAndModernPixels": {
+      "BLRRUS": [
+        413.8125593289771,
+        413.81255932897847
+      ],
+      "UKRRUS": [
+        659.3092337071217,
+        659.3092337071217
+      ],
+      "BLRUKR": [
+        210.0095728554749,
+        371.67517669589625
+      ]
+    },
+    "auditDateOverlapUnionDeltaDeg2": [
+      [
+        "1922-12-30",
+        2.649424661748374e-17,
+        0.0
+      ],
+      [
+        "1924-03-07",
+        2.649424661748374e-17,
+        0.0
+      ],
+      [
+        "1924-10-01",
+        2.649424661748374e-17,
+        0.0
+      ],
+      [
+        "1924-10-27",
+        2.649424661748374e-17,
+        0.0
+      ],
+      [
+        "1925-05-13",
+        2.1069097519729342e-17,
+        3.599750853357882e-17
+      ],
+      [
+        "1925-10-16",
+        1.2680175734217308e-17,
+        0.0
+      ],
+      [
+        "1926-03-01",
+        1.2680175734217308e-17,
+        0.0
+      ],
+      [
+        "1926-03-24",
+        1.2680175734217308e-17,
+        0.0
+      ],
+      [
+        "1926-05-26",
+        1.2680175734217308e-17,
+        0.0
+      ],
+      [
+        "1926-12-06",
+        1.2680175734217308e-17,
+        0.0
+      ]
+    ],
+    "controls": {
+      "type": "control-points",
+      "mode": "affine",
+      "points": [
+        {
+          "id": "0",
+          "image": [
+            0.2019900497512438,
+            0.4558333333333333
+          ],
+          "coordinate": [
+            28,
+            54
+          ]
+        },
+        {
+          "id": "1",
+          "image": [
+            0.46567164179104475,
+            0.455
+          ],
+          "coordinate": [
+            30,
+            54
+          ]
+        },
+        {
+          "id": "2",
+          "image": [
+            0.7303482587064677,
+            0.45166666666666666
+          ],
+          "coordinate": [
+            32,
+            54
+          ]
+        },
+        {
+          "id": "3",
+          "image": [
+            0.1890547263681592,
+            0.8408333333333333
+          ],
+          "coordinate": [
+            28,
+            52
+          ]
+        },
+        {
+          "id": "4",
+          "image": [
+            0.46865671641791046,
+            0.8416666666666667
+          ],
+          "coordinate": [
+            30,
+            52
+          ]
+        },
+        {
+          "id": "5",
+          "image": [
+            0.7472636815920398,
+            0.8366666666666667
+          ],
+          "coordinate": [
+            32,
+            52
+          ]
+        },
+        {
+          "id": "6",
+          "image": [
+            0.2109452736318408,
+            0.07333333333333333
+          ],
+          "coordinate": [
+            28,
+            56
+          ]
+        },
+        {
+          "id": "7",
+          "image": [
+            0.4616915422885572,
+            0.07333333333333333
+          ],
+          "coordinate": [
+            30,
+            56
+          ]
+        }
+      ]
+    },
+    "limitations": "Existing generalized connected transfer areas retained. Minor village changes not dated separately. Semenivka decision used, not a confirmed handover day. No change to Crimea or Sankovo-Medvezhye."
+  },
+  "transferDates022": {
+    "sourceRevision": "b7769a681acf8bd1a39c1bb9e36277f2f064bcb1",
+    "dates": {
+      "1945-06-08": "Memel to Lithuanian SSR",
+      "1945-08-02": "Northern East Prussia within USSR only",
+      "1946-04-07": "Northern East Prussia to RSFSR",
+      "1954-02-19": "Crimea including Sevastopol to Ukrainian SSR for display"
+    },
+    "parentOnly": {
+      "parent": "state:soviet-union",
+      "start": "1945-08-02",
+      "end": "1946-04-06",
+      "km2": 15111.973,
+      "note": "Map convention only. No new entity or separate geometry."
+    },
+    "sources": [
+      "https://base.garant.ru/185534/",
+      "https://www.wilsoncenter.org/publication/why-did-russia-give-away-crimea-sixty-years-ago",
+      "https://www.istorija.lt/data/public/uploads/2021/02/lim-2000-13-n.-kairiukstyte.-klaipedos-karastas-p.-257-276.pdf#page=11",
+      "https://www.prlib.ru/node/619151"
+    ],
+    "method": "Reused fixed 022 WGS84 polygons and pre-transfer isthmus line. Western Ukraine changes preserved. Coalesced identical republic spans. No new boundary or resampling.",
+    "originals": [
+      {
+        "entity": "state:soviet-union-lithuanian-ssr",
+        "name": "리투아니아",
+        "from": "1944-09-06",
+        "to": "1945-03-05",
+        "sourceIndex": 24,
+        "sourceGeometry": {
+          "id": "historical-world:135db2fb48b50194df36195eef5ecb160169173a70b638716c1373aa570dd319",
+          "version": 1
+        },
+        "sourceFrom": "1940-11-06",
+        "sourceTo": "1945-03-05",
+        "status": "provisional"
+      },
+      {
+        "entity": "state:soviet-union-lithuanian-ssr",
+        "name": "리투아니아",
+        "from": "1945-03-06",
+        "to": "1945-05-07",
+        "sourceIndex": 25,
+        "sourceGeometry": {
+          "id": "historical-world:11c355c3f51844fbd61ac22ec1a278aab552b9d31c90d0f6bae022bb0272b163",
+          "version": 1
+        },
+        "sourceFrom": "1945-03-06",
+        "sourceTo": "1945-05-07",
+        "status": "provisional"
+      },
+      {
+        "entity": "state:soviet-union-lithuanian-ssr",
+        "name": "리투아니아",
+        "from": "1945-05-08",
+        "to": "1945-08-01",
+        "sourceIndex": 26,
+        "sourceGeometry": {
+          "id": "historical-world:debea79f9225969598a987bc59f8d329f5a7aca69545eeabf2701a1fa4b62076",
+          "version": 1
+        },
+        "sourceFrom": "1945-05-08",
+        "sourceTo": "1945-08-01",
+        "status": "provisional"
+      },
+      {
+        "entity": "state:soviet-union-lithuanian-ssr",
+        "name": "리투아니아",
+        "from": "1945-08-02",
+        "to": "1990-03-10",
+        "sourceIndex": 27,
+        "sourceGeometry": {
+          "id": "historical-world:47a1f2fce581f7c8716ffc2b5fb6664a9eace3eff18797031aba4e2783ee02b2",
+          "version": 1
+        },
+        "sourceFrom": "1945-08-02",
+        "sourceTo": "1990-03-10",
+        "status": "provisional"
+      },
+      {
+        "entity": "state:soviet-union-russian-sfsr",
+        "name": "러시아",
+        "from": "1944-11-24",
+        "to": "1945-08-24",
+        "sourceIndex": 37,
+        "sourceGeometry": {
+          "id": "historical-world:d2b12bb540a867231bbbb30462ccee55abb28c0d48bd5bf9746eae899fc5877f",
+          "version": 1
+        },
+        "sourceFrom": "1944-11-24",
+        "sourceTo": "1945-08-24",
+        "status": "provisional"
+      },
+      {
+        "entity": "state:soviet-union-russian-sfsr",
+        "name": "러시아",
+        "from": "1945-08-25",
+        "to": "1945-09-04",
+        "sourceIndex": 38,
+        "sourceGeometry": {
+          "id": "historical-world:5b27ecfef6df26356a23ae692b35645c3989f39df19a69e88e9a3e74f086ba32",
+          "version": 1
+        },
+        "sourceFrom": "1945-08-25",
+        "sourceTo": "1945-09-04",
+        "status": "provisional"
+      },
+      {
+        "entity": "state:soviet-union-russian-sfsr",
+        "name": "러시아",
+        "from": "1945-09-05",
+        "to": "1945-09-22",
+        "sourceIndex": 39,
+        "sourceGeometry": {
+          "id": "historical-world:93e83cc261770e0cb0842c0e98a6cb8eac5526e14fb1d62783daf40831675f50",
+          "version": 1
+        },
+        "sourceFrom": "1945-09-05",
+        "sourceTo": "1946-04-06",
+        "status": "provisional"
+      },
+      {
+        "entity": "state:soviet-union-russian-sfsr",
+        "name": "러시아",
+        "from": "1945-09-23",
+        "to": "1946-01-29",
+        "sourceIndex": 39,
+        "sourceGeometry": {
+          "id": "historical-world:93e83cc261770e0cb0842c0e98a6cb8eac5526e14fb1d62783daf40831675f50",
+          "version": 1
+        },
+        "sourceFrom": "1945-09-05",
+        "sourceTo": "1946-04-06",
+        "status": "provisional"
+      },
+      {
+        "entity": "state:soviet-union-russian-sfsr",
+        "name": "러시아",
+        "from": "1946-01-30",
+        "to": "1946-04-06",
+        "sourceIndex": 39,
+        "sourceGeometry": {
+          "id": "historical-world:93e83cc261770e0cb0842c0e98a6cb8eac5526e14fb1d62783daf40831675f50",
+          "version": 1
+        },
+        "sourceFrom": "1945-09-05",
+        "sourceTo": "1946-04-06",
+        "status": "provisional"
+      },
+      {
+        "entity": "state:soviet-union-russian-sfsr",
+        "name": "러시아",
+        "from": "1946-04-07",
+        "to": "1952-04-27",
+        "sourceIndex": 40,
+        "sourceGeometry": {
+          "id": "historical-world:212777962f2ef6901ff6113a587273640f56166e0791620ca2bd3ba45a63b908",
+          "version": 1
+        },
+        "sourceFrom": "1946-04-07",
+        "sourceTo": "1952-04-27",
+        "status": "provisional"
+      },
+      {
+        "entity": "state:soviet-union-russian-sfsr",
+        "name": "러시아",
+        "from": "1952-04-28",
+        "to": "1989-12-31",
+        "sourceIndex": 41,
+        "sourceGeometry": {
+          "id": "historical-world:84d9ca7c93c73b22c41cd4c91ec2f1290652258157e772fa1215fa076a749a64",
+          "version": 1
+        },
+        "sourceFrom": "1952-04-28",
+        "sourceTo": "1989-12-31",
+        "status": "provisional"
+      },
+      {
+        "entity": "state:soviet-union-ukrainian-ssr",
+        "name": "우크라이나",
+        "from": "1946-01-30",
+        "to": "1951-06-04",
+        "sourceIndex": 56,
+        "sourceGeometry": {
+          "id": "historical-world:89b0747073a83d395879835c31d6f77b5d91eda82440d13be9caf2af4ed4ef30",
+          "version": 1
+        },
+        "sourceFrom": "1946-01-30",
+        "sourceTo": "1951-06-04",
+        "status": "provisional"
+      },
+      {
+        "entity": "state:soviet-union-ukrainian-ssr",
+        "name": "우크라이나",
+        "from": "1951-06-05",
+        "to": "1991-08-23",
+        "sourceIndex": 57,
+        "sourceGeometry": {
+          "id": "historical-world:257c58d1c6fe4aeba3cb3e5878bd7cda5229d44f1eb323a3e55fe371eeb0fb52",
+          "version": 1
+        },
+        "sourceFrom": "1951-06-05",
+        "sourceTo": "1991-08-23",
+        "status": "provisional"
+      }
+    ],
+    "checkScope": "Crimea, Memel, Northern East Prussia only. Last 1952 USSR perimeter for 1954 cross-check. City ownership, validity and shared line verified.",
+    "dateGapOverlapParentDeltaDeg2": [
+      [
+        "1945-06-07",
+        0.0,
+        0.0,
+        1.7757198706239152e-17
+      ],
+      [
+        "1945-06-08",
+        0.0,
+        0.0,
+        1.7757198706239152e-17
+      ],
+      [
+        "1945-08-01",
+        0.0,
+        0.0,
+        1.7757198706239152e-17
+      ],
+      [
+        "1945-08-02",
+        0.0,
+        0.0,
+        1.7757198706239152e-17
+      ],
+      [
+        "1945-08-25",
+        0.0,
+        0.0,
+        1.7757198706239152e-17
+      ],
+      [
+        "1945-09-05",
+        0.0,
+        0.0,
+        1.7757198706239152e-17
+      ],
+      [
+        "1945-09-23",
+        0.0,
+        0.0,
+        1.7757198706239152e-17
+      ],
+      [
+        "1946-01-29",
+        0.0,
+        0.0,
+        1.7757198706239152e-17
+      ],
+      [
+        "1946-01-30",
+        0.0,
+        0.0,
+        1.7757198706239152e-17
+      ],
+      [
+        "1946-04-06",
+        0.0,
+        0.0,
+        1.7757198706239152e-17
+      ],
+      [
+        "1946-04-07",
+        0.0,
+        0.0,
+        1.7757198706239152e-17
+      ],
+      [
+        "1951-06-05",
+        0.0,
+        0.0,
+        1.7757198706239152e-17
+      ],
+      [
+        "1952-04-28",
+        0.0,
+        0.0,
+        1.7757198706239152e-17
+      ],
+      [
+        "1954-02-18",
+        0.0,
+        0.0,
+        1.7757198706239152e-17
+      ],
+      [
+        "1954-02-19",
+        1.77560936337596e-17,
+        0.0,
+        0.0
+      ],
+      [
+        "1954-04-26",
+        1.77560936337596e-17,
+        0.0,
+        0.0
+      ]
+    ]
+  },
+  "kareliaPolandKarabakh022": {
+    "sourceRevision": "b38fd2a874322f637bda91592993dae16805e21c",
+    "sources": [
+      "https://docs.historyrussia.org/ru/indexes/values/197307?page=5&view=grid",
+      "https://commons.wikimedia.org/wiki/File%3AOutline_Map_of_KarelianASSR.svg",
+      "https://uchzap.petrsu.ru/files/issue/n148-2.pdf#page=39",
+      "https://ru.wikisource.org/wiki/%D0%A3%D0%BA%D0%B0%D0%B7_%D0%9F%D1%80%D0%B5%D0%B7%D0%B8%D0%B4%D0%B8%D1%83%D0%BC%D0%B0_%D0%92%D0%A1_%D0%A1%D0%A1%D0%A1%D0%A0_%D0%BE%D1%82_27.08.1946_%D0%BE%D0%B1_%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B8_%D0%B3%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D1%8B_%D0%BC%D0%B5%D0%B6%D0%B4%D1%83_%D0%A0%D0%A1%D0%A4%D0%A1%D0%A0_%D0%B8_%D0%9A%D0%B0%D1%80%D0%B5%D0%BB%D0%BE-%D0%A4%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B9_%D0%A1%D0%A1%D0%A0_%D0%BD%D0%B0_%D0%9A%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%BE%D0%BC_%D0%BF%D0%B5%D1%80%D0%B5%D1%88%D0%B5%D0%B9%D0%BA%D0%B5",
+      "https://ke-culture.gov-murman.ru/slovnik/?ELEMENT_ID=92354",
+      "https://conf.petrsu.ru/docs/conf2016.pdf#page=38",
+      "https://www.aroundspb.ru/uploads/history/sbornik_north_europe/sbornik_north_europe_2005.pdf#page=113",
+      "https://history.state.gov//historicaldocuments/frus1943v03/d348",
+      "https://en.wikisource.org/wiki/Declaration_on_Proclamation_of_the_Nagorno_Karabakh_Republic",
+      "https://hudoc.echr.coe.int/app/conversion/docx/pdf?filename=SARGSYAN+v.+AZERBAIJAN.pdf&id=001-108386&library=ECHR&logEvent=False#page=4",
+      "https://erevangala500.com/upload/pdf/1323991560.pdf#page=96",
+      "https://ancnews.info/wp-content/uploads/2021/07/NKR-book-EAFJD.pdf#page=27"
+    ],
+    "status": "provisional",
+    "karelia": "1940-03-31 to 1956-07-15. Vyborg, Jääski and Käkisalmi returned to RSFSR 1944-11-24. 1946 decree used for Ladoga alignment, no separate minor adjustment. Former Salla sector from 022 prewar frontier. Murmansk regional transfer of Alakurtti council 1955-02-24, no separate 1953 village event (date uncertain). Schematic district and lake lines. No occupation changes.",
+    "poland": "Parent coverage only from 1939-09-28. Vilnius out 1939-10-16. Western Ukraine assigned 1939-11-01, western Belarus 1939-11-02. Parent difference after Vilnius equals both SSR additions within 1e-13 deg2. No new objects.",
+    "karabakh": "1991-09-02 to 1994-05-11 declaration extent, not control. Hakobyan 2010 1988 dashed NKAO and reconstructed Shahumyan district (approximate northern divide, excluding Getashen). AZE SSR until Oct 17. Independent AZE uses existing AZE plus NKR union from Oct 18. 1994-05-12 onward original binding. Three contemporaneous USSR outer polygons replace only former NKR cutout. Distinct existing exterior generalizations across dissolution retained.",
+    "method": "022 coordinates fixed. New traces only EPSG:8857 1:10M 96 CSS dpi 0.115px simplify, 0.22px Gaussian, 0.012px chord. Map Toolkit control revisions 2 need review. Manual local azimuthal fit, no cadastral accuracy. KF internal tie errors up to 23 km and NK city ties up to 2.4 km. Uncertain Shahumyan north. Not certified.",
+    "checks": "15 Russian partitions, 3 USSR and 2 Azerbaijani counterpart partitions. Valid, shared seam coordinates, overlap and union residual below 1e-13 deg2. Petrozavodsk, Vyborg, Priozersk, Sortavala, Alakurtti, Vilnius, Lviv, Brest, Stepanakert, Shusha, Shahumyan, Hadrut, Martuni, Martakert, Lachin and Kalbajar tested.",
+    "sourcesSha256": {
+      "nk.pdf": "1982bb9cd2b0a15b4499aaa9d5fe8616eb83dd9dd7612731ba5c941146f93a40",
+      "districts.pdf": "b7b0f1e5d15170cad54605cc7c8a9e754dfecc0b2e4e22e19b06fe8d4857dc53",
+      "f4.png": "39b82c5c624c3235011dc230be69a6e105d18876a2442b22dba0904dab2cecc6"
+    },
+    "controls": {
+      "nkc": {
+        "type": "control-points",
+        "mode": "affine",
+        "points": [
+          {
+            "id": "p0",
+            "image": [
+              0.6235294117647059,
+              0.16511627906976745
+            ],
+            "coordinate": [
+              46.36,
+              40.68
+            ]
+          },
+          {
+            "id": "p1",
+            "image": [
+              0.5540106951871657,
+              0.4178294573643411
+            ],
+            "coordinate": [
+              46.04,
+              40.106
+            ]
+          },
+          {
+            "id": "p2",
+            "image": [
+              0.66524064171123,
+              0.2813953488372093
+            ],
+            "coordinate": [
+              46.55,
+              40.42
+            ]
+          },
+          {
+            "id": "p3",
+            "image": [
+              0.7192513368983957,
+              0.36511627906976746
+            ],
+            "coordinate": [
+              46.82,
+              40.21
+            ]
+          },
+          {
+            "id": "p4",
+            "image": [
+              0.7491978609625668,
+              0.4511627906976744
+            ],
+            "coordinate": [
+              46.93,
+              39.99
+            ]
+          },
+          {
+            "id": "p5",
+            "image": [
+              0.7112299465240641,
+              0.5155038759689923
+            ],
+            "coordinate": [
+              46.75,
+              39.817
+            ]
+          },
+          {
+            "id": "p6",
+            "image": [
+              0.7106951871657754,
+              0.5457364341085271
+            ],
+            "coordinate": [
+              46.75,
+              39.76
+            ]
+          },
+          {
+            "id": "p7",
+            "image": [
+              0.7898395721925133,
+              0.5193798449612403
+            ],
+            "coordinate": [
+              47.11,
+              39.795
+            ]
+          },
+          {
+            "id": "p8",
+            "image": [
+              0.7695187165775401,
+              0.637984496124031
+            ],
+            "coordinate": [
+              47.03,
+              39.52
+            ]
+          },
+          {
+            "id": "p9",
+            "image": [
+              0.5588235294117647,
+              0.6496124031007752
+            ],
+            "coordinate": [
+              46.03,
+              39.51
+            ]
+          },
+          {
+            "id": "p10",
+            "image": [
+              0.7727272727272727,
+              0.6875968992248062
+            ],
+            "coordinate": [
+              47.028,
+              39.4
+            ]
+          }
+        ]
+      },
+      "kfc": {
+        "type": "control-points",
+        "mode": "affine",
+        "points": [
+          {
+            "id": "p0",
+            "image": [
+              0.21971830985915494,
+              0.06236559139784946
+            ],
+            "coordinate": [
+              30.2,
+              66.63
+            ]
+          },
+          {
+            "id": "p1",
+            "image": [
+              0.252112676056338,
+              0.1774193548387097
+            ],
+            "coordinate": [
+              30.52,
+              65.84
+            ]
+          },
+          {
+            "id": "p2",
+            "image": [
+              0.17464788732394365,
+              0.20967741935483872
+            ],
+            "coordinate": [
+              29.725,
+              65.636
+            ]
+          },
+          {
+            "id": "p3",
+            "image": [
+              0.1647887323943662,
+              0.2623655913978495
+            ],
+            "coordinate": [
+              29.606,
+              65.26
+            ]
+          },
+          {
+            "id": "p4",
+            "image": [
+              0.16619718309859155,
+              0.3010752688172043
+            ],
+            "coordinate": [
+              29.62,
+              64.96
+            ]
+          },
+          {
+            "id": "p5",
+            "image": [
+              0.24507042253521127,
+              0.43010752688172044
+            ],
+            "coordinate": [
+              30.55,
+              64.125
+            ]
+          },
+          {
+            "id": "p6",
+            "image": [
+              0.19718309859154928,
+              0.478494623655914
+            ],
+            "coordinate": [
+              29.972,
+              63.757
+            ]
+          },
+          {
+            "id": "p7",
+            "image": [
+              0.3056338028169014,
+              0.5580645161290323
+            ],
+            "coordinate": [
+              31.23,
+              63.22
+            ]
+          },
+          {
+            "id": "p8",
+            "image": [
+              0.36338028169014086,
+              0.6021505376344086
+            ],
+            "coordinate": [
+              31.58,
+              62.91
+            ]
+          },
+          {
+            "id": "p9",
+            "image": [
+              0.423943661971831,
+              0.6720430107526881
+            ],
+            "coordinate": [
+              32.86,
+              62.385
+            ]
+          },
+          {
+            "id": "p10",
+            "image": [
+              0.36901408450704226,
+              0.8376344086021505
+            ],
+            "coordinate": [
+              32.31,
+              61.312
+            ]
+          },
+          {
+            "id": "p11",
+            "image": [
+              0.4394366197183099,
+              0.9182795698924732
+            ],
+            "coordinate": [
+              32.8,
+              60.68
+            ]
+          },
+          {
+            "id": "p12",
+            "image": [
+              0.7605633802816901,
+              0.44946236559139785
+            ],
+            "coordinate": [
+              36.51,
+              63.95
+            ]
+          },
+          {
+            "id": "p13",
+            "image": [
+              0.44084507042253523,
+              0.07311827956989247
+            ],
+            "coordinate": [
+              33.1,
+              66.56
+            ]
+          },
+          {
+            "id": "p14",
+            "image": [
+              0.5774647887323944,
+              0.7559139784946236
+            ],
+            "coordinate": [
+              34.39,
+              61.79
+            ]
+          },
+          {
+            "id": "p15",
+            "image": [
+              0.7352112676056338,
+              0.8053763440860215
+            ],
+            "coordinate": [
+              36.35,
+              61.44
+            ]
+          },
+          {
+            "id": "p16",
+            "image": [
+              0.4535211267605634,
+              0.12150537634408602
+            ],
+            "coordinate": [
+              33.1,
+              66.3
+            ]
+          }
+        ]
+      }
+    },
+    "fullReviewParentBase": "c9516a6141dff23f7a3a4d4020065f99efd8ace2"
+  },
+  "kfShahumyanReview": {
+    "base": "a3fb9209a03f14d4c5f35179bd78cbc726766647",
+    "scope": "Partial correction of eastern Karelia and northwest Shahumyan. No change to dates, outside edges or other entities.",
+    "status": "provisional",
+    "sources": {
+      "k-38-129": {
+        "url": "https://maps.vlasenko.net/smtm100/k-38-129.jpg",
+        "sha256": "07cb0322799d2d3285c84501c2917b4012b36c11826a308cafbbfaf491224d68",
+        "corners": [
+          {
+            "id": "corner0",
+            "image": [
+              0.04864864864864865,
+              0.06484149855907781
+            ],
+            "coordinate": [
+              46.0,
+              40.66666666666667
+            ]
+          },
+          {
+            "id": "corner1",
+            "image": [
+              0.9554054054054054,
+              0.06628242074927954
+            ],
+            "coordinate": [
+              46.5,
+              40.666666666666664
+            ]
+          },
+          {
+            "id": "corner2",
+            "image": [
+              0.9554054054054054,
+              0.9121037463976945
+            ],
+            "coordinate": [
+              46.49999999999999,
+              40.33333333333332
+            ]
+          },
+          {
+            "id": "corner3",
+            "image": [
+              0.0472972972972973,
+              0.909221902017291
+            ],
+            "coordinate": [
+              46.0,
+              40.33333333333333
+            ]
+          }
+        ]
+      },
+      "k-38-130": {
+        "url": "https://maps.vlasenko.net/smtm100/k-38-130.jpg",
+        "sha256": "826962abd38984e669229967669499e52a2d0297c62c0cf803f43f78e6a2140d",
+        "corners": [
+          {
+            "id": "corner0",
+            "image": [
+              0.0445945945945946,
+              0.06095791001451379
+            ],
+            "coordinate": [
+              46.5,
+              40.66666666666666
+            ]
+          },
+          {
+            "id": "corner1",
+            "image": [
+              0.95,
+              0.062409288824383166
+            ],
+            "coordinate": [
+              47.00000000000001,
+              40.666666666666664
+            ]
+          },
+          {
+            "id": "corner2",
+            "image": [
+              0.9513513513513514,
+              0.9143686502177069
+            ],
+            "coordinate": [
+              47.0,
+              40.33333333333333
+            ]
+          },
+          {
+            "id": "corner3",
+            "image": [
+              0.041891891891891894,
+              0.9114658925979681
+            ],
+            "coordinate": [
+              46.5,
+              40.33333333333333
+            ]
+          }
+        ]
+      },
+      "p-37-13_14": {
+        "url": "https://maps.vlasenko.net/smtm200/p-37-13_14.jpg",
+        "sha256": "f38767e9176ad2d3493c24549cc1fbadecaaa0f81e3a93a0d4b626ea11669724",
+        "corners": [
+          {
+            "id": "corner0",
+            "image": [
+              0.022972972972972974,
+              0.020676691729323307
+            ],
+            "coordinate": [
+              36.00000000000001,
+              62.66666666666667
+            ]
+          },
+          {
+            "id": "corner1",
+            "image": [
+              0.977027027027027,
+              0.018796992481203006
+            ],
+            "coordinate": [
+              38.0,
+              62.66666666666667
+            ]
+          },
+          {
+            "id": "corner2",
+            "image": [
+              0.9878378378378379,
+              0.9736842105263158
+            ],
+            "coordinate": [
+              38.0,
+              62.0
+            ]
+          },
+          {
+            "id": "corner3",
+            "image": [
+              0.010810810810810811,
+              0.9793233082706767
+            ],
+            "coordinate": [
+              36.0,
+              61.99999999999999
+            ]
+          }
+        ]
+      },
+      "p-37-19_20": {
+        "url": "https://maps.vlasenko.net/smtm200/p-37-19_20.jpg",
+        "sha256": "0f4dd8690e0fcfecfd2b6c55349765330cb2ebee9c33850f0891ae853da81863",
+        "corners": [
+          {
+            "id": "corner0",
+            "image": [
+              0.02027027027027027,
+              0.022944550669216062
+            ],
+            "coordinate": [
+              35.99999999999999,
+              62.0
+            ]
+          },
+          {
+            "id": "corner1",
+            "image": [
+              0.9783783783783784,
+              0.019120458891013385
+            ],
+            "coordinate": [
+              38.0,
+              61.99999999999999
+            ]
+          },
+          {
+            "id": "corner2",
+            "image": [
+              0.9905405405405405,
+              0.9751434034416826
+            ],
+            "coordinate": [
+              38.0,
+              61.333333333333336
+            ]
+          },
+          {
+            "id": "corner3",
+            "image": [
+              0.010810810810810811,
+              0.9808795411089866
+            ],
+            "coordinate": [
+              36.0,
+              61.333333333333336
+            ]
+          }
+        ]
+      }
+    },
+    "additional": [
+      "https://lovozerie.ru/foto-video-audio/biblioteka/103-kraevedenie/298-spravka-po-istorii-administrativno-territorial-nogo-deleniya-murmanskoj-oblasti-1917-1991-gg.html",
+      "https://erevangala500.com/upload/pdf/1323991560.pdf#page=96",
+      "https://www.nbcrs.org/regions/respublika-kareliya/istoricheskaya-spravka"
+    ],
+    "method": "Manual interpretation of Soviet map grids with Map Toolkit control review. Bilinear fit to frame, approximate geographic datum. Independent top-edge midpoint check (m, map location only) in sheet order. New segments only, EPSG:8857 1:10M, 0.115 px then sigma 0.22 and chord 0.012. No size fitting.",
+    "midpointResidualM": [
+      45,
+      71,
+      365,
+      306
+    ],
+    "karelia": {
+      "trace": [
+        [
+          36.93,
+          62.677
+        ],
+        [
+          36.98,
+          62.684
+        ],
+        [
+          37.04530406804979,
+          62.6633610407971
+        ],
+        [
+          37.07361854351666,
+          62.645003000007925
+        ],
+        [
+          37.18404548286717,
+          62.65147724798119
+        ],
+        [
+          37.22375394842015,
+          62.66324305586555
+        ],
+        [
+          37.275,
+          62.689
+        ],
+        [
+          37.32,
+          62.698
+        ],
+        [
+          37.37,
+          62.69
+        ],
+        [
+          37.4107014421415,
+          62.66311945260392
+        ],
+        [
+          37.47565621851623,
+          62.649966883373025
+        ],
+        [
+          37.51810333596036,
+          62.648626681833285
+        ],
+        [
+          37.53159954099118,
+          62.60928422560035
+        ],
+        [
+          37.57572709700408,
+          62.54893432348285
+        ],
+        [
+          37.59427585803101,
+          62.48597683857117
+        ],
+        [
+          37.63352317697512,
+          62.47806922607029
+        ],
+        [
+          37.59054135305093,
+          62.43746359945701
+        ],
+        [
+          37.59828976704102,
+          62.40205017048167
+        ],
+        [
+          37.53285077529359,
+          62.34968126180978
+        ],
+        [
+          37.5318945439721,
+          62.29330377904304
+        ],
+        [
+          37.498057534243976,
+          62.27499577208624
+        ],
+        [
+          37.46432178240222,
+          62.26062293444487
+        ],
+        [
+          37.4554396451909,
+          62.22524034154112
+        ],
+        [
+          37.452186456584734,
+          62.19247187960146
+        ],
+        [
+          37.53613584272345,
+          62.214628968277054
+        ],
+        [
+          37.580740442834674,
+          62.21456052233604
+        ],
+        [
+          37.60317094291792,
+          62.22108273483474
+        ],
+        [
+          37.641934408546575,
+          62.20790948142713
+        ],
+        [
+          37.69491989856091,
+          62.20913905295471
+        ],
+        [
+          37.7201298181822,
+          62.214346628770386
+        ],
+        [
+          37.77239172343366,
+          62.18671931168863
+        ],
+        [
+          37.721698212099156,
+          62.16319036083674
+        ],
+        [
+          37.77352288430582,
+          62.12244045398392
+        ],
+        [
+          37.764419718127456,
+          62.092285618230385
+        ],
+        [
+          37.80278569062378,
+          62.07385136532672
+        ],
+        [
+          37.78015150983268,
+          62.05683893343414
+        ],
+        [
+          37.78971443536898,
+          61.999100463759426
+        ],
+        [
+          37.793459572275694,
+          61.98027935782372
+        ],
+        [
+          37.86107482267711,
+          61.97885494048164
+        ],
+        [
+          37.936906100494696,
+          61.97075312898134
+        ],
+        [
+          37.9275669466466,
+          61.94543483676196
+        ],
+        [
+          37.87349077347136,
+          61.928178851027596
+        ],
+        [
+          37.84461812724522,
+          61.90555651858929
+        ],
+        [
+          37.849680967199944,
+          61.88821883775728
+        ],
+        [
+          37.81557929371129,
+          61.87627032845725
+        ],
+        [
+          37.885187354408636,
+          61.85750496686788
+        ],
+        [
+          37.91215886654941,
+          61.82546849596928
+        ],
+        [
+          37.911099704091484,
+          61.79480644690015
+        ],
+        [
+          37.84032407016992,
+          61.772252024618346
+        ],
+        [
+          37.83899291247658,
+          61.73092763148735
+        ],
+        [
+          37.84952475848365,
+          61.71091389942537
+        ],
+        [
+          37.837833517066244,
+          61.6949354181152
+        ],
+        [
+          37.775916162676474,
+          61.679040048367746
+        ],
+        [
+          37.68406575180885,
+          61.688521767760214
+        ],
+        [
+          37.686096941964756,
+          61.660527224776715
+        ],
+        [
+          37.7047686143833,
+          61.62983844641185
+        ],
+        [
+          37.69585860400956,
+          61.60985958608708
+        ],
+        [
+          37.68403222904853,
+          61.58455445203587
+        ],
+        [
+          37.707988829751656,
+          61.54585709567328
+        ],
+        [
+          37.76819539371039,
+          61.51509003544104
+        ],
+        [
+          37.79541520982612,
+          61.49771074612113
+        ],
+        [
+          37.79760902566835,
+          61.47904363051474
+        ],
+        [
+          37.78329822574908,
+          61.46440641356941
+        ],
+        [
+          37.70537484613182,
+          61.45255499108633
+        ],
+        [
+          37.652782575086185,
+          61.453986506985196
+        ],
+        [
+          37.59738298175063,
+          61.45409032665939
+        ]
+      ],
+      "areaChangedKm2": 1427.863,
+      "note": "Eastern route inferred from oblast symbols on late Soviet sheets matched against the older outline. Southern tie-in interpolated. No change to northern or Ladoga boundary. Alakurtti council transfer 1955-02-24 confirmed, exact extent uncertain."
+    },
+    "shahumyan": {
+      "trace": [
+        [
+          46.387,
+          40.332
+        ],
+        [
+          46.385,
+          40.368
+        ],
+        [
+          46.374,
+          40.392
+        ],
+        [
+          46.396,
+          40.409
+        ],
+        [
+          46.413,
+          40.438
+        ],
+        [
+          46.424,
+          40.454
+        ],
+        [
+          46.426,
+          40.478
+        ],
+        [
+          46.445,
+          40.49
+        ],
+        [
+          46.477,
+          40.485
+        ]
+      ],
+      "areaChangedKm2": 61.231,
+      "note": "NW corridor based on 1977 district list and 1978 sheets. Corrects four villages. No cadastral line identified. Keep the other northern trace provisional. Getashen and Martunashen stay outside.",
+      "villageTests": {
+        "Todan": {
+          "lonLat": [
+            46.44955,
+            40.47106
+          ],
+          "before": false,
+          "after": true
+        },
+        "Erkech": {
+          "lonLat": [
+            46.47254,
+            40.4646
+          ],
+          "before": true,
+          "after": true
+        },
+        "Manashid": {
+          "lonLat": [
+            46.45046,
+            40.44269
+          ],
+          "before": false,
+          "after": true
+        },
+        "Buzluk": {
+          "lonLat": [
+            46.43957,
+            40.41686
+          ],
+          "before": false,
+          "after": true
+        },
+        "Bashkishlak": {
+          "lonLat": [
+            46.41234,
+            40.38687
+          ],
+          "before": false,
+          "after": true
+        },
+        "Balliqaya": {
+          "lonLat": [
+            46.46619,
+            40.37003
+          ],
+          "before": true,
+          "after": true
+        },
+        "Yukhari": {
+          "lonLat": [
+            46.49614,
+            40.39471
+          ],
+          "before": true,
+          "after": true
+        },
+        "Getashen": {
+          "lonLat": [
+            46.36545,
+            40.46714
+          ],
+          "before": false,
+          "after": false
+        },
+        "Martunashen": {
+          "lonLat": [
+            46.38905,
+            40.46022
+          ],
+          "before": false,
+          "after": false
+        },
+        "Kushchi": {
+          "lonLat": [
+            46.40448,
+            40.47221
+          ],
+          "before": false,
+          "after": false
+        },
+        "Gurzalar": {
+          "lonLat": [
+            46.54882,
+            40.49748
+          ],
+          "before": true,
+          "after": true
+        },
+        "ArmenianBoris": {
+          "lonLat": [
+            46.55543,
+            40.44991
+          ],
+          "before": true,
+          "after": true
+        },
+        "RussianBoris": {
+          "lonLat": [
+            46.50822,
+            40.43733
+          ],
+          "before": true,
+          "after": true
+        },
+        "Zeyva": {
+          "lonLat": [
+            46.68384,
+            40.46066
+          ],
+          "before": true,
+          "after": true
+        },
+        "Shefek": {
+          "lonLat": [
+            46.64174,
+            40.4538
+          ],
+          "before": true,
+          "after": true
+        },
+        "Karachinar": {
+          "lonLat": [
+            46.63362,
+            40.44488
+          ],
+          "before": true,
+          "after": true
+        },
+        "Yenikend": {
+          "lonLat": [
+            46.63873,
+            40.44099
+          ],
+          "before": true,
+          "after": true
+        },
+        "Gaxtut": {
+          "lonLat": [
+            46.63302,
+            40.44991
+          ],
+          "before": true,
+          "after": true
+        },
+        "Shahumyan": {
+          "lonLat": [
+            46.56235,
+            40.4188
+          ],
+          "before": true,
+          "after": true
+        },
+        "Kharkhaput": {
+          "lonLat": [
+            46.61287,
+            40.43321
+          ],
+          "before": true,
+          "after": true
+        },
+        "Gulistan": {
+          "lonLat": [
+            46.58581,
+            40.3575
+          ],
+          "before": true,
+          "after": true
+        },
+        "Talish": {
+          "lonLat": [
+            46.74278,
+            40.37763
+          ],
+          "before": true,
+          "after": true
+        },
+        "Qarqucaq": {
+          "lonLat": [
+            46.72083,
+            40.49039
+          ],
+          "before": false,
+          "after": false
+        }
+      }
+    },
+    "checks": "20 pairs. Unchanged union, changed area equal on both sides, shared coordinate sequence, valid polygons, area tolerance 1e-13 square degrees. No edits to period spans."
+  },
+  "caucasus022": {
+    "key": "caucasus022",
+    "addedStates": 5,
+    "dates": [
+      "1943-10-12",
+      "1944-03-07",
+      "1944-04-08",
+      "1955-03-14",
+      "1957-01-11"
+    ],
+    "sources": [
+      "https://dspace.nplg.gov.ge/bitstream/1234/140755/1/Humanitarul_Mecnierebata_Fakultetis_Shromebi_2015_N4.pdf#page=28",
+      "https://ru.wikisource.org/wiki/Указ_Президиума_ВС_СССР_от_12.10.1943_о_ликвидации_Карачаевской_АО_и_об_административном_устройстве_ее_территории",
+      "https://ru.wikisource.org/wiki/Указ_Президиума_ВС_СССР_от_7.03.1944_о_ликвидации_Чечено-Ингушской_АССР_и_об_административном_устройстве_ее_территории",
+      "https://ru.wikisource.org/wiki/Указ_Президиума_ВС_СССР_от_8.04.1944_о_переселении_балкарцев%2C_проживающих_в_Кабардино-Балкарской_АССР_...",
+      "https://ru.wikisource.org/wiki/Указ_Президиума_ВС_СССР_от_14.03.1955_о_передаче_Клухорского_района_Грузинской_ССР_в_состав_РСФСР",
+      "https://ru.wikisource.org/wiki/Указ_Президиума_ВС_СССР_от_11.01.1957_о_передаче_части_территории_Душетского_и_Казбегского_районов_из_Грузинской_ССР_в_состав_РСФСР",
+      "https://sciup.org/izmenenija-rossijsko-gruzinskoj-granicy-v-1944-1957-godahobektivnye-i-14971514"
+    ],
+    "sheets": {
+      "k-37-06": "1d5568f0192359e13ac6fe19fe75b7a48953ff50e5385c33322909cb1f416cd3",
+      "k-37-12": "304ea15fc750f86c7e03c2f019d45ffcfb18bc81619558b60c758f22b78469d9",
+      "k-38-01": "e8c147274a8b8d1e61a200c2cb1c77878588045d5bc4b7f35e55e76973d2f3fa",
+      "k-38-07": "5ff284a516df0dacdac25de2202fc74a271e68b05ce786ab14125e275b0f2c58",
+      "k-38-09": "b83dbec60f80a5e7571154215ea9dbd6ad33dd619962b3e43a01a301fdba848c",
+      "k-38-10": "519d7843cf791ab18f389a474b42ee035fb82b9b676b50496208e58ba2cd74d2",
+      "k-38-15": "fb7a8015007f43a0122bada90e18108b81c8b1e0f0885987bfee5f21c101dbaa",
+      "k-38-16": "52bcf88691954fdb6638b99c825a1ec5694129358f7e222f9c91ffa2d88872c5"
+    },
+    "controls": [
+      [
+        [
+          41.49,
+          43.29
+        ],
+        [
+          41.513,
+          43.319
+        ],
+        [
+          41.567,
+          43.368
+        ],
+        [
+          41.58,
+          43.423
+        ],
+        [
+          41.62,
+          43.464
+        ],
+        [
+          41.627,
+          43.504
+        ],
+        [
+          41.59,
+          43.56
+        ],
+        [
+          41.637,
+          43.608
+        ],
+        [
+          41.711,
+          43.667
+        ],
+        [
+          41.806,
+          43.71
+        ],
+        [
+          41.875,
+          43.777
+        ],
+        [
+          41.925,
+          43.787
+        ],
+        [
+          41.959,
+          43.799
+        ],
+        [
+          41.991,
+          43.775
+        ],
+        [
+          42.067,
+          43.761
+        ],
+        [
+          42.123,
+          43.728
+        ],
+        [
+          42.16,
+          43.682
+        ],
+        [
+          42.213,
+          43.651
+        ],
+        [
+          42.229,
+          43.626
+        ],
+        [
+          42.284,
+          43.614
+        ],
+        [
+          42.325,
+          43.571
+        ],
+        [
+          42.375,
+          43.542
+        ],
+        [
+          42.421,
+          43.487
+        ]
+      ],
+      [
+        [
+          42.403,
+          43.452
+        ],
+        [
+          42.421,
+          43.402
+        ],
+        [
+          42.44,
+          43.355
+        ],
+        [
+          42.478,
+          43.318
+        ],
+        [
+          42.492,
+          43.282
+        ],
+        [
+          42.52,
+          43.217
+        ]
+      ],
+      [
+        [
+          42.463,
+          43.497
+        ],
+        [
+          42.505,
+          43.493
+        ],
+        [
+          42.555,
+          43.483
+        ],
+        [
+          42.576,
+          43.45
+        ],
+        [
+          42.625,
+          43.434
+        ],
+        [
+          42.656,
+          43.402
+        ],
+        [
+          42.684,
+          43.392
+        ],
+        [
+          42.711,
+          43.345
+        ],
+        [
+          42.742,
+          43.306
+        ],
+        [
+          42.749,
+          43.273
+        ],
+        [
+          42.778,
+          43.238
+        ],
+        [
+          42.795,
+          43.194
+        ],
+        [
+          42.816,
+          43.116
+        ]
+      ],
+      [
+        [
+          44.403,
+          42.705
+        ],
+        [
+          44.459,
+          42.745
+        ],
+        [
+          44.495,
+          42.791
+        ],
+        [
+          44.515,
+          42.842
+        ],
+        [
+          44.554,
+          42.882
+        ],
+        [
+          44.586,
+          42.906
+        ],
+        [
+          44.634,
+          42.891
+        ],
+        [
+          44.66,
+          42.87
+        ],
+        [
+          44.738,
+          42.864
+        ],
+        [
+          44.793,
+          42.88
+        ],
+        [
+          44.872,
+          42.867
+        ],
+        [
+          44.923,
+          42.883
+        ],
+        [
+          45.01,
+          42.878
+        ],
+        [
+          45.075,
+          42.847
+        ],
+        [
+          45.153,
+          42.838
+        ],
+        [
+          45.177,
+          42.865
+        ],
+        [
+          45.241,
+          42.87
+        ],
+        [
+          45.31,
+          42.849
+        ],
+        [
+          45.372,
+          42.863
+        ],
+        [
+          45.451,
+          42.825
+        ],
+        [
+          45.529,
+          42.811
+        ],
+        [
+          45.59,
+          42.795
+        ],
+        [
+          45.651,
+          42.814
+        ],
+        [
+          45.715,
+          42.807
+        ],
+        [
+          45.778,
+          42.761
+        ],
+        [
+          45.816,
+          42.744
+        ],
+        [
+          45.794,
+          42.698
+        ],
+        [
+          45.731,
+          42.661
+        ],
+        [
+          45.72,
+          42.62
+        ],
+        [
+          45.689,
+          42.579
+        ],
+        [
+          45.678,
+          42.514
+        ]
+      ]
+    ],
+    "km2": [
+      3536.282,
+      5926.481,
+      6626.075,
+      2390.199
+    ],
+    "scope": "Klukhori, Itum-Kali / Gisel, Elbrus. Branch at Burun-Tash. Ialbuz already in RSFSR by May 1955, no additional union-republic transition. January 1957 restored pre-March 1944 divide.",
+    "limits": "Manual reconstruction from decrees and relief. Former district ridges, Mara and Sharo-Argun junctions approximate. Not a cadastral line. Toolkit registration review only.",
+    "checks": "Klukhori, Itum-Kali, Elbrus valley, Kazbegi. Pair union and exact shared vertices.",
+    "baseRevision": "8b8d017eedb4a592f8d2a9debe565e04fbd32482",
+    "projection": "EPSG:8857 1:10M 96 CSS dpi, DP 0.115 px, Gaussian 0.22 px, chord 0.012 px for new arcs only",
+    "sheetSource": "https://maps.vlasenko.net/smtm200/ (terrain reference, rights not assumed, grid-read approximate anchors)",
+    "status": "provisional"
+  },
+  "steppe022": {
+    "key": "steppe022",
+    "addedStates": 0,
+    "sources": [
+      "https://maps.lib.utexas.edu/maps/ams/asia/txu-pclmaps-oclc-10010915-tashkent-9-8.jpg",
+      "https://prg.kz/document/?doc_id=1029842",
+      "https://ru.wikisource.org/wiki/Указ_Президиума_ВС_СССР_от_13.02.1956_о_частичном_изменении_границы_между_Казахской_ССР_и_Узбекской_ССР",
+      "https://pubhtml5.com/poge/bdgd/basic/301-350",
+      "https://qazaquni.kz/news/1909-el-birligi-nyi-aysyin-desek-a-yizdan-tar",
+      "https://rep.ksu.kz/bitstream/handle/data/7753/Сактаганова_Д.А._3_67_2012.pdf?isAllowed=y&sequence=1#page=5",
+      "https://iie.kz/wp-content/uploads/2026/05/Коллективная-монография-Кунаев.pdf#page=166"
+    ],
+    "sheets": {
+      "ut0": "5cc499e01f8e1b0d230ac218b571711882df27969626a046636dd3a801538093",
+      "k-42-25": "0912fea75d6779f87b2601354a86e3f6935eaf04919ff7348a38fa4dfe38c474",
+      "k-42-26": "ae460a85185f76e969864f5c9bc51c91eeb901ccd74863838a75380cc5c80f7a",
+      "k-42-27": "c74bc106fb63f91ae6dc8c41ff88d3e2d0125137b1f5b86a71d9ab46fda9a207",
+      "k-42-31": "895f8366de98d8c5fa3268fee10872150a4bb4834beedc499945d0c14cf54e3e",
+      "k-42-32": "5d23875871bfdd3410e82db50a6db0d587417a361e5afb648511cc1dc53c8bd4",
+      "k-42-33": "ba3da0c75a1e7bd807ad48f592a6dc124764f7fbc2be21df8cdad37395c19cc3"
+    },
+    "controls": [
+      [
+        [
+          66.71,
+          41.14
+        ],
+        [
+          66.668,
+          41.014
+        ],
+        [
+          66.614,
+          40.943
+        ],
+        [
+          66.589,
+          40.914
+        ],
+        [
+          66.682,
+          40.881
+        ],
+        [
+          66.737,
+          40.855
+        ],
+        [
+          66.786,
+          40.784
+        ],
+        [
+          66.804,
+          40.726
+        ]
+      ],
+      [
+        [
+          66.865,
+          40.71
+        ],
+        [
+          66.965,
+          40.666
+        ],
+        [
+          67.052,
+          40.578
+        ],
+        [
+          67.13,
+          40.523
+        ],
+        [
+          67.207,
+          40.504
+        ],
+        [
+          67.266,
+          40.426
+        ],
+        [
+          67.394,
+          40.373
+        ],
+        [
+          67.538,
+          40.344
+        ]
+      ],
+      [
+        [
+          67.604,
+          40.342
+        ],
+        [
+          67.634,
+          40.274
+        ],
+        [
+          67.692,
+          40.248
+        ],
+        [
+          67.739,
+          40.217
+        ],
+        [
+          67.867,
+          40.268
+        ],
+        [
+          68.089,
+          40.304
+        ],
+        [
+          68.264,
+          40.382
+        ],
+        [
+          68.38,
+          40.374
+        ],
+        [
+          68.413,
+          40.399
+        ],
+        [
+          68.425,
+          40.494
+        ],
+        [
+          68.52,
+          40.541
+        ],
+        [
+          68.556,
+          40.582
+        ]
+      ],
+      [
+        [
+          67.626,
+          40.349
+        ],
+        [
+          67.704,
+          40.363
+        ],
+        [
+          67.706,
+          40.432
+        ],
+        [
+          67.708,
+          40.536
+        ],
+        [
+          67.77,
+          40.565
+        ],
+        [
+          67.86,
+          40.563
+        ],
+        [
+          67.968,
+          40.533
+        ],
+        [
+          68.067,
+          40.507
+        ],
+        [
+          68.173,
+          40.475
+        ],
+        [
+          68.242,
+          40.469
+        ],
+        [
+          68.29,
+          40.489
+        ],
+        [
+          68.31,
+          40.556
+        ],
+        [
+          68.36,
+          40.602
+        ],
+        [
+          68.422,
+          40.583
+        ],
+        [
+          68.493,
+          40.579
+        ]
+      ]
+    ],
+    "km2": [
+      1628.646,
+      8475.734,
+      4851.289
+    ],
+    "scope": "1936-12-05 Kazakh SSR formation to March 1956 handover. AMS IX-8 based on 1940 Soviet map. 1956 decree annex, Balykly / Pistali and canal sector, to February 1963. Partial June 1971 return. 022 post-1971 route preserved.",
+    "limits": "Estimated western junction and canal alignment. No parcel claim for individual farms, leases or western Aydar wells. Existing 1963 footprint retained. Bostandyk route aligns broadly with 1940 map including Chimgan spur, retained 4982.872 versus recorded 4180 km2 unresolved. No area fitting. Earlier RSFSR period not extrapolated.",
+    "checks": "Pair union and shared vertices, Gazalkent, Jetysai, Tashkent, Jizzakh.",
+    "kirghizSources": [
+      {
+        "entity": "state:soviet-union-kirghiz-ssr",
+        "name": "키르기스스탄",
+        "from": "1936-12-05",
+        "to": "1956-03-14",
+        "sourceIndex": 19,
+        "sourceGeometry": {
+          "id": "historical-world:22bc292515f8b686f7e7c4a58eaf69f4e0fc3db4608993c7518ccf97f1b834c0",
+          "version": 1
+        },
+        "sourceFrom": "1936-12-05",
+        "sourceTo": "1956-03-14",
+        "status": "provisional"
+      },
+      {
+        "entity": "state:soviet-union-kirghiz-ssr",
+        "name": "키르기스스탄",
+        "from": "1956-03-15",
+        "to": "1991-08-30",
+        "sourceIndex": 20,
+        "sourceGeometry": {
+          "id": "historical-world:19f429db9c54568c54d47daaf49e82ba4691bfc0917e8216faaa511c5e823077",
+          "version": 1
+        },
+        "sourceFrom": "1956-03-15",
+        "sourceTo": "1991-08-30",
+        "status": "provisional"
+      }
+    ],
+    "baseRevision": "211dd033084aef851062d6934da254efdf49390a",
+    "projection": "EPSG:8857 1:10M 96 CSS dpi, DP 0.115 px, Gaussian 0.22 px, chord 0.012 px for new arcs only",
+    "sheetSource": "https://maps.vlasenko.net/smtm200/ (terrain reference, rights not assumed, grid-read approximate anchors)",
+    "status": "provisional"
+  },
+  "khorezmRiver022": {
+    "baseRevision": "cc80363187467b43ea89f57e75fe2938c9ad80b7",
+    "status": "provisional",
+    "period": [
+      "1920-04-26",
+      "1924-10-26"
+    ],
+    "method": "Period generalized left bank territory. Times 1922 plate 50 and Turkestan 1914 route; approximate historical channel using 1873 military survey graticule, Taldyk delta, 1922 fit at Bukhara. Preserved southern desert and lower shared arc after tie. Not an exact 1920 hydrographic survey. No pre-Union Russian geometry in catalog.",
+    "sources": [
+      [
+        "https://www.cawater-info.net/amudarya-knowledge-base/i/khiva_1873_1.jpg",
+        "a85f759e051849d564cd2548c1bee44bf29c7a6359e81084cb1104cde2d13b89"
+      ],
+      [
+        "https://www.cawater-info.net/syrdarya-knowledge-base/i/turkestan-1914.jpg",
+        "d0dbf185f86a7fc49f173b4992ed45b84443408946c6f8733d712c1d91e0eae6"
+      ],
+      [
+        "https://www.cawater-info.net/library/rus/khorezm1926.pdf#page=62",
+        "aaf55a507ca43fbe5987b3d0e5eda535613259ad9ddb3fb4da82d914b910d23b"
+      ],
+      "https://commons.wikimedia.org/wiki/File:1922_map_of_South-Western_Asia.jpg",
+      "https://www.khorezmiy.uz/uz/pages/view/536",
+      "https://xorazmiy.uz/pages/view/575"
+    ],
+    "rights": "Period map references only, no facsimiles redistributed. No rights assumed for modern publications.",
+    "profile": "EPSG:8857 at 1:10M 96dpi, DP .115px, Gaussian sigma .22px, clamped cubic B-spline, chord .012px",
+    "anchorLinesWGS84": [
+      [
+        [
+          58.854112282324955,
+          43.671942636222454
+        ],
+        [
+          58.898,
+          43.622
+        ],
+        [
+          58.9514451986266,
+          43.56349206349206
+        ]
+      ],
+      [
+        [
+          58.9514451986266,
+          43.56349206349206
+        ],
+        [
+          58.96454368117531,
+          43.51190476190476
+        ],
+        [
+          58.95036039700224,
+          43.448412698412696
+        ],
+        [
+          58.97466501176889,
+          43.392857142857146
+        ],
+        [
+          58.95450609367794,
+          43.34126984126984
+        ],
+        [
+          58.94006373904115,
+          43.285714285714285
+        ],
+        [
+          58.93746528190171,
+          43.21031746031746
+        ],
+        [
+          58.92322314364401,
+          43.15079365079365
+        ],
+        [
+          58.930591976024324,
+          43.1031746031746
+        ],
+        [
+          58.915140370364696,
+          43.07539682539682
+        ],
+        [
+          58.922351926791535,
+          43.03174603174603
+        ],
+        [
+          58.9516288209607,
+          42.98412698412698
+        ],
+        [
+          58.9418068458804,
+          42.948412698412696
+        ],
+        [
+          58.97647954595999,
+          42.8968253968254
+        ],
+        [
+          58.97253602942138,
+          42.84920634920635
+        ],
+        [
+          59.0013884782443,
+          42.80555555555556
+        ],
+        [
+          58.99781393831296,
+          42.74603174603175
+        ],
+        [
+          59.03805557668278,
+          42.68650793650794
+        ],
+        [
+          59.0788312335189,
+          42.607142857142854
+        ],
+        [
+          59.16098729122539,
+          42.6031746031746
+        ],
+        [
+          59.2380002169668,
+          42.58730158730159
+        ],
+        [
+          59.30864866835654,
+          42.6031746031746
+        ],
+        [
+          59.391296530269564,
+          42.57936507936508
+        ],
+        [
+          59.46305009963982,
+          42.551587301587304
+        ],
+        [
+          59.496506073295706,
+          42.523809523809526
+        ]
+      ],
+      [
+        [
+          59.496506073295706,
+          42.523809523809526
+        ],
+        [
+          59.53529920829921,
+          42.5
+        ],
+        [
+          59.54150072546939,
+          42.46825396825397
+        ],
+        [
+          59.57496862351245,
+          42.43650793650794
+        ],
+        [
+          59.57587300667111,
+          42.3968253968254
+        ],
+        [
+          59.63133993138944,
+          42.3531746031746
+        ],
+        [
+          59.664532547511264,
+          42.32936507936508
+        ],
+        [
+          59.724754595475055,
+          42.31349206349206
+        ],
+        [
+          59.79000489120102,
+          42.317460317460316
+        ],
+        [
+          59.87732735080212,
+          42.30555555555556
+        ],
+        [
+          59.94271358220947,
+          42.301587301587304
+        ],
+        [
+          60.01403656133095,
+          42.26587301587302
+        ],
+        [
+          60.0635321136545,
+          42.23015873015873
+        ],
+        [
+          60.12899557401871,
+          42.214285714285715
+        ],
+        [
+          60.1566030250637,
+          42.182539682539684
+        ],
+        [
+          60.227672025924385,
+          42.1468253968254
+        ],
+        [
+          60.27690858208553,
+          42.11507936507937
+        ],
+        [
+          60.27227196220667,
+          42.04761904761905
+        ],
+        [
+          60.31616576381365,
+          42.0
+        ],
+        [
+          60.35991872044846,
+          41.95967741935484
+        ],
+        [
+          60.38205555725211,
+          41.91129032258065
+        ],
+        [
+          60.42585540435696,
+          41.854838709677416
+        ],
+        [
+          60.47487519246642,
+          41.810483870967744
+        ],
+        [
+          60.50207537907237,
+          41.78629032258065
+        ],
+        [
+          60.58336116815761,
+          41.74193548387097
+        ],
+        [
+          60.621526740385285,
+          41.67741935483871
+        ],
+        [
+          60.66488905129146,
+          41.63306451612903
+        ],
+        [
+          60.7351384650105,
+          41.58064516129032
+        ],
+        [
+          60.78377861370683,
+          41.524193548387096
+        ],
+        [
+          60.81619142593451,
+          41.475806451612904
+        ],
+        [
+          60.91298781266573,
+          41.42338709677419
+        ],
+        [
+          61.00425833915709,
+          41.391129032258064
+        ],
+        [
+          61.11156229921362,
+          41.38306451612903
+        ],
+        [
+          61.170559310668544,
+          41.375
+        ],
+        [
+          61.24567593678208,
+          41.37903225806452
+        ],
+        [
+          61.304616297930316,
+          41.36290322580645
+        ],
+        [
+          61.32587611308031,
+          41.32258064516129
+        ],
+        [
+          61.330999758113975,
+          41.274193548387096
+        ],
+        [
+          61.395106409113374,
+          41.24596774193548
+        ],
+        [
+          61.427254316691204,
+          41.25
+        ],
+        [
+          61.43305153563038,
+          41.318548387096776
+        ],
+        [
+          61.4761022301015,
+          41.34274193548387
+        ],
+        [
+          61.5350490483479,
+          41.33870967741935
+        ],
+        [
+          61.59905747312699,
+          41.30241935483871
+        ],
+        [
+          61.673869127589256,
+          41.28225806451613
+        ],
+        [
+          61.72703583525282,
+          41.24596774193548
+        ],
+        [
+          61.78028600252479,
+          41.221774193548384
+        ],
+        [
+          61.811948217035535,
+          41.185483870967744
+        ],
+        [
+          61.865063548113795,
+          41.15725806451613
+        ],
+        [
+          61.88579685578081,
+          41.108870967741936
+        ],
+        [
+          61.933648676704,
+          41.09274193548387
+        ],
+        [
+          61.93666874186428,
+          41.05772822457411
+        ]
+      ],
+      [
+        [
+          61.93666874186428,
+          41.05772822457411
+        ],
+        [
+          61.947,
+          41.027
+        ],
+        [
+          61.99,
+          40.997
+        ],
+        [
+          62.012,
+          40.965
+        ],
+        [
+          62.0,
+          40.937
+        ],
+        [
+          61.965,
+          40.903
+        ],
+        [
+          61.946,
+          40.889
+        ],
+        [
+          61.953,
+          40.868
+        ],
+        [
+          61.98,
+          40.848
+        ],
+        [
+          61.985,
+          40.822
+        ],
+        [
+          61.98649123336253,
+          40.78697880150972
+        ]
+      ]
+    ],
+    "areaKm2": 61951.121,
+    "checks": "Inverse edges and unchanged joint coverage at edited seams in WGS84 and projected f32. Gurlan, Qipchoq, Xojayli, Kungrad inside. Qipchoq close to line. Nukus outside.",
+    "prior": "centralAsia1920 describes baseline only"
+  },
+  "dalverzinAsht022": {
+    "key": "dalverzinAsht022",
+    "addedStates": 1,
+    "sources": [
+      "https://maps.lib.utexas.edu/maps/ams/asia/txu-pclmaps-oclc-10010915-tashkent-9-8.jpg",
+      "https://ru.wikisource.org/wiki/Указ_Президиума_ВС_СССР_от_08.09.1953_о_частичном_изменении_границы_между_Узбекской_ССР_и_Таджикской_ССР",
+      "https://backend.fati.uz/media/Adabiyot/image/Абдунабиев_А._По_декрету_вождя_Ташкент_1970.pdf#page=152",
+      "https://toptj.com/news/2012/06/01/zhizn_anklava",
+      "https://cejsh.icm.edu.pl/cejsh/element/bwmeta1.element.ojs-doi-10_12775_HiP_2020_038/c/HiP.2020.038-28592.pdf#page=18"
+    ],
+    "sheets": {
+      "ut0": "5cc499e01f8e1b0d230ac218b571711882df27969626a046636dd3a801538093",
+      "k-42-29": "7bb5fc57dc3dc2b56c0e78abbb35efaf545e15ecc88385f578732de8d081f4b4",
+      "k-42-34": "c63b43d6a7005da28c9c5e7b7851be7e6bf3a9ab5c3af7c9bc6325003a48d34a"
+    },
+    "controls": [
+      [
+        [
+          69.345,
+          40.589
+        ],
+        [
+          69.339,
+          40.544
+        ],
+        [
+          69.355,
+          40.492
+        ],
+        [
+          69.38,
+          40.469
+        ],
+        [
+          69.471,
+          40.461
+        ],
+        [
+          69.544,
+          40.44
+        ],
+        [
+          69.608,
+          40.424
+        ],
+        [
+          69.612,
+          40.401
+        ],
+        [
+          69.547,
+          40.357
+        ],
+        [
+          69.466,
+          40.304
+        ],
+        [
+          69.362,
+          40.258
+        ],
+        [
+          69.298,
+          40.221
+        ]
+      ],
+      [
+        [
+          70.48,
+          41.037
+        ],
+        [
+          70.534,
+          41.031
+        ],
+        [
+          70.58,
+          41.005
+        ],
+        [
+          70.638,
+          40.981
+        ],
+        [
+          70.686,
+          40.919
+        ],
+        [
+          70.749,
+          40.851
+        ],
+        [
+          70.772,
+          40.808
+        ],
+        [
+          70.789,
+          40.757
+        ],
+        [
+          70.7886,
+          40.7369
+        ]
+      ]
+    ],
+    "km2": [
+      552.386,
+      193.865
+    ],
+    "scope": "Before 1953-09-08 Dalverzin attached to Uzbek SSR and Asht corridor to Tajik SSR. Sarvak remains Tajik throughout, previously contiguous. Prior route read from AMS IX-8 copied from 1940 Soviet sheet, terrain checks K42. Existing 022 shared post line retained.",
+    "limits": "1951 reports do not supply a verified common day. Adopted USSR decree date as review convention. Pre-transfer bends and endpoints approximate. Small Asht change retained to explain Sarvak access.",
+    "checks": "Bekabad and Khujand, Dalverzin, Asht, Sarvak, shared vertices and pair union.",
+    "baseRevision": "dec54ae922149e794860a990d6033c84ff954cc3",
+    "projection": "EPSG:8857 1:10M 96 CSS dpi, DP 0.115 px, Gaussian 0.22 px, chord 0.012 px for new arcs only",
+    "sheetSource": "https://maps.vlasenko.net/smtm200/ (terrain reference, rights not assumed, grid-read approximate anchors)",
+    "status": "provisional"
+  },
+  "bukharaFrontiers022": {
+    "baseRevision": "1033373d1c0f752d3f03adac9d3ccb1aa4d04236",
+    "status": "provisional",
+    "period": [
+      "1920-10-08",
+      "1924-10-26"
+    ],
+    "method": "1926 former republic map external line only. North via Kyzylkum, Nurata, south of Samarkand, Hissar and Alai. Left bank Kerki and Chardjui to existing Afghan frontier. Western Pamir nominal per 1922 and Bergne, retaining prior route south of map east turn with re-generalization. Not military control. Existing Khorezm seam preserved. No Russian geometry before USSR. Dates unchanged.",
+    "sources": [
+      [
+        "https://mytashkent.uz/wp-content/uploads/2019/07/xx012.jpg",
+        "302526cd7d6e0ba1ef10f42faa1be61b016b79bf5ca8e9314c5ac0afeef3ea0e"
+      ],
+      "https://elib.shpl.ru/ru/nodes/113912-etnograficheskaya-karta-byvshey-respubliki-buhary",
+      [
+        "https://www.cawater-info.net/syrdarya-knowledge-base/i/turkestan-1914.jpg",
+        "d0dbf185f86a7fc49f173b4992ed45b84443408946c6f8733d712c1d91e0eae6"
+      ],
+      "https://commons.wikimedia.org/wiki/File:1922_map_of_South-Western_Asia.jpg",
+      "https://archive.nyu.edu/bitstream/2451/43441/1/isawdca_000974.pdf#page=184",
+      "https://pahar.in/pahar/Books%20and%20Articles/Central%20Asia/2007%20Birth%20of%20Tajikistan--National%20Identity%20and%20Origins%20of%20Republic%20by%20Bergne%20s.pdf#page=50"
+    ],
+    "rights": "Reference use only. No source images redistributed.",
+    "registration": "Approximate 1926 1:2M grid read with Pulkovo longitude offset +30.327, constrained at registered contacts. Not parcel or survey accuracy.",
+    "profile": "EPSG:8857 at 1:10M 96dpi, DP .115px, Gaussian sigma .22px, cubic B-spline, chord .012px",
+    "anchorLinesWGS84": [
+      [
+        [
+          65.59962601376199,
+          37.301789798027556
+        ],
+        [
+          65.50591351486887,
+          37.36959065919112
+        ],
+        [
+          65.4395563710134,
+          37.40060429539701
+        ],
+        [
+          65.333319009118,
+          37.482697595905144
+        ],
+        [
+          65.21370397046087,
+          37.564950980392155
+        ],
+        [
+          65.14718037974397,
+          37.626446956284894
+        ],
+        [
+          65.05406868235286,
+          37.66791979949875
+        ],
+        [
+          64.97418540984347,
+          37.719429458885074
+        ],
+        [
+          64.81435621693188,
+          37.80219405832652
+        ],
+        [
+          64.72104423364166,
+          37.853883270179644
+        ],
+        [
+          64.56098865542415,
+          37.9367347495296
+        ],
+        [
+          64.41405065384697,
+          38.0300975576005
+        ],
+        [
+          64.25356932383231,
+          38.13485089600775
+        ],
+        [
+          64.0526000515965,
+          38.28125648654259
+        ],
+        [
+          63.85131663610041,
+          38.42766207707742
+        ],
+        [
+          63.716602427577826,
+          38.563066491385875
+        ],
+        [
+          63.56822266459229,
+          38.70891856362001
+        ],
+        [
+          63.47334137425919,
+          38.833598560852415
+        ],
+        [
+          63.35191024783403,
+          38.92762748218363
+        ],
+        [
+          63.17666553734719,
+          39.03294500287392
+        ],
+        [
+          63.0280087880314,
+          39.138865534443134
+        ],
+        [
+          62.879328474365174,
+          39.23425354006471
+        ],
+        [
+          62.77118438780163,
+          39.297881575447
+        ],
+        [
+          62.689641935173334,
+          39.371645739722
+        ],
+        [
+          62.78280245976088,
+          39.42293259402391
+        ],
+        [
+          62.87601386644892,
+          39.4742496183313
+        ],
+        [
+          62.83427972859086,
+          39.57894294597093
+        ],
+        [
+          62.76667745859689,
+          39.61081474636311
+        ],
+        [
+          62.712947489245764,
+          39.61127210112973
+        ],
+        [
+          62.60452981972405,
+          39.67474145290174
+        ],
+        [
+          62.523086404089966,
+          39.727527107380205
+        ],
+        [
+          62.454370057671895,
+          39.82186319765002
+        ],
+        [
+          62.24746827420105,
+          39.878674347526015
+        ]
+      ],
+      [
+        [
+          61.93666874186428,
+          41.05772822457411
+        ],
+        [
+          62.746064049700216,
+          41.02879477538096
+        ],
+        [
+          62.85404856108603,
+          41.04918426782029
+        ],
+        [
+          63.042872541812166,
+          41.10067873303167
+        ],
+        [
+          63.299152557155764,
+          41.18339203123011
+        ],
+        [
+          63.46102402140782,
+          41.24563934982812
+        ],
+        [
+          63.73203550781832,
+          41.244010810963786
+        ],
+        [
+          63.98940840563227,
+          41.253007784854915
+        ],
+        [
+          64.19245606958359,
+          41.28342889502371
+        ],
+        [
+          64.42232781261826,
+          41.37700019824974
+        ],
+        [
+          64.5309648694412,
+          41.34471038096587
+        ],
+        [
+          64.72081048805217,
+          41.333035866054736
+        ],
+        [
+          64.91066306686754,
+          41.31080162080984
+        ],
+        [
+          65.1547843559128,
+          41.224888044895415
+        ],
+        [
+          65.29032349855693,
+          41.1607137795164
+        ],
+        [
+          65.35806848381765,
+          41.107499751945454
+        ],
+        [
+          65.42578492587685,
+          40.98035268768428
+        ],
+        [
+          65.4934200612618,
+          40.90599526503069
+        ],
+        [
+          65.5745412161712,
+          40.863227141905206
+        ],
+        [
+          65.6826883015004,
+          40.84140375753279
+        ],
+        [
+          65.83125677005641,
+          40.766486087869076
+        ],
+        [
+          66.03377395731339,
+          40.70175463481751
+        ],
+        [
+          66.14173303659395,
+          40.66933367380233
+        ],
+        [
+          66.30381956046001,
+          40.66825579250557
+        ],
+        [
+          66.38459577635636,
+          40.61485959161665
+        ],
+        [
+          66.47905915024482,
+          40.60365282547612
+        ],
+        [
+          66.60012058128162,
+          40.528818995983364
+        ],
+        [
+          66.73479501538972,
+          40.48559910287166
+        ],
+        [
+          66.8289353714266,
+          40.44264622373651
+        ],
+        [
+          66.86884045023909,
+          40.36832914519358
+        ],
+        [
+          66.81443408223146,
+          40.30524836387899
+        ],
+        [
+          66.80018478747152,
+          40.19958263535959
+        ],
+        [
+          66.71920373622028,
+          40.17901146945265
+        ],
+        [
+          66.63817307594877,
+          40.14786953189315
+        ],
+        [
+          66.51719375942695,
+          40.19103643046705
+        ],
+        [
+          66.3692594229873,
+          40.244955586457415
+        ],
+        [
+          66.28849701117544,
+          40.26667139614075
+        ],
+        [
+          66.18063209213891,
+          40.256866416978774
+        ],
+        [
+          66.1666255398516,
+          40.119564754784435
+        ],
+        [
+          66.0990681128174,
+          40.05664311856328
+        ],
+        [
+          66.07196624498353,
+          40.004000226963235
+        ],
+        [
+          66.05819772207488,
+          39.909232379820615
+        ],
+        [
+          66.08470703206582,
+          39.79308149405772
+        ],
+        [
+          66.11136994898646,
+          39.72961768118403
+        ],
+        [
+          66.07087755976808,
+          39.67724912638117
+        ],
+        [
+          66.03047350606177,
+          39.64597125558762
+        ],
+        [
+          66.12450404955575,
+          39.64517270167396
+        ],
+        [
+          66.12416138162334,
+          39.55029644408597
+        ],
+        [
+          65.96316363700561,
+          39.59385916528774
+        ],
+        [
+          65.96258565396103,
+          39.383130383130386
+        ],
+        [
+          65.98914040202808,
+          39.28804401635055
+        ],
+        [
+          66.04270223243631,
+          39.26644881098898
+        ],
+        [
+          66.15014374288323,
+          39.31812071039411
+        ],
+        [
+          66.29783572980718,
+          39.35890248046211
+        ],
+        [
+          66.37830790830743,
+          39.35814427733877
+        ],
+        [
+          66.48542758093217,
+          39.32547102989092
+        ],
+        [
+          66.56594759069878,
+          39.33526044323528
+        ],
+        [
+          66.61991897327208,
+          39.3875425170068
+        ],
+        [
+          66.71395910326633,
+          39.40778859921462
+        ],
+        [
+          66.84803238478281,
+          39.395977818434524
+        ],
+        [
+          66.87389361366168,
+          39.26892472660738
+        ],
+        [
+          66.8735714010167,
+          39.22665702168702
+        ],
+        [
+          66.96747179763878,
+          39.23630146704123
+        ],
+        [
+          66.99453957744643,
+          39.26775072365061
+        ],
+        [
+          67.10177915220905,
+          39.26670641003804
+        ],
+        [
+          67.22212099123713,
+          39.2337948171814
+        ],
+        [
+          67.35592805627127,
+          39.21130762127992
+        ],
+        [
+          67.43565641597404,
+          39.14699404635037
+        ],
+        [
+          67.54258637207155,
+          39.12472815658181
+        ],
+        [
+          67.60968005667921,
+          39.13463561659416
+        ],
+        [
+          67.63560232572593,
+          39.060214411647614
+        ],
+        [
+          67.71619635819641,
+          39.08056717012259
+        ],
+        [
+          67.7421982554595,
+          39.016712180690675
+        ],
+        [
+          67.83550189792906,
+          38.984363108005255
+        ],
+        [
+          67.94243574686132,
+          38.972946793053346
+        ],
+        [
+          68.0630269308505,
+          38.98201065522729
+        ],
+        [
+          68.15641348659405,
+          38.96042344150003
+        ],
+        [
+          68.26269354629812,
+          38.90777001314606
+        ],
+        [
+          68.36987943801753,
+          38.91697225489518
+        ],
+        [
+          68.50450832052961,
+          38.96713485089601
+        ],
+        [
+          68.63940001207747,
+          39.028456502203774
+        ],
+        [
+          68.74686656981231,
+          39.04858524891914
+        ],
+        [
+          68.86716216873688,
+          39.03668493776407
+        ],
+        [
+          68.96146999701035,
+          39.06760905261655
+        ],
+        [
+          69.04119051432546,
+          39.034848679606384
+        ],
+        [
+          69.2832395942251,
+          39.08554521675743
+        ],
+        [
+          69.31156120994326,
+          39.15981245622311
+        ],
+        [
+          69.36558997963442,
+          39.18057044820931
+        ],
+        [
+          69.55384899899903,
+          39.210649042244256
+        ],
+        [
+          69.67468101612687,
+          39.220104184555495
+        ],
+        [
+          69.75655519654383,
+          39.2832889575997
+        ],
+        [
+          69.93183353322424,
+          39.324267033329036
+        ],
+        [
+          69.99991004676515,
+          39.366311386166984
+        ],
+        [
+          70.06643163443539,
+          39.34432360400636
+        ],
+        [
+          70.12086745901013,
+          39.37584017656248
+        ],
+        [
+          70.1879206834997,
+          39.375204265932744
+        ],
+        [
+          70.32090932327725,
+          39.33119658119658
+        ],
+        [
+          70.49520251092525,
+          39.32951659420602
+        ],
+        [
+          70.59081991447704,
+          39.392768974623955
+        ],
+        [
+          70.75327950492822,
+          39.444741225802744
+        ],
+        [
+          70.77735757328625,
+          39.34819761597013
+        ],
+        [
+          70.81696615435627,
+          39.3264101348731
+        ],
+        [
+          70.981019179605,
+          39.431917798376084
+        ],
+        [
+          71.17243418365149,
+          39.548006269502324
+        ],
+        [
+          71.32278496846166,
+          39.632426988922454
+        ],
+        [
+          71.42883674748091,
+          39.588607777106176
+        ],
+        [
+          71.51043588946203,
+          39.62006967236713
+        ],
+        [
+          71.53658996365444,
+          39.598384728340676
+        ],
+        [
+          71.51931875364868,
+          39.4805297631901
+        ],
+        [
+          71.7332710725356,
+          39.457092643012516
+        ],
+        [
+          71.79925130522628,
+          39.42426731218121
+        ],
+        [
+          71.78401430049486,
+          39.37072257042
+        ],
+        [
+          71.9024661041796,
+          39.30513995791173
+        ],
+        [
+          72.0384052656425,
+          39.35754455788199
+        ],
+        [
+          72.11577961674512,
+          39.270806288763886
+        ],
+        [
+          72.22065065611348,
+          39.205249184774765
+        ],
+        [
+          72.27187895678424,
+          39.14019972869224
+        ],
+        [
+          72.29393201305935,
+          39.01089654774275
+        ],
+        [
+          72.2503899388462,
+          38.918079291496575
+        ],
+        [
+          72.28750035170539,
+          38.83518992596693
+        ],
+        [
+          72.33642375190544,
+          38.710925067460046
+        ],
+        [
+          72.29370064325954,
+          38.63917525773196
+        ],
+        [
+          72.23429747740666,
+          38.47478032242441
+        ],
+        [
+          72.37396577915842,
+          38.386043622183315
+        ],
+        [
+          72.4186787723956,
+          38.26659606026838
+        ],
+        [
+          72.55791014952483,
+          38.024652518188056
+        ],
+        [
+          72.59195970209646,
+          37.91964525477505
+        ],
+        [
+          72.61882611193761,
+          37.729077640380375
+        ],
+        [
+          72.63670039599539,
+          37.70812076847824
+        ],
+        [
+          72.705835044022,
+          37.67435662867803
+        ],
+        [
+          72.71232391191808,
+          37.65453356450681
+        ],
+        [
+          72.74258962330886,
+          37.639989237326205
+        ],
+        [
+          72.7618221679794,
+          37.64572289667911
+        ],
+        [
+          72.77791896639248,
+          37.628763789847866
+        ],
+        [
+          72.7798518881732,
+          37.60939678374166
+        ],
+        [
+          72.81517183404439,
+          37.598164391468664
+        ],
+        [
+          72.84034871511909,
+          37.58028187950871
+        ],
+        [
+          72.85678379533131,
+          37.53260485289303
+        ],
+        [
+          72.89662443084127,
+          37.52089717503498
+        ],
+        [
+          72.92073072850253,
+          37.495441813121744
+        ],
+        [
+          72.89330072573094,
+          37.463717739574015
+        ],
+        [
+          72.86849980872465,
+          37.450896412014785
+        ],
+        [
+          72.87678985160194,
+          37.42076606267627
+        ],
+        [
+          72.95585900758799,
+          37.2895161985484
+        ]
+      ]
+    ],
+    "areaKm2": 220283.982,
+    "afghan": {
+      "original": "ab161d559072aa8785dac6ab7e27af7e670c3f02427da5e72a766edc69707835",
+      "revision": "c9516a6141dff23f7a3a4d4020065f99efd8ace2",
+      "htmlSha256": "b9a941c24afae3bff06ea9a958ffe5aac7d9b2c5dbbc043cef2bf6cea2a39839",
+      "method": "Same AFG period, only northern border from 022 modern positions shared with Soviet and Bukhara features, remainder retained; reversed traversal."
+    },
+    "checks": "Opposite edges, unchanged combined land and no gaps in edited area in WGS84 and f32 review coordinates. Kerki, Chardjui, Bukhara, Nurata, Dushanbe, Khorog inside, Samarkand, Panjakent and Murghab outside. Prior centralAsia1920 applies to baseline only."
+  },
+  "steppeReview022": {
+    "key": "steppeReview022",
+    "addedStates": 0,
+    "sources": [
+      "https://maps.lib.utexas.edu/maps/ams/asia/txu-pclmaps-oclc-10010915-tashkent-9-8.jpg",
+      "https://prg.kz/document/?doc_id=1029842",
+      "https://ru.wikisource.org/wiki/Указ_Президиума_ВС_СССР_от_13.02.1956_о_частичном_изменении_границы_между_Казахской_ССР_и_Узбекской_ССР",
+      "https://pubhtml5.com/poge/bdgd/basic/301-350",
+      "https://imwerden.de/pdf/karty_sssr_po_rajonam_i_respublikam_na_1935__ocr.pdf#page=108",
+      "https://etomesto.com/map-asia_uzbekistan_administrativnaya-1954/",
+      "https://etomesto.com/map-asia_uzbekistan_pochva-1960/",
+      "https://etomesto.com/map-asia_pochva-1971/",
+      "https://etomesto.com/map-asia_uzbekistan_administrativnaya-1976/",
+      "https://lex.uz/ru/docs/446886",
+      "https://turkystan.kz/article/52342-aza-a-zhany-ashityn-komissiya-kerek"
+    ],
+    "sheets": {
+      "uz54": "00146631456ddea818ae636e4791eedaeb3c728f3d6ae30cedcc45f7e3e58072",
+      "uz60": "6021b0d4d330c2a0baad9bf2903bdd0b3eee8d6f4efebf517f23457f3f47bbed",
+      "uz71": "7a0b51e9aecb23bfe2af0cc662624f51af7bdb835d899f5704655a82d52fded9",
+      "uz76": "01184582688f7b63a25f144fcf66cc2a085daaf7f214e694c4998f8c683cb954"
+    },
+    "controls": [
+      [
+        [
+          67.94,
+          40.23
+        ],
+        [
+          68.11,
+          40.222
+        ],
+        [
+          68.32,
+          40.204
+        ],
+        [
+          68.48,
+          40.194
+        ],
+        [
+          68.578,
+          40.269
+        ],
+        [
+          68.615,
+          40.356
+        ],
+        [
+          68.642,
+          40.393
+        ],
+        [
+          68.584,
+          40.417
+        ],
+        [
+          68.493,
+          40.451
+        ],
+        [
+          68.476,
+          40.483
+        ],
+        [
+          68.54,
+          40.548
+        ]
+      ],
+      [
+        [
+          67.72,
+          40.635
+        ],
+        [
+          67.891,
+          40.638
+        ],
+        [
+          68.055,
+          40.633
+        ],
+        [
+          68.11,
+          40.612
+        ],
+        [
+          68.245,
+          40.548
+        ]
+      ]
+    ],
+    "scope": "Hungry Steppe. Approximate pre-transfer route carried back to 1925-05-13 based on 1935 district atlas and AMS. 1956-03-15 to 1963-01-31 central canal sector from 1960. No date changes.",
+    "checks": "Direct pair coverage, validity, shared vertices, NE 10M detail comparison, Jetysai and Gagarin point checks.",
+    "km2": {
+      "preCorrection": 997.455,
+      "midCorrection": 510.515,
+      "earlyReuse": 11101.835
+    },
+    "limits": "Bostandyk ~4983 vs 4180 km2 unresolved. 4990 km2 steppe accounting includes leased lands. Western ridge unclear. 1971 and later outline retained. Farish farms Arnasay, Amangeldy, Ilyich, Izvestia, Kyzylkum, Chimkurgan listed in 1992, not evidence of individual 1971 parcel limits.",
+    "baseRevision": "f42196ded5e06daaf58dd5eee13cbf8565b94584",
+    "projection": "EPSG:8857 1:10M 96 CSS dpi, DP 0.115 px, Gaussian 0.22 px, chord 0.012 px for new arcs only",
+    "sheetSource": "Manual graticule approximation on 1954 and 1960 maps. Toolkit alignments provisional.",
+    "status": "provisional",
+    "supersedes": "steppe022 early period coverage and first two areas only",
+    "steppe1956Km2": 3136.616,
+    "easternDifference1956vs1971Km2": 7965.219
+  },
+  "soviet1922Generalized": {
+    "status": "provisional",
+    "reference": "PandoLab-world-medium-022-coast-quality.html",
+    "referenceSha256": "b9a941c24afae3bff06ea9a958ffe5aac7d9b2c5dbbc043cef2bf6cea2a39839",
+    "sourceRevision": "0f37787b7b318b8cb36c067c31bb4fd261bd0cc5",
+    "baseLibraryMain": "c9516a6141dff23f7a3a4d4020065f99efd8ace2",
+    "scope": "1922-12-30 USSR and recurring identical frontier arcs only. Preserve registered dates and sovereign events. No new territories. Retain Polish interwar seam, Khorezm and Bukhara, Petsamo treaty segments, Sakhalin parallel and modern edge paths. Node the Azov and Crimean coast at three existing exact republic junctions.",
+    "method": "Prior registered historical route. EPSG:8857 at 1:10M 96dpi, DP .115 px then Gaussian sigma .22 px and cubic B-spline with pinned ends, .012 px chord. Modern 022 inverse from projected float32, reuse exact counterpart vertices. No additional historical claims.",
+    "areas": [
+      "Tuva",
+      "Pamir",
+      "Dniester",
+      "Latvia and Estonia",
+      "Karelian isthmus and Salla"
+    ],
+    "neighbors": "IRN, TUR, MNG fixed modern. Pre-war Finland from 1939 registered 022 and earlier pre-Petsamo cut; Estonia restored 022 coast, existing historic eastern and Latvian frontier.",
+    "limitations": "Earlier unedited regions of later shapes may have pre-existing float32 projection issues. No independent survey or new legal attribution.",
+    "recordsChanged": {
+      "germany-022-2026-12-15/soviet-1939-counterpart.geojson.gz": 9,
+      "germany-022-2026-12-15/soviet-1941-counterpart.geojson.gz": 2,
+      "soviet-romania-022-2026-12-15/historical-shapes.geojson.gz": 15,
+      "poland-south-east-022-2026-12-16/frontiers.geojson.gz": 1,
+      "finland-winter-022-2026-12-16/finland.geojson.gz": 1,
+      "lithuania-vilnius-022-2026-12-16/latvia.geojson.gz": 1,
+      "soviet-republics-022-2026-12-16/republics-01.geojson.gz": 26,
+      "soviet-republics-022-2026-12-16/republics-02.geojson.gz": 6,
+      "soviet-republics-022-2026-12-16/republics-03.geojson.gz": 8,
+      "soviet-republics-022-2026-12-16/republics-04.geojson.gz": 2,
+      "soviet-republics-022-2026-12-16/republics-05.geojson.gz": 14,
+      "soviet-republics-022-2026-12-16/karelia-karabakh-022.geojson.gz": 5,
+      "soviet-republics-022-2026-12-16/ussr-1922-shared-022.geojson.gz": 18
+    },
+    "junctionChecks": "1922-12-30, 1924-03-07, 1924-10-01 union of four republics equals parent, no pairwise area overlaps in screen coordinates. Belarus-Ukraine redundant nodes harmonized, Azov split matched. No changes in registered dates."
+  },
+  "kyzylkum022": {
+    "key": "kyzylkum022",
+    "addedStates": 0,
+    "sources": [
+      "https://maps.lib.utexas.edu/maps/ams/asia/txu-pclmaps-oclc-10010915-tashkent-9-8.jpg",
+      "https://prg.kz/document/?doc_id=1029842",
+      "https://ru.wikisource.org/wiki/Указ_Президиума_ВС_СССР_от_13.02.1956_о_частичном_изменении_границы_между_Казахской_ССР_и_Узбекской_ССР",
+      "https://pubhtml5.com/poge/bdgd/basic/301-350",
+      "https://imwerden.de/pdf/karty_sssr_po_rajonam_i_respublikam_na_1935__ocr.pdf#page=108",
+      "https://etomesto.com/map-asia_uzbekistan_administrativnaya-1954/",
+      "https://etomesto.com/map-asia_uzbekistan_pochva-1960/",
+      "https://etomesto.com/map-asia_pochva-1971/",
+      "https://etomesto.com/map-asia_uzbekistan_administrativnaya-1976/",
+      "https://lex.uz/ru/docs/446886",
+      "https://turkystan.kz/article/52342-aza-a-zhany-ashityn-komissiya-kerek",
+      "https://mytashkent.uz/2018/05/14/d-a-kunaev-i-problemy-izmeneniya-granits-kazahstana/",
+      "https://stud.kz/referat/show/62617",
+      "https://pubhtml5.com/poge/bdgd/basic/301-350",
+      "https://imwerden.de/pdf/karty_sssr_po_rajonam_i_respublikam_na_1935__ocr.pdf#page=62"
+    ],
+    "controls": [
+      [
+        [
+          62.1,
+          43.34
+        ],
+        [
+          63.31,
+          43.04
+        ],
+        [
+          64.9,
+          43.72
+        ],
+        [
+          65.03,
+          43.19
+        ],
+        [
+          65.1,
+          42.6
+        ],
+        [
+          65.27,
+          42.01
+        ],
+        [
+          65.39,
+          41.6
+        ],
+        [
+          64.85,
+          41.35
+        ],
+        [
+          64.74,
+          41.28
+        ],
+        [
+          65.04,
+          41.23
+        ],
+        [
+          65.22,
+          41.21
+        ],
+        [
+          65.33,
+          41.01
+        ],
+        [
+          65.49,
+          40.91
+        ],
+        [
+          65.75,
+          40.85
+        ],
+        [
+          66.11,
+          40.94
+        ],
+        [
+          66.4,
+          40.91
+        ]
+      ],
+      [
+        [
+          68.05,
+          41.15
+        ],
+        [
+          68.2,
+          41.102
+        ],
+        [
+          68.34,
+          41.046
+        ],
+        [
+          68.4,
+          41.006
+        ]
+      ]
+    ],
+    "scope": "Prior western frontier reconstructed from 1954/60 sheets until 1963-01-31. Carry common southern route through Russian SFSR from 1925-05-13 based on 1935 district diagram, approximate. 1963-02-01 through 1971-06-27 retains post line except Chardara crossing. 1971-06-28 unchanged.",
+    "km2": {
+      "net1963": 42063.547,
+      "returned1971": 2064.922,
+      "east": 2692.609,
+      "west": 32033.406
+    },
+    "limits": "1963 documentary 36630 vs map estimate; possible lease accounting, no area fitting. 1971 estimated crossing; pasture and farm parcels unresolved. Bostandyk unchanged 4982.872 vs protocol 4180. Secondary account of planimetry 6120 less 1094.4 = 5025.6; original not obtained. Difference 42.728. No claim of legal area revision.",
+    "checks": "Pair joins, joint coverage, coordinates, polygon validity, Jetysai/Gagarin/Tashkent and Kyzylkum probes.",
+    "baseRevision": "7c970151bc331e546deefe85f6df493b8cdc6213",
+    "projection": "EPSG:8857 1:10M 96 CSS dpi, DP 0.115 px, Gaussian 0.22 px, chord 0.012 px for new arcs only",
+    "sheetSource": "Local graticule readings on 1954 and 1960 maps. Toolkit affine review with 6 intersections. Chardara estimated from 1971 soil map and surrounding 022 route.",
+    "status": "provisional"
+  },
+  "kyzylkumAreaReview022": {
+    "baseRevision": "5e150b600e3569ec72a766b7ff0beb5707ef9749",
+    "status": "provisional",
+    "scope": "Supersedes kyzylkum022 pre-1963 western arc and net increase. 1936-12-05 through 1963-01-31 only, two Kazakh and three Uzbek records.",
+    "evidence": [
+      {
+        "id": "nk41",
+        "title": "Series 1301 nk41",
+        "provider": "US Army Map Service / University of Texas",
+        "url": "https://maps.lib.utexas.edu/maps/imw/txu-oclc-6654394-nk-41-2nd-ed.jpg",
+        "format": "jpg",
+        "sha256": "be2ee8426dbbb698912ed892f054e37a347a4d9fcb06578649174537974cc636",
+        "compilationYear": 1963,
+        "sourcePage": "https://maps.lib.utexas.edu/maps/imw/",
+        "selectionReason": "Kyzylkum and Tashkent administrative line check",
+        "rightsReviewed": false
+      },
+      {
+        "id": "nk42",
+        "title": "Series 1301 nk42",
+        "provider": "US Army Map Service / University of Texas",
+        "url": "https://maps.lib.utexas.edu/maps/imw/txu-oclc-6654394-nk-42-3rd-ed.jpg",
+        "format": "jpg",
+        "sha256": "97463d146cb62fbee0c513d58a9d58d8b87c5ed4f56a3ecc63124140a5ef1613",
+        "compilationYear": 1966,
+        "sourcePage": "https://maps.lib.utexas.edu/maps/imw/",
+        "selectionReason": "Kyzylkum and Tashkent administrative line check",
+        "rightsReviewed": false
+      }
+    ],
+    "sources": [
+      "https://static.statmuseum.ru/results/1959/itogi-vsesoyuznoy-perepisi-naseleniya-1959-goda-sssr-svodnyy-tom.pdf#page=11",
+      "https://istmat.org/files/uploads/26603/narhoz_sssr_1965_naselenie.pdf#page=10",
+      "https://istmat.org/files/uploads/25108/narhoz_sssr_1969_territoriya.pdf#page=7",
+      "https://djvu.online/file/0TeeZO6gGBwe4",
+      "https://mytashkent.uz/2018/05/14/d-a-kunaev-i-problemy-izmeneniya-granits-kazahstana/",
+      "https://rep.ksu.kz/bitstream/handle/data/7753/Сактаганова_Д.А._3_67_2012.pdf?isAllowed=y&sequence=1#page=5"
+    ],
+    "method": "NK41 manual graticule readings, cross-check 1954 administrative map and 1960 soil sheet. Fixed 022 endpoints. EPSG:8857 1:10M, .115 DP, .22 Gaussian, .012 chord px for new shared segment. NK42 has incompatible join, no date extrapolation.",
+    "anchors": [
+      [
+        62.00424297824593,
+        43.50566644353133
+      ],
+      [
+        62.10251533900008,
+        43.32369875940886
+      ],
+      [
+        63.332692279794806,
+        43.065712204259846
+      ],
+      [
+        64.9271882901401,
+        43.724921405375234
+      ],
+      [
+        65.05196774352557,
+        43.23571201293022
+      ],
+      [
+        65.16094674224445,
+        42.730828492139125
+      ],
+      [
+        65.22059543699129,
+        42.35388484547347
+      ],
+      [
+        65.29026512723107,
+        41.97130114232568
+      ],
+      [
+        65.45288510560688,
+        41.58940657940529
+      ],
+      [
+        64.8547547308928,
+        41.35204533746822
+      ]
+    ],
+    "km2": {
+      "before": 42063.547,
+      "after": 40963.753,
+      "net1971": 2064.922,
+      "officialDifference": 40900,
+      "remaining": 63.753
+    },
+    "limits": "Official republic areas rounded. Reported 36630 subtotal vs 4213 additional gross or 4178 net if 35 excluded. Overlap and separate date unconfirmed. No inference of exact parcels or effective day from area. Compare 1960 and 1969 oblast totals, not a 1963 balance sheet.",
+    "checks": "Five pair dates: union, shared coordinates, valid polygons, no new reverse changes. 1953 and 1956 differences conserved. 1963 onward unchanged. Jetysai, Gagarin, Tamdy, Tashkent and two desert control points."
+  },
+  "bessarabia022": {
+    "sourceRevision": "1a5273948b1147c74309a085bc9a248e3448713f",
+    "status": "provisional",
+    "scope": "Dniester estuary to northern Bessarabia, 1918-11-28 to 1940-06-27 and 1941-09-04 to 1944-09-05 where registered. Shared republic junctions. 1991-08-24 to 26 uses the unchanged contemporary Moldova polygon to match independent Ukraine. No new event or attribution.",
+    "method": "Fixed 022 coast and existing modern segments retained. Registered historical arc EPSG:8857 at 1:10M 96dpi. DP .115px, Gaussian .22px, cubic B-spline with fixed junctions and chord tolerance <=.012px. Shared WGS84 sequence.",
+    "referenceSha256": "b9a941c24afae3bff06ea9a958ffe5aac7d9b2c5dbbc043cef2bf6cea2a39839",
+    "baseGeometry": {
+      "main": "c9516a6141dff23f7a3a4d4020065f99efd8ace2",
+      "ROU1918": "84d2435139e7c4cfdfe1f39b0c625084a0927579247f8455c61f77ed97cc928b",
+      "MDA": "14d3bc2f09b0a20ebcb306d6a05326f4c2844f0caefafb1d2b218ce80a08ffdc",
+      "UKR": "275c95835835aadbad91e030424a2452d6beb0ffc7586b3fce958b51b75fbe2a"
+    }
+  },
+  "aralAreaReview022": {
+    "baseRevision": "9f8bea8761f6cb59266ea41f1fd80eee69d29cb0",
+    "status": "검수 완료 · 좌표 변경 없음",
+    "sources": [
+      "https://istmat.org/files/uploads/22547/narhoz_sssr_1961_territoriya.pdf#page=3",
+      "https://static.statmuseum.ru/results/1959/itogi-vsesoyuznoy-perepisi-naseleniya-1959-goda-sssr-svodnyy-tom.pdf#page=11",
+      "https://istmat.org/files/uploads/26603/narhoz_sssr_1965_naselenie.pdf#page=5",
+      "https://istmat.org/files/uploads/23460/narhoz_sssr_1972_strany_mira.pdf#page=2",
+      "https://istmat.org/files/uploads/15973/narhoz_sssr_1983_territoriya.pdf#page=12",
+      "https://api.stat.uz/api/v1.0/data/ozbekiston-respublikasi-yer-maydoni-togrisi?format=pdf&lang=uz#page=1",
+      "https://adilet.zan.kz/rus/docs/Z030000453_",
+      "https://adilet.zan.kz/rus/docs/Z030000452_",
+      "https://turkmenistan.mfa.uz/news/29050",
+      "https://unrcca.unmissions.org/sites/default/files/yearbook2018_ru.pdf#page=82",
+      "https://www.azattyqasia.org/a/32155691.html",
+      "https://siat.stat.uz/data/2834/?lang=ru",
+      "https://etomesto.com/map-asia_uzbekistan_administrativnaya-1954/",
+      "https://etomesto.com/map-asia_uzbekistan_pochva-1960/",
+      "https://etomesto.com/map-asia_pochva-1971/",
+      "https://etomesto.com/map-asia_uzbekistan_administrativnaya-1976/"
+    ],
+    "km2": [
+      {
+        "year": 1962,
+        "uzSSR": 408700,
+        "kzSSR": 2756000,
+        "uzDelta": 1282.003,
+        "kzDelta": 3502.563,
+        "combinedDelta": 4784.566
+      },
+      {
+        "year": 1965,
+        "uzSSR": 449600,
+        "kzSSR": 2715100,
+        "uzDelta": 1345.756,
+        "kzDelta": 3438.811,
+        "combinedDelta": 4784.567
+      },
+      {
+        "year": 1972,
+        "uzSSR": 447400,
+        "kzSSR": 2717300,
+        "uzDelta": 1480.834,
+        "kzDelta": 3303.733,
+        "combinedDelta": 4784.567
+      }
+    ],
+    "columns": [
+      "uzbekIndex",
+      "UZ EPSG:8857",
+      "UZ WGS84 geodesic",
+      "UZ EPSG:8857 segmentized 0.002 deg",
+      "KZ EPSG:8857"
+    ],
+    "areas": [
+      [
+        2,
+        402221.037,
+        402269.332,
+        402212.498,
+        2767622.051
+      ],
+      [
+        3,
+        401862.516,
+        401910.884,
+        401853.976,
+        2767622.051
+      ],
+      [
+        4,
+        409982.003,
+        410030.042,
+        409973.439,
+        2759502.563
+      ],
+      [
+        5,
+        450945.756,
+        450937.062,
+        450935.658,
+        2718538.811
+      ],
+      [
+        6,
+        448880.834,
+        448872.103,
+        448870.734,
+        2720603.733
+      ]
+    ],
+    "checks": [
+      "1936~1971 우즈베크 5개 형상과 대응 카자흐 형상의 유효성·공유 꼭짓점·면 겹침 검사",
+      "1953년 9월 이후 두 공화국 합집합 동일. 아랄해 구간 1936년 이후 일치."
+    ],
+    "method": "1954년 경위망 및 1976년 지도의 접점·수상 경계 표시와 대조. 1954 Map Toolkit affine은 상단 위도 추정 및 교차검증 P95 15.57px로 미승인. 비교용 근사 중첩만 사용. 아랄해 두 기준점 사이 241.6km.",
+    "findings": [
+      "두 공화국 모두 통계보다 넓고 합계 차이는 일정. 1963·1971 순변동과 통계 차이는 각각 +63.75, +135.08㎢.",
+      "카라칼파크 1983년 164900㎢와 현대 166580~166590㎢의 차이는 지역 통계 단서다. 기간별 행정구역 및 수면 집계 동일성 미확인.",
+      "독립 후 카자흐·투르크멘 획정, 파르하드 시설·토지 구분, 켐피르아바드 교환으로 소련 시기 1300㎢ 경계 이동을 입증할 수 없음."
+    ],
+    "limits": "연속 수상선 및 시기별 지적 면적 산정 근거 미확인. 총량 차이로 경계 이동 추정 금지."
+  }
+}
