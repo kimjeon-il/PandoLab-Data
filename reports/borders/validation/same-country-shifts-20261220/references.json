@@ -1,0 +1,180 @@
+{
+  "scope": "Same-country display continuity. Ten windows, Greece excluded. All dated candidates in the identified runs of the affected display bindings.",
+  "policy": "Source maps read to check place attribution, orders of landmarks and islands only. No screen coordinate, geocoded raster line or registration estimate used in production. Existing WGS84 display vertices were reused. Neither visually examining an old map nor comparison to the NE 10m reference establishes positional accuracy. Original scans and URLs listed with digests. No blanket license granted for republication.",
+  "projection": "Restored bindings in WGS 84 longitude/latitude. Overlay differences measured after projection to EPSG:6933. Inspection of EPSG:8857 at 1:10M includes a projected Float32 validity check. Enlargement panels are for legibility.",
+  "discoveryRevision": "73c3cf8b8be1164083873b6b1bd61d0d31f8679f",
+  "referenceRevision": "33e9e757cce38d94b99ed974c03ab9747f2fe7f6",
+  "independentChanges": "3385f8ba212575a0838af193444670956ea32077",
+  "decisions": {
+    "belarus": "The 1924 sheet shows the 1920–24 boundary as a separate broken line. Borisov, Bobruisk and Mozyr inside, Lepiel, Rechitsa and Zhlobin outside. The user identified the later shape as the preferred reference. A concurrent shared revision already replaced both 1921-04-30 and 1922-12-30 versions with the same checked boundary. It differs by 911.32 km² from the old second shape. Kept its separately sourced eastern correction. The distinction between 1924 and 1926 enlargements remains.",
+    "ukraine": "The 1922 map and 1923 Kharkiv and Donetsk governorate sheets corroborate the general route, including Vovchansk, Starobilsk and Luhansk on the Ukrainian side, Belgorod and Millerovo outside. The contemporaneous shared correction already uses the earlier reviewed second geometry along these stretches. The separate northern change between 30.905 and 32.882°E was not reversed. The subsequent changes in 1924–26 are preserved.",
+    "syvash": "The previous 1632.78 km² changed component intersects 1350.93 km² of the separately drawn Syvash polygon. Hydro v0.14.7 logicalFid 5107, fid 16482, Natural Earth 1159126643, same lake in both frames. Land and water are distinct layers. No independent evidence of a change in the lake perimeter on the switch date. Retained the common footprint and the 1954 Crimea transfer.",
+    "north": "Compare 1943 Port Vladimir, Vyborg, Leningrad and Murmansk sheets. Retain the shape of Rybachy, the separated Kola inlet island and the indented Gulf of Finland. Only changed arcs with the same fixed ends and whole coastal islands in the two boxes. A 1945-08-25 or 1952-04-28 donor avoids altering unrelated wartime and postwar events. Both RUS and its parent are included. Do not sum parent and child. EPSG:8857 Float32 issues at the inland return spikes separately checked.",
+    "adriatic": "1852 Austrian Dominions III, comparison of Lussin and Ugliano west of Zara with 1821 cadastre and administrative histories. Added the same entire island polygons to the initial Austrian binding and from the existing return of Dalmatia in 1814 through 1867-02-16. No islands added to the Napoleonic interval.",
+    "alps": "1839 Sardinia map for the broad route, plus Article 2 of the Italian peace treaty and existing exact 1947 transferred pieces. The two components match Italian coverage in March 1861 and September 1947. Corrected the two post-1815 bindings before the Savoy and Nice transfer. Not extrapolated through the 843–1815 composite binding, which spans different jurisdictions. The 1860 and 1947 events remain.",
+    "lankaran": "1919 map of the Republic of Azerbaijan shows Lankaran north of Persia. The 1921 treaty and the history of the Astara border corroborate the Persian outer frontier. Use the matching Iranian boundary through the two 1918-05-26 to 1922-03-11 bindings. The adjacent authority changed several times. A 1919 territorial claim cannot date local effective administration throughout 1918–22. The 1801–1916 binding spans the Russo-Persian settlements and cannot adopt a single line throughout.",
+    "hungary": "Municipal exchanges corroborated in March 1939 documentation and regional maps. No separately demonstrated error in the selected patches. Preserve the recorded changes."
+  },
+  "references": {
+    "north": [
+      "https://maps.lib.utexas.edu/maps/ams/europe/",
+      "https://maps.lib.utexas.edu/maps/ams/northern_europe/",
+      "https://maps.lib.utexas.edu/maps/ams/murmansk_area/",
+      "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs074.pdf#page=7"
+    ],
+    "adriatic": [
+      "https://mali-losinj.hr/grad-mali-losinj/o-otoku-losinju/",
+      "https://hrcak.srce.hr/file/126101#page=8",
+      "https://hrcak.srce.hr/en/file/102058#page=13",
+      "https://enciklopedija.hr/Clanak/dalmacija?handler=ButtonSnimi",
+      "https://www.enciklopedija.hr/clanak/istra-poluotok"
+    ],
+    "alps": [
+      "https://mjp.univ-perp.fr/traites/1947italie.htm",
+      "https://www.iremagi.it/fr-FR/refuge-re-magi-val%C3%A9e-%C3%A9troite.html"
+    ],
+    "lankaran": [
+      "https://www.azhistorymuseum.gov.az/uploads/books/files/2022/04/azhistorymuseum.gov.az_55_2021toplu.pdf#page=69",
+      "https://1400years.com/Treaties/treatyRussia%D9%8DEnglishVersion-Iran1921.pdf#page=3",
+      "https://www.iranicaonline.org/articles/caspian-sea-ii-diplomatic-history-in-modern-times/",
+      "https://www.iranicaonline.org/articles/astara-tales-region-on-the-caspian-coast/",
+      "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs025.pdf#page=9",
+      "https://e-book.adpu.edu.az/rrs-web/db/MEDIA/6d846702-12a1-4c08-8889-178e643d9fdc#page=263"
+    ],
+    "belarus": [
+      "https://repozytorium.uwb.edu.pl/jspui/bitstream/11320/8995/1/Gawin2018.pdf#page=24",
+      "https://db.rgub.ru/youthpolicy/sng/Sbornik_statej_finalistov.pdf#page=39",
+      "https://files.knihi.com/Knihi/uploaded06/Kazlou_L.R_Citou_A.K.Bielarus_na_siami_rubiazach_Bielarus_na_siemi_rubiezach.pdf#page=53"
+    ],
+    "ukraine": [
+      "https://vue.gov.ua/%D0%90%D0%B4%D0%BC%D1%96%D0%BD%D1%96%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%B8%D0%B2%D0%BD%D0%BE-%D1%82%D0%B5%D1%80%D0%B8%D1%82%D0%BE%D1%80%D1%96%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D1%83%D1%81%D1%82%D1%80%D1%96%D0%B9_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D0%B8",
+      "https://icj-web.leman.un-icc.cloud/sites/default/files/case-related/166/166-20180612-wri-01-13-en.pdf#page=25",
+      "https://dn.archives.gov.ua/articles/%D0%90%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%B8%D0%B2%D0%BD%D0%BE.pdf#page=1",
+      "https://science.nasa.gov/earth/earth-observatory/sivash-ukraine-47117/"
+    ],
+    "hungary": [
+      "https://www.minv.sk/swift_data/source/verejna_sprava/slovensky_narodny_archiv/archivne_pomocky/ustredna_rozhranicovacia_komisia_1938_1939_1945_inventar.pdf#page=5",
+      "https://epa.oszk.hu/03000/03070/00001/pdf/EPA03070_cetenyi_lapok_2016_1_019-087.pdf#page=5"
+    ]
+  },
+  "appliedRevision": "148f46377185f162dbc89e86f55d83a820d1ddb4",
+  "exclusions": [
+    "No authority polygons fabricated from parts of the 1919 claimed boundary or an unverified Sardinian successor. Neither the 1918–22 changes of effective administration nor all 1815–61 sovereign outlines have corroborated date-specific closed polygons here.",
+    "No change to Greece or modern borders. No hydro data changed without demonstrated independent error.",
+    "The 1949/1951 Russian Finnish Gulf comparison retains a minor footprint of 0.003905 square kilometres at 27.84 E, 60.548 N."
+  ],
+  "sources": [
+    {
+      "file": "bel1924.jpg",
+      "reference": "https://commons.wikimedia.org/wiki/File%3ABie%C5%82aru%C5%9B._%D0%91%D0%B5%D0%BB%D0%B0%D1%80%D1%83%D1%81%D1%8C_%281924%29.jpg",
+      "sha256": "55def96af1881b001c73ec6a10228976a7eff3c5ad157fd7c601f5a88836536d",
+      "bytes": 1075464
+    },
+    {
+      "file": "ukr1922.jpg",
+      "reference": "https://commons.wikimedia.org/wiki/File%3A%D0%9A%D0%B0%D1%80%D1%82%D0%B0_%D0%A3%D0%A1%D0%A1%D0%A0%2C_1922_%D0%B3%D0%BE%D0%B4.jpg",
+      "sha256": "a36a97ad57159a51807b5f68ddd67c31ebc5ba668e111ab5fdc68418ef2566f3",
+      "bytes": 54551
+    },
+    {
+      "file": "kh1923.jpg",
+      "reference": "https://commons.wikimedia.org/wiki/File%3A%D0%A5%D0%B0%D1%80%D0%BA%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B0_%D0%B3%D1%83%D0%B1%D0%B5%D1%80%D0%BD%D1%96%D1%8F_1923.jpg",
+      "sha256": "7b5bb89d2f899df4d864adbf0b603b9a896365bb3a3e5b646dc031e7a7ce25a5",
+      "bytes": 3808211
+    },
+    {
+      "file": "don1923.jpg",
+      "reference": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/%D0%94%D0%BE%D0%BD%D0%B5%D1%86%D1%8C%D0%BA%D0%B0_%D0%B3%D1%83%D0%B1%D0%B5%D1%80%D0%BD%D1%96%D1%8F_1923.jpg/1280px-%D0%94%D0%BE%D0%BD%D0%B5%D1%86%D1%8C%D0%BA%D0%B0_%D0%B3%D1%83%D0%B1%D0%B5%D1%80%D0%BD%D1%96%D1%8F_1923.jpg",
+      "sha256": "2c47be7837e973c1cd349f91b3ec1db735714184fc70d5389b65851d2d13959e",
+      "bytes": 900816
+    },
+    {
+      "file": "dal1852.jpg",
+      "reference": "https://commons.wikimedia.org/wiki/File%3ADalmatia_1852.JPG",
+      "sha256": "624d6b93c17325c0ea1d535164d63591ac10b16873a4581379060048d079412b",
+      "bytes": 193497
+    },
+    {
+      "file": "adr1852.jpg",
+      "reference": "https://commons.wikimedia.org/wiki/File%3A1852_S.D.U.K._Pocket_Map_of_the_Balkans%2C_Croatia%2C_Dalmatia%2C_Sclavonia_-_Geographicus_-_AustrianDominionsIII-Knight-1852.jpg",
+      "sha256": "6149dc2f3856f4f8b08e35d7026f09af5183fe597b5508d9cb15f2320df0cab4",
+      "bytes": 1551126
+    },
+    {
+      "file": "kola1943.jpg",
+      "reference": "https://maps.lib.utexas.edu/maps/ams/murmansk_area/txu-pclmaps-oclc-9913115-port-vladimir-2.jpg",
+      "sha256": "3071c8bd7fda0495b6d98b1d8c3ba14f4e0e477da8a9c3046a3ef0d287e6180d",
+      "bytes": 11883155
+    },
+    {
+      "file": "azealt1919.jpg",
+      "reference": "https://commons.wikimedia.org/wiki/File%3A%D0%9A%D0%B0%D1%80%D1%82%D0%B0_%D0%90%D0%94%D0%A0_1919_%D0%B3%D0%BE%D0%B4.jpg",
+      "sha256": "36141f12e2a796bba714f49eb2591cca0fd4435647a7befc49853eef49e2ec96",
+      "bytes": 174775
+    },
+    {
+      "file": "leningrad.jpg",
+      "reference": "https://maps.lib.utexas.edu/maps/ams/europe/txu-pclmaps-oclc-6470004-leningrad-no-36.jpg",
+      "sha256": "95b979078930c1d3feb6c0001fa5667935dacb4a904ed6b0ed49b2c69522c484",
+      "bytes": 6051403
+    },
+    {
+      "file": "murmansk.jpg",
+      "reference": "https://maps.lib.utexas.edu/maps/ams/europe/txu-pclmaps-oclc-6470004-murmansk-nr-35-37.jpg",
+      "sha256": "b7e28a7710fca0e8819169248fe40c208de4eafd6d674084c06d23230d00d171",
+      "bytes": 17091759
+    },
+    {
+      "file": "vyborg.jpg",
+      "reference": "https://maps.lib.utexas.edu/maps/ams/northern_europe/txu-oclc-5570528-np35-14.jpg",
+      "sha256": "2959caac85fadb9262d1da4091a4bfabd4ba39281ec20bb10922f78e2d7bec13",
+      "bytes": 12620414
+    },
+    {
+      "file": "treaty.pdf",
+      "reference": "https://treaties.un.org/doc/publication/unts/volume%2049/v49.pdf",
+      "sha256": "beffd99bee99543dc91d1dcee0a91fa28984a380dfb81042bb5bcfa9e2d3ee87",
+      "bytes": 8712470
+    },
+    {
+      "file": "ceten.pdf",
+      "reference": "https://epa.oszk.hu/03000/03070/00001/pdf/EPA03070_cetenyi_lapok_2016_1_019-087.pdf",
+      "sha256": "e5e414443052bc1f777908849ea858849f4a437347499f2bf44a876d0d064ed9",
+      "bytes": 3348535
+    },
+    {
+      "file": "hungary.pdf",
+      "reference": "https://kisebbsegkutato.tk.hu/uploads/files/olvasoszoba/szketnikaidb/1_Koezigazgatas.pdf",
+      "sha256": "0b324254d1886db6741737b3d0fc2b8a8d234ec1d1c45fc6b09efe1d69e75e97",
+      "bytes": 1898921
+    },
+    {
+      "file": "sard1839.jpg",
+      "reference": "https://commons.wikimedia.org/wiki/File:TannerMapKingdomSardinia1839.jpg",
+      "sha256": "c383f254ddf11493c032b37e6d95669fe785c4aef1f8e198119c80a8773b66c7",
+      "bytes": 628815
+    },
+    {
+      "file": "ne10.zip",
+      "reference": "https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_countries.zip",
+      "sha256": "ce1ac7036499a0edd641fbc093cd209a98f96a49d2eca8480aaacad35138a7f6",
+      "bytes": 4930492
+    }
+  ],
+  "uses": {
+    "treaty.pdf": "Treaty Series vol. 49, Art. 2, Italian text p. 374",
+    "ceten.pdf": "1939 border adjustments, Ceten village historical record",
+    "hungary.pdf": "Czechoslovak partition and 1939 administration, pp. 3–4",
+    "ne10.zip": "Natural Earth public domain 1:10M, display comparison only",
+    "syvash.json": "Hydro 0.14.7 feature 16482 (logical 5107), no change",
+    "don1923.jpg": "1280px reproduction, visual reference only",
+    "bel1924.jpg": "Compare the 1920–1924 dotted line, not the 1924 external limit."
+  },
+  "validationFiles": {
+    "syvash.json": "55f32819055b8c05fec02bcd04559bef118e667948805910873ce482c97fdccc",
+    "measurements.json": "99ff10f96df676e20b4f7a374648388e9f6dd29560b84f22dafba37f04853b96",
+    "panels.json": "2df565f77d74269b497a853cdc2c6a7b5ab66febae499251694e043a53a69a43",
+    "comparison.png": "a21008c69b5182227951281ee488dc5751ba1d0f259e48bb0902315f63f3039f",
+    "readback.json": "b7fcf7a25628163445ef91617ba09b0898bfc3c1ce0a552ff0aee12d98c7b5e3"
+  }
+}
