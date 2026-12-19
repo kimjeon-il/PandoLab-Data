@@ -1,0 +1,526 @@
+{
+  "title": "중화민국 시기 성 경계 판본별 통치권 판독 한계",
+  "source": "https://www.virtualshanghai.net/Data/Tables?ID=198",
+  "credit": "Christian Henriot, ENP-China, ERC 788476. GeoNames source as attributed by Virtual Shanghai.",
+  "license": "CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/",
+  "baseline": "496c8ff4edc8b24b46144dc153da45e6d30c51b5",
+  "method": "원본 ZIP의 SHP·SHX·DBF·PRJ를 메모리에서 읽었다. 각 시기별 WGS 84 경위도 표본점을 원도 좌표계로 옮겨 다각형 covers 및 개별 도형 유효성을 검사했다. 표본은 현대 지명 주변의 비교 지점이며 당시 행정청 소재지나 지배권 확인 근거가 아니다. 배열은 s_id, 해당 판의 p_YY_YY_na, p_YY_YY_co 순서다. 빈 배열은 미수록이며 무주지나 독립 판정이 아니다. 위상 연속성·위치 오차·지도 중첩 검증은 별개다.",
+  "decision": "성 경계를 찾는 색인으로 보존한다. 지도에 실효지배선으로 입력하거나 5개 연도 구간을 실제 이양일로 사용하지 않는다. 마지막 판은 설명 일부의 1946년 표기와 구별하여 파일과 필드의 1947년을 쓴다.",
+  "findings": [
+    "1912~1921년 우르가와 키질 표본은 같은 Mongolia로 묶인다. 1922년 이후 두 곳 모두 미수록이므로 외몽골과 투바의 상호 경계 복원에 사용할 수 없다.",
+    "라싸는 Xizang, 참도와 캉딩은 모두 Chuanbian 또는 Xikang이다. 캄의 1918년·1932년 변화 판단에는 별도 정전선과 현지 관할 기록이 필요하다.",
+    "카슈가르와 이닝이 매 판 Xinjiang으로 묶이므로 두 동튀르키스탄 정권의 관할을 분리할 수 없다.",
+    "1928~1945년 단일 판에서 루이진·옌안·하얼빈은 각각 Jiangxi·Shaanxi·Jilin이다. 소비에트·항일 근거지와 만주국 영역을 성 전체로 볼 근거가 없다.",
+    "상하이 표본점은 다섯 판 모두 Jiangsu다. 1949년 5월 27일 상하이시 정부 접수 기록과 군사관제위원회 인수 권한을 전한 같은 날 미국 영사 보고를 확인했다. 두 문서는 시계 전체 좌표나 주변 현별 이양일을 제공하지 않는다. 시 경계 복원 전까지 성 단위 색상 전환을 보류한다.",
+    "타이베이는 1945~1946년 판부터 수록된다. 판본 기준 연도는 접수 날짜를 입증하지 않는다."
+  ],
+  "shanghaiSources": [
+    "https://www.shda.gov.cn/daly/gczn/202509/t20250919_74648.html",
+    "https://history.state.gov/historicaldocuments/frus1949v08/d1471"
+  ],
+  "probesWgs84": {
+    "Shanghai": [
+      121.47,
+      31.23
+    ],
+    "Ruijin": [
+      116.03,
+      25.88
+    ],
+    "Yanan": [
+      109.49,
+      36.59
+    ],
+    "Harbin": [
+      126.63,
+      45.76
+    ],
+    "Kashgar": [
+      75.99,
+      39.47
+    ],
+    "Yining": [
+      81.32,
+      43.92
+    ],
+    "Lhasa": [
+      91.12,
+      29.65
+    ],
+    "Chamdo": [
+      97.18,
+      31.14
+    ],
+    "Kangding": [
+      101.96,
+      30.05
+    ],
+    "Xining": [
+      101.78,
+      36.62
+    ],
+    "Urga": [
+      106.92,
+      47.92
+    ],
+    "Kyzyl": [
+      94.44,
+      51.72
+    ],
+    "Taipei": [
+      121.56,
+      25.04
+    ]
+  },
+  "layers": [
+    {
+      "url": "https://www.virtualshanghai.net/Asset/Source/dbData_ID-198_No-01.zip",
+      "filename": "Prov_1912_1921.zip",
+      "sha256": "65dde9b44ccded3419be42e3f15cee94734752ee21aa83a6c153c0181d3f589e",
+      "bytes": 249607,
+      "shp": "Prov_1912_1921/1912_1921.shp",
+      "epsg": 3857,
+      "count": 30,
+      "invalid": [],
+      "probeResults": {
+        "Shanghai": [
+          [
+            "16",
+            "Jiangsu",
+            "China"
+          ]
+        ],
+        "Ruijin": [
+          [
+            "17",
+            "Jiangxi",
+            "China"
+          ]
+        ],
+        "Yanan": [
+          [
+            "22",
+            "Shaanxi",
+            "China"
+          ]
+        ],
+        "Harbin": [
+          [
+            "18",
+            "Jilin",
+            "China"
+          ]
+        ],
+        "Kashgar": [
+          [
+            "27",
+            "Xinjiang",
+            "Xinjiang"
+          ]
+        ],
+        "Yining": [
+          [
+            "27",
+            "Xinjiang",
+            "Xinjiang"
+          ]
+        ],
+        "Lhasa": [
+          [
+            "28",
+            "Xizang",
+            "Xizang"
+          ]
+        ],
+        "Chamdo": [
+          [
+            "3",
+            "Chuanbian",
+            "China"
+          ]
+        ],
+        "Kangding": [
+          [
+            "3",
+            "Chuanbian",
+            "China"
+          ]
+        ],
+        "Xining": [
+          [
+            "21",
+            "Qinghai",
+            "China"
+          ]
+        ],
+        "Urga": [
+          [
+            "19",
+            "Mongolia",
+            "Mongolia"
+          ]
+        ],
+        "Kyzyl": [
+          [
+            "19",
+            "Mongolia",
+            "Mongolia"
+          ]
+        ],
+        "Taipei": []
+      }
+    },
+    {
+      "url": "https://www.virtualshanghai.net/Asset/Source/dbData_ID-198_No-02.zip",
+      "filename": "Prov_1922_1928.zip",
+      "sha256": "26c4dc864d2c5c4934dbe7968e7fc2eafe939f124f4b2250c69c2dda4b0c8894",
+      "bytes": 247149,
+      "shp": "Prov_1922_1928/1922_1928.shp",
+      "epsg": 3857,
+      "count": 29,
+      "invalid": [],
+      "probeResults": {
+        "Shanghai": [
+          [
+            "16",
+            "Jiangsu",
+            "China"
+          ]
+        ],
+        "Ruijin": [
+          [
+            "17",
+            "Jiangxi",
+            "China"
+          ]
+        ],
+        "Yanan": [
+          [
+            "22",
+            "Shaanxi",
+            "China"
+          ]
+        ],
+        "Harbin": [
+          [
+            "18",
+            "Jilin",
+            "China"
+          ]
+        ],
+        "Kashgar": [
+          [
+            "27",
+            "Xinjiang",
+            "Xinjiang"
+          ]
+        ],
+        "Yining": [
+          [
+            "27",
+            "Xinjiang",
+            "Xinjiang"
+          ]
+        ],
+        "Lhasa": [
+          [
+            "28",
+            "Xizang",
+            "Xizang"
+          ]
+        ],
+        "Chamdo": [
+          [
+            "3",
+            "Chuanbian",
+            "China"
+          ]
+        ],
+        "Kangding": [
+          [
+            "3",
+            "Chuanbian",
+            "China"
+          ]
+        ],
+        "Xining": [
+          [
+            "21",
+            "Qinghai",
+            "China"
+          ]
+        ],
+        "Urga": [],
+        "Kyzyl": [],
+        "Taipei": []
+      }
+    },
+    {
+      "url": "https://www.virtualshanghai.net/Asset/Source/dbData_ID-198_No-03.zip",
+      "filename": "Prov_1928_1945.zip",
+      "sha256": "dcb3770b7eb9881eeef84545deef8614f14f213336460ca39b0b67f6d09c7a80",
+      "bytes": 247148,
+      "shp": "Prov_1928_1945/1928_1945.shp",
+      "epsg": 3857,
+      "count": 29,
+      "invalid": [],
+      "probeResults": {
+        "Shanghai": [
+          [
+            "16",
+            "Jiangsu",
+            "China"
+          ]
+        ],
+        "Ruijin": [
+          [
+            "17",
+            "Jiangxi",
+            "China"
+          ]
+        ],
+        "Yanan": [
+          [
+            "22",
+            "Shaanxi",
+            "China"
+          ]
+        ],
+        "Harbin": [
+          [
+            "18",
+            "Jilin",
+            "China"
+          ]
+        ],
+        "Kashgar": [
+          [
+            "27",
+            "Xinjiang",
+            "Xinjiang"
+          ]
+        ],
+        "Yining": [
+          [
+            "27",
+            "Xinjiang",
+            "Xinjiang"
+          ]
+        ],
+        "Lhasa": [
+          [
+            "28",
+            "Xizang",
+            "Xizang"
+          ]
+        ],
+        "Chamdo": [
+          [
+            "3",
+            "Xikang",
+            "China"
+          ]
+        ],
+        "Kangding": [
+          [
+            "3",
+            "Xikang",
+            "China"
+          ]
+        ],
+        "Xining": [
+          [
+            "21",
+            "Qinghai",
+            "China"
+          ]
+        ],
+        "Urga": [],
+        "Kyzyl": [],
+        "Taipei": []
+      }
+    },
+    {
+      "url": "https://www.virtualshanghai.net/Asset/Source/dbData_ID-198_No-04.zip",
+      "filename": "Prov_1945_1946.zip",
+      "sha256": "53420e2afacc7460584fc235294d1c8967dd99434d0d52188ebc862616770b3f",
+      "bytes": 259553,
+      "shp": "Prov_1945_1946/1945_1946.shp",
+      "epsg": 3857,
+      "count": 30,
+      "invalid": [],
+      "probeResults": {
+        "Shanghai": [
+          [
+            "16",
+            "Jiangsu",
+            "China"
+          ]
+        ],
+        "Ruijin": [
+          [
+            "17",
+            "Jiangxi",
+            "China"
+          ]
+        ],
+        "Yanan": [
+          [
+            "22",
+            "Shaanxi",
+            "China"
+          ]
+        ],
+        "Harbin": [
+          [
+            "18",
+            "Jilin",
+            "China"
+          ]
+        ],
+        "Kashgar": [
+          [
+            "27",
+            "Xinjiang",
+            "Xinjiang"
+          ]
+        ],
+        "Yining": [
+          [
+            "27",
+            "Xinjiang",
+            "Xinjiang"
+          ]
+        ],
+        "Lhasa": [
+          [
+            "28",
+            "Xizang",
+            "Xizang"
+          ]
+        ],
+        "Chamdo": [
+          [
+            "3",
+            "Xikang",
+            "China"
+          ]
+        ],
+        "Kangding": [
+          [
+            "3",
+            "Xikang",
+            "China"
+          ]
+        ],
+        "Xining": [
+          [
+            "21",
+            "Qinghai",
+            "China"
+          ]
+        ],
+        "Urga": [],
+        "Kyzyl": [],
+        "Taipei": [
+          [
+            "",
+            "Taiwan",
+            "Taiwan"
+          ]
+        ]
+      }
+    },
+    {
+      "url": "https://www.virtualshanghai.net/Asset/Source/dbData_ID-198_No-05.zip",
+      "filename": "Prov_1947_1949.zip",
+      "sha256": "31fc07eb58545675ad3b3790e04abf7c5de3d76aac8649fec04aa94789d38b31",
+      "bytes": 258308,
+      "shp": "Prov_1947_1949/1947_1949.shp",
+      "epsg": 3857,
+      "count": 36,
+      "invalid": [],
+      "probeResults": {
+        "Shanghai": [
+          [
+            "16",
+            "Jiangsu",
+            "China"
+          ]
+        ],
+        "Ruijin": [
+          [
+            "17",
+            "Jiangxi",
+            "China"
+          ]
+        ],
+        "Yanan": [
+          [
+            "22",
+            "Shaanxi",
+            "China"
+          ]
+        ],
+        "Harbin": [
+          [
+            "",
+            "Nenjiang",
+            "China"
+          ]
+        ],
+        "Kashgar": [
+          [
+            "27",
+            "Xinjiang",
+            "Xinjiang"
+          ]
+        ],
+        "Yining": [
+          [
+            "27",
+            "Xinjiang",
+            "Xinjiang"
+          ]
+        ],
+        "Lhasa": [
+          [
+            "28",
+            "Xizang",
+            "Xizang"
+          ]
+        ],
+        "Chamdo": [
+          [
+            "3",
+            "Xikang",
+            "China"
+          ]
+        ],
+        "Kangding": [
+          [
+            "3",
+            "Xikang",
+            "China"
+          ]
+        ],
+        "Xining": [
+          [
+            "21",
+            "Qinghai",
+            "China"
+          ]
+        ],
+        "Urga": [],
+        "Kyzyl": [],
+        "Taipei": [
+          [
+            "",
+            "Taïwan",
+            "Taïwan"
+          ]
+        ]
+      }
+    }
+  ]
+}
