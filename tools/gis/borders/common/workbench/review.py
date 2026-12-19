@@ -1,5 +1,5 @@
 from pathlib import Path
-import base64, functools, gzip, hashlib, json, re, subprocess, threading, time, traceback
+import os, base64, functools, gzip, hashlib, json, re, subprocess, threading, time, traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import numpy as np
 import shapely as sh
@@ -25,7 +25,20 @@ lock=threading.RLock()
 import os
 if (HERE/'review-objects').is_dir():
     os.environ['GIT_ALTERNATE_OBJECT_DIRECTORIES']=os.pathsep.join(filter(None,[str(HERE/'review-objects'),os.environ.get('GIT_ALTERNATE_OBJECT_DIRECTORIES')]))
+decoder_lock=threading.Lock()
+display=threading.local()
 git=['git','-C',LIB]
+@functools.lru_cache(4)
+def stored_objects(rev):
+    out=subprocess.check_output(git+['ls-tree','-r','-z',rev,'--',PREFIX],creationflags=flags)
+    paths={}
+    for row in out.split(b'\0'):
+        if not row:continue
+        stat,path=row.split(b'\t',1)
+        mode,kind,oid=stat.split()
+        if kind==b'blob':paths[path.decode('utf8')[len(PREFIX):]]=oid.decode()
+    return paths
+
 flags=subprocess.CREATE_NO_WINDOW
 WORK='refs/remotes/origin/work/active'
 remote_lock=threading.Lock()
@@ -73,6 +86,7 @@ def head():return heads()[0]
 class Reader:
     def __init__(self,rev):
         self.rev=rev
+        self.prefetched=set()
     def __enter__(self):
         self.p=subprocess.Popen(git+['cat-file','--batch'],stdin=-1,stdout=-1,creationflags=flags)
         return self
@@ -88,6 +102,20 @@ class Reader:
         data=self.p.stdout.read(int(line.split()[-1]))
         if self.p.stdout.read(1)!=b'\n':raise ValueError(path)
         return data
+    def prefetch(self,records):
+        missing={p['file'] for r in records for p in r.get('parts') or [r]}
+        missing.difference_update(self.prefetched)
+        if not missing:return 0
+        objects=stored_objects(self.rev)
+        oids=list(dict.fromkeys(objects[path] for path in sorted(missing)))
+        env={**os.environ,'GIT_NO_LAZY_FETCH':'1','GIT_TERMINAL_PROMPT':'0'}
+        check=subprocess.run(git+['cat-file','--batch-check=%(objectname) %(objecttype)'],input=('\n'.join(oids)+'\n').encode(),capture_output=True,check=True,creationflags=flags,env=env)
+        absent=[line.split()[0] for line in check.stdout.decode().splitlines() if line.endswith(' missing')]
+        for at in range(0,len(absent),128):
+            subprocess.run(git+['-c','fetch.negotiationAlgorithm=noop','fetch','--no-tags','--no-write-fetch-head','--recurse-submodules=no','--filter=blob:none','--stdin','origin'],input=('\n'.join(absent[at:at+128])+'\n').encode(),check=True,creationflags=flags,env=env,capture_output=True)
+        self.prefetched.update(missing)
+        return len(absent)
+
     def read(self,r):
         data=b''.join(self.blob(p['file']) for p in r.get('parts') or [r])
         if hashlib.sha256(data).hexdigest()!=r['sha256']:raise ValueError(r['file'])
@@ -138,6 +166,14 @@ def base_catalog(rev):
 decoder=None
 @functools.lru_cache(128)
 def pack(h):
+    reader=display.reader if hasattr(display,'reader') else db
+    records=reader.packs if hasattr(display,'reader') else packs
+    encoded=base64.b64encode(reader.read(records[h]))
+    with decoder_lock:
+        return decode_pack(encoded)
+
+
+def decode_pack(encoded):
     global decoder
     if decoder is None or decoder.poll() is not None:
         decoder=subprocess.Popen(['node','--input-type=module','-e', '''
@@ -150,14 +186,14 @@ for await(const line of createInterface({input:process.stdin})){
  process.stdout.write(Buffer.from(xy.buffer));
 }
 '''],stdin=-1,stdout=-1,creationflags=flags)
-    decoder.stdin.write(base64.b64encode(db.read(packs[h]))+b'\n')
+    decoder.stdin.write(encoded+b'\n')
     decoder.stdin.flush()
     lengths=json.loads(decoder.stdout.readline())
     buf=decoder.stdout.read(sum(lengths)*16)
     return np.split(np.frombuffer(buf,'<f8').reshape(-1,2),np.cumsum(lengths)[:-1])
 
 def restore(a):
-    data=db.read(a)
+    data=(display.reader if hasattr(display,'reader') else db).read(a)
     if not a.get('arcPacks'):
         return sh.from_geojson(data)
     recipe=json.loads(data)
@@ -189,6 +225,9 @@ def encode(g):
 @functools.lru_cache(560)
 def original(h):
     a=assets[h]
+    from boundary_migration import active_geometry
+    assembled=active_geometry(h)
+    if assembled is not None:return assembled
     if isinstance(a,bytes):
         geo=sh.from_geojson(a)
     else:
