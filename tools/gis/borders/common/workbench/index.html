@@ -1,0 +1,172 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PandoLab · 지도 검수</title>
+<style>
+:root {
+ --surface:#fff;--ink:#19313d;--muted:#607480;--line:#dbe4e6;--accent:#176d62;
+ --subtle:#f2f6f6;--selected:#e0efea;--map:#bfdde8;--panel-width:360px;
+ --radius:9px;--shadow:0 4px 24px #203b4820;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--map);color:var(--ink);font:14px/1.5 "Pretendard","Malgun Gothic",sans-serif}
+header,nav,section,aside{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+header{background:#f8fafb;color:var(--ink);padding:10px 16px;box-shadow:0 1px 6px #23384920;z-index:2;gap:10px}
+header>strong{font-size:15px}
+button,input,select{font:inherit;color:var(--ink);background:var(--surface);border:0;border-radius:var(--radius);padding:6px 10px;min-height:34px}input:not([type=checkbox]),select{background:var(--subtle);box-shadow:inset 0 0 0 1px #dbe4e6}
+button,select,label,summary{cursor:pointer}
+button:hover{background:var(--subtle)}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #167a86;outline-offset:2px}
+button[aria-pressed=true]{background:var(--selected);border-color:#9bcabb;color:#155c52;font-weight:650}
+.accent{background:var(--accent);border-color:var(--accent);color:white}
+.accent:hover{background:#11574f}
+input[type=checkbox]{vertical-align:middle;accent-color:var(--accent);min-height:0;margin:0 5px 0 0;width:16px;height:16px}
+#search-box{position:relative;width:min(240px,90vw)}#pick{width:100%;background:white}#search-results{position:absolute;top:calc(100% + 6px);left:0;width:min(320px,90vw);max-height:min(60vh,420px);overflow:auto;background:white;box-shadow:var(--shadow);border-radius:12px;padding:5px;z-index:4}#search-results button{width:100%;text-align:left;display:grid;gap:2px;padding:9px 10px}#search-results button[aria-selected=true]{background:var(--selected)}#search-results .search-name{font-weight:600}#search-results small{font-size:12px}#search-results>small{display:block;padding:12px}
+#sync{margin-right:auto;color:var(--muted);font-size:12px}
+#display-options{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#display-options label{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;min-height:34px;border:0;border-radius:var(--radius);background:transparent;font-size:13px;white-space:nowrap}
+#display-options label:has(input:checked){background:var(--selected)}
+main{position:relative;flex:1;min-height:0}
+canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+article,footer,aside,#tip{position:absolute;background:var(--surface);border-radius:12px;box-shadow:var(--shadow)}
+article{top:12px;right:12px;width:var(--panel-width);max-height:calc(100% - 24px);overflow:hidden;display:flex;flex-direction:column}
+#detail{display:flex;flex-direction:column;min-height:0}
+#panel-header{padding:16px 16px 10px;border-bottom:1px solid var(--line);flex:none}
+.panel-title{display:flex;align-items:center;gap:8px}
+.panel-title h2{font-size:19px;line-height:1.4;margin:0;flex:1;overflow-wrap:anywhere}
+.panel-title button{border:0;min-width:34px;padding:0 8px}
+#clear{font-size:23px}
+#focus{font-size:12px}
+#meta{display:block;font-size:12px;color:var(--muted);margin:3px 0 12px;line-height:1.45}
+#object-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+#object-actions button{background:var(--subtle);font-size:13px;min-height:36px;padding:5px 6px}#object-actions button[aria-pressed=true]{background:var(--selected)}#object-actions .accent{background:var(--accent)}
+#panel-body{overflow:auto;overscroll-behavior:contain;min-height:0;padding:14px 16px;scrollbar-gutter:stable}
+#review-detail,#comparison,#tools{display:grid;gap:12px}
+article.editing #comparison{display:none!important}
+#comparison{align-items:stretch}
+#reference-date{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+#reference-date label{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+#reference-date input{width:0;flex:1;min-width:0}
+#reference-date button,#compare-actions button{font-size:13px;padding:5px 6px}
+#compare-actions{display:grid;grid-template-columns:1fr}
+#comparison-revision{background:var(--subtle);padding:9px;border-radius:var(--radius)}
+.comparison-results{display:grid;gap:8px;padding-top:9px;border-top:1px solid var(--line)}
+#compare-summary{display:grid;gap:5px;grid-template-columns:1fr 1fr;font-variant-numeric:tabular-nums}
+.delta-stat{padding:9px;border-radius:var(--radius);background:var(--subtle);display:grid;gap:2px;font-weight:650;font-size:14px}
+.delta-stat small{font-size:11px;font-weight:500}
+.delta-gain{color:#177746}.delta-loss{color:#b64646}
+#change-legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#regions,#step{justify-content:space-between;flex-wrap:nowrap}
+#regions button,#step button{font-size:12px;min-height:32px}
+#count,#which{font-size:12px;color:var(--muted)}
+#review-status{color:var(--muted);font-size:13px}
+#summary-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.summary-stat{display:grid;gap:3px;padding:10px 7px;background:var(--subtle);border-radius:var(--radius);text-align:center;font-size:12px;color:var(--muted)}
+.summary-stat strong{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.summary-stat.problem strong{color:#ad4f2c}
+#result-filters{display:grid;grid-template-columns:1fr 1fr;padding:3px;background:var(--subtle);border-radius:9px;gap:3px}
+#result-filters button{border:0;background:transparent;font-size:13px;min-height:32px}
+#result-filters button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #17304417;color:var(--ink)}
+#finding{display:grid;gap:5px}
+#finding .result-row{background:var(--subtle);display:grid;grid-template-columns:1fr auto;gap:3px;text-align:left;padding:10px 11px}
+.result-row .result-label{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.result-row small{grid-column:1;font-size:12px;color:var(--muted)}
+.result-row .chevron{grid-row:1/3;grid-column:2;align-self:center;color:var(--muted);font-size:19px}
+#finding-detail{display:grid;gap:10px}
+#finding-detail>strong{font-size:17px}
+#finding-detail .detail-nav{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#finding-detail details{background:var(--subtle);padding:10px;border-radius:var(--radius);overflow-wrap:anywhere}
+#finding-detail details small{display:block;margin:6px 0}
+#finding-detail details button{width:100%;margin-top:6px}
+#finding-detail>button{text-align:left}#finding-detail .detail-back{border:0;background:transparent;color:var(--accent);padding:0;justify-self:start;font-weight:600}
+#review-extra{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+#review-extra details{color:var(--muted);font-size:12px}
+#review-extra summary{font-size:13px;color:var(--ink)}
+#info,#rev,#edit-note{white-space:pre-line;overflow-wrap:anywhere}
+#info{padding:6px 0;font-size:12px}
+#rev{color:var(--muted);font-size:11px}
+#period{width:100%;margin:5px 0}
+#period-actions button{flex:1;font-size:12px}
+#edit{padding:0}
+#edit-steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0;font-size:12px;text-align:center;color:var(--muted)}
+#edit-steps li{padding:7px 2px;border-bottom:2px solid var(--line)}
+#edit-steps li[aria-current=step]{font-weight:bold;border-color:var(--accent);color:var(--accent)}
+#range-tools,#line-tools,#confirm-tools,#save-tools{display:grid;gap:9px}
+#range-tools{grid-template-columns:1fr 1fr}#accept-range{grid-column:1/-1}
+#edit input,#photo,#proof,#source-file,#reference-file{max-width:100%}
+#targets{display:grid;gap:6px}
+#targets label{display:block;padding:4px 0}
+.target-group{display:grid;gap:3px;border-bottom:1px solid var(--line);padding:6px 0}
+.target-group strong{font-size:14px}.target-group button{font-size:12px;min-height:26px;margin-left:4px}
+#save-tools label{display:grid;gap:4px}#manual-approval{display:grid;gap:10px}#modern-approval{background:var(--subtle);padding:10px;border-radius:var(--radius)}#modern-reference-note{display:block;overflow-wrap:anywhere}#save-tools label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:8px}#save-tools label input[type=checkbox]{flex:none;margin-top:4px}
+#edit-note{padding:10px;background:var(--subtle);border-radius:var(--radius)}
+footer{left:12px;bottom:12px;font-size:12px;max-width:55%;padding:10px 13px;pointer-events:none}
+aside{right:12px;bottom:12px;padding:5px}
+#tip{pointer-events:none;font-size:13px;padding:5px 9px;max-width:285px;white-space:pre-line}
+small{color:var(--muted)}#msg{color:#a14416}
+@media(min-width:1000px){
+ main:has(article:not([hidden])) canvas{width:calc(100% - var(--panel-width) - 24px)}
+ main:has(article:not([hidden])) aside{right:calc(var(--panel-width) + 36px)}
+ main:has(article:not([hidden])) footer{max-width:calc(100% - var(--panel-width) - 330px)}
+}
+@media(max-width:750px){
+ header{gap:5px;padding:6px;font-size:12px}header>strong,#sync{display:none}
+ #search-box{flex:1;min-width:120px}
+ #display-options{width:100%;justify-content:center}#display-options label{min-height:36px;padding:4px 8px}
+ button,input,select{min-height:40px}
+ article{width:min(var(--panel-width),calc(100% - 16px));max-height:52%;top:8px;right:8px}
+ #panel-header{padding:10px 12px 8px}#panel-body{padding:10px 12px}
+ footer{max-width:48%}
+}
+</style>
+<header><strong>지도 검수</strong><div id="search-box"><input id="pick" placeholder="객체 검색" type="search" autocomplete="off" aria-label="객체 검색"><div id="search-results" hidden></div></div>
+<nav aria-label="시점 선택"><input type="date" id="date" value="1914-07-31" min="0001-01-01" max="9999-12-31" aria-label="지도 날짜"></nav>
+<button id="latest" hidden>최신판과 비교</button><button id="live" hidden>최신판 열기</button>
+<span id="sync"></span><button id="retry" hidden>동기화 재시도</button><button id="copy">링크 복사</button><nav id="display-options" aria-label="지도 표시"><label><input id="overlay" type="checkbox">현대 국경선</label>
+<label><input id="lakes" type="checkbox" checked>호수</label>
+<label><input id="hierarchy" type="checkbox" checked>하위 객체</label>
+</nav></header>
+
+<main><canvas tabindex="0" aria-label="역사 지도"></canvas><article hidden>
+<div id="detail" hidden>
+<div id="panel-header">
+<div class="panel-title"><h2 id="name"></h2><button id="focus" title="선택 객체 전체 보기" aria-label="선택 객체 전체 보기">전체 보기</button><button id="clear" aria-label="선택 해제">×</button></div>
+<small id="meta"></small>
+<nav id="object-actions"><button id="end-date" aria-pressed="true">검수</button><button id="object-compare" aria-pressed="false">시점 비교</button><button id="begin" class="accent">국경 수정</button></nav>
+</div><div id="panel-body">
+<section id="comparison" hidden>
+<span id="reference-date"><label>비교일 <input type="date" id="ref-date" value="1914-07-30" min="0001-01-01" max="9999-12-31"></label><button id="previous-period" title="선택 객체의 이전 변경일">직전</button><button id="following-period">직후</button><button id="swap-dates">날짜 교환</button></span>
+<small id="comparison-revision" hidden></small><nav id="compare-actions"><button id="solo" aria-pressed="false">비교만 보기</button></nav><div class="comparison-results"><div id="compare-summary"></div><nav hidden id="regions"><button id="before-area">‹ 이전 변경</button><span id="which"></span><button id="after-area">다음 변경 ›</button></nav>
+<small id="change-legend" hidden><b style="color:#239e60">■ 증가</b>　<b style="color:#e05256">■ 감소</b>　<b style="color:#8c4eb1">┄ 비교 경계</b></small>
+</div></section><div id="review-detail">
+<div id="review-status" role="status"></div>
+<div id="summary-stats" hidden></div>
+<nav id="result-filters" hidden><button id="issues-only" aria-pressed="true">문제 후보</button><button id="all-results" aria-pressed="false">전체 결과</button></nav>
+<div id="finding"></div>
+<div id="step" hidden><button id="prior">‹ 이전</button><span id="count"></span><button id="following">다음 ›</button></div>
+<div id="finding-detail" hidden></div>
+<div id="review-extra">
+<details><summary>형상 변경 이력</summary><select id="period" aria-label="형상 기간"></select><nav id="period-actions"><button id="earlier">‹ 이전 형상</button><button id="later">다음 형상 ›</button></nav></details>
+<details><summary>검사 범위 및 근거</summary><div id="info"></div><small id="rev"></small></details>
+</div>
+<small id="segment" hidden></small>
+</div>
+<div id="edit">
+<div id="tools" hidden><ol id="edit-steps"><li>구간 선택</li><li>선 수정</li><li>변경 확인</li><li>저장</li></ol>
+<div id="edit-note" role="status"></div>
+<details id="photo-settings"><summary>참조 이미지</summary><small>PNG·JPEG와 월드 파일, EPSG:8857</small>
+<input type="file" id="photo" multiple accept=".png,.jpg,.jpeg,.pgw,.jgw,.wld">
+<label><input type="checkbox" id="photo-on" checked>표시</label><input id="opacity" type="range" value="50" aria-label="참조 이미지 불투명도"></details>
+
+<section id="range-tools"><button id="direct" aria-pressed="false">두 점 지정</button><button id="reverse-range">반대 경로</button><button id="reset-range">다시 선택</button><button id="restore-draft">수정안 불러오기</button><input type="file" id="draft-file" accept=".json" hidden><button id="accept-range" class="accent">선 수정 →</button></section>
+<div id="line-tools" hidden><nav><button id="pan-tool">지도 이동</button><button id="vertex-tool">꼭짓점 편집</button><button id="redraw-tool">다시 그리기</button><button id="modern-fit" class="accent">현대 국경선 적용</button><button id="delete-point">점 삭제</button></nav><nav><button id="undo">실행 취소</button><button id="redo">다시 실행</button><button id="finish-redraw" hidden>그린 선 적용</button></nav><button id="preview" class="accent">변경 확인 →</button></div>
+<div id="confirm-tools" hidden><nav><button data-preview="before">수정 전</button><button data-preview="after">수정 후</button><button data-preview="both">겹쳐보기</button></nav><div id="targets"></div><small id="review-confirmation"></small><button id="continue-save" class="accent">확인 완료 · 저장 단계 →</button></div>
+<div id="save-tools" hidden>
+<label>변경 근거<input id="reason" placeholder="변경 근거"></label><div id="modern-approval" hidden><small id="modern-reference-note"></small></div><div id="manual-approval"><label>원자료·사료<input id="source-file" type="file" multiple></label>
+<label id="reuse-photo-label" hidden><input id="reuse-photo" type="checkbox">현재 참조 이미지를 사료로 사용</label><label>Natural Earth 1:1천만 비교 자료<input id="reference-file" type="file"></label></div>
+
+<details><summary>기존 승인 자료 사용</summary><label>표시 승인 자료 JSON<input type="file" id="proof" accept=".json"></label></details>
+<button id="export">수정안 내보내기</button><small id="save-ready"></small><button id="save" class="accent" disabled>저장 및 동기화</button></div><nav><button id="edit-back">‹ 이전 단계</button><button id="cancel">편집 종료</button></nav></div></div></div></div></article>
+<footer><div id="msg">작업판 읽는 중…</div><span id="state"></span>　<span id="scale"></span></footer>
+<aside><button id="home">세계 전체</button><button id="minus">−</button><button id="nom">1:1천만</button><button id="plus">＋</button></aside><div id="tip" hidden></div></main><script>const el=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),layers=[],boxes=[];let x=0,y=0,z=1,W,H;</script>
+<script src="/reference.js"></script><script src="/map.js"></script><script src="/edit.js"></script></html>

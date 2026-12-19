@@ -1,0 +1,247 @@
+{
+  "result": "UEF map provisional independent registration; georeferencing of 1785 primary has not been completed, so latest adopted geometry not changed.",
+  "provenance": {
+    "archive": "https://erepo.uef.fi/bitstream/handle/123456789/15640/urn_nbn_fi_uef-20150728.pdf#page=12",
+    "interpretation": "UEF authored 2015 map 2 adapts original 1783 and 1799 maps. Modern National Land Survey topographic raster from Kapsi; reference-only and no points taken from OpenStreetMap.",
+    "revision": "1f8ebffb8ecc043368d9953c26021a8084fef631",
+    "geometryFile": "reports/borders/reconstruction/finland-grand-duchy-022/early-duchy-1809-1811-closed.review.geojson"
+  },
+  "fit": "Affine in EPSG:3067 with named settlement-symbol reference clicks on both source and modern NLS raster; does not locate cadastral farms. Reject candidate points with initial leave-one-out >1800m and retain residuals.",
+  "controls": [
+    {
+      "name": "Simanala",
+      "sourcePixel": [
+        420,
+        359
+      ],
+      "referenceCropPixel": [
+        251,
+        63
+      ],
+      "initialFitM": 2020,
+      "initialLeaveOneOutM": 4171,
+      "kept": false
+    },
+    {
+      "name": "Kuokkala",
+      "sourcePixel": [
+        506,
+        425
+      ],
+      "referenceCropPixel": [
+        292,
+        102
+      ],
+      "initialFitM": 361,
+      "initialLeaveOneOutM": 503,
+      "kept": true
+    },
+    {
+      "name": "Ruokojarvi",
+      "sourcePixel": [
+        567,
+        579
+      ],
+      "referenceCropPixel": [
+        328,
+        197
+      ],
+      "initialFitM": 1575,
+      "initialLeaveOneOutM": 1854,
+      "kept": false
+    },
+    {
+      "name": "Alakuona",
+      "sourcePixel": [
+        660,
+        484
+      ],
+      "referenceCropPixel": [
+        402,
+        141
+      ],
+      "initialFitM": 1664,
+      "initialLeaveOneOutM": 1945,
+      "kept": false
+    },
+    {
+      "name": "Kumpuranta",
+      "sourcePixel": [
+        789,
+        450
+      ],
+      "referenceCropPixel": [
+        534,
+        115
+      ],
+      "initialFitM": 93,
+      "initialLeaveOneOutM": 149,
+      "kept": true
+    },
+    {
+      "name": "Rauanniemi",
+      "sourcePixel": [
+        839,
+        499
+      ],
+      "referenceCropPixel": [
+        594,
+        158
+      ],
+      "initialFitM": 1538,
+      "initialLeaveOneOutM": 2725,
+      "kept": false
+    },
+    {
+      "name": "Toroppala",
+      "sourcePixel": [
+        677,
+        660
+      ],
+      "referenceCropPixel": [
+        415,
+        262
+      ],
+      "initialFitM": 1457,
+      "initialLeaveOneOutM": 1617,
+      "kept": true
+    },
+    {
+      "name": "Ruokolahti",
+      "sourcePixel": [
+        723,
+        733
+      ],
+      "referenceCropPixel": [
+        470,
+        311
+      ],
+      "initialFitM": 943,
+      "initialLeaveOneOutM": 1101,
+      "kept": true
+    },
+    {
+      "name": "Kulennoinen",
+      "sourcePixel": [
+        695,
+        771
+      ],
+      "referenceCropPixel": [
+        427,
+        351
+      ],
+      "initialFitM": 1264,
+      "initialLeaveOneOutM": 1525,
+      "kept": true
+    },
+    {
+      "name": "Laukansaari",
+      "sourcePixel": [
+        771,
+        833
+      ],
+      "referenceCropPixel": [
+        520,
+        410
+      ],
+      "initialFitM": 1486,
+      "initialLeaveOneOutM": 2017,
+      "kept": false
+    },
+    {
+      "name": "Moinniemi",
+      "sourcePixel": [
+        638,
+        902
+      ],
+      "referenceCropPixel": [
+        407,
+        454
+      ],
+      "initialFitM": 1269,
+      "initialLeaveOneOutM": 2199,
+      "kept": false
+    }
+  ],
+  "fitMatrix": [
+    [
+      32667.398340950538,
+      799.107842517482
+    ],
+    [
+      -2489.280000208877,
+      -26696.897637201473
+    ],
+    [
+      611386.0919875227,
+      6867629.469093019
+    ]
+  ],
+  "interiorTests": {
+    "north disputed interior": {
+      "thesisMapPixel": [
+        372,
+        377
+      ],
+      "lonLat": [
+        28.86555688537027,
+        62.032209708419145
+      ],
+      "earlyFinland": true,
+      "OldFinlandComplement": false,
+      "distanceToCurrentSharedLineM": 5476,
+      "allPointsFitSensitivityM": 738
+    },
+    "southeast disputed interior": {
+      "thesisMapPixel": [
+        769,
+        784
+      ],
+      "lonLat": [
+        29.30788591823147,
+        61.836059068939676
+      ],
+      "earlyFinland": true,
+      "OldFinlandComplement": false,
+      "distanceToCurrentSharedLineM": 5397,
+      "allPointsFitSensitivityM": 1028
+    },
+    "outside comparison Swedish field": {
+      "thesisMapPixel": [
+        700,
+        602
+      ],
+      "lonLat": [
+        29.245841407941064,
+        61.9233669791872
+      ],
+      "earlyFinland": true,
+      "OldFinlandComplement": false,
+      "distanceToCurrentSharedLineM": 10240,
+      "allPointsFitSensitivityM": 599
+    },
+    "outside comparison Russian field": {
+      "thesisMapPixel": [
+        528,
+        733
+      ],
+      "lonLat": [
+        29.015256436702604,
+        61.861655879274515
+      ],
+      "earlyFinland": false,
+      "OldFinlandComplement": true,
+      "distanceToCurrentSharedLineM": 3067,
+      "allPointsFitSensitivityM": 1231
+    }
+  },
+  "runtimeReadback": {
+    "sourceRevision": "1f8ebffb8ecc043368d9953c26021a8084fef631",
+    "geometryRef": {
+      "id": "historical-world:7551d246e55fa58bd70747dceac3c1140f15f2cb68893383c4cf7ae98edbe673",
+      "version": 1
+    },
+    "matchesReviewBytesAsCoordinates": true
+  },
+  "decision": "Diagnostic failure on both disputed interiors at 5.4 km from the active administrative line, with fit sensitivity below 1.1 km. Comparison Swedish/Russian fields stayed on expected sides. Confirmed as a specific issue for follow-up, not a justification to move the whole frontier without the primary survey geometry."
+}

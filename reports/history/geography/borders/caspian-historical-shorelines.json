@@ -1,0 +1,111 @@
+{
+  "schema": "pando-history-report-v1",
+  "id": "GEO-CASPIAN-HISTORICAL-SHORELINES",
+  "type": "geography",
+  "title": "카스피해 역사 수역·해안선 원자료",
+  "status": {
+    "research": "source-reviewed",
+    "application": "not-applied",
+    "phase": "source-collection"
+  },
+  "feature": {
+    "kind": "historical-shoreline",
+    "name": "카스피해",
+    "coordinates": null,
+    "geometryVerified": false
+  },
+  "entityKeys": [
+    "state:USSR",
+    "state:IRN",
+    "state:AZE",
+    "state:KAZ",
+    "state:RUS",
+    "state:TKM"
+  ],
+  "changes": [],
+  "sourceIds": [
+    "SRC-GEO-CASPIAN-ATLAS-1954",
+    "SRC-GEO-CASPIAN-RGO-1930",
+    "SRC-GEO-CASPIAN-BATHY",
+    "SRC-GEO-CASPIAN-TENGIZ",
+    "SRC-GEO-CASPIAN-KURA-ASTARA",
+    "SRC-GEO-CASPIAN-USGS-KBG",
+    "SRC-GEO-CASPIAN-NASA-KBG",
+    "SRC-GEO-CASPIAN-CEP",
+    "SRC-GEO-CASPIAN-JRC-YEARLY"
+  ],
+  "sourceCandidates": [
+    {
+      "sourceId": "SRC-GEO-CASPIAN-ATLAS-1954",
+      "title": "1954 소련 Atlas Mira 37면",
+      "scopeAndLimit": "1954년 발행, 1:3,500,000. 전역·카라보가스골·경위선 격자 확인. 원측량연도·측지 기준 미확정. 미리보기 재배포권 미검토."
+    },
+    {
+      "sourceId": "SRC-GEO-CASPIAN-RGO-1930",
+      "title": "러시아지리학회 카스피해 지도",
+      "scopeAndLimit": "1930 발행 목록만 확인. 원본 미열람; 실제 묘사 시기·범위·축척 미확정."
+    },
+    {
+      "sourceId": "SRC-GEO-CASPIAN-BATHY",
+      "title": "야이츠카야 연구 10쪽 수심도 목록",
+      "scopeAndLimit": "1933·1941·1957·1959·1960·1977 및 1980년대 수심·항해도 소장 안내. 원본 미확보; 영역·수심 기준면은 도엽별 확인."
+    },
+    {
+      "sourceId": "SRC-GEO-CASPIAN-TENGIZ",
+      "title": "북동부 텡기즈 다중시기 위성 연구",
+      "scopeAndLimit": "1979·1985·1987 및 후속 해안선. 텡기즈 일대 한정. 갈대대의 육지 쪽 한계를 쓰는 연구 정의와 개방수역 외곽을 혼동하지 않음."
+    },
+    {
+      "sourceId": "SRC-GEO-CASPIAN-KURA-ASTARA",
+      "title": "UNESCO/IOC 카스피해 쿠라~아스타라 그림 3",
+      "scopeAndLimit": "PDF 60쪽(인쇄 55쪽). 1977 파선·1991 일점쇄선·1994 실선. 남서부 특정 구간이며 전역에 확대하지 않음."
+    },
+    {
+      "sourceId": "SRC-GEO-CASPIAN-USGS-KBG",
+      "title": "USGS 카라보가스골 댐 전후 영상",
+      "scopeAndLimit": "1972-12-04 Landsat 1 WRS-1 177/31, 1987-09-25 Landsat 5 WRS-2 164/31·32. 연결부와 부속만 관측 근거."
+    },
+    {
+      "sourceId": "SRC-GEO-CASPIAN-NASA-KBG",
+      "title": "NASA 카라보가스골 수로 이력",
+      "scopeAndLimit": "1980년 댐 차단, 이후 일부 방류, 1992년 댐 철거. 전 기간을 같은 건조 상태나 개방 수로로 처리하지 않음."
+    },
+    {
+      "sourceId": "SRC-GEO-CASPIAN-CEP",
+      "title": "카스피해 환경계획 GIS 벡터",
+      "scopeAndLimit": "1987년 소련 항해도와 1997년 Resurs 영상 수정이 섞여 있어 그대로 1987년형으로 사용하지 않음."
+    },
+    {
+      "sourceId": "SRC-GEO-CASPIAN-JRC-YEARLY",
+      "title": "유럽위원회 JRC 연간 수역 분류",
+      "scopeAndLimit": "1990년 원타일 리뷰에서 큰 미관측 공백 확인. 45–55°E·35–49°N 표본 사각형의 약 85.8%가 미관측이며 전체 수역 비율이 아님. 관측된 부분만 교차검증."
+    }
+  ],
+  "mapDecision": {
+    "mode": "research-only",
+    "displayScale": "1:10000000",
+    "runtimeGeometryChanged": false,
+    "rule": "동일 시대의 하나의 해안선으로 수역과 육지 접선을 함께 만들고, 영토의 귀속·정치 경계와 유효기간은 별도 근거 없이 바꾸지 않는다."
+  },
+  "provenance": {
+    "legacyReportId": "none-new-structured-record",
+    "snapshotUrl": "",
+    "createdOn": "2026-12-11"
+  },
+  "finding": "1954년 전역 도판과 1970–1990년대 지역별 관측을 구분한다. 1930년대부터 소련 해체까지 한 윤곽으로 대체하지 않는다.",
+  "existingEvidence": {
+    "path": "reports/borders/reconstruction/ussr-1922-caspian-application-2026-10-24/",
+    "preservePeriod": "1922-01-01/1929-12-31"
+  },
+  "verificationOrder": [
+    "1954년 원판 격자로 좌표화",
+    "1977년 전역 저수위 근거와 1987년 항해도 원본 확보",
+    "카라보가스골 전후 접속부 검증",
+    "남서부 1991년 구간을 별도 대조"
+  ],
+  "unresolved": [
+    "1930 도판 및 1933·1941·1977 수심도 원본의 실제 묘사일·측지 기준·범위",
+    "1977·1987·1991 전역의 동시기 선, 1987년과 1997년 수정의 분리",
+    "1954 지리좌표화 및 새 형상 제작·적용 미실행"
+  ]
+}

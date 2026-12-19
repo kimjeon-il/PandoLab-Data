@@ -1,0 +1,107 @@
+{
+  "schema": "pando-history-report-v1",
+  "id": "ENT-LIE",
+  "type": "entity",
+  "title": "리히텐슈타인",
+  "subject": {
+    "key": "state:LIE",
+    "kind": "state",
+    "displayName": "리히텐슈타인",
+    "runtimeEntityId": "state:LIE"
+  },
+  "status": {
+    "research": "source-reviewed",
+    "application": "not-applied",
+    "phase": "timeline-2025-europe"
+  },
+  "region": "유럽",
+  "historyScope": {
+    "from": "2025-01-01",
+    "through": "2025-12-31",
+    "fromIsCreationDate": false
+  },
+  "lifetimeAssessment": {
+    "status": "not-in-scope-this-run",
+    "validFrom": null,
+    "validTo": null,
+    "note": "존속기간 조사는 별도. 현재 객체를 읽기 전용 확인했으며 기존 값 변경 없음."
+  },
+  "eventIds": [
+    "EVT-2025-AUT-LIE-EGELSEE-BORDER"
+  ],
+  "sourceIds": [
+    "SRC-173",
+    "SRC-174",
+    "SRC-175",
+    "SRC-176",
+    "SRC-243",
+    "SRC-320"
+  ],
+  "unresolved": [
+    "부속서 1 경계 기술·좌표, 부속서 2 국경도(1:2,000/1:10,000), 부속서 3 Egelsee 1:750 상황도 원본 미열람.",
+    "2025-11-01 변경 구획에 대응하는 전후 공식 벡터와 재배포 조건, 공통 국경 피처 및 실제 반영 시점 검증 유보.",
+    "런타임 원본은 두 국가 모두 Natural Earth 5.1.1 단일 기본 형상이며 시기별 교환 기록 없음. 전체 배포 핀·별도 LSIB 데이터와의 공간 대조는 미실행.",
+    "국기 시작/개정일의 추가 검증: 1957-06-04 왕관 개정 이후 1982-06-30 법률로 현 왕관 도안 개정. 등록 SVG의 왕관 형태 확인(공식 원도면 정밀 대조는 별도)."
+  ],
+  "runtimeSnapshot": {
+    "repository": "kimjeon-il/PandoLab-Data",
+    "ref": "0d726d86c3f062842b78ce745d81e639548e16bd",
+    "objectPath": "objects/b64c0af0021c7b1283322b28c4dd0f250d14d445ce61c001d8378b0a7ae86513.json",
+    "geometryVersion": "state:LIE:natural-earth-5.1.1",
+    "note": "공개 main 객체 원본과 ID 확인; 2025 변경 전후 geometryVersions 없음. 실제 좌표 일치 검증 미실행."
+  },
+  "provenance": {
+    "legacyReportId": "none-new-structured-record",
+    "snapshotUrl": "",
+    "createdInRun": "timeline-2025-europe-2026-11-25",
+    "createdOn": "2026-11-25"
+  },
+  "latestFlagAssessment": {
+    "field": "flag",
+    "scope": "등록된 기본 또는 마지막 국기의 시작일 조사; 유럽 및 경계권",
+    "researchedOn": "2026-11-25",
+    "assessment": "source-reviewed",
+    "application": "not-applied",
+    "description": "청·적 가로띠와 현 금색 왕관",
+    "registeredDesignStartCandidate": {
+      "value": "1937-06-24",
+      "precision": "day"
+    },
+    "latestRevisionCandidate": {
+      "value": "1982-09-18",
+      "precision": "day"
+    },
+    "latestActualHistoricalFlag": null,
+    "sourceIds": [
+      "SRC-243",
+      "SRC-320"
+    ],
+    "evidenceNote": "1937-06-24 왕관 추가, 1957-06-04 왕관 변경. 1982-06-30 법률 제4~6조 및 부속서 도안, 제27조 공포일 발효. 관보 공포일 1982-09-18로 확정. 6월 30일은 제정일.",
+    "preexistingAtHistoryStart": false,
+    "objectDateBoundaryRule": "국기 자체의 역사적 도안 시작일과 해당 객체에 적용 가능한 시작일을 구분한다. 객체 이전 날짜·1801년 이전 날짜를 허구의 변경 사건으로 만들지 않는다. 날짜 미확정 또는 날짜 충돌은 자동 입력 금지.",
+    "runtimeSnapshot": {
+      "ref": "ac7927e1dc1165d9a35600f4508dcb67aff07ff8",
+      "objectPath": "objects/b64c0af0021c7b1283322b28c4dd0f250d14d445ce61c001d8378b0a7ae86513.json",
+      "inspection": "asset-svg-inspected",
+      "defaultFlagAssetPath": "assets/vendor/country-flags/c09927e63705529bbf59ca6684cd9b23225dddad/svg/li.svg",
+      "assetMatchStatus": "SVG 속성 일부 직접 확인, 역사 법정 원도면 정밀 비교 미완료"
+    },
+    "localAction": "원법령, 개정 종류 및 실제 SVG 일치 확인 후 유효 시작일 결정",
+    "followUp": {
+      "run": "europe-flag-followup-2026-11-25",
+      "reviewScope": "국기 시작일 및 법령·도안 구분; 원격 런타임 변경 없음",
+      "dateAssessment": "source-reviewed",
+      "sourceIds": [
+        "SRC-243",
+        "SRC-320"
+      ],
+      "details": {
+        "firstCrown": "1937-06-24",
+        "crownRevision1957": "1957-06-04",
+        "revisionLawDate": "1982-06-30",
+        "revisionEffectiveDate": "1982-09-18"
+      },
+      "remaining": "등록 SVG와 원본 도안 대조 및 미확정 효력일 검증은 로컬에서 실시."
+    }
+  }
+}

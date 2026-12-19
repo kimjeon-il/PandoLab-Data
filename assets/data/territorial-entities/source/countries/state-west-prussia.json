@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 2,
+  "entityId": "state:west-prussia",
+  "entityKind": "general",
+  "lineageId": "germany",
+  "names": {
+    "ko": "서프로이센주",
+    "en": "West Prussia",
+    "de": "Westpreußen",
+    "pl": "Prusy Zachodnie"
+  },
+  "alternateNames": [
+    "서프로이센",
+    "Westpreußen",
+    "Province of West Prussia",
+    "Provinz Westpreußen",
+    "Prusy Zachodnie"
+  ],
+  "lifetime": {
+    "validFrom": "1878-04-01",
+    "validTo": "1922-06-30"
+  },
+  "parentEntityId": "",
+  "geometryVersions": [
+    {
+      "versionId": "state:west-prussia:1900-01-01-r1",
+      "validFrom": "1878-04-01",
+      "validTo": "1919-12-31",
+      "geometryResource": {
+        "logicalRef": {
+          "id": "state:west-prussia:state:west-prussia:1900-01-01-r1",
+          "version": 1
+        },
+        "role": "source",
+        "type": "MultiPolygon",
+        "file": "geometries/sha256-a73389ea351fb4d39ed34094defcf26a2d17723bcccd66d85240b55939d1ae7e.json",
+        "sha256": "a73389ea351fb4d39ed34094defcf26a2d17723bcccd66d85240b55939d1ae7e",
+        "bytes": 27516
+      },
+      "certainty": "low",
+      "sourceId": "histogis-prussia-provinces-1914-r1",
+      "notes": "1900-01-01 기준 HistoGIS 서프로이센주 외곽을 바탕으로 판도연구소 canonical POL 해안선의 바깥 돌출·안쪽 누락을 함께 정리한 닫힌 기준선입니다. KDR 고지도 후보선은 별도 검토 자료로 보존했으며 도엽 정렬 잔차와 호수·수로의 법적 경계(강안/중앙선)는 미확정입니다.",
+      "historicalProvenance": {
+        "displayDetailReview": {
+          "schemaVersion": 1,
+          "status": "passed",
+          "entityId": "state:west-prussia",
+          "versionId": "state:west-prussia:1900-01-01-r1",
+          "validFrom": "1878-04-01",
+          "validTo": "1919-12-31",
+          "geometrySha256": "6d0258aabfb90cddbbb8d960b2706690d88bb09314a65e5a2445875c5687105e",
+          "master": {
+            "reference": "assets/data/territorial-entities/source/geometries/sha256-454af2af4e5b9def5a2e5827f4052063ac925c6e5db3d9dbd371936cbefd826b.json",
+            "revision": "8b6c27f5d6e64892b678be27e95e9ba3ac5e4b5c",
+            "sha256": "454af2af4e5b9def5a2e5827f4052063ac925c6e5db3d9dbd371936cbefd826b"
+          },
+          "source": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/deu-west-prussia-paired-20261110/source-provenance.json",
+            "sha256": "76af32c466161460542514ac35f5b49c56422a25174701c54a818b2c185b2852"
+          },
+          "comparison": {
+            "reference": {
+              "reference": "assets/data/countries-ne-5.1.1.geojson",
+              "revision": "8b6c27f5d6e64892b678be27e95e9ba3ac5e4b5c",
+              "sha256": "52590ce133a779fc678496844c844137aeaa0dca41ceca1621cd7c50169f5efb"
+            },
+            "arcSha256": "32af6161ebad06539d80cb68d8bbe656530881f88c0fd6145d8342e704a95c70",
+            "extent": [
+              18.15,
+              54.34,
+              19.01,
+              54.84
+            ],
+            "scaleDenominator": 10000000,
+            "projection": {
+              "definition": "EPSG:3035; always_xy longitude,latitude",
+              "units": "metre",
+              "evidence": {
+                "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/deu-west-prussia-paired-20261110/paired-topology-proof.json",
+                "sha256": "a273c6578e2d6a56bcdff69cbc823dcd86ccf0500112be5fe67dc179d28c38d2"
+              }
+            }
+          },
+          "method": "preserved-modern-source",
+          "reason": "Reuse one identical modern coast sequence in both historical versions without altering political land boundaries.",
+          "parameters": {
+            "operationCount": 1,
+            "sharedOldEdges": 56,
+            "donorVertices": 165,
+            "rationalIntersections": 2,
+            "snapTolerance": null,
+            "coordinateRounding": null,
+            "resimplification": null,
+            "compiled": false
+          },
+          "visual": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/deu-west-prussia-paired-20261110/visual-review.json",
+            "sha256": "20bee7b53777f4d242334ef304e9cde91fcd40c1ef3a587913d31170a43d782c"
+          },
+          "topology": {
+            "status": "passed",
+            "evidence": {
+              "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/deu-west-prussia-paired-20261110/paired-topology-proof.json",
+              "sha256": "a273c6578e2d6a56bcdff69cbc823dcd86ccf0500112be5fe67dc179d28c38d2"
+            },
+            "checks": [
+              "validity",
+              "shared-boundary",
+              "union",
+              "gaps-overlaps",
+              "connectivity",
+              "holes-islands",
+              "dates"
+            ],
+            "scope": "Identical shared coast replacement and exact preservation of pre-existing inter-object set differences. Periods preserved, not independently reconstructed."
+          },
+          "counterpartVersions": [
+            {
+              "entityId": "state:DEU",
+              "versionId": "state:DEU:1914-07-31-display-r1",
+              "validFrom": "1871-01-01",
+              "validTo": "1918-11-08",
+              "geometrySha256": "11120cced2e6347a47c11dcecf32e3934f2682bf397b73168020389a7ef0c995"
+            }
+          ],
+          "fixedAnchors": [
+            [
+              18.835297,
+              54.603095
+            ],
+            [
+              18.954356,
+              54.358588
+            ]
+          ],
+          "reviewedAt": "2026-11-10T04:14:27.374Z",
+          "reviewScope": "Source display only; matched overlap dates do not extend either version.",
+          "compiledDerivatives": [],
+          "fullPeriodDatedCounterpartClosureVerified": false,
+          "runtimeApproval": false
+        },
+        "pairedWestPrussiaModernCoastReuse": {
+          "sourceReview": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/deu-west-prussia-paired-20261110/source-provenance.json",
+            "sha256": "76af32c466161460542514ac35f5b49c56422a25174701c54a818b2c185b2852"
+          },
+          "pairedCandidate": {
+            "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/deu-west-prussia-paired-20261110/paired-candidate.json",
+            "sha256": "33db26da023cf7b0ed572bcfa1c7d4a56ddd0ad8b20cf771e4f4cd43c9417630"
+          },
+          "sourceOnly": true
+        }
+      }
+    }
+  ],
+  "instantiation": {
+    "mode": "territory-replacement",
+    "countryUpdates": {}
+  },
+  "metadata": {
+    "geographicRegion": "Europe",
+    "pilot": true,
+    "approximateGeometry": true,
+    "production": false,
+    "referenceDate": "1900-01-01",
+    "preferredInstanceId": "HIST_DEU_WESTPREUSSEN_1900",
+    "defaultColor": "#65758a",
+    "defaultFlagDataUrl": "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhLS0gU291cmNlOiBXaWtpbWVkaWEgQ29tbW9ucywgRmxhZ2dlIFByZXXDn2VuIC0gUHJvdmlueiBXZXN0cHJldcOfZW4uc3ZnIC0tPgo8c3ZnIHhtbG5zOnN2Zz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4wIiB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDYwMCA0MDAiIGlkPSJGbGFnZ2UiPgogIDxyZWN0IHdpZHRoPSI2MDAiIGhlaWdodD0iMTMzLjMzMyIgeD0iMCIgeT0iMCIgaWQ9Ik9iZW4iIC8+CiAgPHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSIxMzMuMzMzIiB4PSIwIiB5PSIyNjYuNjY3IiBpZD0iVW50ZW4iIC8+CiAgPHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSIxMzMuMzMzIiB4PSIwIiB5PSIxMzMuMzMzIiBmaWxsPSIjZmZmZmZmIiBpZD0iTWl0dGUiIC8+Cjwvc3ZnPgo=",
+    "capital": "단치히",
+    "areaKm2": 25764.31730068058,
+    "artifactSha256": "da8c85bd1172b9f1e7644790a2f68dd52193c3f106a40333305d1c39e68c8e20",
+    "geometrySha256": "27420ca8eb4764fb9d6b8a08e2d09ca20429aa5b27dbd491c7a90ab330b3813f",
+    "validation": {
+      "status": "closed-province-baseline; historical-ground-accuracy-review-pending",
+      "componentCount": 1,
+      "coordinatesIncludingClosure": 616,
+      "selfIntersections": 0,
+      "consecutiveDuplicatePoints": 0,
+      "degenerateRings": 0,
+      "redistributionPermission": "source-conditions-must-be-reviewed"
+    },
+    "representativeGeometryVersionId": "state:west-prussia:1900-01-01-r1",
+    "affiliationTypeHistory": [
+      {
+        "validFrom": "1878-04-01",
+        "validTo": "1918-11-08",
+        "type": "프로이센 왕국 소속 주"
+      }
+    ],
+    "defaultColorSource": {
+      "kind": "existing-object-color"
+    }
+  },
+  "sourceInfo": {
+    "title": "HistoGIS Prussia Provinces 1914 — Westpreußen",
+    "url": "https://histogis.acdh.oeaw.ac.at/",
+    "license": "HistoGIS repository CC BY 4.0; underlying source conditions require separate review",
+    "notes": "HistoGIS geometry를 1900년 기준선으로 사용하고 canonical POL의 좁은 해안 회랑 안에서만 바깥 돌출 제거와 안쪽 누락 보강을 적용했습니다. 고지도 판독 후보는 정확도 교차검토용이며 이 geometry를 자동 수정하지 않습니다.",
+    "geometryRecipes": [
+      {
+        "id": "historical-country:west-prussia:1900-01-01-r1",
+        "validFrom": "1878-04-01",
+        "validTo": "1919-12-31",
+        "certainty": "low",
+        "sourceId": "histogis-prussia-provinces-1914-r1",
+        "notes": "1900-01-01 기준 HistoGIS 서프로이센주 외곽을 바탕으로 판도연구소 canonical POL 해안선의 바깥 돌출·안쪽 누락을 함께 정리한 닫힌 기준선입니다. KDR 고지도 후보선은 별도 검토 자료로 보존했으며 도엽 정렬 잔차와 호수·수로의 법적 경계(강안/중앙선)는 미확정입니다."
+      }
+    ],
+    "importProvenance": {
+      "baseSha": "2091ee2c294df237d844e32f9b926449677c45e4",
+      "entityId": "historical-country:west-prussia",
+      "versionIds": {
+        "state:west-prussia:1900-01-01-r1": "historical-country:west-prussia:1900-01-01-r1"
+      }
+    },
+    "sourceAttributions": [
+      {
+        "sourceId": "paired-deu-west-prussia-modern-pol-coast-20261110",
+        "geometryVersionId": "state:west-prussia:1900-01-01-r1",
+        "sourceReview": {
+          "reference": "reports/borders/validation/ne-world-map-rebase-2026-11-08/historical-modern-reuse-local-20261109/deu-west-prussia-paired-20261110/source-provenance.json",
+          "sha256": "76af32c466161460542514ac35f5b49c56422a25174701c54a818b2c185b2852"
+        },
+        "role": "Selected modern display coast only; inherited HistoGIS/NE attribution and rights retained."
+      }
+    ]
+  },
+  "storageLayout": "geometry-resources-v1"
+}
