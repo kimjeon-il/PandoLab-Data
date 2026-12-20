@@ -47,8 +47,8 @@
   },
   "index": {
     "url": "hydro.bin",
-    "bytes": 4997,
-    "sha256": "478e3c12e0f65c3d56a17482a225fa76bbcd0dd3101801e43b43b30033cd0a1f",
+    "bytes": 4995,
+    "sha256": "7c6d9f8a46e7f614b5ef34bc68cd645b92d747de2ce2c28dcd9c48901984e3b4",
     "tileCount": 115,
     "logicalFeatureCount": 1366,
     "offset": 0
@@ -60,28 +60,28 @@
       "url": "hydro.bin",
       "bytes": 53436,
       "sha256": "e4bea10057d1ec3aa4386ddd5af4ad204ee549f2001a46ff9866a13c1001ec76",
-      "offset": 4997
+      "offset": 4995
     },
     "detail": {
       "url": "hydro.bin",
-      "bytes": 8856,
-      "sha256": "73f722f3f7176e24bfc91431f393eb71eb2fe7f7eeb8236524ffd5622dc9f447",
+      "bytes": 9113,
+      "sha256": "e9338f8ab421ee6a9721e97796fd0b4793f99c5aef8a0202dc097a9a3e3c13c5",
       "lazy": true,
-      "offset": 58433
+      "offset": 58431
     }
   },
   "shards": [
     {
       "id": 0,
       "url": "hydro.bin",
-      "bytes": 1123965,
-      "sha256": "072836442448fc85d887332dd59e20080f137928772eb6c8303d9d2a5ad95485",
+      "bytes": 1124304,
+      "sha256": "e162b80e889b616d4d929512947dd3d02ff37876cd57293aa9f264ee65604ff1",
       "packs": 113,
-      "offset": 67289
+      "offset": 67544
     }
   ],
   "cache": {
-    "name": "pandolab-water-v0.14.7-031925e2e3d2b4b9",
+    "name": "pandolab-water-v0.14.7-32d02d7a9fb889ec",
     "backgroundDownload": true,
     "rangeRequests": true
   },
@@ -95,7 +95,7 @@
   ],
   "stats": {
     "featureCount": 1366,
-    "coordinateCount": 270132,
+    "coordinateCount": 270252,
     "categoryCounts": {
       "lake": 1366
     },
@@ -112,7 +112,7 @@
     "shardCount": 1,
     "indexTileCount": 115,
     "logicalFeatureCount": 1366,
-    "compressedBytes": 1191254,
+    "compressedBytes": 1191848,
     "largestPackBytes": 178312
   },
   "sources": {
@@ -5035,7 +5035,7 @@
             "geometryChanged": true,
             "lowerPoolHistoryNotChanged": true,
             "dateGate": "1956-12-31",
-            "quantizationMaxDegrees": 4.999938352234778e-07
+            "quantizationMaxDegrees": 4.999938352234778e-7
           }
         },
         {
@@ -5061,7 +5061,7 @@
             "geometryChanged": true,
             "lowerPoolHistoryNotChanged": true,
             "dateGate": "1957-12-31",
-            "quantizationMaxDegrees": 4.999974905217641e-07
+            "quantizationMaxDegrees": 4.999974905217641e-7
           }
         }
       ],
@@ -5076,12 +5076,54 @@
         "attribution": "Obra derivada de IGR-HI v0 2019 CC-BY 4.0 Instituto Geográfico Nacional de España (ign.es)",
         "license": "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf"
       }
+    },
+    "reviewedEsaWorldCoverLakeIslands": {
+      "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)",
+      "doi": "https://doi.org/10.5281/zenodo.7254221",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "document": "https://github.com/ESA-WorldCover/esa-worldcover-datasets",
+      "adaptation": "Two interior islands only. Polygonized confirmed dry components on ESA WorldCover 2021 v200 at 10m; simplify 8m in UTM 34N, then quantize to 1e-6-degree runtime grid. Neither shoreline outside these holes nor territory changed. Data are not observations for other years.",
+      "tile": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39E018_Map.tif",
+      "fid": 15945,
+      "cut": {
+        "FID": 15945,
+        "awId": "lakes_base:1159118183",
+        "sourceTileSha256": "221cd99d48e0066bae1df97c3221f2fa6e02fc3e38122d8aedb9726dc20915cf",
+        "sourceClipSha256": "35a8233da21ac6acb016da8a0b4545ac9ee0081f6e2b8478cc4e7c4345b8a2d8",
+        "originalShellUnchanged": true,
+        "waterAreaBeforeKm2": 275.21406409404517,
+        "waterAreaAfterKm2": 274.9156954062024,
+        "islands": [
+          {
+            "name": "Golem",
+            "center": [
+              20.98961,
+              40.86908
+            ],
+            "rawDryAreaKm2": 0.24132720568423718,
+            "keptIslandAreaKm2": 0.24245724477612227,
+            "vertices": 78,
+            "oldOverlayCovers": true
+          },
+          {
+            "name": "Mali",
+            "center": [
+              20.93361,
+              40.7931
+            ],
+            "rawDryAreaKm2": 0.05597431848990172,
+            "keptIslandAreaKm2": 0.05591144306659698,
+            "vertices": 42,
+            "oldOverlayCovers": true
+          }
+        ]
+      }
     }
   },
   "container": {
     "url": "hydro.bin",
-    "bytes": 1191254,
-    "sha256": "031925e2e3d2b4b9f84e3bbc7d29f7182e7d416009d446fa7e19813f5f8d3ff5",
+    "bytes": 1191848,
+    "sha256": "32d02d7a9fb889ec9258136f7b23d2b141cf0ee51a3afdebe166874f2d9a7ccb",
     "format": "byte-concatenated-subresources-v1",
     "roles": [
       "index",
