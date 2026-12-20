@@ -256,6 +256,11 @@ def severity(metrics):
     return max(row['p95'] for row in metrics), max(row['maximum'] for row in metrics)
 
 
+def candidate_rank(metrics, angle, point_count):
+    p95, worst = severity(metrics)
+    return int(p95 // CHORD_ERROR), int(angle // 5), worst, point_count
+
+
 def angularity(helper, coords):
     line = helper.IndexedBoundary(LineString(coords))
     count = max(2, int(np.ceil(line.measures[-1] / 120)))
@@ -432,7 +437,7 @@ def country_edition(document, target, db, helper, read_geometry, locked, extent_
                     if (p95, worst) >= (old_p95, old_worst) and angle >= old_angles:
                         continue
                     # At comparable source accuracy, preserve curvature before minimizing vertices.
-                    rank = (int(p95 // CHORD_ERROR), int(angle // 5), worst, len(after))
+                    rank = candidate_rank(candidate_metric, angle, len(after))
                     options.append((rank,strength,after,candidate_metric))
                 accepted = None
                 for _,strength,after,metric in sorted(options,key=lambda option:option[0]):
