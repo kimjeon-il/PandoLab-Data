@@ -1,0 +1,3 @@
+# 1912 modern frontier V5 reconstruction
+
+The user approved modern border reuse for candidate IDs 134, 098, 047, 093, 116, 184, 123, 135, 191, 017, 038, 045, 169, 196, 040, 060, 073, 091, 113, 141 and 183. All 21 complete V3 difference faces were matched and transferred to the V4 working province partition using verified current CHN/MNG geometry at library revision 1b3173de005ec4b1a23b221ebab0bb7f2e78f5df. The 31 remaining historical candidates are preserved within numerical tolerance. All twelve monthly ownership snapshots match V4. This is a development review dataset with user-approved display convention; other candidates remain provisional. Source geometry IDs, measured residuals, topology metrics and browser checks are in the validation JSON.
