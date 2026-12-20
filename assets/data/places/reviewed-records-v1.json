@@ -63,7 +63,7 @@
       "file": "reports/places/tier1-major-cities-batch08-northern-eastern-europe.json",
       "cityCount": 8,
       "publishedCount": 8,
-      "sourceBlobSha": "c889a9f21f4a3b974588bbedd42bc7b4ed6b0c93"
+      "sourceBlobSha": "c9254e8ef3c89d19f59d2cde8fc63aa6163a7aa0"
     },
     {
       "batch": "09-baltic-belarus-capitals",
@@ -105,7 +105,7 @@
       "file": "reports/places/tier1-major-cities-batch14-north-atlantic-anatolia-caucasus.json",
       "cityCount": 5,
       "publishedCount": 5,
-      "sourceBlobSha": "4262744399763184f713f2a248cd135a1e18b1dd"
+      "sourceBlobSha": "0ea1ee69856ed04ec676447cb5f3196c367d740e"
     },
     {
       "batch": "15-central-asia-capitals",
@@ -168,7 +168,7 @@
       "file": "reports/places/tier1-major-cities-batch23-russia-regional-cities.json",
       "cityCount": 25,
       "publishedCount": 24,
-      "sourceBlobSha": "d7e5335b3fd7e01fb8b970d1223c88803115fc1a"
+      "sourceBlobSha": "2f1346b57196b430d6f415c0b1259b93a5984b70"
     },
     {
       "batch": "24-russia-renamed-and-central-cities",
@@ -189,14 +189,14 @@
       "file": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "cityCount": 135,
       "publishedCount": 135,
-      "sourceBlobSha": "068ca16cd9c14b23cd073d3f9df5b0814ebb84a7"
+      "sourceBlobSha": "f81c80518712d930c10f7b17b37d6e837a5f7b2e"
     },
     {
       "batch": "27-europe-corroborated",
       "file": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "cityCount": 73,
       "publishedCount": 73,
-      "sourceBlobSha": "0d5d86b1520701b696619c566dbad65951d04c18"
+      "sourceBlobSha": "4244c2f8a3e03c08743eea2e7895ee35040b69e5"
     },
     {
       "batch": "28-europe-local-sources",
@@ -280,14 +280,14 @@
       "file": "reports/places/tier1-major-cities-batch39-france.json",
       "cityCount": 124,
       "publishedCount": 124,
-      "sourceBlobSha": "cc1db89dad44a6282b503277ec094c975ea33278"
+      "sourceBlobSha": "ef0f025e2ef3b881f080e4be41131f552f09437e"
     },
     {
       "batch": "40-europe",
       "file": "reports/places/tier1-major-cities-batch40-europe.json",
       "cityCount": 1251,
       "publishedCount": 1251,
-      "sourceBlobSha": "56f8df7078d8287f8e85260d5124d1a41ad5b726"
+      "sourceBlobSha": "92cb7b27caf7a12623ace1aab0ce681e105a3282"
     },
     {
       "batch": "41-asia",
@@ -26434,14 +26434,14 @@
           "nativeExtras": []
         },
         {
-          "fromYear": 1925,
+          "fromDate": "1925-04-10",
           "ko": "스탈린그라드",
           "en": "Stalingrad",
           "native": "Сталинград",
           "nativeExtras": []
         },
         {
-          "fromYear": 1961,
+          "fromDate": "1961-11-10",
           "ko": "볼고그라드",
           "en": "Volgograd",
           "native": "Волгоград",
@@ -26461,7 +26461,16 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch23-russia-regional-cities.json",
       "historicalDisplayCoverage": "selected-historic-epochs-source-reviewed",
-      "reviewStatus": "selected-historic-epochs-source-reviewed"
+      "reviewStatus": "selected-historic-epochs-source-reviewed",
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromDate": "1897-02-09"
+          }
+        ],
+        "sourceUrl": "https://istmat.org/files/uploads/15771/perepis_1897_vypusk_5.pdf#page=19",
+        "researchNote": "Imperial census: 28 January Julian = 9 February Gregorian (https://stathistory.rosstat.gov.ru/history). Of 55,186, 4,591 are listed in suburbs, so even the 50,595 remainder exceeds the cutoff. Earliest confirmed final count, not proven crossing day."
+      }
     },
     {
       "source": "geonames",
@@ -38062,6 +38071,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1922-12-28",
+          "ko": "타르투",
+          "en": "Tartu",
+          "native": "Tartu",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "타르투",
           "en": "Tartu",
@@ -38086,10 +38102,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1922-12-28"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.stat.ee/et/rahvastik-maakondades-ja-linnades-1922",
+        "researchNote": "Statistics Estonia reports 50,342 in the city alone, excluding county total. Census moment: https://100.stat.ee/en/articles/1922-census. Earliest confirmed census above 50,000; no claim of actual crossing day."
       }
     },
     {
@@ -41527,10 +41544,18 @@
       "source": "geonames",
       "sourceId": "643492",
       "name": "오울루",
-      "nameEn": "Oulu central locality",
+      "nameEn": "Oulu",
       "nameNative": "Oulu",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1957-12-31",
+          "ko": "오울루",
+          "en": "Oulu",
+          "native": "Oulu",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         25.46816,
@@ -41544,19 +41569,18 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=716",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=716",
-        "pointOffsetKm": 0.276
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1957-12-31"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.doria.fi/bitstream/10024/85132/1/xyti_stv_195800_1959_dig.pdf#page=34",
+        "reviewedCoverage": {
+          "fromDate": "1956-12-31"
+        },
+        "researchNote": "핀란드 통계연감 1958, 표 13·14. 같은 도시 관할의 1956년 말 49,139명과 1957년 말 51,073명 사이에 50,000명을 초과. 정확한 초과일은 알 수 없어 최초 확인 관측일을 지도 시작으로 사용."
       }
     },
     {
@@ -195881,6 +195905,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1891-04-05",
+          "ko": "위건",
+          "en": "Wigan",
+          "native": "Wigan",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "위건",
           "en": "Wigan",
@@ -195905,10 +195936,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromDate": "1891-04-05"
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Wigan"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/EW1891GEN/4",
+        "researchNote": "1881: 48,194; 1891: 55,013 (borough). Earliest qualifying observed in the cited comparable series, not date of threshold crossing. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -196253,6 +196285,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1891-04-05",
+          "ko": "워링턴",
+          "en": "Warrington",
+          "native": "Warrington",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "워링턴",
           "en": "Warrington",
@@ -196277,10 +196316,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromDate": "1891-04-05"
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Warrington"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/EW1891GEN/4",
+        "researchNote": "1881: 42,552; 1891: 52,743 (enlarged 1891 borough footprint, both years). Earliest qualifying observed in the cited comparable series, not date of threshold crossing. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -196400,6 +196440,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1911-04-02",
+          "ko": "웨이크필드",
+          "en": "Wakefield",
+          "native": "Wakefield",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "웨이크필드",
           "en": "Wakefield",
@@ -196424,10 +196471,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1911-04-02"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "Municipal or county borough, final 1911 Census Table 9: 1891 / 1901 / 1911 43,914 / 48,256 / 51,511. First qualifying observation in this series, not an exact crossing date. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -196437,7 +196485,15 @@
       "nameEn": "Tynemouth",
       "nameNative": "Tynemouth",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1901-03-31",
+          "ko": "티네마우스",
+          "en": "Tynemouth",
+          "native": "Tynemouth",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -1.42559,
@@ -196451,19 +196507,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q1755020",
-        "nameSource": "https://www.wikidata.org/wiki/Q1755020",
-        "pointOffsetKm": 0.192
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1901-03-31"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "1891: 46,588; 1901: 51,366; 1911: 58,816 (county borough, not a historical parish series). Earliest qualifying observed in the cited comparable series, not date of threshold crossing. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -196659,7 +196711,15 @@
       "nameEn": "Swindon",
       "nameNative": "Swindon",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1911-04-02",
+          "ko": "스윈던",
+          "en": "Swindon",
+          "native": "Swindon",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -1.78116,
@@ -196673,19 +196733,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=305",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=305",
-        "pointOffsetKm": 0.979
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1911-04-02"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "Municipal or county borough, final 1911 Census Table 9: 1891 / 1901 / 1911 33,001 / 45,006 / 50,751. First qualifying observation in this series, not an exact crossing date. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -196695,7 +196751,15 @@
       "nameEn": "Swansea",
       "nameNative": "Swansea",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1871-04-02",
+          "ko": "스완지",
+          "en": "Swansea",
+          "native": "Swansea",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -3.94323,
@@ -196709,19 +196773,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_populated_places.geojson",
-        "nameSource": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_populated_places.geojson",
-        "pointOffsetKm": 1.124
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1871-04-02"
           }
-        ]
+        ],
+        "sourceUrl": "https://cronfa.swansea.ac.uk/Record/cronfa42655/Download/0042655-02082018162511.pdf#page=32",
+        "researchNote": "Population Census municipal borough table 2: 1861 41,606; 1871 51,702. Borough column, not parish or parliamentary combined district. Census observation 2 April: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -196878,7 +196938,15 @@
       "nameEn": "Stockton-on-Tees",
       "nameNative": "Stockton-on-Tees",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1901-03-31",
+          "ko": "스톡턴온티스",
+          "en": "Stockton-on-Tees",
+          "native": "Stockton-on-Tees",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -1.3187,
@@ -196892,19 +196960,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q989418",
-        "nameSource": "https://www.wikidata.org/wiki/Q989418",
-        "pointOffsetKm": 0.189
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1901-03-31"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "Municipal or county borough, final 1911 Census Table 9: 1891 / 1901 / 1911 49,708 / 51,478 / 52,154. First qualifying observation in this series, not an exact crossing date. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -196914,7 +196978,15 @@
       "nameEn": "Stockport",
       "nameNative": "Stockport",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1841-06-06",
+          "ko": "스톡포트",
+          "en": "Stockport",
+          "native": "Stockport",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -2.15761,
@@ -196928,19 +197000,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q18655",
-        "nameSource": "https://www.wikidata.org/wiki/Q18655",
-        "pointOffsetKm": 0.565
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1841-06-06"
           }
-        ]
+        ],
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/1/17/Census_of_England_and_Wales_for_the_year_1861_-_population_tables_%28IA_b24751261_0003%29.pdf#page=124",
+        "researchNote": "Census appendix table 46 new Stockport borough 1841 50,154; 1851 53,835. Old township (1831 25,469; 1841 28,431) had different limits and must not be compared as identical. Earlier whole new borough population not confirmed. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -197102,6 +197170,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1911-04-02",
+          "ko": "사우스포트",
+          "en": "Southport",
+          "native": "Southport",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "사우스포트",
           "en": "Southport",
@@ -197126,10 +197201,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1911-04-02"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "Municipal or county borough, final 1911 Census Table 9: 1891 / 1901 / 1911 41,415 / 48,083 / 51,643. First qualifying observation in this series, not an exact crossing date. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -197139,7 +197215,15 @@
       "nameEn": "Southend-on-Sea",
       "nameNative": "Southend-on-Sea",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1911-04-02",
+          "ko": "사우스엔드온시",
+          "en": "Southend-on-Sea",
+          "native": "Southend-on-Sea",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         0.71433,
@@ -197153,19 +197237,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=299",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=299",
-        "pointOffsetKm": 1.11
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1911-04-02"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "1891: 13,242; 1901: 28,857; 1911: 62,713 (municipal borough). Earliest qualifying observed in the cited comparable series, not date of threshold crossing. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -197175,7 +197255,15 @@
       "nameEn": "Southampton",
       "nameNative": "Southampton",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1871-04-02",
+          "ko": "사우샘프턴",
+          "en": "Southampton",
+          "native": "Southampton",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -1.40428,
@@ -197189,19 +197277,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=298",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=298",
-        "pointOffsetKm": 0.532
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1871-04-02"
           }
-        ]
+        ],
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/4/47/Digest_of_the_English_census_of_1871_%28IA_b2810724x%29.pdf#page=182",
+        "researchNote": "Borough population 53,741. Previous same named borough 46,960 in 1861 census original. Modern district aggregate is a different footprint. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -197663,6 +197747,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1901-03-31",
+          "ko": "로더럼",
+          "en": "Rotherham",
+          "native": "Rotherham",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "로더럼",
           "en": "Rotherham",
@@ -197687,10 +197778,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromDate": "1901-03-31"
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Rotherham"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "1891: 42,061; 1901: 54,349; 1911: 62,483 (county borough). Earliest qualifying observed in the cited comparable series, not date of threshold crossing. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -197847,7 +197939,15 @@
       "nameEn": "Reading",
       "nameNative": "Reading",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1891-04-05",
+          "ko": "레딩",
+          "en": "Reading",
+          "native": "Reading",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -0.97113,
@@ -197861,19 +197961,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=294",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=294",
-        "pointOffsetKm": 3.24
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1891-04-05"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/EW1891GEN/4",
+        "researchNote": "1881: 49,117; 1891: 60,054, both calculated on the expanded 1891 borough footprint. Earliest qualifying observed in the cited comparable series, not date of threshold crossing. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -197919,7 +198015,15 @@
       "nameEn": "Portsmouth",
       "nameNative": "Portsmouth",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1831-05-30",
+          "ko": "포츠머스",
+          "en": "Portsmouth",
+          "native": "Portsmouth",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -1.09125,
@@ -197933,19 +198037,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=292",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=292",
-        "pointOffsetKm": 3.637
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1831-05-30"
           }
-        ]
+        ],
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/1/17/Census_of_England_and_Wales_for_the_year_1861_-_population_tables_%28IA_b24751261_0003%29.pdf#page=126",
+        "researchNote": "Census appendix table 46 Portsmouth borough: 1821 46,743; 1831 50,389; 1841 53,032. 1841 tabulation reports different 1821, but also below 50,000 and corroborates 1831 total. Observation date set by section III: https://www.legislation.gov.uk/ukpga/Geo4and1Will4/11/30/pdfs/ukpga_18300030_en.pdf#page=2"
       }
     },
     {
@@ -198212,6 +198312,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1911-04-02",
+          "ko": "옥스퍼드",
+          "en": "Oxford",
+          "native": "Oxford",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "옥스퍼드",
           "en": "Oxford",
@@ -198236,10 +198343,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1911-04-02"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "Municipal or county borough, final 1911 Census Table 9: 1891 / 1901 / 1911 45,742 / 49,336 / 53,048. First qualifying observation in this series, not an exact crossing date. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -198398,6 +198506,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1821,
+          "ko": "노리치",
+          "en": "Norwich",
+          "native": "Norwich",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "노리치",
           "en": "Norwich",
@@ -198422,10 +198537,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromYear": 1821
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://visionofireland.org/census/table/GB1821ABS_M%5B1%5D?show=DB&u_id=10134560",
+        "researchNote": "1821 Census of Great Britain enumerates 50,288 for Norwich Ancient City. 1861 appendix no.46 retrospectively uses constant City limits: 1811 36,256, 1821 50,288. Modern Norwich District boundary is a different unit. Only 1821 confirmed here, not an exact calendar date."
       }
     },
     {
@@ -198435,7 +198551,15 @@
       "nameEn": "Northampton",
       "nameNative": "Northampton",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1881-04-03",
+          "ko": "노샘프턴",
+          "en": "Northampton",
+          "native": "Northampton",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -0.88333,
@@ -198449,19 +198573,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=284",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=284",
-        "pointOffsetKm": 0
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1881-04-03"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/EW1891GEN/4",
+        "researchNote": "Historical census 1881 borough 51,881; 1871 municipal borough 41,168: https://leicester.contentdm.oclc.org/digital/api/collection/p16445coll4/id/54095/download. Census dates: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -198545,6 +198665,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1891-04-05",
+          "ko": "뉴포트",
+          "en": "Newport",
+          "native": "Newport",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "뉴포트",
           "en": "Newport",
@@ -198569,10 +198696,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1990-07"
+            "fromDate": "1891-04-05"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/EW1891GEN/4",
+        "researchNote": "Census general report: Newport (Monmouthshire) county borough 54,707 at the 1891 census (5 April). Comparable re-tabulated 1881 figure 38,469. Coast modern county and wider registration district figures are not comparable. Maindee joined in 1889; exact first crossing is unconfirmed."
       }
     },
     {
@@ -199516,6 +199644,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1911-04-02",
+          "ko": "링컨",
+          "en": "Lincoln",
+          "native": "Lincoln",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "링컨",
           "en": "Lincoln",
@@ -199540,10 +199675,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1911-04-02"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "Final Table 9, county borough: 1891 41,491; 1901 48,784; 1911 57,285. Preliminary 57,294 revised. Date is the census reference night, 2 April 1911."
       }
     },
     {
@@ -199553,7 +199689,15 @@
       "nameEn": "Leicester",
       "nameNative": "Leicester",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1841-06-06",
+          "ko": "레스터",
+          "en": "Leicester",
+          "native": "Leicester",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -1.13169,
@@ -199567,19 +199711,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=277",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=277",
-        "pointOffsetKm": 0.596
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1841-06-06"
           }
-        ]
+        ],
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/1/17/Census_of_England_and_Wales_for_the_year_1861_-_population_tables_%28IA_b24751261_0003%29.pdf#page=125",
+        "researchNote": "1861 census appendix table 46, fixed borough comparison: 1831 40,639, 1841 50,806. Census observation 6 June: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -200308,6 +200448,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1891-04-05",
+          "ko": "헤이스팅스",
+          "en": "Hastings",
+          "native": "Hastings",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "헤이스팅스",
           "en": "Hastings",
@@ -200332,10 +200479,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1891-04-05"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/EW1891GEN/4",
+        "researchNote": "1881: 42,258; 1891: 52,223 (borough). Earliest qualifying observed in the cited comparable series, not date of threshold crossing. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -200611,6 +200759,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1891-04-05",
+          "ko": "그림즈비",
+          "en": "Grimsby",
+          "native": "Grimsby",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "그림즈비",
           "en": "Grimsby",
@@ -200635,10 +200790,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1891-04-05"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/EW1891GEN/4",
+        "researchNote": "1881: 40,010; 1891: 51,934 (enlarged 1891 borough footprint, both years). Earliest qualifying observed in the cited comparable series, not date of threshold crossing. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -200686,6 +200842,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1901-03-31",
+          "ko": "그레이트야머스",
+          "en": "Great Yarmouth",
+          "native": "Great Yarmouth",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "그레이트야머스",
           "en": "Great Yarmouth",
@@ -200710,10 +200873,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1980-07"
+            "fromDate": "1901-03-31"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "Municipal or county borough, final 1911 Census Table 9: 1891 / 1901 / 1911 49,334 / 51,316 / 55,905. First qualifying observation in this series, not an exact crossing date. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -200836,6 +201000,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1911-04-02",
+          "ko": "글로스터",
+          "en": "Gloucester",
+          "native": "Gloucester",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "글로스터",
           "en": "Gloucester",
@@ -200860,10 +201031,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1911-04-02"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "Municipal or county borough, final 1911 Census Table 9: 1891 / 1901 / 1911 41,303 / 47,955 / 50,035. First qualifying observation in this series, not an exact crossing date. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -200947,6 +201119,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1911-04-02",
+          "ko": "질링엄",
+          "en": "Gillingham",
+          "native": "Gillingham",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "질링엄",
           "en": "Gillingham",
@@ -200971,10 +201150,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1911-04-02"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "Municipal or county borough, final 1911 Census Table 9: 1891 / 1901 / 1911 28,040 / 42,745 / 52,252. First qualifying observation in this series, not an exact crossing date. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -201359,7 +201539,15 @@
       "nameEn": "Eastbourne",
       "nameNative": "Eastbourne",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1911-04-02",
+          "ko": "이스트본",
+          "en": "Eastbourne",
+          "native": "Eastbourne",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         0.28453,
@@ -201373,19 +201561,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q208262",
-        "nameSource": "https://www.wikidata.org/wiki/Q208262",
-        "pointOffsetKm": 0.281
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1911-04-02"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "Municipal or county borough, final 1911 Census Table 9: 1891 / 1901 / 1911 35,062 / 43,574 / 52,542. First qualifying observation in this series, not an exact crossing date. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -201581,7 +201765,15 @@
       "nameEn": "Dudley",
       "nameNative": "Dudley",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1911-04-02",
+          "ko": "더들리",
+          "en": "Dudley",
+          "native": "Dudley",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -2.08333,
@@ -201595,19 +201787,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q213832",
-        "nameSource": "https://www.wikidata.org/wiki/Q213832",
-        "pointOffsetKm": 2.17
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1911-04-02"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "Municipal or county borough, final 1911 Census Table 9: 1891 / 1901 / 1911 45,724 / 48,733 / 51,079. First qualifying observation in this series, not an exact crossing date. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -201766,6 +201954,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1911-04-02",
+          "ko": "달링턴",
+          "en": "Darlington",
+          "native": "Darlington",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "달링턴",
           "en": "Darlington",
@@ -201790,10 +201985,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromDate": "1911-04-02"
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Darlington"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "Municipal or county borough, final 1911 Census Table 9: 1891 / 1901 / 1911 38,060 / 44,511 / 55,631. First qualifying observation in this series, not an exact crossing date. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -201917,7 +202113,15 @@
       "nameEn": "Coventry",
       "nameNative": "Coventry",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1891-04-05",
+          "ko": "코번트리",
+          "en": "Coventry",
+          "native": "Coventry",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -1.51217,
@@ -201931,19 +202135,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=263",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=263",
-        "pointOffsetKm": 2.801
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1891-04-05"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/EW1891GEN/4",
+        "researchNote": "1881: 44,831; 1891: 52,724 (enlarged 1891 borough footprint, both years). Earliest qualifying observed in the cited comparable series, not date of threshold crossing. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -203086,6 +203286,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1911-04-02",
+          "ko": "블랙풀",
+          "en": "Blackpool",
+          "native": "Blackpool",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "블랙풀",
           "en": "Blackpool",
@@ -203110,10 +203317,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromDate": "1911-04-02"
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Blackpool"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "1891: 23,846; 1901: 47,348; 1911: 58,371 (county borough). Earliest qualifying observed in the cited comparable series, not date of threshold crossing. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -203421,6 +203629,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1831-05-30",
+          "ko": "바스",
+          "en": "Bath",
+          "native": "Bath",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "바스",
           "en": "Bath",
@@ -203445,10 +203660,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1831-05-30"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/1/17/Census_of_England_and_Wales_for_the_year_1861_-_population_tables_%28IA_b24751261_0003%29.pdf#page=126",
+        "researchNote": "Census appendix table 46 City of Bath same limits throughout: 1821 46,700; 1831 50,800. Observation date set by section III: https://www.legislation.gov.uk/ukpga/Geo4and1Will4/11/30/pdfs/ukpga_18300030_en.pdf#page=2"
       }
     },
     {
@@ -203613,6 +203829,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1911-04-02",
+          "ko": "반즐리",
+          "en": "Barnsley",
+          "native": "Barnsley",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "반즐리",
           "en": "Barnsley",
@@ -203637,10 +203860,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromDate": "1911-04-02"
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Barnsley"
+        "sourceUrl": "https://www.visionofbritain.org.uk/census/table/EW1911GEN_M9",
+        "researchNote": "Municipal or county borough, final 1911 Census Table 9: 1891 / 1901 / 1911 35,427 / 41,086 / 50,614. First qualifying observation in this series, not an exact crossing date. Observation date: https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/census-records"
       }
     },
     {
@@ -206681,6 +206905,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1951-12-31",
+          "ko": "즈볼러",
+          "en": "Zwolle",
+          "native": "Zwolle",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "즈볼러",
           "en": "Zwolle",
@@ -206705,10 +206936,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1951-12-31"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.zwolsehistorischevereniging.nl/wp-content/uploads/2017/06/1985-ZWOLLE-min.pdf#page=65",
+        "researchNote": "Municipal year-end series shows 49,957 on 1950-12-31 and 50,870 on 1951-12-31; CBS 1951-01-01 independently matches the lower observation https://www.dbnl.org/arch/_bev001bevo23_01/pag/_bev001bevo23_01.pdf#page=47. Earliest confirmed above-threshold observation, not the exact crossing date; excludes separately enumerated Zwollerkerspel."
       }
     },
     {
@@ -206943,7 +207175,15 @@
       "nameEn": "Utrecht",
       "nameNative": "Utrecht",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1859-12-31",
+          "ko": "위트레흐트",
+          "en": "Utrecht",
+          "native": "Utrecht",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         5.12222,
@@ -206957,19 +207197,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=622",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=622",
-        "pointOffsetKm": 1.128
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1859-12-31"
           }
-        ]
+        ],
+        "sourceUrl": "https://oud-utrecht.nl/images/pdf-bestanden/Tijdschrift/MOUT_1998.pdf#page=48",
+        "researchNote": "Municipality 1849 census 47,781 to 1859-12-31 52,894 in historical published census series. Official methodology confirms 30–31 December census night: https://www.cbs.nl/-/media/imported/documents/2006/13/2002-a310-pub.pdf#page=69 . No province/metro counted."
       }
     },
     {
@@ -206979,7 +207215,15 @@
       "nameEn": "Tilburg",
       "nameNative": "Tilburg",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1909-12-31",
+          "ko": "틸뷔르흐",
+          "en": "Tilburg",
+          "native": "Tilburg",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         5.0913,
@@ -206993,19 +207237,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=621",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=621",
-        "pointOffsetKm": 1.858
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1909-12-31"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.bavel.info/boeken/volkstellingen/1910%20Uitkomsten%20der%20negende%20tienjaarlijksche%20volkstelling%20gehouden%20op%20den%20een%20en%20dertigsten%20December%201909.pdf#page=30",
+        "researchNote": "CBS original 1909-12-31 census municipal Tilburg 50,405 (24,736 men and 25,669 women) vs 40,628 in 1899. This original enumerated reference date supersedes the later January reporting label. Local 50,000th resident in 1909 alone does not qualify. Earlier >50,000 observation not verified."
       }
     },
     {
@@ -207089,7 +207329,15 @@
       "nameEn": "Schiedam",
       "nameNative": "Schiedam",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1930-12-31",
+          "ko": "스히담",
+          "en": "Schiedam",
+          "native": "Schiedam",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         4.38889,
@@ -207103,19 +207351,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q204709",
-        "nameSource": "https://www.wikidata.org/wiki/Q204709",
-        "pointOffsetKm": 0.811
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1930-12-31"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.dbnl.org/arch/_bev001bevo08_01/pag/_bev001bevo08_01.pdf#page=33",
+        "researchNote": "The definitive municipal census reports 52,805 on 1930-12-31; the CBS municipal register had 47,953 on 1930-01-01 https://www.dbnl.org/arch/_bev001bevo07_01/pag/_bev001bevo07_01.pdf#page=40. Earliest located observed >50,000, not a claim of the exact crossing date. Historical municipal boundaries, not modern extent."
       }
     },
     {
@@ -207125,7 +207369,15 @@
       "nameEn": "Rotterdam",
       "nameNative": "Rotterdam",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1801,
+          "ko": "로테르담",
+          "en": "Rotterdam",
+          "native": "Rotterdam",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         4.47917,
@@ -207139,19 +207391,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=618",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=618",
-        "pointOffsetKm": 1.569
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1801
           }
-        ]
+        ],
+        "sourceUrl": "https://edepot.wur.nl/296610#page=116",
+        "researchNote": "Rotterdam city 53,212 already in the 1795 census (tab. 2.22), and 59,118 in the 1809 municipality series https://doi.org/10.34894/HTZKOX . 1801 is the project floor, not the date of crossing."
       }
     },
     {
@@ -207316,6 +207564,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1909-12-31",
+          "ko": "네이메헌",
+          "en": "Nijmegen",
+          "native": "Nijmegen",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "네이메헌",
           "en": "Nijmegen",
@@ -207340,10 +207595,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1909-12-31"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.bavel.info/boeken/volkstellingen/1910%20Uitkomsten%20der%20negende%20tienjaarlijksche%20volkstelling%20gehouden%20op%20den%20een%20en%20dertigsten%20December%201909.pdf#page=24",
+        "researchNote": "CBS original census of 1909-12-31 gives municipality 54,803, vs 42,756 in 1899 under same census count convention. The census separately records the compact core (kom) as 41,912 in 1909; use the municipality consistent with Dutch batch. Earlier exact observation between censuses has not been verified."
       }
     },
     {
@@ -207425,7 +207681,15 @@
       "nameEn": "Maastricht",
       "nameNative": "Maastricht",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1920-01-01",
+          "ko": "마스트리흐트",
+          "en": "Maastricht",
+          "native": "Maastricht",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         5.68889,
@@ -207439,19 +207703,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_populated_places.geojson",
-        "nameSource": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_populated_places.geojson",
-        "pointOffsetKm": 0.983
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1920-01-01"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.tracelimburg.nl/sites/default/files/maaslandse-monografieen/MM%2032%20def.pdf#page=139",
+        "researchNote": "Local archival historical monograph documents 54,268 on annexation, 12,820 people added to the city, placing the same municipality below 50,000 just before. The city archive/planning record dates the expansion effective 1920-01-01 https://www.maastrichtbeleid.nl/beleidsinformatie/Openbare%20besluiten/2024/Openbare%20besluiten%2019%20november%202024/Raadsvoorstel%2087-2024%20-%20Integraal%20Huisvestingsplan%20%28IHP%29%20Voortgezet%20%28Speciaal%29%20Onderwijs%20en%20Binnensportaccommodaties%202025%20tm%202040/Bijlage%2010%20-%20240926%20Onderzoeksrapport-SMC-v1.03.pdf#page=22. No later annexations counted retroactively."
       }
     },
     {
@@ -207502,6 +207762,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1801,
+          "ko": "레이던",
+          "en": "Leiden",
+          "native": "Leiden",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "레이던",
           "en": "Leiden",
@@ -207526,10 +207793,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1801
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Leiden"
+        "sourceUrl": "https://leidenkennisstad.nl/erfgoeddealleiden/wp-content/uploads/2025/07/Leiden-in-het-groen-Erfgoed-Deal-Leiden.pdf#page=56",
+        "researchNote": "University of Leiden historical research estimates about 63,000 circa 1666; independent research by Noordam estimates about 55,000 circa 1675 (https://www.dbnl.org/tekst/_zev001200601_01/_zev001200601_01_0004.php). Both establish a pre-map qualification but not an exact crossing year. 1801 is the map floor, not the crossing date. Subsequent decline to 30,955 in 1795 and return to 53,368 in the 1896 annual statistics do not reset the first qualification."
       }
     },
     {
@@ -207540,6 +207808,13 @@
       "nameNative": "Leeuwarden",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromDate": "1933-12-31",
+          "ko": "레이우아르던",
+          "en": "Leeuwarden",
+          "native": "Leeuwarden",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "레이우아르던",
@@ -207565,10 +207840,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1933-12-31"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://020apps.nl/mip/beschrijvingen/Leeuwarden.pdf#page=71",
+        "researchNote": "Municipal heritage survey Appendix I annual year-end series documents 49,607 in 1932 and over 50,000 in 1933, before the later annexation. Earliest confirmed above-threshold observation, not the exact crossing date."
       }
     },
     {
@@ -207619,6 +207895,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1928-07-04",
+          "ko": "힐베르쉼",
+          "en": "Hilversum",
+          "native": "Hilversum",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "힐베르쉼",
           "en": "Hilversum",
@@ -207643,10 +207926,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromDate": "1928-07-04"
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Hilversum"
+        "sourceUrl": "https://esb.nu/jrg-13-editie-653/",
+        "researchNote": "Contemporary economic journal p566 on 1928-07-04 reports municipal population already above 50,000, compared with 49,261 on 1928-01-01 in Dutch parliamentary records https://repository.overheid.nl/frbr/sgd/19281929/0000291584/1/pdf/SGD_19281929_0000023.pdf#page=87 and 51,851 on 1929-01-01 in CBS https://www.dbnl.org/arch/_bev001bevo06_01/pag/_bev001bevo06_01.pdf#page=29. Publication date is latest possible date at that observation, not an asserted exact crossing."
       }
     },
     {
@@ -207886,6 +208170,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1889-12-31",
+          "ko": "하를럼",
+          "en": "Haarlem",
+          "native": "Haarlem",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "하를럼",
           "en": "Haarlem",
@@ -207910,10 +208201,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1889-12-31"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.columbia.edu/cu/lweb/digital/collections/cul/texts/ldpd_10273444_002/ldpd_10273444_002.pdf#page=10",
+        "researchNote": "Municipality (exclude Schoten and other neighbors). 1880 38,152 from historical municipality study https://020apps.nl/mip/beschrijvingen/Haarlem.pdf#page=93 ; 1889 census above 50,000 in contemporary census summary (OCR transcriptions differ 50,500 vs 50,590), official 1899 64,079. Census date confirmed by CBS https://www.cbs.nl/-/media/imported/documents/2008/01/2007-k4-b15-pub.pdf#page=46"
       }
     },
     {
@@ -207923,7 +208215,15 @@
       "nameEn": "Groningen",
       "nameNative": "Groningen",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1889-12-31",
+          "ko": "흐로닝언",
+          "en": "Groningen",
+          "native": "Groningen",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         6.56667,
@@ -207937,19 +208237,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=612",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=612",
-        "pointOffsetKm": 1.144
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1889-12-31"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.columbia.edu/cu/lweb/digital/collections/cul/texts/ldpd_10273444_002/ldpd_10273444_002.pdf#page=10",
+        "researchNote": "1889-12-31 census 56,038 in contemporary census summary; municipal yearbook 1880 47,160 and 1890 56,413 (separate reference series). Exact census date verified by CBS https://www.cbs.nl/-/media/imported/documents/2008/01/2007-k4-b15-pub.pdf#page=46. Earlier exact threshold not established."
       }
     },
     {
@@ -208000,6 +208296,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1929-01-01",
+          "ko": "엔스헤더",
+          "en": "Enschede",
+          "native": "Enschede",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "엔스헤더",
           "en": "Enschede",
@@ -208024,10 +208327,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromDate": "1929-01-01"
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Enschede"
+        "sourceUrl": "https://www.twentsetaalbank.nl/docs/1929.A.Blonk-Farbrieken_en_menschen.pdf#page=114",
+        "researchNote": "Contemporary Blonk table gives 50,517 on 1929-01-01 excluding Lonneker (separately 26,617). CBS 1928-01-01 49,498 https://www.dbnl.org/arch/_bev001bevo05_01/pag/_bev001bevo05_01.pdf#page=23; city archives report 44,532 on 1925-01-01. Do not backdate 1934 Lonneker merger."
       }
     },
     {
@@ -208073,7 +208377,15 @@
       "nameEn": "Eindhoven",
       "nameNative": "Eindhoven",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1921-12-31",
+          "ko": "에인트호번",
+          "en": "Eindhoven",
+          "native": "Eindhoven",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         5.47778,
@@ -208087,19 +208399,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=609",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=609",
-        "pointOffsetKm": 1.278
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1921-12-31"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.eindhoven-encyclopedie.nl/index.php/Aantallen_inwoners_Groot-Eindhoven",
+        "researchNote": "Transcription citing Verslag van den Toestand der gemeente Eindhoven 1921 and 1932: 47,946 at end of 1920 and 50,174 at end of 1921. The 1920-01-01 annexation created the enlarged municipality but remained below the threshold, as confirmed by city historical account https://www.eindhoven.nl/stad-en-wonen/stad/erfgoed/de-geschiedenis-van-eindhoven/stad-van-philips-1900-1940 . First verified above-threshold observation, no assumed crossing date between year-end observations."
       }
     },
     {
@@ -208186,6 +208494,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1917-12-31",
+          "ko": "도르드레흐트",
+          "en": "Dordrecht",
+          "native": "Dordrecht",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "도르드레흐트",
           "en": "Dordrecht",
@@ -208210,10 +208525,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1917-12-31"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.historhia.nl/site/assets/files/2903/swindregt_were_34_2_202011.pdf#page=24",
+        "researchNote": "Historical society archival research tabulates municipal population of 54,256 on 1917-12-31. The original CBS 1909-12-31 census counted 46,355 (22,317 men + 24,038 women): https://www.bavel.info/boeken/volkstellingen/1910%20Uitkomsten%20der%20negende%20tienjaarlijksche%20volkstelling%20gehouden%20op%20den%20een%20en%20dertigsten%20December%201909.pdf#page=16. 1917 is the earliest verified qualifying observation located, not an interpolated crossing date; recheck earlier municipal annual ledgers if available."
       }
     },
     {
@@ -208298,7 +208614,15 @@
       "nameEn": "Delft",
       "nameNative": "Delft",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1930-01-01",
+          "ko": "델프트",
+          "en": "Delft",
+          "native": "Delft",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         4.35556,
@@ -208312,19 +208636,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q690",
-        "nameSource": "https://www.wikidata.org/wiki/Q690",
-        "pointOffsetKm": 0.608
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1930-01-01"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.dbnl.org/arch/_bev001bevo07_01/pag/_bev001bevo07_01.pdf#page=21",
+        "researchNote": "CBS contemporary municipality table: 50,051 on 1930-01-01 (24,899 men and 25,152 women); 1929-01-01 exactly 49,734 (24,730 men and 25,004 women) https://www.dbnl.org/arch/_bev001bevo06_01/pag/_bev001bevo06_01.pdf#page=22. The first documented supra-threshold observation is the display start; actual crossing day could fall between the two observations."
       }
     },
     {
@@ -208372,6 +208692,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1938-01-01",
+          "ko": "브레다",
+          "en": "Breda",
+          "native": "Breda",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "브레다",
           "en": "Breda",
@@ -208396,10 +208723,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromDate": "1938-01-01"
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Breda"
+        "sourceUrl": "https://www.dbnl.org/arch/_bev001bevo16_01/pag/_bev001bevo16_01.pdf#page=25",
+        "researchNote": "CBS contemporary municipality counts 24,143 men + 26,201 women = 50,344 on 1938-01-01 (use component sum; total column OCR error). The previous annual count was 49,796 on 1937-01-01 https://www.dbnl.org/arch/_bev001bevo15_01/pag/_bev001bevo15_01.pdf#page=21 and 49,430 on 1936-01-01. The 1939 same series independently corroborates >50,000 (50,793). Corrects unsupported 1911 visibility; no exact crossing day within the annual interval asserted."
       }
     },
     {
@@ -208486,6 +208814,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1899-12-31",
+          "ko": "아른험",
+          "en": "Arnhem",
+          "native": "Arnhem",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "아른험",
           "en": "Arnhem",
@@ -208510,10 +208845,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1899-12-31"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.cbs.nl/nl-nl/cijfers/detail/7377vt",
+        "researchNote": "Municipality GM0202 official GSLTOT 56,812 on 1899-12-31. 1889 census 49,727: https://www.columbia.edu/cu/lweb/digital/collections/cul/texts/ldpd_10273444_002/ldpd_10273444_002.pdf#page=10 . Exact census date cited by CBS https://www.cbs.nl/-/media/imported/documents/2008/01/2007-k4-b15-pub.pdf#page=46"
       }
     },
     {
@@ -208524,6 +208860,13 @@
       "nameNative": "Apeldoorn",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromDate": "1925-01-01",
+          "ko": "아펠도른",
+          "en": "Apeldoorn",
+          "native": "Apeldoorn",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "아펠도른",
@@ -208549,10 +208892,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1925-01-01"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.dbnl.org/arch/_bev001bevo02_01/pag/_bev001bevo02_01.pdf#page=16",
+        "researchNote": "CBS 1925-01-01 municipal register observation 54,362, first verified strictly greater than 50,000 in currently located series. CODA archive contemporary printed 1922-04-01 49,828 https://archieven.coda-apeldoorn.nl/opendata.php?id=123883901; ceremonial 50,000th birth in March 1922 was exactly 50,000, not qualifying. Seek monthly/annual dated count in 1922-24 and refine if available."
       }
     },
     {
@@ -215373,7 +215717,15 @@
       "nameEn": "Vitry-sur-Seine",
       "nameNative": "Vitry-sur-Seine",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1954,
+          "ko": "비트리쉬르센",
+          "en": "Vitry-sur-Seine",
+          "native": "Vitry-sur-Seine",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         2.40332,
@@ -215387,19 +215739,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q72248",
-        "nameSource": "https://geo.api.gouv.fr/communes/94081",
-        "pointOffsetKm": 0.773
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1954
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 94081; 1936 45922 to 1954 51507. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-94081."
       }
     },
     {
@@ -215409,7 +215757,15 @@
       "nameEn": "Villeurbanne",
       "nameNative": "Villeurbanne",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1921,
+          "ko": "빌뢰르반",
+          "en": "Villeurbanne",
+          "native": "Villeurbanne",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         4.8795,
@@ -215423,19 +215779,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q582",
-        "nameSource": "https://geo.api.gouv.fr/communes/69266",
-        "pointOffsetKm": 0.012
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1921
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 69266; 1911 42526 to 1921 56110. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-69266."
       }
     },
     {
@@ -215562,7 +215914,15 @@
       "nameEn": "Vénissieux",
       "nameNative": "Vénissieux",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1975,
+          "ko": "베니시외",
+          "en": "Vénissieux",
+          "native": "Vénissieux",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         4.88593,
@@ -215576,19 +215936,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q13598",
-        "nameSource": "https://geo.api.gouv.fr/communes/69259",
-        "pointOffsetKm": 0.015
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1975
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 69259; 1968 47613 to 1975 74347. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-69259."
       }
     },
     {
@@ -215599,6 +215955,13 @@
       "nameNative": "Vannes",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1999,
+          "ko": "반",
+          "en": "Vannes",
+          "native": "Vannes",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "반",
@@ -215624,10 +215987,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1999
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Vannes"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 56260; 1990 45644 to 1999 51759. Municipal current-footprint census series (both on geography 2026-01-01), not urban area. First qualifying reference year in series, not inferred date of crossing. Since 2006 the result is an official rolling estimate for the reference year. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-56260"
       }
     },
     {
@@ -215638,6 +216002,13 @@
       "nameNative": "Valence",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1962,
+          "ko": "발랑스",
+          "en": "Valence",
+          "native": "Valence",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "발랑스",
@@ -215663,10 +216034,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1962
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Valence"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 26362; 1954 41470 to 1962 52532. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-26362."
       }
     },
     {
@@ -215717,6 +216089,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1891,
+          "ko": "트루아",
+          "en": "Troyes",
+          "native": "Troyes",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "트루아",
           "en": "Troyes",
@@ -215741,10 +216120,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1891
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Troyes"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 10387; 1886 46972 to 1891 50330. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-10387."
       }
     },
     {
@@ -215795,6 +216175,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1881,
+          "ko": "투르쿠앙",
+          "en": "Tourcoing",
+          "native": "Tourcoing",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "투르쿠앙",
           "en": "Tourcoing",
@@ -215819,10 +216206,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1881
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Tourcoing"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 59599; 1876 48634 to 1881 51895. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-59599."
       }
     },
     {
@@ -215912,6 +216300,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1968,
+          "ko": "타르브",
+          "en": "Tarbes",
+          "native": "Tarbes",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "타르브",
           "en": "Tarbes",
@@ -215936,10 +216331,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1968
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Tarbes"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 65440; 1962 46600 to 1968 55375. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-65440."
       }
     },
     {
@@ -215988,7 +216384,15 @@
       "nameEn": "Sartrouville",
       "nameNative": "Sartrouville",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1990,
+          "ko": "사르트루빌",
+          "en": "Sartrouville",
+          "native": "Sartrouville",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         2.19169,
@@ -216002,19 +216406,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q209101",
-        "nameSource": "https://geo.api.gouv.fr/communes/78586",
-        "pointOffsetKm": 1.617
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1990
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 78586; 1982 46197 to 1990 50329. Municipal current-footprint census series (both on geography 2026-01-01), not urban area. First qualifying reference year in series, not inferred date of crossing. Since 2006 the result is an official rolling estimate for the reference year. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-78586"
       }
     },
     {
@@ -216025,6 +216425,13 @@
       "nameNative": "Saint-Maur-des-Fossés",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1931,
+          "ko": "생모르데포세",
+          "en": "Saint-Maur-des-Fossés",
+          "native": "Saint-Maur-des-Fossés",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "생모르데포세",
@@ -216050,10 +216457,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1931
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/St_Maur-des-Foss%C3%A9s"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 94068; 1926 49745 to 1931 57164. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-94068."
       }
     },
     {
@@ -216143,6 +216551,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1968,
+          "ko": "생브리외",
+          "en": "Saint-Brieuc",
+          "native": "Saint-Brieuc",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "생브리외",
           "en": "Saint-Brieuc",
@@ -216167,10 +216582,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1968
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/St_Brieuc"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 22278; 1962 43142 to 1968 50281. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-22278."
       }
     },
     {
@@ -216181,6 +216597,13 @@
       "nameNative": "Rueil-Malmaison",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1962,
+          "ko": "뤼에유말메종",
+          "en": "Rueil-Malmaison",
+          "native": "Rueil-Malmaison",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "뤼에유말메종",
@@ -216206,10 +216629,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1962
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Rueil"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 92063; 1954 32212 to 1962 54786. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-92063."
       }
     },
     {
@@ -216338,6 +216762,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1872,
+          "ko": "렌",
+          "en": "Rennes",
+          "native": "Rennes",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "렌",
           "en": "Rennes",
@@ -216362,10 +216793,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1872
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Rennes"
+        "sourceUrl": "https://www.bnsp.insee.fr/ark%3A/12148/bc6p06xrr1g.pdf#page=148",
+        "researchNote": "Municipality total 52,044 in 1872; below 50,000 in 1866 (1866 counts differ by classification; the 1873 Société de statistique comparison reports 49,231). Day not verified."
       }
     },
     {
@@ -216416,6 +216848,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1968,
+          "ko": "캥페르",
+          "en": "Quimper",
+          "native": "Quimper",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "캥페르",
           "en": "Quimper",
@@ -216440,10 +216879,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1968
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Quimper"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 29232; 1962 45989 to 1968 52496. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-29232. Prior 1960 merger already predates both 1962 and 1968 observations. https://www.insee.fr/fr/metadonnees/geographie/commune/29232-quimper"
       }
     },
     {
@@ -216533,6 +216973,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1954,
+          "ko": "푸아티에",
+          "en": "Poitiers",
+          "native": "Poitiers",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "푸아티에",
           "en": "Poitiers",
@@ -216557,10 +217004,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1954
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Poitiers"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 86194; 1936 44269 to 1954 52681. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-86194."
       }
     },
     {
@@ -216570,7 +217018,15 @@
       "nameEn": "Pessac",
       "nameNative": "Pessac",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1975,
+          "ko": "페사크",
+          "en": "Pessac",
+          "native": "Pessac",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -0.6324,
@@ -216584,19 +217040,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q207156",
-        "nameSource": "https://geo.api.gouv.fr/communes/33318",
-        "pointOffsetKm": 0.025
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1975
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 33318; 1968 36986 to 1975 51360. Municipal current-footprint census series (both on geography 2026-01-01), not urban area. First qualifying reference year in series, not inferred date of crossing. Since 2006 the result is an official rolling estimate for the reference year. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-33318"
       }
     },
     {
@@ -216607,6 +217059,13 @@
       "nameNative": "Perpignan",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1921,
+          "ko": "페르피냥",
+          "en": "Perpignan",
+          "native": "Perpignan",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "페르피냥",
@@ -216632,10 +217091,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1921
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Perpignan"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 66136; 1911 39510 to 1921 53742. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-66136."
       }
     },
     {
@@ -216686,6 +217146,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1962,
+          "ko": "포",
+          "en": "Pau",
+          "native": "Pau",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "포",
           "en": "Pau",
@@ -216710,10 +217177,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1962
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Pau"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 64445; 1954 48320 to 1962 59937. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-64445."
       }
     },
     {
@@ -216764,6 +217232,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 2006,
+          "ko": "팡탱",
+          "en": "Pantin",
+          "native": "Pantin",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "팡탱",
           "en": "Pantin",
@@ -216788,10 +217263,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 2006
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Pantin"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 93055; 1999 49919 to 2006 53577. Municipal current-footprint census series (both on geography 2026-01-01), not urban area. First qualifying reference year in series, not inferred date of crossing. Since 2006 the result is an official rolling estimate for the reference year. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-93055"
       }
     },
     {
@@ -216840,7 +217316,15 @@
       "nameEn": "Noisy-le-Grand",
       "nameNative": "Noisy-le-Grand",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1990,
+          "ko": "누아지르그랑",
+          "en": "Noisy-le-Grand",
+          "native": "Noisy-le-Grand",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         2.56266,
@@ -216854,19 +217338,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q207605",
-        "nameSource": "https://geo.api.gouv.fr/communes/93051",
-        "pointOffsetKm": 0.738
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1990
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 93051; 1982 40585 to 1990 54032. Municipal current-footprint census series (both on geography 2026-01-01), not urban area. First qualifying reference year in series, not inferred date of crossing. Since 2006 the result is an official rolling estimate for the reference year. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-93051"
       }
     },
     {
@@ -216956,6 +217436,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1866,
+          "ko": "니스",
+          "en": "Nice",
+          "native": "Nice",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "니스",
           "en": "Nice",
@@ -216980,10 +217467,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1866
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Nice_%28France%29"
+        "sourceUrl": "https://www.bnsp.insee.fr/ark%3A/12148/bc6p06xrr1g.pdf#page=148",
+        "researchNote": "Municipality total 50,180 in 1866; 52,377 in 1872. 1861 48,273 pre-threshold. The narrower agglomerated population was only 48,150 in 1866 and is not the city administrative total. Day not verified."
       }
     },
     {
@@ -217034,6 +217522,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1921,
+          "ko": "뇌이쉬르센",
+          "en": "Neuilly-sur-Seine",
+          "native": "Neuilly-sur-Seine",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "뇌이쉬르센",
           "en": "Neuilly-sur-Seine",
@@ -217058,10 +217553,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1921
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Neuilly-sur-Seine"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 92051; 1911 44616 to 1921 51590. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-92051."
       }
     },
     {
@@ -217072,6 +217568,13 @@
       "nameNative": "Nantes",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1801,
+          "ko": "낭트",
+          "en": "Nantes",
+          "native": "Nantes",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "낭트",
@@ -217097,10 +217600,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1801
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Nantes"
+        "sourceUrl": "https://archives.nantes.fr/files/live/sites/Archives/files/pdf/D%C3%A9couvrir/expositions/nantes%20au%2019e%20si%C3%A8cle/panneaux%20expoXIX_compressed2.pdf#page=21",
+        "researchNote": "Nantes municipal archives show about 70,000 by 1800; already qualifies at the map's 1801 floor. The threshold was not crossed on 1801-01-01."
       }
     },
     {
@@ -217110,7 +217614,15 @@
       "nameEn": "Nanterre",
       "nameNative": "Nanterre",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1954,
+          "ko": "낭테르",
+          "en": "Nanterre",
+          "native": "Nanterre",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         2.20675,
@@ -217124,19 +217636,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q170507",
-        "nameSource": "https://geo.api.gouv.fr/communes/92050",
-        "pointOffsetKm": 0.279
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1954
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 92050; 1936 46065 to 1954 53037. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-92050."
       }
     },
     {
@@ -217265,6 +217773,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1921,
+          "ko": "몽트뢰유",
+          "en": "Montreuil",
+          "native": "Montreuil",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "몽트뢰유",
           "en": "Montreuil",
@@ -217289,10 +217804,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1921
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Montreuil-sous-Bois"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 93048; 1911 43217 to 1921 51026. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-93048."
       }
     },
     {
@@ -217382,6 +217898,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1982,
+          "ko": "몽토방",
+          "en": "Montauban",
+          "native": "Montauban",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "몽토방",
           "en": "Montauban",
@@ -217406,10 +217929,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1982
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Montauban"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 82121; 1975 48028 to 1982 50682. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-82121."
       }
     },
     {
@@ -217504,7 +218028,15 @@
       "nameEn": "Mérignac",
       "nameNative": "Mérignac",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1975,
+          "ko": "메리냐크",
+          "en": "Mérignac",
+          "native": "Mérignac",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -0.64512,
@@ -217518,19 +218050,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q205551",
-        "nameSource": "https://geo.api.gouv.fr/communes/33281",
-        "pointOffsetKm": 0.01
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1975
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 33281; 1968 45951 to 1975 50652. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-33281."
       }
     },
     {
@@ -217654,7 +218182,15 @@
       "nameEn": "Maisons-Alfort",
       "nameNative": "Maisons-Alfort",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1962,
+          "ko": "메종알포르",
+          "en": "Maisons-Alfort",
+          "native": "Maisons-Alfort",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         2.43945,
@@ -217668,19 +218204,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q208314",
-        "nameSource": "https://geo.api.gouv.fr/communes/94046",
-        "pointOffsetKm": 0.665
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1962
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 94046; 1954 40358 to 1962 51186. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-94046."
       }
     },
     {
@@ -217848,6 +218380,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1804,
+          "ko": "릴",
+          "en": "Lille",
+          "native": "Lille",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "릴",
           "en": "Lille",
@@ -217872,10 +218411,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1804
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Lille"
+        "sourceUrl": "https://archives.lille.fr/media/be3d4d13-9b1b-4c6b-8b06-ac1bf3988c4e.pdf#page=8",
+        "researchNote": "Municipal archival publication reports 59,000 in 1804, distinguishing the city from neighboring communes. INSEE retrospective 1806 reports 61,467: https://www.bnsp.insee.fr/ark%3A/12148/bc6p06zqk4x.pdf#page=4 . Earlier purported 1800/1801 row awaits verification in historical source."
       }
     },
     {
@@ -217886,6 +218426,13 @@
       "nameNative": "Levallois-Perret",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1901,
+          "ko": "르발루아페레",
+          "en": "Levallois-Perret",
+          "native": "Levallois-Perret",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "르발루아페레",
@@ -217911,10 +218458,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1901
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Levallois-Perret"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 92044; 1896 47315 to 1901 58073. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-92044."
       }
     },
     {
@@ -218043,6 +218591,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1975,
+          "ko": "라발",
+          "en": "Laval",
+          "native": "Laval",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "라발",
           "en": "Laval",
@@ -218067,10 +218622,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1975
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Laval"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 53130; 1968 45674 to 1975 51544. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-53130."
       }
     },
     {
@@ -218081,6 +218637,13 @@
       "nameNative": "La Seyne-sur-Mer",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1975,
+          "ko": "라센쉬르메르",
+          "en": "La Seyne-sur-Mer",
+          "native": "La Seyne-sur-Mer",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "라센쉬르메르",
@@ -218106,10 +218669,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1975
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Seyne_sur_Mer"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 83126; 1968 43783 to 1975 51155. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-83126."
       }
     },
     {
@@ -218120,6 +218684,13 @@
       "nameNative": "La Roche-sur-Yon",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 2006,
+          "ko": "라로슈쉬르용",
+          "en": "La Roche-sur-Yon",
+          "native": "La Roche-sur-Yon",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "라로슈쉬르용",
@@ -218145,10 +218716,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 2006
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/La_Roche-sur-Yon"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 85191; 1999 49262 to 2006 50717. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-85191."
       }
     },
     {
@@ -218238,6 +218810,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1962,
+          "ko": "이브리쉬르센",
+          "en": "Ivry-sur-Seine",
+          "native": "Ivry-sur-Seine",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "이브리쉬르센",
           "en": "Ivry-sur-Seine",
@@ -218262,10 +218841,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1962
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Ivry-sur-Seine"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 94041; 1954 48798 to 1962 54731. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-94041."
       }
     },
     {
@@ -218275,7 +218855,15 @@
       "nameEn": "Issy-les-Moulineaux",
       "nameNative": "Issy-les-Moulineaux",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1962,
+          "ko": "이시레몰리노",
+          "en": "Issy-les-Moulineaux",
+          "native": "Issy-les-Moulineaux",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         2.27718,
@@ -218289,19 +218877,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q135265",
-        "nameSource": "https://geo.api.gouv.fr/communes/92040",
-        "pointOffsetKm": 0.628
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1962
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 92040; 1954 47433 to 1962 51847. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-92040."
       }
     },
     {
@@ -218312,6 +218896,13 @@
       "nameNative": "Hyères",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1999,
+          "ko": "예르",
+          "en": "Hyères",
+          "native": "Hyères",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "예르",
@@ -218337,10 +218928,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1999
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Hy%C3%A8res"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 83069; 1990 48043 to 1999 51417. Municipal current-footprint census series (both on geography 2026-01-01), not urban area. First qualifying reference year in series, not inferred date of crossing. Since 2006 the result is an official rolling estimate for the reference year. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-83069"
       }
     },
     {
@@ -218388,6 +218980,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1881,
+          "ko": "그르노블",
+          "en": "Grenoble",
+          "native": "Grenoble",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "그르노블",
           "en": "Grenoble",
@@ -218412,10 +219011,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1881
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Grenoble"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 38185; 1876 45426 to 1881 51371. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-38185."
       }
     },
     {
@@ -218461,7 +219061,15 @@
       "nameEn": "Fréjus",
       "nameNative": "Fréjus",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 2006,
+          "ko": "프레쥐스",
+          "en": "Fréjus",
+          "native": "Fréjus",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         6.73555,
@@ -218475,19 +219083,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q215155",
-        "nameSource": "https://geo.api.gouv.fr/communes/83061",
-        "pointOffsetKm": 0.022
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 2006
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 83061; 1999 46801 to 2006 51537. Municipal current-footprint census series (both on geography 2026-01-01), not urban area. First qualifying reference year in series, not inferred date of crossing. Since 2006 the result is an official rolling estimate for the reference year. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-83061"
       }
     },
     {
@@ -218497,7 +219101,15 @@
       "nameEn": "Fontenay-sous-Bois",
       "nameNative": "Fontenay-sous-Bois",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1982,
+          "ko": "퐁트네수부아",
+          "en": "Fontenay-sous-Bois",
+          "native": "Fontenay-sous-Bois",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         2.48268,
@@ -218511,19 +219123,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q193899",
-        "nameSource": "https://geo.api.gouv.fr/communes/94033",
-        "pointOffsetKm": 0.503
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1982
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 94033; 1975 46475 to 1982 52627. Municipal current-footprint census series (both on geography 2026-01-01), not urban area. First qualifying reference year in series, not inferred date of crossing. Since 2006 the result is an official rolling estimate for the reference year. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-94033"
       }
     },
     {
@@ -218574,6 +219182,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1999,
+          "ko": "에브뢰",
+          "en": "Évreux",
+          "native": "Évreux",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "에브뢰",
           "en": "Évreux",
@@ -218598,10 +219213,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1999
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/%C3%89vreux"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 27229; 1990 49103 to 1999 51198. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-27229."
       }
     },
     {
@@ -218650,7 +219266,15 @@
       "nameEn": "Drancy",
       "nameNative": "Drancy",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1931,
+          "ko": "드랑시",
+          "en": "Drancy",
+          "native": "Drancy",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         2.44533,
@@ -218664,19 +219288,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q201348",
-        "nameSource": "https://geo.api.gouv.fr/communes/93029",
-        "pointOffsetKm": 0.273
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1931
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 93029; 1926 31489 to 1931 51156. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-93029."
       }
     },
     {
@@ -218687,6 +219307,13 @@
       "nameNative": "Dijon",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1881,
+          "ko": "디종",
+          "en": "Dijon",
+          "native": "Dijon",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "디종",
@@ -218712,10 +219339,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1881
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Dijon"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 21231; 1876 47939 to 1881 55453. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-21231."
       }
     },
     {
@@ -218761,7 +219389,15 @@
       "nameEn": "Créteil",
       "nameNative": "Créteil",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1975,
+          "ko": "크레테유",
+          "en": "Créteil",
+          "native": "Créteil",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         2.46569,
@@ -218775,19 +219411,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q46135",
-        "nameSource": "https://geo.api.gouv.fr/communes/94028",
-        "pointOffsetKm": 1.896
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1975
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 94028; 1968 49197 to 1975 59023. Municipal current-footprint census series (both on geography 2026-01-01), not urban area. First qualifying reference year in series, not inferred date of crossing. Since 2006 the result is an official rolling estimate for the reference year. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-94028"
       }
     },
     {
@@ -218797,7 +219429,15 @@
       "nameEn": "Courbevoie",
       "nameNative": "Courbevoie",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1931,
+          "ko": "쿠르브부아",
+          "en": "Courbevoie",
+          "native": "Courbevoie",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         2.25666,
@@ -218811,19 +219451,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q189715",
-        "nameSource": "https://geo.api.gouv.fr/communes/92026",
-        "pointOffsetKm": 0.329
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1931
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 92026; 1926 48888 to 1931 54165. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-92026."
       }
     },
     {
@@ -218834,6 +219470,13 @@
       "nameNative": "Colombes",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1931,
+          "ko": "콜롱브",
+          "en": "Colombes",
+          "native": "Colombes",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "콜롱브",
@@ -218859,10 +219502,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1931
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Colombes"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 92025; 1926 42590 to 1931 57323. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-92025."
       }
     },
     {
@@ -218913,6 +219557,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1921,
+          "ko": "클리시",
+          "en": "Clichy",
+          "native": "Clichy",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "클리시",
           "en": "Clichy",
@@ -218937,10 +219588,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1921
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Clichy"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 92024; 1911 46661 to 1921 50155. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-92024."
       }
     },
     {
@@ -218951,6 +219603,13 @@
       "nameNative": "Clermont-Ferrand",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1891,
+          "ko": "클레르몽페랑",
+          "en": "Clermont-Ferrand",
+          "native": "Clermont-Ferrand",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "클레르몽페랑",
@@ -218976,10 +219635,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1891
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Clermont-Ferrand"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 63113; 1886 46718 to 1891 50119. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-63113."
       }
     },
     {
@@ -218989,7 +219649,15 @@
       "nameEn": "Clamart",
       "nameNative": "Clamart",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1968,
+          "ko": "클라마르",
+          "en": "Clamart",
+          "native": "Clamart",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         2.26692,
@@ -219003,19 +219671,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q194160",
-        "nameSource": "https://geo.api.gouv.fr/communes/92023",
-        "pointOffsetKm": 0.436
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1968
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 92023; 1962 47991 to 1968 54906. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-92023."
       }
     },
     {
@@ -219066,6 +219730,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1975,
+          "ko": "샤토루",
+          "en": "Châteauroux",
+          "native": "Châteauroux",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "샤토루",
           "en": "Châteauroux",
@@ -219090,10 +219761,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1975
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Ch%C3%A2teauroux"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 36044; 1968 49138 to 1975 53429. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-36044."
       }
     },
     {
@@ -219142,7 +219814,15 @@
       "nameEn": "Charleville-Mézières",
       "nameNative": "Charleville-Mézières",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1968,
+          "ko": "샤를빌메지에르",
+          "en": "Charleville-Mézières",
+          "native": "Charleville-Mézières",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         4.72487,
@@ -219156,19 +219836,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q47383",
-        "nameSource": "https://geo.api.gouv.fr/communes/08105",
-        "pointOffsetKm": 1.022
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1968
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 08105; 1962 49973 to 1968 55545. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-08105. Commune legally created 1966-10-01, prior aggregate is retrospective only. https://www.insee.fr/fr/metadonnees/geographie/commune/08105-charleville-mezieres"
       }
     },
     {
@@ -219216,6 +219892,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1968,
+          "ko": "샹베리",
+          "en": "Chambéry",
+          "native": "Chambéry",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "샹베리",
           "en": "Chambéry",
@@ -219240,10 +219923,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1968
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Chamb%C3%A9ry"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 73065; 1962 44237 to 1968 51056. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-73065."
       }
     },
     {
@@ -219254,6 +219938,20 @@
       "nameNative": "Châlons-en-Champagne",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1968,
+          "ko": "샬롱쉬르마른",
+          "en": "Châlons-sur-Marne",
+          "native": "Châlons-sur-Marne",
+          "nativeExtras": []
+        },
+        {
+          "fromDate": "1998-01-04",
+          "ko": "샬롱앙샹파뉴",
+          "en": "Châlons-en-Champagne",
+          "native": "Châlons-en-Champagne",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "샬롱앙샹파뉴",
@@ -219279,10 +219977,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1968
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Ch%C3%A2lons-sur-Marne"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 51108; 1962 41705 to 1968 50764. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-51108. Official historical Châlons-sur-Marne. Formal continuously valid change on 1998-01-04: https://www.insee.fr/fr/statistiques/8643952?geo=COM-51108 and https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000000203944. Earlier 1995 decree annulled by Conseil d’État on 1997-04-04."
       }
     },
     {
@@ -219293,6 +219992,13 @@
       "nameNative": "Cergy",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1999,
+          "ko": "세르지",
+          "en": "Cergy",
+          "native": "Cergy",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "세르지",
@@ -219318,10 +220024,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromYear": 1999
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 95127; 1990 48141 to 1999 54719. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-95127."
       }
     },
     {
@@ -219450,6 +220157,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1921,
+          "ko": "캉",
+          "en": "Caen",
+          "native": "Caen",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "캉",
           "en": "Caen",
@@ -219474,10 +220188,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1921
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Caen"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 14118; 1911 47530 to 1921 54405. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-14118."
       }
     },
     {
@@ -219528,6 +220243,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1954,
+          "ko": "부르주",
+          "en": "Bourges",
+          "native": "Bourges",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "부르주",
           "en": "Bourges",
@@ -219552,10 +220274,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1954
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Bourges"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 18033; 1936 49263 to 1954 53879. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-18033."
       }
     },
     {
@@ -219682,7 +220405,15 @@
       "nameEn": "Bobigny",
       "nameNative": "Bobigny",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 2014,
+          "ko": "보비니",
+          "en": "Bobigny",
+          "native": "Bobigny",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         2.45012,
@@ -219696,19 +220427,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch39-france.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q154724",
-        "nameSource": "https://geo.api.gouv.fr/communes/93008",
-        "pointOffsetKm": 0.841
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 2014
           }
-        ]
+        ],
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 93008; 2013 49802 to 2014 50479. Municipal current-footprint census series (both on geography 2026-01-01), not urban area. First qualifying reference year in series, not inferred date of crossing. Since 2006 the result is an official rolling estimate for the reference year. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-93008"
       }
     },
     {
@@ -219798,6 +220525,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1968,
+          "ko": "벨포르",
+          "en": "Belfort",
+          "native": "Belfort",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "벨포르",
           "en": "Belfort",
@@ -219822,10 +220556,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1968
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Belfort"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 90010; 1962 48070 to 1968 53214. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-90010."
       }
     },
     {
@@ -219836,6 +220571,13 @@
       "nameNative": "Beauvais",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1975,
+          "ko": "보베",
+          "en": "Beauvais",
+          "native": "Beauvais",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "보베",
@@ -219861,10 +220603,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1975
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Beauvais"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 60057; 1968 46859 to 1975 54089. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-60057."
       }
     },
     {
@@ -220010,6 +220753,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1926,
+          "ko": "아비뇽",
+          "en": "Avignon",
+          "native": "Avignon",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "아비뇽",
           "en": "Avignon",
@@ -220034,10 +220784,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1926
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Avignon"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 84007; 1921 46033 to 1926 51685. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-84007."
       }
     },
     {
@@ -220202,6 +220953,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1931,
+          "ko": "오베르빌리에",
+          "en": "Aubervilliers",
+          "native": "Aubervilliers",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "오베르빌리에",
           "en": "Aubervilliers",
@@ -220226,10 +220984,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1931
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Aubervilliers"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 93001; 1926 48053 to 1931 55724. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-93001."
       }
     },
     {
@@ -220240,6 +220999,20 @@
       "nameNative": "Asnières-sur-Seine",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1926,
+          "ko": "아니에르",
+          "en": "Asnières",
+          "native": "Asnières",
+          "nativeExtras": []
+        },
+        {
+          "fromDate": "1968-02-15",
+          "ko": "아니에르쉬르센",
+          "en": "Asnières-sur-Seine",
+          "native": "Asnières-sur-Seine",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "아니에르쉬르센",
@@ -220265,10 +221038,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1926
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Asni%C3%A8res"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 92004; 1921 49607 to 1926 52609. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-92004. INSEE population note records 1968-02-15 name change; decree published 1968-02-14, not the same date. https://www.insee.fr/fr/statistiques/8643952?geo=COM-92004; https://www.legifrance.gouv.fr/jorf/jo/id/JORFCONT000000019503"
       }
     },
     {
@@ -220358,6 +221132,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 1975,
+          "ko": "앙티브",
+          "en": "Antibes",
+          "native": "Antibes",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "앙티브",
           "en": "Antibes",
@@ -220382,10 +221163,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1975
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Antibes"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 06004; 1968 47547 to 1975 55960. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-06004."
       }
     },
     {
@@ -220589,6 +221371,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromYear": 2022,
+          "ko": "알비",
+          "en": "Albi",
+          "native": "Albi",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "알비",
           "en": "Albi",
@@ -220613,10 +221402,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 2022
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Albi"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 81004; 2021 49714 to 2022 50605. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-81004."
       }
     },
     {
@@ -220627,6 +221417,13 @@
       "nameNative": "Ajaccio",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1982,
+          "ko": "아작시오",
+          "en": "Ajaccio",
+          "native": "Ajaccio",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "아작시오",
@@ -220652,10 +221449,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2015-07"
+            "fromYear": 1982
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 2A004; 1975 49065 to 1982 54089. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-2A004."
       }
     },
     {
@@ -220666,6 +221464,13 @@
       "nameNative": "Aix-en-Provence",
       "nameNativeExtras": [],
       "nameTimeline": [
+        {
+          "fromYear": 1954,
+          "ko": "엑상프로방스",
+          "en": "Aix-en-Provence",
+          "native": "Aix-en-Provence",
+          "nativeExtras": []
+        },
         {
           "fromMonth": "2026-12",
           "ko": "엑상프로방스",
@@ -220691,10 +221496,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromYear": 1911
+            "fromYear": 1954
           }
         ],
-        "sourceUrl": "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Aix"
+        "sourceUrl": "https://www.insee.fr/fr/statistiques/3698339?debut=0",
+        "researchNote": "INSEE commune 13001; 1936 42615 to 1954 54217. Municipality, not metropolitan region. Comparable geography 2026-01-01; observation dates are reference years. Geographic name: https://www.insee.fr/fr/statistiques/2011101?geo=COM-13001."
       }
     },
     {
@@ -224860,7 +225666,36 @@
       "nameEn": "Katowice",
       "nameNative": "Katowice",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1921,
+          "ko": "카토비츠",
+          "en": "Kattowitz",
+          "native": "Kattowitz",
+          "nativeExtras": []
+        },
+        {
+          "fromDate": "1922-06-20",
+          "ko": "카토비체",
+          "en": "Katowice",
+          "native": "Katowice",
+          "nativeExtras": []
+        },
+        {
+          "fromDate": "1953-03-09",
+          "ko": "스탈리노그루트",
+          "en": "Stalinogród",
+          "native": "Stalinogród",
+          "nativeExtras": []
+        },
+        {
+          "fromDate": "1956-12-20",
+          "ko": "카토비체",
+          "en": "Katowice",
+          "native": "Katowice",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         19.02173,
@@ -224874,19 +225709,18 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=570",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=570",
-        "pointOffsetKm": 0.854
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1921
           }
-        ]
+        ],
+        "sourceUrl": "https://archiwumpz.iz.poznan.pl/Content/1602/C_II_472-C_II_473BP-1955_9-12_116.pdf#page=18",
+        "reviewedCoverage": {
+          "fromYear": 1866
+        },
+        "researchNote": "시 인구 연속 표: 1920년 48,431명, 1921년 50,020명, 1922년 48,513명, 1923년 56,739명. 1921년 처음 5만 명을 초과했으며 정확한 달·날짜는 미확인. 사용자 기준은 첫 초과 이후 표시이므로 1922년 일시 감소는 종료로 처리하지 않음."
       }
     },
     {
@@ -228279,7 +229113,16 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch08-northern-eastern-europe.json",
       "historicalDisplayCoverage": "reviewed-since-1801-with-1897-orthography-and-1925-official-renaming",
-      "reviewStatus": "verified-source-staging-not-runtime"
+      "reviewStatus": "verified-source-staging-not-runtime",
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromDate": "1863-12-31"
+          }
+        ],
+        "sourceUrl": "https://www.tandfonline.com/doi/pdf/10.1080/03585522.1996.10414627#page=11",
+        "researchNote": "1855년 시 인구 31,715명. 당시 시 경계 내 1863-12-31 시 자체 인구조사 55,000명 초과(교외 별도). 역사학자 Jan Eivind Myhre의 원자료 연구 p.133과 당대 조사 지침 https://rhd.uit.no/census/instrukser.html . 1859년 경계 확대 및 정확한 초과 순간은 별도 미확인."
+      }
     },
     {
       "source": "geonames",
@@ -237227,7 +238070,16 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch14-north-atlantic-anatolia-caucasus.json",
       "historicalDisplayCoverage": "reviewed-since-1801-no-verified-city-renaming",
-      "reviewStatus": "verified-source-staging-not-runtime"
+      "reviewStatus": "verified-source-staging-not-runtime",
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromYear": 1947
+          }
+        ],
+        "sourceUrl": "https://spo.nmfs.noaa.gov/sites/default/files/pdf-content/mfr1025.pdf#page=2",
+        "researchNote": "1947년 레이캬비크 51,011명: 1948년 미국 연방 어류·야생동물청 간행물 본문. 이전 1944년 시 인구 44,281명; 1946년 시 자체 수치 및 1947 조사 기준일 미확인. 1950-12-01 아이슬란드 통계청 공식 56,251명으로 교차 확인. 1947은 첫 확인 초과 연도이며 추정 일자 아님. 근교 포함 수치는 제외."
+      }
     },
     {
       "source": "geonames",
@@ -321825,7 +322677,7 @@
   ],
   "stats": {
     "cityCount": 7304,
-    "timelineEntries": 4398,
+    "timelineEntries": 4522,
     "stagedCount": 7314,
     "withheldCount": 10,
     "sourceBatchCount": 44,
