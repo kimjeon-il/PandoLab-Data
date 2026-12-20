@@ -31,24 +31,26 @@ canvas:active{cursor:grabbing}
 article,footer,aside,#tip{position:absolute;background:var(--surface);border-radius:12px;box-shadow:var(--shadow)}
 article{top:12px;right:12px;width:var(--panel-width);max-height:calc(100% - 24px);overflow:hidden;display:flex;flex-direction:column}
 #detail{display:flex;flex-direction:column;min-height:0}
-#panel-header{padding:16px 16px 10px;border-bottom:1px solid var(--line);flex:none}
+#panel-header{display:grid;gap:8px;padding:16px 16px 10px;border-bottom:1px solid var(--line);flex:none}
 .panel-title{display:flex;align-items:center;gap:8px}
 .panel-title h2{font-size:19px;line-height:1.4;margin:0;flex:1;overflow-wrap:anywhere}
 .panel-title button{border:0;min-width:34px;padding:0 8px}
 #clear{font-size:23px}
 #focus{font-size:12px}
-#meta{display:block;font-size:12px;color:var(--muted);margin:3px 0 12px;line-height:1.45}
+#meta{display:block;font-size:12px;color:var(--muted);margin:0;line-height:1.45}
+#meta:empty{display:none}
 #object-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
 #object-actions button{background:var(--subtle);font-size:13px;min-height:36px;padding:5px 6px}#object-actions button[aria-pressed=true]{background:var(--selected)}#object-actions .accent{background:var(--accent)}
 #panel-body{overflow:auto;overscroll-behavior:contain;min-height:0;padding:14px 16px;scrollbar-gutter:stable}
 #review-detail,#comparison,#tools{display:grid;gap:12px}
 article.editing #comparison{display:none!important}
 #comparison{align-items:stretch}
-#reference-date{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-#reference-date label{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
-#reference-date input{width:0;flex:1;min-width:0}
-#reference-date button,#compare-actions button{font-size:13px;padding:5px 6px}
-#compare-actions{display:grid;grid-template-columns:1fr}
+#comparison-period{display:grid;gap:6px}
+#comparison-period .comparison-field{display:grid;gap:4px;min-width:0}
+#comparison-period label{font-size:13px;font-weight:600}
+#comparison-period select,#review-period{display:block;width:100%;min-width:0}
+.comparison-stepper{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:6px;align-items:stretch}
+.comparison-stepper button{padding:0;font-size:21px;line-height:1;background:var(--subtle)}
 #comparison-revision{background:var(--subtle);padding:9px;border-radius:var(--radius)}
 .comparison-results{display:grid;gap:8px;padding-top:9px;border-top:1px solid var(--line)}
 #compare-summary{display:grid;gap:5px;grid-template-columns:1fr 1fr;font-variant-numeric:tabular-nums}
@@ -60,6 +62,13 @@ article.editing #comparison{display:none!important}
 #regions button,#step button{font-size:12px;min-height:32px}
 #count,#which{font-size:12px;color:var(--muted)}
 #review-status{color:var(--muted);font-size:13px}
+#repair-queue{display:grid;gap:6px;padding:8px;background:var(--subtle);border-radius:var(--radius)}
+#repair-items{display:grid;gap:4px;max-height:145px;overflow:auto}
+#bulk-actions{display:grid;gap:5px}
+#bulk-actions details>button{display:block;width:100%;margin-top:4px}
+.repair-item{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.repair-item span{min-width:0;overflow-wrap:anywhere;font-size:13px}
+.repair-item button{flex:none;font-size:13px;padding:4px 8px}
 #summary-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .summary-stat{display:grid;gap:3px;padding:10px 7px;background:var(--subtle);border-radius:var(--radius);text-align:center;font-size:12px;color:var(--muted)}
 .summary-stat strong{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
@@ -79,20 +88,13 @@ article.editing #comparison{display:none!important}
 #finding-detail details small{display:block;margin:6px 0}
 #finding-detail details button{width:100%;margin-top:6px}
 #finding-detail>button{text-align:left}#finding-detail .detail-back{border:0;background:transparent;color:var(--accent);padding:0;justify-self:start;font-weight:600}
-#review-extra{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
-#review-extra details{color:var(--muted);font-size:12px}
-#review-extra summary{font-size:13px;color:var(--ink)}
-#info,#rev,#edit-note{white-space:pre-line;overflow-wrap:anywhere}
-#info{padding:6px 0;font-size:12px}
-#rev{color:var(--muted);font-size:11px}
-#period{width:100%;margin:5px 0}
-#period-actions button{flex:1;font-size:12px}
+#edit-note{white-space:pre-line;overflow-wrap:anywhere}
 #edit{padding:0}
 #edit-steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0;font-size:12px;text-align:center;color:var(--muted)}
 #edit-steps li{padding:7px 2px;border-bottom:2px solid var(--line)}
 #edit-steps li[aria-current=step]{font-weight:bold;border-color:var(--accent);color:var(--accent)}
 #range-tools,#line-tools,#confirm-tools,#save-tools{display:grid;gap:9px}
-#range-tools{grid-template-columns:1fr 1fr}#accept-range{grid-column:1/-1}
+#range-tools{grid-template-columns:1fr 1fr}#whole-modern,#accept-range{grid-column:1/-1}
 #edit input,#photo,#proof,#source-file,#reference-file{max-width:100%}
 #targets{display:grid;gap:6px}
 #targets label{display:block;padding:4px 0}
@@ -118,55 +120,72 @@ small{color:var(--muted)}#msg{color:#a14416}
  #panel-header{padding:10px 12px 8px}#panel-body{padding:10px 12px}
  footer{max-width:48%}
 }
+#publication{width:min(520px,94vw);max-height:85dvh;padding:18px;border:0;border-radius:16px;color:var(--ink);box-shadow:var(--shadow)}
+#publication::backdrop{background:#19313d44}
+#publication[open]{display:flex;flex-direction:column;gap:12px}
+#publication-list{overflow:auto;min-height:68px}
+#publication-list>div{display:grid;gap:4px;padding:12px 6px;border-bottom:1px solid var(--line)}
+#publication-list label{display:flex;gap:8px;align-items:center;font-weight:600}
+#publication-list button{text-align:left;background:var(--subtle)}
+#publication-state,#shared-warning{white-space:pre-line;overflow-wrap:anywhere;color:#98411f}
+#release-action{background:var(--accent);color:white}
+#publication form{margin-left:auto}
 </style>
 <header><strong>지도 검수</strong><div id="search-box"><input id="pick" placeholder="객체 검색" type="search" autocomplete="off" aria-label="객체 검색"><div id="search-results" hidden></div></div>
-<nav aria-label="시점 선택"><input type="date" id="date" value="1914-07-31" min="0001-01-01" max="9999-12-31" aria-label="지도 날짜"></nav>
 <button id="latest" hidden>최신판과 비교</button><button id="live" hidden>최신판 열기</button>
-<span id="sync"></span><button id="retry" hidden>동기화 재시도</button><button id="copy">링크 복사</button><nav id="display-options" aria-label="지도 표시"><label><input id="overlay" type="checkbox">현대 국경선</label>
-<label><input id="lakes" type="checkbox" checked>호수</label>
-<label><input id="hierarchy" type="checkbox" checked>하위 객체</label>
+<span id="sync"></span><button id="retry" hidden>동기화 재시도</button><button id="open-publish">게시</button><button id="open-restore">복구</button><button hidden id="close-overlay">수정안 닫기</button><button id="copy">링크 복사</button><nav id="display-options" aria-label="지도 표시"><label><input id="overlay" type="checkbox">현대 국경선</label>
+<label><input id="lakes" type="checkbox">호수</label>
+<label><input id="hierarchy" type="checkbox">하위 객체</label>
 </nav></header>
 
+<dialog id="publication" aria-label="지도 게시 및 복구">
+<section><select id="release-mode" aria-label="작업"><option value="publish">수정 게시</option><option value="restore">전체 판본 복구</option><option value="undo">개별 수정 복구</option></select>
+<button id="select-releases">전체 선택·해제</button><form method="dialog"><button>닫기</button></form></section>
+<div id="publication-list"></div><div id="publication-state" role="status"></div>
+<button id="release-action" disabled>변경 확인</button></dialog>
 <main><canvas tabindex="0" aria-label="역사 지도"></canvas><article hidden>
 <div id="detail" hidden>
 <div id="panel-header">
 <div class="panel-title"><h2 id="name"></h2><button id="focus" title="선택 객체 전체 보기" aria-label="선택 객체 전체 보기">전체 보기</button><button id="clear" aria-label="선택 해제">×</button></div>
-<small id="meta"></small>
-<nav id="object-actions"><button id="end-date" aria-pressed="true">검수</button><button id="object-compare" aria-pressed="false">시점 비교</button><button id="begin" class="accent">국경 수정</button></nav>
+<small id="meta"></small><select id="review-period" aria-label="검수할 형상"></select>
+<nav id="object-actions"><button id="end-date" aria-pressed="true">검수</button><button id="object-compare" aria-pressed="false">형상 비교</button><button id="begin" class="accent">국경 수정</button></nav>
 </div><div id="panel-body">
 <section id="comparison" hidden>
-<span id="reference-date"><label>비교일 <input type="date" id="ref-date" value="1914-07-30" min="0001-01-01" max="9999-12-31"></label><button id="previous-period" title="선택 객체의 이전 변경일">직전</button><button id="following-period">직후</button><button id="swap-dates">날짜 교환</button></span>
-<small id="comparison-revision" hidden></small><nav id="compare-actions"><button id="solo" aria-pressed="false">비교만 보기</button></nav><div class="comparison-results"><div id="compare-summary"></div><nav hidden id="regions"><button id="before-area">‹ 이전 변경</button><span id="which"></span><button id="after-area">다음 변경 ›</button></nav>
+<div id="comparison-period"><div class="comparison-field"><label for="period">기준 형상</label><select id="period" aria-label="기준 형상"></select></div><div class="comparison-field"><label for="compare-period">비교 형상</label><div class="comparison-stepper"><button id="previous-shape" title="이전 비교 형상" aria-label="이전 비교 형상">‹</button><select id="compare-period" aria-label="비교 형상"></select><button id="next-shape" title="다음 비교 형상" aria-label="다음 비교 형상">›</button></div></div></div>
+<small id="comparison-revision" hidden></small><div class="comparison-results"><div id="compare-summary"></div><nav hidden id="regions"><button id="before-area">‹ 이전 구역</button><span id="which"></span><button id="after-area">다음 구역 ›</button></nav>
 <small id="change-legend" hidden><b style="color:#239e60">■ 증가</b>　<b style="color:#e05256">■ 감소</b>　<b style="color:#8c4eb1">┄ 비교 경계</b></small>
 </div></section><div id="review-detail">
-<div id="review-status" role="status"></div>
+<div id="review-status" role="status"></div><div id="repair-queue" hidden><div id="repair-items"></div><button id="repair-preview" class="accent">일괄 변경 확인</button></div>
 <div id="summary-stats" hidden></div>
-<nav id="result-filters" hidden><button id="issues-only" aria-pressed="true">문제 후보</button><button id="all-results" aria-pressed="false">전체 결과</button></nav>
+<div id="bulk-actions" hidden></div><nav id="result-filters" hidden><button id="issues-only" aria-pressed="true">문제 후보</button><button id="all-results" aria-pressed="false">전체 결과</button></nav>
 <div id="finding"></div>
 <div id="step" hidden><button id="prior">‹ 이전</button><span id="count"></span><button id="following">다음 ›</button></div>
 <div id="finding-detail" hidden></div>
-<div id="review-extra">
-<details><summary>형상 변경 이력</summary><select id="period" aria-label="형상 기간"></select><nav id="period-actions"><button id="earlier">‹ 이전 형상</button><button id="later">다음 형상 ›</button></nav></details>
-<details><summary>검사 범위 및 근거</summary><div id="info"></div><small id="rev"></small></details>
-</div>
 <small id="segment" hidden></small>
 </div>
 <div id="edit">
 <div id="tools" hidden><ol id="edit-steps"><li>구간 선택</li><li>선 수정</li><li>변경 확인</li><li>저장</li></ol>
-<div id="edit-note" role="status"></div>
+<div id="shared-warning" hidden role="status">다른 작업에서 같은 형상을 수정 중입니다. 계속 편집할 수 있습니다.</div><div id="edit-note" role="status"></div>
 <details id="photo-settings"><summary>참조 이미지</summary><small>PNG·JPEG와 월드 파일, EPSG:8857</small>
 <input type="file" id="photo" multiple accept=".png,.jpg,.jpeg,.pgw,.jgw,.wld">
 <label><input type="checkbox" id="photo-on" checked>표시</label><input id="opacity" type="range" value="50" aria-label="참조 이미지 불투명도"></details>
 
-<section id="range-tools"><button id="direct" aria-pressed="false">두 점 지정</button><button id="reverse-range">반대 경로</button><button id="reset-range">다시 선택</button><button id="restore-draft">수정안 불러오기</button><input type="file" id="draft-file" accept=".json" hidden><button id="accept-range" class="accent">선 수정 →</button></section>
-<div id="line-tools" hidden><nav><button id="pan-tool">지도 이동</button><button id="vertex-tool">꼭짓점 편집</button><button id="redraw-tool">다시 그리기</button><button id="modern-fit" class="accent">현대 국경선 적용</button><button id="delete-point">점 삭제</button></nav><nav><button id="undo">실행 취소</button><button id="redo">다시 실행</button><button id="finish-redraw" hidden>그린 선 적용</button></nav><button id="preview" class="accent">변경 확인 →</button></div>
+<section id="range-tools"><button id="whole-modern">전체를 현대 국경으로</button><button id="direct" aria-pressed="false">두 점 지정</button><button id="reverse-range">반대 경로</button><button id="reset-range">다시 선택</button><button id="restore-draft">수정안 불러오기</button><input type="file" id="draft-file" accept=".json" hidden><button id="accept-range" class="accent">선 수정 →</button></section>
+<div id="line-tools" hidden><nav><button id="pan-tool">지도 이동</button><button id="vertex-tool">꼭짓점 편집</button><button id="redraw-tool">다시 그리기</button><button id="modern-fit" class="accent">현대 국경선 적용</button><button id="coast-fit">해안선 적용</button><button id="delete-point">점 삭제</button></nav><nav><button id="undo">실행 취소</button><button id="redo">다시 실행</button><button id="finish-redraw" hidden>그린 선 적용</button></nav><button id="preview" class="accent">변경 확인 →</button></div>
 <div id="confirm-tools" hidden><nav><button data-preview="before">수정 전</button><button data-preview="after">수정 후</button><button data-preview="both">겹쳐보기</button></nav><div id="targets"></div><small id="review-confirmation"></small><button id="continue-save" class="accent">확인 완료 · 저장 단계 →</button></div>
 <div id="save-tools" hidden>
+<label>경계 위치<select id="boundary-certainty"><option value="source">원자료 기준</option><option value="estimated">추정 경계</option></select></label>
+<label>맞은편 상태<select id="opposite-side"><option value="review">검수 결과 따름</option><option value="unmapped">아직 미수록</option><option value="unknown">귀속 미확정</option><option value="unclaimed">확인된 무주지</option><option value="water">수역</option></select></label>
 <label>변경 근거<input id="reason" placeholder="변경 근거"></label><div id="modern-approval" hidden><small id="modern-reference-note"></small></div><div id="manual-approval"><label>원자료·사료<input id="source-file" type="file" multiple></label>
 <label id="reuse-photo-label" hidden><input id="reuse-photo" type="checkbox">현재 참조 이미지를 사료로 사용</label><label>Natural Earth 1:1천만 비교 자료<input id="reference-file" type="file"></label></div>
 
 <details><summary>기존 승인 자료 사용</summary><label>표시 승인 자료 JSON<input type="file" id="proof" accept=".json"></label></details>
 <button id="export">수정안 내보내기</button><small id="save-ready"></small><button id="save" class="accent" disabled>저장 및 동기화</button></div><nav><button id="edit-back">‹ 이전 단계</button><button id="cancel">편집 종료</button></nav></div></div></div></div></article>
 <footer><div id="msg">작업판 읽는 중…</div><span id="state"></span>　<span id="scale"></span></footer>
-<aside><button id="home">세계 전체</button><button id="minus">−</button><button id="nom">1:1천만</button><button id="plus">＋</button></aside><div id="tip" hidden></div></main><script>const el=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),layers=[],boxes=[];let x=0,y=0,z=1,W,H;</script>
+<aside><button id="home">세계 전체</button><button id="minus">−</button><button id="nom">1:1천만</button><button id="plus">＋</button></aside><div id="tip" hidden></div></main><script>const el=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),layers=[],boxes=[];let x=0,y=0,z=1,W,H;
+{
+ el('lakes').checked=false;
+ el('hierarchy').checked=false;
+}
+</script>
 <script src="/reference.js"></script><script src="/map.js"></script><script src="/edit.js"></script></html>

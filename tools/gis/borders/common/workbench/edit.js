@@ -1,4 +1,5 @@
 let edit=null, photo=null, pending='', locallyQueued=false, moving=null;
+const repairQueue=[];let repairRevision='';
 const note=message=>txt('edit-note',message);
 const settings=['lakes','overlay'];
 const fail=err=>txt('msg',err.message);
@@ -6,7 +7,7 @@ function status(session){
  const wasPending=locallyQueued||!!pending;
  pending=session.pending===true?session.revision:session.pending||'';
  locallyQueued=!!session.queued;
- el('retry').hidden=!(locallyQueued||pending);
+ el('retry').hidden=!pending;
  if(locallyQueued)txt('msg',session.queueError?'로컬 수정안 보존 · 판본 반영 실패 · '+session.queueError:'로컬 수정안 저장됨 · 판본 반영 대기');
  else if(pending)txt('msg','로컬 지도 반영 완료 · 원격 동기화 대기'+(session.syncError?' · '+session.syncError:''));
  else if(wasPending)txt('msg','저장 및 동기화 완료');
@@ -14,7 +15,7 @@ function status(session){
 function reviewLink(){
  const state={revision:cat.rev.split(':')[0],projection:'EPSG:8857',date,id:picked,view:[x,y,z],hierarchy:on('hierarchy')?'children':'outer',
    settings:Object.fromEntries(settings.map(k=>[k,on(k)])),issue:selectedIssue?Object.fromEntries(Object.entries(selectedIssue).filter(([k])=>k!=='polygons')):null};
- if(comparing())Object.assign(state,{before:referenceDate,base:referenceCatalog.rev.split(':')[0]});
+ if(comparing())Object.assign(state,{before:referenceDate,compareDate:comparisonDate,base:referenceCatalog.rev.split(':')[0]});
  return location.origin+'/#'+encodeURIComponent(JSON.stringify(state))
 }
 el('copy').onclick=async()=>{
@@ -31,13 +32,13 @@ async function openReview(){
    el('hierarchy').checked=state.hierarchy!=='outer';
    for(const k of settings)el(k).checked=state.settings[k];
    if(state.before){
-    compareControls(true);el('ref-date').value=state.before;
+    compareControls(true);
     comparisonRevision=state.base&&state.base!==pinned?state.base:'';
     if(comparisonRevision){previousCompare=['',''];txt('latest','비교 해제')}
 
    }
  }
- await refresh(state.date||el('date').value,true);
+ await refresh(state.date||localDay(),true,state.before||'',state.compareDate||state.date||localDay());
  if(pinned)txt('sync','고정 판본 · '+pinned.slice(0,10));
  status(await api('session'))
 }
@@ -49,7 +50,7 @@ el('latest').onclick=async()=>{
     const h=await api('head');
     const latest=h.rev.split(':')[0];
     if(latest===pinned){txt('msg','현재 표시 중인 판본이 최신입니다.');return}
-    previousCompare=[comparing()?referenceDate:'',comparisonRevision];
+    previousCompare=[comparing()?referenceDate:'',comparisonRevision,comparisonDate];
     await compareMode(date,latest);txt('latest','이전 비교 복원');
   }
  }catch(e){fail(e)}
@@ -57,7 +58,7 @@ el('latest').onclick=async()=>{
 el('live').onclick=async()=>{
  history.replaceState(null,'',location.pathname);pinned='';previousCompare=null;comparisonRevision='';
  el('latest').hidden=el('live').hidden=true;compareControls(false);
- try{await refresh(date||el('date').value,true)}catch(e){fail(e)}
+ try{await refresh(date||localDay(),true)}catch(e){fail(e)}
 };
 
 el('photo').onchange=async e=>{
@@ -92,13 +93,14 @@ function setStage(stage){
  if(stage===2)setTool('vertex');
  if(stage===4){
    el('reuse-photo-label').hidden=!photo;
-   const modern=edit.q.modern;
-   el('modern-approval').hidden=!modern;el('manual-approval').hidden=!!modern;
+   const modern=edit.q.modern,repairs=edit.q.repairs;
+   el('modern-approval').hidden=!(modern||repairs);el('manual-approval').hidden=!!(modern||repairs);
    if(modern){
-     if(!el('reason').value.trim())el('reason').value='기존 역사 국경의 좌표를 확인된 현대 국경선에 맞춰 보정';
-     txt('modern-reference-note','현대 국경 자료 '+(modern.parts?modern.parts.length+'개 구간':modern.hash.slice(0,12))+' 재사용 · 원래 역사 형상 기록 보존');
+     if(!el('reason').value.trim())el('reason').value=modern.coast?'해당 시점의 육지 해안선에 맞춰 보정':'기존 역사 국경의 좌표를 확인된 현대 국경선에 맞춰 보정';
+     txt('modern-reference-note',(modern.coast?'해안선 자료 ':'현대 국경 자료 ')+(modern.parts?modern.parts.length+'개 구간':modern.hash.slice(0,12))+' 재사용 · 원래 역사 형상 기록 보존');
    }
-   note(modern?'확인한 현대 국경선과 변경 근거를 저장합니다.':'변경 근거와 참고 자료를 확인하세요.');updateReady()
+   if(repairs){if(!el('reason').value.trim())el('reason').value='검수한 실제 겹침 및 틈 일괄 수정';txt('modern-reference-note',repairs.length+'개 수정안과 동일 형상 적용 기간');}
+   note(modern||repairs?'확인한 형상 변경을 저장합니다.':'변경 근거와 참고 자료를 확인하세요.');updateReady()
  }
  repaint()
 }
@@ -111,22 +113,53 @@ function setTool(tool){
 }
 function editing(next){
  clearTimeout(hoverTimer);edit=next;moving=null;
+ if(comparisonDraft)el('close-overlay').click();
+ announceEdit(next?.q.hash?[next.q]:[]).catch(fail);
  el('tools').hidden=!edit;el('object-actions').hidden=!!edit;el('review-detail').hidden=!!edit||comparing();document.querySelector('article').classList.toggle('editing',!!edit);el('panel-body').scrollTop=0;
- for(const area of document.querySelectorAll('header>nav:not(#display-options),#comparison,#pick,#latest,#live,#hierarchy,#overlay,#period,#clear'))area.inert=!!edit;
+ for(const area of document.querySelectorAll('header>nav:not(#display-options),#comparison,#pick,#latest,#live,#hierarchy,#overlay,#review-period,#clear'))area.inert=!!edit;
  el('targets').replaceChildren();el('save').disabled=true;
  el('reuse-photo').checked=false;el('source-file').value=el('reference-file').value=el('proof').value=el('reason').value='';
+ el('boundary-certainty').value='source';el('opposite-side').value='review';
  if(edit){el('direct').setAttribute('aria-pressed','false');edit.mode='auto';edit.tool='vertex';edit.selectedPoint=null;setStage(1);updateRangeButtons()}
  repaint()
 }
-el('begin').onclick=()=>{
- if(!loading&&picked&&!pinned)editing({q:{rev:cat.rev,date,id:picked,hash:active.find(o=>o.id===picked).h},undo:[],redo:[],change:0})
+function renderRepairQueue(){
+ bulkActions(scopedResult);
+ const box=el('repair-items');box.replaceChildren();
+ if(repairQueue.length>1)addText(box,'button','전체 취소').onclick=()=>{repairQueue.length=0;repairRevision='';renderRepairQueue()};el('repair-queue').hidden=!repairQueue.length;
+ txt('repair-preview',repairQueue.length+'건 일괄 변경 확인');
+ el('begin').disabled=!!pinned||!active.some(o=>o.id===picked)||comparing()||repairQueue.length>0;
+ for(const op of repairQueue){
+   const row=addText(box,'div','');row.className='repair-item';
+   const label=addText(row,'span',entityName(op.id)+(op.kind==='fill'?' · 틈 메우기':' · 겹침 제거'));
+   label.title=op.date;
+   const remove=addText(row,'button','삭제');remove.onclick=()=>{repairQueue.splice(repairQueue.indexOf(op),1);if(!repairQueue.length)repairRevision='';renderRepairQueue()};
+ }
+}
+function queueRepair(entry,target,kind,defer=false){
+ if(loading||edit||pinned||!entry.pieceKey)return;
+ if(repairQueue.length&&repairRevision!==cat.rev){txt('msg','기존 수정안의 판본이 달라졌습니다. 먼저 변경을 확인하세요.');return}
+ const object=active.find(o=>o.id===target);if(!object)return;
+ const op={date,id:target,hash:object.h,source:picked,kind,pieceKey:entry.pieceKey};
+ if(kind==='subtract')op.peer=target===picked?entry.peer:picked;
+ const prior=repairQueue.findIndex(v=>v.pieceKey===op.pieceKey&&(v.date===date||(v.hash===op.hash&&v.kind===op.kind)));
+ if(prior>=0)repairQueue.splice(prior,1,op);else repairQueue.push(op);
+ repairRevision=cat.rev;if(defer)return;renderRepairQueue();txt('msg',repairQueue.length+'개 수정안 대기 중');
+}
+el('repair-preview').onclick=async()=>{
+ if(!repairQueue.length||loading||edit||pinned)return;
+ editing({q:{rev:repairRevision,repairs:structuredClone(repairQueue)},undo:[],redo:[],change:0});
+ edit.dirty=true;setStage(3);await el('preview').onclick()
 };
-el('cancel').onclick=()=>{if(!edit?.dirty||confirm('편집한 내용을 폐기하고 종료할까요?'))editing(null)};
+el('begin').onclick=()=>{
+ if(!loading&&picked&&!pinned&&!repairQueue.length)editing({q:{rev:cat.rev,date,id:picked,hash:active.find(o=>o.id===picked).h},undo:[],redo:[],change:0})
+};
+el('cancel').onclick=()=>{if(edit?.q.repairs||!edit?.dirty||confirm('편집한 내용을 폐기하고 종료할까요?'))editing(null)};
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])*z;
 function vertices(){return [edit.old[0],...edit.q.inside.map(v=>typeof v==='number'?edit.old[v]:v),edit.old.at(-1)]}
 function snapshot(){return {ring:edit.ring,old:edit.old,stops:edit.stops,q:{...edit.q,inside:edit.q.inside?.slice()}}}
 function invalidate(){
- edit.change++;edit.confirmedStamp=null;delete edit.q.stamp;delete edit.q.selected;edit.preview=null;edit.display=null;edit.highlight=null;edit.dirty=!!edit.old&&(edit.q.inside.length!==edit.old.length-2||edit.q.inside.some((v,i)=>v!==i+1));
+ edit.change++;edit.confirmedStamp=null;delete edit.q.stamp;delete edit.q.selected;edit.preview=null;edit.display=null;edit.precisionIssues=[];edit.highlight=null;edit.dirty=!!edit.old&&(edit.q.inside.length!==edit.old.length-2||edit.q.inside.some((v,i)=>v!==i+1));
  el('save').disabled=true;el('targets').replaceChildren();repaint()
 }
 function record(){edit.undo.push(snapshot());edit.redo=[]}
@@ -149,6 +182,7 @@ function setRange(a,b,recordChange=true){
  const ring=edit.ring;
  edit.old=a<b?ring.slice(a,b+1):ring.slice(a).concat(ring.slice(0,b+1));
  delete edit.q.modern;Object.assign(edit.q,{start:a,end:b,inside:edit.old.slice(1,-1).map((_,i)=>i+1)});
+ announceEdit([edit.q]).catch(fail);
  edit.stops=[];invalidate();updateRangeButtons();note('선택 범위를 확인하고 선 수정 버튼을 누르세요.')
 }
 function nearestIndex(p,ring=edit.ring){
@@ -222,6 +256,14 @@ el('draft-file').onchange=async e=>{
  if(!file||!edit||edit.busy)return;
  try{
    const draft=JSON.parse(await file.text()),q=draft.request;
+   if(q?.repairs){
+     if(!Array.isArray(q.repairs)||!q.repairs.length||q.rev!==cat.rev)
+       throw Error('일괄 수정안의 지도 판본이나 대상이 달라졌습니다.');
+     if(edit.dirty&&!confirm('현재 초안을 불러올 수정안으로 교체할까요?'))return;
+     editing({q:{rev:cat.rev,repairs:structuredClone(q.repairs)},undo:[],redo:[],change:0});
+     edit.dirty=true;setStage(3);await el('preview').onclick();
+     return;
+   }
    if(!q||q.id!==edit.q.id||q.date!==edit.q.date||q.hash!==edit.q.hash)
      throw Error('수정안을 작성한 객체와 날짜를 먼저 선택하세요. 원본 형상도 일치해야 합니다.');
    if(edit.dirty&&!confirm('현재 초안을 불러올 수정안으로 교체할까요?'))return;
@@ -233,8 +275,14 @@ el('draft-file').onchange=async e=>{
    edit.ring=r.ringPoints;edit.q={rev:cat.rev,date,id:picked,hash:q.hash,ring:q.ring};
    setRange(q.start,q.end,false);edit.q.inside=q.inside;if(q.modern)edit.q.modern=q.modern;
    edit.stops=r.pins;edit.undo=[];edit.redo=[];edit.dirty=true;
-   el('reason').value=draft.reason||'';setStage(2);
-   note('수정안을 불러왔습니다. 변경 확인을 누르세요.')
+   el('reason').value=draft.reason||'';
+   el('boundary-certainty').value=draft.boundaryCertainty||'source';
+   el('opposite-side').value=draft.oppositeSide||'review';
+   setStage(2);
+   if(draft.sourceReceipt){
+     edit.busy=false;
+     await el('preview').onclick();
+   }else note('수정안을 불러왔습니다. 변경 확인을 누르세요.')
  }catch(err){if(edit===current)note(err.message)}
  finally{if(edit===current){edit.busy=false;updateRangeButtons()}}
 };
@@ -250,6 +298,7 @@ el('accept-range').onclick=async()=>{
 };
 el('edit-back').onclick=()=>{
  if(edit.saving)return;
+ if((edit.q.repairs||edit.q.modern?.whole)&&edit.stage===3){editing(null);return}
  if(edit.stage===2){
    if(edit.dirty&&(edit.q.inside.length!==edit.old.length-2||edit.q.inside.some((v,i)=>v!==i+1))&&!confirm('구간을 다시 선택하면 현재 선 수정이 취소됩니다. 계속할까요?'))return;
    setStage(1)
@@ -258,21 +307,40 @@ el('edit-back').onclick=()=>{
 };
 el('pan-tool').onclick=()=>{edit.redraw=null;setTool('pan')};
 el('vertex-tool').onclick=()=>{edit.redraw=null;setTool('vertex');repaint()};
-el('modern-fit').onclick=async()=>{
+async function fitReference(coast=false){
  if(!edit?.old||edit.busy)return;
  const current=edit;
- edit.busy=true;el('modern-fit').disabled=true;note('선택한 두 끝점 사이의 현대 국경선을 찾는 중…');
+ edit.busy=true;el('modern-fit').disabled=el('coast-fit').disabled=true;note('선택한 두 끝점 사이의 '+(coast?'해안선':'현대 국경선')+'을 찾는 중…');
  try{
-   const result=await api('vertices',{...edit.q,scope:true,modernFit:true,position:edit.old[0]});
+   const result=await api('vertices',{...edit.q,scope:true,modernFit:true,coastFit:coast,position:edit.old[0]});
    if(edit!==current||edit.stage!==2)return;
    if(result.blocked){
      edit.stops=result.pins;edit.blocked=result.blocked;repaint();note(result.message);return
    }
+   if(result.modern.whole){
+     replaceInside([]);edit.q.modern=result.modern;edit.preview=result.points;edit.busy=false;
+     await el('preview').onclick();return
+   }
    replaceInside(result.points.slice(1,-1));edit.q.modern=result.modern;edit.stops=result.pins;edit.blocked=null;edit.redraw=null;setTool('vertex');repaint();
-   note(result.connected?'현대선 적용 · 양 끝의 기존 접점 연결은 유지됩니다. 변경 확인을 누르세요.':'현대 국경 좌표를 적용했습니다. 변경 확인을 누르세요.')
+   note(result.connected?'기준선 적용 · 양 끝의 기존 접점 연결은 유지됩니다. 변경 확인을 누르세요.':(coast?'해안선':'현대 국경')+' 좌표를 적용했습니다. 변경 확인을 누르세요.')
  }catch(e){if(edit===current)note(e.message)}
- finally{if(edit===current){edit.busy=false;el('modern-fit').disabled=false}}
+ finally{if(edit===current){edit.busy=false;el('modern-fit').disabled=el('coast-fit').disabled=false}}
+}
+el('whole-modern').onclick=async()=>{
+ const current=edit;if(!current||current.busy)return;
+ current.busy=true;note('현대 국경과 연결된 객체를 찾는 중…');
+ try{
+   const q={id:current.q.id,date,rev:cat.rev,hash:current.q.hash,ring:0,whole:true};
+   const v=await api('vertices',{...q,scope:true,modernFit:true,position:[0,0]});
+   if(edit!==current)return;
+   current.q={...q,modern:v.modern,inside:[]};current.ring=current.old=v.original;current.preview=v.points;
+   current.dirty=true;current.busy=false;current.undo=[];current.redo=[];
+   await el('preview').onclick()
+ }catch(error){if(edit===current)note(error.message)}
+ finally{current.busy=false}
 };
+el('modern-fit').onclick=()=>fitReference(false);
+el('coast-fit').onclick=()=>fitReference(true);
 el('redraw-tool').onclick=()=>{edit.redraw=[];setTool('redraw');repaint()};
 el('finish-redraw').onclick=()=>{
  if(!edit.redraw?.length)return note('새 경계를 먼저 그리세요.');
@@ -330,8 +398,23 @@ function strokePath(line,color,dashed=false){
  ctx.strokeStyle=color;ctx.lineWidth=2.5/z;ctx.setLineDash(dashed?[5/z,4/z]:[]);
  ctx.beginPath();ctx.moveTo(...line[0]);for(const p of line.slice(1))ctx.lineTo(...p);ctx.stroke();ctx.setLineDash([])
 }
+function drawPrecisionIssues(){
+ if(edit?.stage<3)return;
+ ctx.save();ctx.strokeStyle='#ca2338';ctx.lineWidth=2/z;
+ for(const issue of edit.precisionIssues||[]){
+   if(!issue.position)continue;
+   ctx.beginPath();ctx.arc(...issue.position,8/z,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.restore();
+}
 function drawEdit(){
  if(!edit)return;
+ if(edit.q.repairs){
+   if(edit.previewView==='both')for(const {kind,path} of edit.repairAreas||[]){
+     ctx.save();ctx.fillStyle=kind==='fill'?'#239e60a0':'#da315c9c';ctx.strokeStyle=kind==='fill'?'#177746':'#be2450';ctx.lineWidth=2/z;ctx.fill(path,'evenodd');ctx.stroke(path);ctx.restore()
+   }
+   drawPrecisionIssues();return
+ }
  ctx.save();
  if(!edit.ring){strokePath(edit.hover,'#008d7a');ctx.restore();return}
  const line=edit.old?edit.preview||vertices():edit.ring;
@@ -362,7 +445,7 @@ function drawEdit(){
    for(const [u,v] of edit.stops||[]){ctx.fillStyle='#e46a19';ctx.beginPath();ctx.arc(u,v,5/z,0,Math.PI*2);ctx.fill()}
    for(const [u,v] of edit.blocked||[]){ctx.strokeStyle='#cb2735';ctx.lineWidth=2/z;ctx.beginPath();ctx.arc(u,v,9/z,0,Math.PI*2);ctx.stroke()}
  }
- ctx.restore()
+ ctx.restore();drawPrecisionIssues()
 }
 function near(p){
  if(!edit.old)return -1;
@@ -410,14 +493,17 @@ cv.oncontextmenu=e=>{
 };
 el('preview').onclick=async()=>{
  const current=edit;edit.confirmedStamp=null;el('continue-save').disabled=true;
- if(edit.redraw)return note('그린 선을 적용하거나 꼭짓점 편집으로 돌아가세요.');
- if(moving||!edit.old)return note('먼저 양 끝점을 선택하세요.');
+ if(edit.redraw&&!edit.q.modern?.whole)return note('그린 선을 적용하거나 꼭짓점 편집으로 돌아가세요.');
+ if(moving||(!edit.old&&!edit.q.repairs))return note('먼저 양 끝점을 선택하세요.');
  const token=++edit.change;
- el('save').disabled=true;note('공유 구간 확인 중…');
+ el('save').disabled=true;note(edit.q.repairs?'일괄 수정안 확인 중…':'공유 구간 확인 중…');
  try{
    const r=await api('preview',{...edit.q,display:true});
    if(current!==edit||token!==edit.change)return;
-   edit.preview=r.line;edit.stops=r.pins;edit.display=new Map();
+   announceEdit(r.targets).catch(fail);
+   edit.preview=r.line;edit.stops=r.pins;edit.display=new Map();edit.precisionIssues=r.precision?.issues||[];
+   edit.displayOwners=new Set(r.targets.map(t=>t.id+'|'+t.hash));
+   edit.repairAreas=(r.repairAreas||[]).map(g=>{const path=new Path2D();for(const ring of g.polygons){path.moveTo(...ring[0]);for(const p of ring.slice(1))path.lineTo(...p);path.closePath()}return {kind:g.kind,path}});
    for(const g of r.display||[]){
      const path=new Path2D();
      const polygons=g.type==='Polygon'?[g.polygons]:g.polygons;
@@ -440,6 +526,7 @@ el('preview').onclick=async()=>{
      label.append(input,(t.key?'':'유사선 · ')+(cat.rows.find(o=>o.id===t.id)?describe(cat.rows.find(o=>o.id===t.id),date):t.id)+' '+(t.start||'…')+' ~ '+(t.end||'현재'));
      input.onchange=()=>{if(connected)for(const option of box.querySelectorAll('input'))if(connected.keys.includes(option.value))option.checked=input.checked;edit.change++;edit.q.selected=[...box.querySelectorAll('input:checked')].map(i=>i.value);delete edit.q.stamp;el('save').disabled=true;el('continue-save').disabled=true;el('preview').click()}
      input.checked=edit.q.selected.includes(t.key);
+     if(t.coverageWarning)addText(group,'small','이 기간에는 상대 객체 형상이 다릅니다. 차감 범위를 확인하세요.');
      if(t.key){const locate=addText(label,'button','지도에서 보기');locate.type='button';locate.onclick=e=>{
        e.preventDefault();edit.highlight=edit.highlight===t.hash?null:t.hash;
        const parts=cache.get(t.hash);
@@ -447,8 +534,19 @@ el('preview').onclick=async()=>{
        repaint()
      }}
    }
-   txt('review-confirmation',edit.q.modern?'선택한 역사 시기에도 같은 국경 경로인지 확인하고 진행하세요.':'수정 형상과 적용 대상·기간을 확인하고 진행하세요.');edit.previewView='both';for(const b of document.querySelectorAll('[data-preview]'))b.setAttribute('aria-pressed',String(b.dataset.preview==='both'));setStage(3);el('continue-save').disabled=false;
-   note('공유 대상 '+edit.q.selected.length+'건 · 내부 접점 '+r.anchors.length+'개 고정');
+   txt('review-confirmation',edit.q.repairs?'수정 대상과 동일 형상의 모든 적용 기간을 확인하세요.':edit.q.modern?(edit.q.modern.coast?'선택 시점의 해안선과 적용 구간을 확인하세요.':'선택한 역사 시기에도 같은 국경 경로인지 확인하고 진행하세요.'):'수정 형상과 적용 대상·기간을 확인하고 진행하세요.');edit.previewView='both';for(const b of document.querySelectorAll('[data-preview]'))b.setAttribute('aria-pressed',String(b.dataset.preview==='both'));setStage(3);el('continue-save').disabled=false;
+   note(edit.q.repairs?edit.q.repairs.length+'개 수정 · '+edit.q.selected.length+'개 적용 기간':'공유 대상 '+edit.q.selected.length+'건 · 내부 접점 '+r.anchors.length+(edit.q.modern?.whole?'개 연결':'개 고정'));
+   const precision=r.precision||{repaired:0,issues:[]};
+   if(precision.repaired)addText(box,'small',`Float32 오류 ${precision.repaired}개 자동 교정`);
+   if(precision.issues.length){
+     el('continue-save').disabled=true;
+     for(const issue of precision.issues){
+       const line=addText(box,'section','');
+       addText(line,'small',`Float32 오류 · ${issue.owners.join(' / ')} · ${issue.reason}`);
+       if(issue.position){const locate=addText(line,'button','오류 위치 보기');locate.type='button';locate.onclick=()=>{const [x0,y0]=issue.position;fitBox([x0-.02,y0-.02,x0+.02,y0+.02])};}
+     }
+     note('Float32 오류 위치를 확인해 수정하세요.');
+   }
    for(const s of r.segments){
      const ids=new Set(r.targets.filter(t=>s.targets.includes(t.key)).map(t=>t.id));
      addText(box,'small',s.start.map(n=>n.toFixed(4)).join(', ')+' → '+s.end.map(n=>n.toFixed(4)).join(', ')+' · '+[...ids].join(' / '))
@@ -464,7 +562,7 @@ function updateReady(){
  const missing=[];
  if(!el('reason').value.trim())missing.push('변경 근거');
  if(!el('proof').files.length){
-   if(!edit.q.modern){
+   if(!edit.q.modern&&!edit.q.repairs){
      if(!el('source-file').files.length&&!(photo&&on('reuse-photo')))missing.push('사료');
      if(!el('reference-file').files.length)missing.push('1:1천만 비교 자료');
    }
@@ -487,6 +585,8 @@ el('export').onclick=async()=>{
   };
   result.evidence={};
   result.reason=el('reason').value;
+  result.boundaryCertainty=el('boundary-certainty').value;
+  result.oppositeSide=el('opposite-side').value;
   for(const t of result.targets){
     if(!result.request.selected.includes(t.key))continue;
     result.evidence[t.key]={
@@ -515,9 +615,10 @@ async function approvalInput(){
  }
  if(!edit.q.stamp||edit.confirmedStamp!==edit.q.stamp)throw Error('변경 확인 단계에서 다시 확인하세요.');
  const stamp=edit.q.stamp;
- if(edit.q.modern){
+ const boundaryCertainty=el('boundary-certainty').value,oppositeSide=el('opposite-side').value;
+ if(edit.q.modern||edit.q.repairs){
    const visual=await receiptFor(await new Promise(resolve=>cv.toBlob(resolve)),'검수 화면 '+stamp);
-   return {approval:{confirmed:true,stamp,sameHistoricalRoute:true,visual}}
+   return {approval:{confirmed:true,stamp,sameHistoricalRoute:true,visual,boundaryCertainty,oppositeSide}}
  }
  const sources=[];
  for(const file of el('source-file').files)sources.push(await receiptFor(file));
@@ -525,7 +626,7 @@ async function approvalInput(){
  if(!sources.length)throw Error('사료 파일을 선택하세요.');
  const reference=await receiptFor(el('reference-file').files[0]);
  const visual=await receiptFor(await new Promise(resolve=>cv.toBlob(resolve)),'검수 화면 '+stamp);
- return {approval:{confirmed:true,stamp,sources,reference,visual}}
+ return {approval:{confirmed:true,stamp,sources,reference,visual,boundaryCertainty,oppositeSide}}
 }
 el('save').onclick=async()=>{
  if(edit.saving||!edit.q.stamp||edit.stage!==4||el('save').disabled)return;
@@ -536,6 +637,7 @@ el('save').onclick=async()=>{
    const payload={...edit.q,...await approvalInput(),reason};
    const r=await api('save',payload);
    if(!r.localSaved)throw Error('로컬 수정안 저장을 확인하지 못했습니다.');
+   if(edit.q.repairs){repairQueue.length=0;repairRevision='';renderRepairQueue()}
    editing(null);status(r)
  }catch(e){if(edit)note(e.message);else fail(e)}
  finally{if(edit){edit.saving=false;updateReady()}el('tools').inert=false}
@@ -544,4 +646,143 @@ el('retry').onclick=async()=>{
  try{status(await api('retry',{pending,rev:cat.rev}));}
  catch(e){fail(e)}
 };
+// The journal owns saved edits. This panel only holds an unconfirmed selection.
+let releasePreview=null, journalTimer, comparisonDraft, releaseView=0;
+const editorId=crypto.randomUUID();
+let presenceTimer,presenceSeq=0;
+async function announceEdit(targets=[]){
+ clearInterval(presenceTimer);
+ const version=++presenceSeq;
+ const scope=targets.map(({id,hash,ring,start,end})=>({id,hash,ring,start,end}));
+ const send=async()=>{
+   const result=await api('presence',{actor:editorId,targets:scope});
+   if(version!==presenceSeq)return;
+   el('shared-warning').hidden=!edit||!result.shared;
+ };
+ if(targets.length)presenceTimer=setInterval(()=>send().catch(fail),15000);
+ await send();
+}
+
+function targetName(t){
+ const o=cat?.rows.find(item=>item.id===t.id);
+ return (o?describe(o,t.start||t.end||date):t.id)+'  '+(t.start||'시작')+' – '+(t.end||'현재');
+}
+async function overlaySaved(record,target){
+ if(edit)throw Error('수정을 마치고 확인하세요.');
+ const buf=await api('draft-shape',{record,hash:target.hash},true);
+ const parts=parse(new Float32Array(buf));
+ if(!parts.length)throw Error('저장한 형상을 찾을 수 없습니다.');
+ const row=cat.rows.find(o=>o.id===target.id);
+ if(row){
+   const period=row.geo.find(([a,b])=>a===target.start&&b===target.end);
+   if(period)await refresh(contextDay(row,period),true);
+ }
+ comparisonDraft=parts;
+ el('close-overlay').hidden=false;
+ el('publication').close();
+ fitBox(parts.reduce((b,p)=>[Math.min(b[0],p.a),Math.min(b[1],p.b),Math.max(b[2],p.c),Math.max(b[3],p.d)],[Infinity,Infinity,-Infinity,-Infinity]));
+ txt('msg','저장한 수정안 · 청록색 선');
+ repaint();
+}
+el('close-overlay').onclick=()=>{
+ comparisonDraft=null;el('close-overlay').hidden=true;txt('msg','');repaint()
+};
+const showReleaseError=e=>txt('publication-state',e.message);
+async function showReleases(mode){
+ const box=el('publication'),list=el('publication-list'),button=el('release-action');
+ const viewId=++releaseView;
+ clearTimeout(journalTimer);
+ if(!box.open)box.showModal();
+ el('release-mode').value=mode;
+ list.replaceChildren();
+ button.disabled=true;
+ txt('publication-state','기록 확인 중…');
+ const {events,items,running,error,initial,retryRequest}=await api('publications',{});
+ if(!box.open||viewId!==releaseView||mode!==el('release-mode').value)return;
+ const current=events[0],live=new Set(current?.records);
+ const selected=()=>[...list.querySelectorAll('input:checked')].map(e=>e.value);
+ const reset=()=>{
+   releasePreview=null;
+   button.disabled=running||!selected().length;
+   button.textContent='변경 확인';
+   txt('publication-state',running?'공개판 확인 중…':error||(!current?'공개판 연결 전 · 로컬 저장과 동기화는 계속됩니다.':''));
+ };
+ list.onchange=reset;
+ el('select-releases').hidden=mode==='restore';
+ el('select-releases').onclick=()=>{
+   const inputs=[...list.querySelectorAll('input:not(:disabled)')];
+   const next=inputs.some(e=>!e.checked);
+   for(const input of inputs)input.checked=next;
+   reset()
+ };
+ function choice(id,title,disabled){
+   const row=addText(list,'div',''),label=addText(row,'label','');
+   const input=document.createElement('input');
+   input.type=mode==='restore'?'radio':'checkbox';input.name='record';input.value=id;input.disabled=disabled;
+   label.append(input,document.createTextNode(title));
+   return row
+ }
+ if(retryRequest&&!running){
+   const retry=addText(list,'button','직전 요청 다시 확인');
+   retry.onclick=async()=>{
+     retry.disabled=true;
+     try{await api('release',{retryRequest});if(viewId===releaseView)await showReleases(mode)}
+     catch(e){retry.disabled=false;showReleaseError(e)}
+   }
+ }
+ if(initial&&!running&&mode==='publish'){
+   const connect=addText(list,'button','기존 공개 지도로 연결 시작');
+   connect.onclick=async()=>{
+     if(!confirm('현재 사이트의 지도를 첫 공개판으로 등록할까요? 작업 중인 수정은 포함되지 않습니다.'))return;
+     connect.disabled=true;
+     try{await api('initialize',{initial});await showReleases(mode)}
+     catch(e){connect.disabled=false;showReleaseError(e)}
+   }
+ }
+ if(mode==='restore'){
+   for(const e of events){
+     const row=choice(e.event,new Date(e.created).toLocaleString()+' · '+e.summary,e===current);
+     addText(row,'small',e===current?'현재 공개판':'포함한 수정 '+e.records.length+'건');
+   }
+ }else for(const item of items){
+   if(live.has(item.record)!==(mode==='undo'))continue;
+   const row=choice(item.record,item.reason,!current||!item.revision||!!item.error);
+   addText(row,'small',item.error||(!item.revision?'로컬 저장됨 · 반영 대기':live.has(item.record)?'게시됨':'작업판 반영됨'));
+   for(const t of item.targets){
+     const view=addText(row,'button',targetName(t)+'  ↗');
+     view.title='지도 위에 저장한 형상 표시';
+     view.onclick=()=>overlaySaved(item.record,t).catch(showReleaseError)
+   }
+   if(item.error)addText(row,'button','다시 반영').onclick=async()=>{
+      try{await api('retry',{record:item.record});await showReleases(mode)}catch(e){showReleaseError(e)}
+   }
+ }
+ if(!list.childElementCount)addText(list,'p',mode==='publish'?'게시할 수정이 없습니다.':'복구할 기록이 없습니다.');
+ reset();
+ button.onclick=async()=>{
+   const ids=selected();
+   const q={action:mode,event:current.event,selected:ids,restore:ids[0]};
+   button.disabled=true;
+   try{
+     if(!releasePreview){
+       const preview=await api('release-preview',q);
+       if(viewId!==releaseView||el('release-mode').value!==mode||JSON.stringify(ids)!==JSON.stringify(selected()))return;
+       releasePreview=preview;
+       const names=keys=>keys.map(k=>items.find(i=>i.record===k)?.reason||k.slice(0,8)).join(', ');
+       txt('publication-state',[preview.added.length?'적용 · '+names(preview.added):'',preview.removed.length?'되돌림 · '+names(preview.removed):''].filter(Boolean).join('\n'));
+       button.textContent=mode==='publish'?'선택 게시':'복구 확정';
+       button.disabled=false;
+     }else{
+       await api('release',{...q,token:releasePreview.token});
+       if(box.open&&viewId===releaseView)await showReleases(mode)
+     }
+   }catch(e){reset();showReleaseError(e)}
+ };
+ if(running)journalTimer=setTimeout(()=>showReleases(mode).catch(showReleaseError),2500)
+}
+el('release-mode').onchange=e=>showReleases(e.target.value).catch(showReleaseError);
+el('publication').onclose=()=>clearTimeout(journalTimer);
+el('open-publish').onclick=()=>showReleases('publish').catch(showReleaseError);
+el('open-restore').onclick=()=>showReleases('restore').catch(showReleaseError);
+
 start().catch(fail);
