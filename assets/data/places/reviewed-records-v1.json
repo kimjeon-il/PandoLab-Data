@@ -189,14 +189,14 @@
       "file": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "cityCount": 135,
       "publishedCount": 135,
-      "sourceBlobSha": "4f6a1150b3ee1db2a3356553c6c1e4273fad61cd"
+      "sourceBlobSha": "2fc4331d6c258484b6d78db3049ced23c0e077e9"
     },
     {
       "batch": "27-europe-corroborated",
       "file": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "cityCount": 73,
       "publishedCount": 73,
-      "sourceBlobSha": "eb14f3e3036908249f80645d013ee514e72a4f5e"
+      "sourceBlobSha": "bd09175c9cee2dd4ad1d4f03a101b9e6e5b24b84"
     },
     {
       "batch": "28-europe-local-sources",
@@ -287,7 +287,7 @@
       "file": "reports/places/tier1-major-cities-batch40-europe.json",
       "cityCount": 1251,
       "publishedCount": 1251,
-      "sourceBlobSha": "aaae34753b862de16e4e10207eeebb72107fd420"
+      "sourceBlobSha": "f1860353736fcc9fce18606ef6d314218f4674ee"
     },
     {
       "batch": "41-asia",
@@ -210422,7 +210422,15 @@
       "nameEn": "Ghent",
       "nameNative": "Gent",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1801,
+          "ko": "헨트",
+          "en": "Ghent",
+          "native": "Gent",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         3.71667,
@@ -210436,19 +210444,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=2969",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=2969",
-        "pointOffsetKm": 2.918
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1801
           }
-        ]
+        ],
+        "sourceUrl": "https://stad.gent/sites/default/files/page/documents/demo2018.pdf#page=5",
+        "researchNote": "City of Gent historic population graph (pre-1977 core) is about 55,000 in 1800, substantiated by University of Ghent reconstructed 52,303 inhabitants during 1786–1790. 1801 is the project's left edge, not an estimate of threshold date."
       }
     },
     {
@@ -216020,7 +216024,7 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
-          "fromMonth": "2026-12",
+          "fromDate": "1991-04-21",
           "ko": "골웨이",
           "en": "Galway",
           "native": "Galway",
@@ -216040,14 +216044,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "source-grounded-selected-periods-unresolved-eras-not-exhaustive",
-      "reviewStatus": "source-reviewed-urban-coverage",
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2005-07"
+            "fromDate": "1991-04-21"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.cso.ie/en/media/csoie/census/census1991results/volume1/Volume_1_Entire_Volume.pdf#page=142",
+        "researchNote": "CSO census Table 14 Galway County Borough row; same named urban footprint, with a separate suburbs/environs column of zero in each census. Below 1986-04-13 47104; above 1991-04-21 50853. Earliest verified observation, not the actual crossing day."
       }
     },
     {
@@ -216177,7 +216182,15 @@
       "nameEn": "Cork",
       "nameNative": "Cork",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1801,
+          "ko": "코크",
+          "en": "Cork",
+          "native": "Cork",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -8.47061,
@@ -216191,19 +216204,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=1503",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=1503",
-        "pointOffsetKm": 1.732
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1801
           }
-        ]
+        ],
+        "sourceUrl": "https://publications.corkarchives.ie/view/520979404/3/",
+        "researchNote": "Cork City and County Archives estimate of about 57,000 residents for Cork city in 1800, preceding the mapped time span. 1801 is the project's left edge, not an estimate of date of the 50,000 threshold."
       }
     },
     {
@@ -323420,7 +323429,7 @@
   ],
   "stats": {
     "cityCount": 7301,
-    "timelineEntries": 4703,
+    "timelineEntries": 4705,
     "stagedCount": 7311,
     "withheldCount": 10,
     "sourceBatchCount": 44,
