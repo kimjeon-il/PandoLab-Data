@@ -189,7 +189,7 @@
       "file": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "cityCount": 135,
       "publishedCount": 135,
-      "sourceBlobSha": "af58d81cc50592498bfb1d50a71d613231035698"
+      "sourceBlobSha": "4f6a1150b3ee1db2a3356553c6c1e4273fad61cd"
     },
     {
       "batch": "27-europe-corroborated",
@@ -287,7 +287,7 @@
       "file": "reports/places/tier1-major-cities-batch40-europe.json",
       "cityCount": 1251,
       "publishedCount": 1251,
-      "sourceBlobSha": "107831a850adb01527c15e583c14a4b0a52aa4da"
+      "sourceBlobSha": "638c9f31a3766c3780b176ff2e874b2e352a9104"
     },
     {
       "batch": "41-asia",
@@ -224498,7 +224498,23 @@
       "nameEn": "Ostrava",
       "nameNative": "Ostrava",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1924-01-01",
+          "untilDateExclusive": "1946-06-28",
+          "ko": "모라프스카 오스트라바",
+          "en": "Moravská Ostrava",
+          "native": "Moravská Ostrava",
+          "nativeExtras": []
+        },
+        {
+          "fromDate": "1946-06-28",
+          "ko": "오스트라바",
+          "en": "Ostrava",
+          "native": "Ostrava",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         18.28204,
@@ -224512,19 +224528,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=1890",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=1890",
-        "pointOffsetKm": 0.173
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1924-01-01"
           }
-        ]
+        ],
+        "sourceUrl": "https://ostrava.cz/cs/o-meste/prezentace/historicke-kalendarium-1/archiv-historickeho-kalendaria/2020/article.2020-01-02.7095233160",
+        "researchNote": "Effective act brought seven cities/towns into the new single chartered Moravska Ostrava, municipal archive reports roughly 113000 on the merger, not a census or organic growth. Subsequent same city census 1930-12-01: 125304. No backcasting the other towns into 1921. Below 1921-02-15 city proper 41765; above 1924-01-01 approximately 113000. Verified effective merger, not a census."
       }
     },
     {
@@ -234736,7 +234748,7 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
-          "fromMonth": "2026-12",
+          "fromDate": "1948-03-15",
           "ko": "마리보르",
           "en": "Maribor",
           "native": "Maribor",
@@ -234756,14 +234768,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "source-grounded-selected-periods-unresolved-eras-not-exhaustive",
-      "reviewStatus": "source-reviewed-urban-coverage",
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1948-03-15"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.stat.si/publikacije/popisi/1961/1961_4_01.pdf#page=46",
+        "researchNote": "Three official settlements explicitly Maribor /deo/, Center 26019 + Tabor 23647 + Tezno 12981, both table pages 46–47; excludes broader city-of-administration 65009 which includes distinct villages. 1931 comparator from SURS-derived named city series. Below 1931-03-31 46251; above 1948-03-15 62647. Earliest verified observation, not the actual crossing day."
       }
     },
     {
@@ -323362,7 +323375,7 @@
   ],
   "stats": {
     "cityCount": 7301,
-    "timelineEntries": 4695,
+    "timelineEntries": 4697,
     "stagedCount": 7311,
     "withheldCount": 10,
     "sourceBatchCount": 44,

@@ -58,8 +58,8 @@
     "featureCount": 1366,
     "core": {
       "url": "hydro.bin",
-      "bytes": 53434,
-      "sha256": "867f73f437ed86e6a2564525e2c7bd3998e15fc57317e9c734b211aae745b3f6",
+      "bytes": 53243,
+      "sha256": "bc72cb3274a62b1c53755654b7ab51a7945b8d2aab1e817117656fc80f0869e6",
       "offset": 4991
     },
     "detail": {
@@ -67,7 +67,7 @@
       "bytes": 8610,
       "sha256": "ea5eb685697b42f02a1b9fb6634344f11ed8f489bc9adb4c536c9da791d4ded3",
       "lazy": true,
-      "offset": 58425
+      "offset": 58234
     }
   },
   "shards": [
@@ -77,11 +77,11 @@
       "bytes": 1060870,
       "sha256": "9a156b648ac5099529d8bef6a13f96498ba4f2b5304975c6fbb94fd72b0fa4d5",
       "packs": 113,
-      "offset": 67035
+      "offset": 66844
     }
   ],
   "cache": {
-    "name": "pandolab-water-v0.14.7-3736c3d404be9f4f",
+    "name": "pandolab-water-v0.14.7-85bc4ca15029925d",
     "backgroundDownload": true,
     "rangeRequests": true
   },
@@ -112,7 +112,7 @@
     "shardCount": 1,
     "indexTileCount": 115,
     "logicalFeatureCount": 1366,
-    "compressedBytes": 1127905,
+    "compressedBytes": 1127714,
     "largestPackBytes": 178312
   },
   "sources": {
@@ -4898,12 +4898,122 @@
         "lakes_local:dnipro-bug-liman"
       ],
       "method": "Promoted to source coastline. Unrelated encoded features unchanged."
+    },
+    "lakeNameCorrections": {
+      "file": "hydro-cijara-name-review.json",
+      "sha256": "ee842710c55194ad6d8b01c58d6f0286809c91e0fe358089da4ecc710a7943f5",
+      "names": {
+        "lakes_base:1159125665": {
+          "fid": 16416,
+          "logicalFid": 5041,
+          "awId": "lakes_base:1159125665",
+          "previousNameKo": "엠발스드칼라호",
+          "nameKo": "시하라 저수지",
+          "previousNameEs": "Embalse de Cala",
+          "nameEs": "Embalse de Cíjara",
+          "shortNameEs": "Cíjara",
+          "nameKoStatus": "rule-derived NIKL Spanish transcription, not established official exonym",
+          "independentSources": [
+            {
+              "type": "basin authority official data",
+              "url": "https://www.chguadiana.es/cuenca-hidrografica/infraestructuras/infraestructuras-de-regulacion/presas-de-embalse-de-la-cuenca-media",
+              "note": "Identifies Cíjara, then García de Sola and Orellana upstream–downstream along the Guadiana."
+            },
+            {
+              "type": "official station coordinates",
+              "url": "https://www.chguadiana.es/node/3284",
+              "note": "Guadiana immediately below Cíjara dam at 39.36N −5.02E, at the upper edge of García de Sola downstream."
+            },
+            {
+              "type": "reservoir owner",
+              "url": "https://www.chguadiana.es/node/10459",
+              "note": "Embalse de Cíjara orthography; extent in Badajoz, Toledo and Ciudad Real; 6,565 ha / 1,505 hm³."
+            },
+            {
+              "type": "distinct Cala primary inventory negative check",
+              "url": "https://www.juntadeandalucia.es/medioambiente/web/Bloques_Tematicos/agencia_andaluza_agua/gestion/patrimonio_hidraulico_publico/inventario_balsas/cala.pdf#page=1",
+              "note": "The real Cala belongs to the Andalusian Guadalquivir and was put in service in 1927; cannot name this Guadiana asset."
+            },
+            {
+              "type": "transliteration rules, not a separately attested exonym",
+              "url": "https://www.korean.go.kr/common/download.do%3Bfront%3DA54B71D9B047F3EFD85D7BE616BEB425?c_file_name=5eba0e3c-5d9e-4899-ae73-ea8163e2e6de.pdf&file_path=etcData&o_file_name=%ED%95%9C%EA%B5%AD%EC%96%B4%EB%AC%B8%EA%B7%9C%EC%A0%95%EC%A7%91%282011%29.pdf#page=129",
+              "note": "Cíjara → 시하라 by Spanish transliteration; 저수지 is translation of Embalse and not an asserted official Korean exonym."
+            }
+          ],
+          "sourceId": "1159125665",
+          "scope": {
+            "coreNameOnly": true,
+            "geometryChanged": false,
+            "datesChanged": false,
+            "identityChanged": false,
+            "detailChanged": false
+          },
+          "preimage": {
+            "rev": "2d97ebfdece94f82716d2693f71e360c07223e39",
+            "version": "0.14.7",
+            "container": {
+              "url": "hydro.bin",
+              "bytes": 1127905,
+              "sha256": "3736c3d404be9f4fe415aaecd555d085d223b711f625de72d95c3438f9288f25",
+              "format": "byte-concatenated-subresources-v1",
+              "roles": [
+                "index",
+                "metadata-core",
+                "metadata-detail",
+                "shard-0"
+              ]
+            },
+            "coreSha": "867f73f437ed86e6a2564525e2c7bd3998e15fc57317e9c734b211aae745b3f6",
+            "detailSha": "ea5eb685697b42f02a1b9fb6634344f11ed8f489bc9adb4c536c9da791d4ded3",
+            "indexSha": "c55e378ce1c13c04c6f7b54753342c3c9f2396fe4f252b300442dc16be0b11e3",
+            "row": {
+              "fid": 16416,
+              "logicalFid": 5041,
+              "awId": "lakes_base:1159125665",
+              "name": "엠발스드칼라호",
+              "layerId": "lakes_natural_earth",
+              "category": "lake",
+              "bounds": [
+                -5050254,
+                39250471,
+                -4773760,
+                39422738
+              ],
+              "stage": 0,
+              "flags": 0,
+              "fragmentIndex": 0,
+              "fragmentCount": 1,
+              "width": 1
+            },
+            "detail": {
+              "fid": 16416,
+              "sourceId": "1159125665",
+              "source": "Natural Earth 5.0.0 1:10m"
+            },
+            "out": [
+              {
+                "spec": {
+                  "id": 8,
+                  "shard": 0,
+                  "offset": 443397,
+                  "length": 21940,
+                  "stage": 0
+                },
+                "shardSha256": "9a156b648ac5099529d8bef6a13f96498ba4f2b5304975c6fbb94fd72b0fa4d5",
+                "rawPackSha256": "d1788a126a33dc0e8af30f9cb9f2362eea649df748fc6f6762712b37fd3d19d1",
+                "geometrySha256": "94a587d1bcec8e82cfea8548ce57be78c9103f21ddbdeab4163196dfcbc2d18b"
+              }
+            ]
+          }
+        }
+      },
+      "geometryChanged": false
     }
   },
   "container": {
     "url": "hydro.bin",
-    "bytes": 1127905,
-    "sha256": "3736c3d404be9f4fe415aaecd555d085d223b711f625de72d95c3438f9288f25",
+    "bytes": 1127714,
+    "sha256": "85bc4ca15029925d9a4067d696b8e659c54e9b5f8468dcfa101a2758315bc720",
     "format": "byte-concatenated-subresources-v1",
     "roles": [
       "index",
