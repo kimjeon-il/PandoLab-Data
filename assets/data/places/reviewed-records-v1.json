@@ -196,7 +196,7 @@
       "file": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "cityCount": 73,
       "publishedCount": 73,
-      "sourceBlobSha": "4837869ce2a1c70c54ef23cb2f8ce32f7b941e4a"
+      "sourceBlobSha": "5ee74c5f02b28d285914f5e08b0531ae33552d7f"
     },
     {
       "batch": "28-europe-local-sources",
@@ -287,7 +287,7 @@
       "file": "reports/places/tier1-major-cities-batch40-europe.json",
       "cityCount": 1251,
       "publishedCount": 1251,
-      "sourceBlobSha": "7e819c4c1149ac99e0980e3cdafb9062f53044fc"
+      "sourceBlobSha": "d5745ad62e73b85172cd01dede7fa12284410400"
     },
     {
       "batch": "41-asia",
@@ -38245,7 +38245,18 @@
           "nativeExtras": []
         }
       ],
-      "capitalPeriods": [],
+      "capitalPeriods": [
+        {
+          "countryId": "state:estonia-workers-commune",
+          "role": "capital",
+          "functions": [
+            "administrative"
+          ],
+          "fromDate": "1918-11-29",
+          "untilDateExclusive": "1919-01-18",
+          "source": "https://www.ra.ee/oppematerjal/keerdkaigud-eesti-iseseisvumine-1917-1920/"
+        }
+      ],
       "coordinates": [
         28.19028,
         59.37722
@@ -41495,7 +41506,15 @@
       "nameEn": "Turku",
       "nameNative": "Turku",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1911-12-31",
+          "ko": "투르쿠",
+          "en": "Turku",
+          "native": "Turku",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         22.26869,
@@ -41509,19 +41528,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_populated_places.geojson",
-        "nameSource": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_populated_places.geojson",
-        "pointOffsetKm": 0.798
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1911-12-31"
           }
-        ]
+        ],
+        "sourceUrl": "https://otos.stat.fi/server/api/core/bitstreams/3b108d3b-9fb1-4f1f-9342-09d7158bc0f1/content#page=45",
+        "researchNote": "Statistics Finland original annual Table II uses the same named city scope for year-end paired registered resident series; not the separate henkikirja administrative headcount. Below 1910-12-31 49691; above 1911-12-31 50994. Earliest verified observation, not the actual crossing day."
       }
     },
     {
@@ -44586,7 +44601,18 @@
           "nativeExtras": []
         }
       ],
-      "capitalPeriods": [],
+      "capitalPeriods": [
+        {
+          "countryId": "state:carpatho-ukraine",
+          "role": "capital",
+          "functions": [
+            "administrative"
+          ],
+          "fromDate": "1939-03-15",
+          "untilDateExclusive": "1939-03-16",
+          "source": "https://uinp.gov.ua/istorychnyy-kalendar/berezen/15/1939-progolosheno-nezalezhnist-karpatskoyi-ukrayiny"
+        }
+      ],
       "coordinates": [
         23.29791,
         48.17193
@@ -207752,7 +207778,15 @@
       "nameEn": "Oosterhout",
       "nameNative": "Oosterhout",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "2020-01-01",
+          "ko": "오스테르하우트",
+          "en": "Oosterhout",
+          "native": "Oosterhout",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         4.85972,
@@ -207766,19 +207800,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q9858",
-        "nameSource": "https://www.wikidata.org/wiki/Q9858",
-        "pointOffsetKm": 0.289
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "2020-01-01"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.oosterhout.nl/fileadmin/user_upload/Leeftijdsopbouw_Oosterhout-stad__2020_.pdf",
+        "researchNote": "Municipal resident accounting for Oosterhout-stad only. Separate villages Dorst, Den Hout and Oosteind excluded. Prior same-scope https://www.oosterhout.nl/fileadmin/user_upload/Leeftijdsopbouw_Oosterhout-stad__2019_.pdf . CBS built-up locality BK01420 same trend. Below 2019-01-01 49907; above 2020-01-01 50269. Earliest verified observation, not the actual crossing day."
       }
     },
     {
@@ -254950,8 +254980,8 @@
           "countryId": "HND",
           "role": "capital",
           "functions": [],
-          "fromYear": 1880,
-          "source": "https://tzibalnaah.unah.edu.hn/xmlui/handle/123456789/4182"
+          "fromDate": "1880-11-02",
+          "source": "https://tzibalnaah.unah.edu.hn/bitstream/handle/123456789/16774/Anales%20del%20archivo%20071968.pdf?isAllowed=y&sequence=1#page=27"
         }
       ],
       "coordinates": [
@@ -323163,7 +323193,7 @@
   ],
   "stats": {
     "cityCount": 7304,
-    "timelineEntries": 4630,
+    "timelineEntries": 4632,
     "stagedCount": 7314,
     "withheldCount": 10,
     "sourceBatchCount": 44,
@@ -323172,6 +323202,6 @@
   },
   "capitalReview": {
     "file": "reports/places/territorial-capitals-v1.json",
-    "sha256": "82b90103d8344f0d37bab59e029966550f8c633a228d165d4d38720cd0cc620f"
+    "sha256": "c2122cbda12db0e83d7c3263ecb0bb6187481e88e42b50a534d40ac16867c2df"
   }
 }
