@@ -1,0 +1,74 @@
+{
+  "job": "v7-aksai-igi1909.job.json",
+  "jobSHA256": "0ed272fefdb154d522d5d1b74a9f32818263922e9faea0e723bf06f363b3927e",
+  "source": "v7-aksai-igi1909-main.jpg",
+  "inputs": "v7-aksai-igi1909-controls.json",
+  "initial": {
+    "status": "needs-georeference",
+    "reason": "duplicate-control-observations",
+    "crossValidationP95Pixels": null,
+    "projectionCount": 0
+  },
+  "revision": 1,
+  "status": "needs-review",
+  "method": "Printed 2 degree graticule on main panel. Pixel centers read by local line contrast and visual inspection, normalized by source width and height (3749, 3749). Fit eight grid intersections, reserve three others. Invert the Map Toolkit geographic projective matrix for holdout checks.",
+  "mode": "projective",
+  "fitRmsM": 1629.3463365943649,
+  "fitMaxM": 3244.6390388969553,
+  "controls": 8,
+  "crossValidationP95Pixels": 24.36070102933318,
+  "holdouts": [
+    {
+      "id": "igi-74E-36N",
+      "coordinate": [
+        74,
+        36
+      ],
+      "measuredPixel": [
+        1179.0,
+        1107.0
+      ],
+      "predictedPixel": [
+        1174.2865921270652,
+        1101.3709548049062
+      ],
+      "residualPx": 7.34182290613525
+    },
+    {
+      "id": "igi-76E-34N",
+      "coordinate": [
+        76,
+        34
+      ],
+      "measuredPixel": [
+        2105.0,
+        2188.0
+      ],
+      "predictedPixel": [
+        2101.266167352113,
+        2173.729043506621
+      ],
+      "residualPx": 14.751328939398666
+    },
+    {
+      "id": "igi-74E-32N",
+      "coordinate": [
+        74,
+        32
+      ],
+      "measuredPixel": [
+        1183.0,
+        3296.0
+      ],
+      "predictedPixel": [
+        1179.8126798568264,
+        3296.294163456356
+      ],
+      "residualPx": 3.200865794458611
+    }
+  ],
+  "holdoutRmsPx": 9.691054481625963,
+  "reason": "source-pixel-validation-failed",
+  "recommended": false,
+  "limit": "Same printed grid only, no independent terrain check. No checks east of 76 E. Most of the Aksai Chin portion lies beyond the easternmost control at 78 E or on a detached inset omitted here. No boundary trace, positional claim, or authority inferred. Local research only. Reuse rights unverified."
+}
