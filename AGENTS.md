@@ -18,6 +18,46 @@ Runtime data pins and report-owner revisions are independent of tool-code pins.
 
 ## Tools and focused checks
 
+Use the existing map review workbench in
+`tools/gis/borders/common/history_review.py` and `workbench/` as the default
+GIS review and repair entry point. Follow the paired Pando checkout's
+`docs/policies/gis.md` common production and review workflow. Reuse its
+callable operations and batch processing for agent work, restore verified
+source and geometry results by content identity, and extend existing tools
+when supported operations are missing. Scope preparation and review to the
+changed geometry and actual shared dependencies. Use Map Toolkit's existing
+source analysis, registration and tracing tools for applicable raster maps.
+Preserve independent historical evidence, fixed display coordinates and the
+existing save and publication contracts.
+
+For scripted review use `workbench/client.py` in the same directory. Pass
+JSON on stdin to its `sources`, `review`, `recommend`, `preview` and `save`
+commands. Batch targets use object IDs and real dates; keep the returned
+revision and preview stamp with the current work item. The client calls the
+existing local workbench server and uses its scoped result cache and save
+contract. For an already reviewed Map Toolkit export, use
+`toolkit-export`, `toolkit-prepare` and `toolkit-preview` with the existing
+export directory. The preparation command uses the established spline tool
+and its GIS runtime dependencies. Confirm the selected line, endpoints and
+display candidate before using the existing preview and save steps.
+For a new raster-boundary work item use `source-plan` with a pinned object
+period and directed ring range. It returns exact WGS84 endpoints, shared
+junctions and scoped reusable source candidates; sources without extent
+metadata require visual confirmation. Use `source-focus` with the verified
+selected original, source guides, projection, distributed controls and
+independent checks (or confirmed grid observations, which reserve nearby
+checks before fitting). It reuses the archived original, prepares a bounded crop
+if required and invokes the existing Map Toolkit focused trace when a job and
+workspace are provided. After explicit source review, `toolkit-stage` can
+export that job, retain exact junctions, run the existing display fitting and
+prepare a compact workbench preview in one operation. Save through the
+existing approval and remote-sync path. Use `--output` to pass detailed state
+between these commands by file; do not repeatedly print geometry arrays.
+Pass the returned preparation result as `prepared` to the preview command
+to reuse it without fitting again. Keep preview results in the current work
+item; the existing workbench's draft import accepts the request, including
+batch repairs. Review and save through the same confirmation path.
+
 config/pando-code.json pins immutable Pando computation/storage inputs. Set
 PANDO_CONSUMER_ROOT to the paired Pando checkout and start migrated tools with
 `node --import ./tools/register-consumer.mjs tools/<tool>.mjs`. Required code

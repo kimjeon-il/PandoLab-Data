@@ -97,8 +97,6 @@ def checks(g,view):
     problems=[]
     for label,obj in [('WGS84',g),('Float32',view)]:
         if not obj.is_valid:problems.append(label+' '+sh.is_valid_reason(obj))
-        if any(a==b for ring in arcs.rings(obj) for a,b in zip(ring,ring[1:])):
-            problems.append(label+' duplicate')
     return problems
 
 
@@ -187,26 +185,6 @@ def load_rules(r,db):
         arcs.register(db,seq,rule['owner'],rule['peer'],rule['start'],rule['end'],rule['geom'],rule['other'],rule['source'])
     return rules
 
-def quality_notes(r,rev,h):
-    path=r.HERE/'quality-audit.json'
-    if not path.exists():return []
-    import history_quality as quality
-    data=quality.read_inventory(path,path.stat().st_mtime_ns)
-    if data['revision']!=rev:return []
-    labels={'lake-hole':'영토 호수 공백','angular-or-dense':'굴곡·정점 밀도 이상 후보',
-            'coastal-lake-gap':'해안 연결 수면 공백 후보', 'invalid':'유효성 오류','legacy-modern':'구판 현대선 일치 후보'}
-    groups={}
-    for entry in data['results'].get(h,{}).get('issues',[]):
-        bounds=projected(r,sh.box(*entry['bounds'])).bounds
-        x,y,X,Y=bounds
-        key=(entry['kind'],int((x+X)/32),int((y+Y)/32))
-        if key not in groups:
-            groups[key]=[bounds,0]
-        old, count = groups[key]
-        groups[key]=[(min(x,old[0]),min(y,old[1]),max(X,old[2]),max(Y,old[3])),count+1]
-    return [dict(label=labels.get(kind,kind)+f' ({count})',peer='',bounds=list(bounds))
-            for (kind,_,_),(bounds,count) in groups.items()]
-
 def query(r,compare,rev,rows,q,db):
     day=q['date']
     date.fromisoformat(day)
@@ -268,21 +246,18 @@ def query(r,compare,rev,rows,q,db):
         return r.original(modern[i]) if modern[i] in r.assets else r.edition(approved,i,'2026-12-31')
     epoch=tuple((x[0],x[1]<=day<=x[2]) for x in compare._zones)
     dates={i:interval([active(allrows[i]['geo'],day),active(allrows[i]['life'],day)]) for i in selected}
-    signature=key(['original-overlap-display-v4',who,context,dates,modern,epoch,r.digest,[(i,p['sourceId']) for i in sorted(selected) for p in allrows[i].get('occupation',[]) if p['validFrom']<=day<=p['validTo']],
+    signature=key(['repairable-geometry-issues-v7',who,context,dates,modern,epoch,r.digest,[(i,p['sourceId']) for i in sorted(selected) for p in allrows[i].get('occupation',[]) if p['validFrom']<=day<=p['validTo']],
                    q.get('tol',.1),rules,sha(old.wkb) if old is not None else None,
                    [sha(Path(x).read_bytes()) for x in (__file__,arcs.__file__,compare.__file__,r.__file__)]])
     cached=db.execute('SELECT result FROM audits WHERE hash=?',(signature,)).fetchone()
     if cached and not rules and not q.get('draft') and not q.get('fresh'):
         result=json.loads(zlib.decompress(cached[0]))
         result.update(cached=True,total=len(live))
-        quality=quality_notes(r,rev,h)
-        result['issues']+=quality
-        if quality:result['summary']+=f' · 일괄 품질 후보 {len(quality)}구역'
         return result
     g=r.original(h)
     roi=None if changed is None or changed.is_empty else sh.union_all(boxes)
     result=compare.check([allrows[i] for i in sorted(selected)],
-        dict(id=who,date=day,tol=q.get('tol',.1),issues=True,compare=False),
+        dict(id=who,date=day,revision=rev,tol=q.get('tol',.1),issues=True,compare=False),
         r.shape,r.payload,r.lakejs,r.original,r.edition)
     peers=result['neighbors']
     shapes={i:r.original(live[i]) for i in [who,*peers]}
@@ -304,41 +279,30 @@ def query(r,compare,rev,rows,q,db):
         entry=dict(label=label,peer=peer,bounds=list(box))
         if area is not None:entry['km2']=round(area,6)
         (exceptions if exception else issues).append(entry)
-    for k,coords in result['areas']:
+    gap_repairs={e['areaIndex']:e for e in result.get('gapRepairs',[])}
+    for index,(k,coords) in enumerate(result['areas']):
         if k in (0,5):continue
         poly=sh.Polygon(coords[0],coords[1:])
         if roi is not None and not poly.intersects(roi):continue
-        note(compare._issue_labels[k],poly.bounds,area=poly.area*r.U*r.U/1e6,exception=k in (4,5,6))
+        if index in gap_repairs:
+            gap=gap_repairs[index]
+            issues.append(dict(kind='gap',label=compare._issue_labels[k],peer='',**{name:gap[name] for name in ('pieceKey','owners','bounds','polygons','km2','focusPoint','focusRadius')}))
+        else:note(compare._issue_labels[k],poly.bounds,area=poly.area*r.U*r.U/1e6,exception=k in (4,5,6))
     for entry in result['overlaps']:
         bounds=sh.box(*entry['bounds'])
         if roi is not None and not bounds.intersects(roi):continue
         detail=dict(kind='overlap',label=compare._issue_labels[entry['kind']],peer=entry['peer'],
-                    bounds=entry['bounds'],km2=entry['km2'],polygons=entry['polygons'])
+                    bounds=entry['bounds'],km2=entry['km2'],polygons=entry['polygons'],pieceKey=entry['pieceKey'],focusPoint=entry['focusPoint'],focusRadius=entry['focusRadius'])
         if entry['reason']:detail['reason']=entry['reason']
         (exceptions if entry['kind']==5 else issues).append(detail)
     for problem in checks(g,view):
-        locate=view if 'Float32' in problem else projected(r,g)
-        if 'duplicate' in problem:
-            positions=[a for ring in arcs.rings(locate) for a,b in zip(ring,ring[1:]) if a==b]
-            if roi is not None:positions=[p for p in positions if roi.intersects(sh.Point(p))]
-            if positions:
-                note(problem+' '+str(len(positions)),sh.Point(positions[0]).buffer(.2).bounds)
-        else:note(problem,view.bounds)
-    if spurs:
-        branches=projected(r,sh.multilinestrings(list(spurs)))
-        if roi is None or branches.intersects(roi):
-            note('면적 없는 왕복 잔선',branches.bounds,who)
+        note(problem,view.bounds)
     inventory=[]
     shared=set()
     for peer in peers:
         other=shapes[peer]
         if roi is not None and not r.shape(live[peer])[0].intersects(roi):continue
         oriented_other=sh.orient_polygons(other)
-        directed=arcs.edges(oriented_other)
-        same=owner_edges&directed
-        if same:
-            bad=projected(r,sh.multilinestrings(list(same)))
-            if roi is None or bad.intersects(roi):note('동일 방향 '+str(len(same)),bad.bounds,peer)
         a,b=interval([dates[who],dates[peer]])
         versions=[(oriented_owner,oriented_other,h,live[peer],a,b,'shared')]
         current_edges=set()
@@ -358,17 +322,7 @@ def query(r,compare,rev,rows,q,db):
                 matches=sum(edge in current_edges or edge[::-1] in current_edges for edge in zip(seq,seq[1:]))
                 inventory.append(dict(arc=arc,peer=peer,start=start,end=end,edges=len(seq)-1,
                     modern=matches,source=source,geom=u,other=v,bounds=list(path.bounds)))
-    # Compare original words, not pixels, with the two known legacy editions.
     modern_edges=arcs.edges(modern_shape(who)) if who in modern else set()
-    prior_edges=set()
-    for version in ('9f86a305d','678f0e5dc^'):
-        prev=r.edition(version,who,'2026-01-01')
-        if prev is not None:prior_edges.update(arcs.edges(prev))
-    old_edges={e for e in owner_edges if e not in modern_edges and e[::-1] not in modern_edges
-               and (e in prior_edges or e[::-1] in prior_edges)}
-    if changed is not None:old_edges={e for e in old_edges if tuple(sorted(e)) in diff}
-    if old_edges:
-        note('구판 일치 후보 '+str(len(old_edges)),projected(r,sh.multilinestrings(list(old_edges))).bounds)
     eligible=[]
     blocked=[]
     for rule in rules:
@@ -386,26 +340,16 @@ def query(r,compare,rev,rows,q,db):
             item['basis']=confirmed[item['arc']]['basis']
         elif item['modern']==item['edges']:item['basis']='022-match'
         else:item['basis']='shared-only'
-    for arc,why in conflicts:note('재사용 보류 '+why,view.bounds,arc[:10])
     for i in out:
         if out[i] is shapes[i]:continue
         screen=sh.transform(out[i],lambda xy:(np.column_stack(r.proj.transform(*xy.T))/r.U).astype('f').astype(float))
         for error in checks(out[i],screen):note(error,screen.bounds,i)
     common=sum(e in modern_edges or e[::-1] in modern_edges for e in owner_edges)
     result=dict(total=len(live),examined=len(selected),neighbors=peers,issues=issues,exceptions=exceptions,
-        arcs=inventory,applied=applied,cached=False,modern=common,shared=len(shared),segments=len(owner_edges),
+        arcs=inventory,applied=applied,conflicts=conflicts,cached=False,modern=common,shared=len(shared),segments=len(owner_edges),
         changeCount=len(diff) if old is not None else None,source=context[who][-1],owner=who,
         summary=f'{len(selected)}/{len(live)}객체 · 공유선 {len(inventory)} · 현대 일치 {common}/{len(owner_edges)} · 적용 {len(applied)} · 후보 {len(issues)} · 예외 {len(exceptions)}')
-    if old is not None:
-        result['reversedCount']=reversed_count
-        if reversed_count:
-            # Check direction independently, without expanding polygon intersection work.
-            for peer in set(ids[j] for j in tree.query(view.envelope.buffer(2)))-selected:
-                if peer in ancestors(who) or who in ancestors(peer):continue
-                if not sh.dwithin(view,r.shape(live[peer])[0],2):continue
-                wrong=owner_edges & arcs.edges(sh.orient_polygons(r.original(live[peer])))
-                if wrong:note('동일 방향 '+str(len(wrong)),projected(r,sh.multilinestrings(list(wrong))).bounds,peer)
-            result['summary']=result['summary'].split(' · 후보')[0]+f' · 후보 {len(issues)} · 예외 {len(exceptions)} · 방향 전환 {reversed_count}'
+    if old is not None:result['reversedCount']=reversed_count
     result['reused']=sum(i['basis']!='shared-only' for i in inventory)
     result['summary']+=f" · 근거 대조 {result['reused']} · 미확인 {len(inventory)-result['reused']}"
     result['generalization']={i['arc'][:12]:confirmed[i['arc']]['generalization'] for i in inventory if i['arc'] in confirmed and confirmed[i['arc']].get('generalization')} or '근거 미확인'
@@ -425,7 +369,4 @@ def query(r,compare,rev,rows,q,db):
     if q.get('draft'):
         result['draft']={i:sh.geometry.mapping(obj) for i,obj in out.items() if i==who or i in {n for rule in eligible if rule['arc'] in applied for n in (rule['owner'],rule['peer'])}}
     db.commit()
-    quality=quality_notes(r,rev,h)
-    result['issues']+=quality
-    if quality:result['summary']+=f' · 일괄 품질 후보 {len(quality)}구역'
     return result

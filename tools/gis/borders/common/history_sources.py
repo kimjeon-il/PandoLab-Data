@@ -145,8 +145,8 @@ def search(db,words,day='',bbox=None,kind='',limit=6,filters=None):
         if kind and kind!=ext:continue
         data=json.loads(fields or '{}')
         box=data.get('bbox')
-        if bbox and (not isinstance(box,list) or len(box)!=4 or not all(isinstance(v,(int,float)) for v in box)
-                     or any(box[i]>bbox[i+2] or bbox[i]>box[i+2] for i in (0,1))):continue
+        known_box=isinstance(box,list) and len(box)==4 and all(isinstance(v,(int,float)) for v in box)
+        if bbox and known_box and any(box[i]>bbox[i+2] or bbox[i]>box[i+2] for i in (0,1)):continue
         risk=bool(re.search(r'\bosm\b|openstreetmap|odbl',text))
         year=day[:4]
         dated=year and year in text
@@ -154,9 +154,9 @@ def search(db,words,day='',bbox=None,kind='',limit=6,filters=None):
         in_period=bool(day and (data.get('validFrom') or data.get('validTo')) and
             str(data.get('validFrom',''))<=day<=str(data.get('validTo') or '9999-12-31'))
         score=10*sum(t in path.casefold() for t in terms)+6*bool(dated)+5*vector+4*bool(data.get('georeferenced'))+3*('/borders/' in path)-50*risk
-        score+=8*in_period+4*bool(data.get('status')=='approved')
+        score+=8*in_period+4*bool(data.get('status')=='approved')+8*bool(bbox and known_box)
         if data.get('status') in ('provisional','rejected'):score-=3
         seen.add(h)
         results.append((score,dict(path=path,sha256=h,edition=edition,revision=revision,format=ext,
-            restricted=risk,metadata=data)))
+            restricted=risk,metadata=data,extentVerified=bool(known_box))))
     return [v for _,v in sorted(results,key=lambda r:-r[0])[:min(limit,40)]]

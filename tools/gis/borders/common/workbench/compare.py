@@ -1,4 +1,4 @@
-import calendar, functools, gzip, json
+import calendar, functools, gzip, json, hashlib
 import numpy as np
 import shapely as s
 from history_review import visible_stroke_changes
@@ -35,6 +35,15 @@ def fixed_water(data,html):
 def valid(g):
     return g if g.is_valid else s.make_valid(g)
 
+def overlap_piece_key(piece):
+    return hashlib.sha256(s.to_wkb(s.normalize(piece),byte_order=1)).hexdigest()
+
+
+def issue_focus(panel):
+    point=panel.representative_point()
+    return dict(focusPoint=list(point.coords[0]),focusRadius=float(point.distance(panel.boundary)))
+
+
 def polygons(g):
     if g.is_empty:return
     if g.geom_type=='Polygon':yield g
@@ -50,8 +59,8 @@ def active(records,d):
     return None
 
 water=None
-# Diagnostic masks are tied to dated, reviewed footprints. Only their intersection
-# is exempt. Extending a polygon beyond one of these masks still raises a candidate.
+# Diagnostic masks use dated footprints from the reviewed edition. Only their
+# intersection is exempt; missing footprints leave the candidate unresolved.
 from pyproj import Transformer, Geod
 _projection=Transformer.from_crs(4326,8857,always_xy=True)
 _EMPIRE='state:russian-empire'
@@ -62,7 +71,7 @@ _issue_labels={0:'실제 영토 겹침',1:'틈 후보',4:'의도된 공백',5:'�
 _zones=[
  (4,'1947-08-15','1984-04-12',{'IND','PAK','CHN'},
   [('IND','1984-04-12'),('PAK','1984-04-12'),('CHN','1984-04-12')],(77.1663,35.3672),
-  '시아첸 · 실효 지배 표시 전 미획정지 · ac1028e81'),
+  '시아첸 · 실효 지배 표시 전 미획정지'),
  (6,'1917-01-01','1929-12-31',{_EMPIRE,'RUS',_SU,'IRN','TKM','AZE','KAZ'},
   [(_EMPIRE,'1917-03-01'),('IRN','1917-03-01')],(50.45,41.91),
   '카스피해 · 1930년 이전 수역 · ussr-1922-caspian-application')]
@@ -70,23 +79,26 @@ def _screen(g):
     return valid(s.transform(g,lambda xy:(np.column_stack(_projection.transform(*xy.T))/U).astype('f').astype(float)))
 
 @functools.lru_cache(12)
-def _review_mask(index,edition):
+def _review_mask(index,revision,edition):
     kind,_,_,_,sources,point,_=_zones[index]
-    shapes=[_screen(edition('d46e41f33dbe72be3aa8a821f76d6f90a010e4fa' if kind==4 else '0e83655f1a8b5f2a8a53d13a99a8b847595683ac',key,day)) for key,day in sources]
+    if not revision:return None
+    originals=[edition(revision,key,day) for key,day in sources]
+    if any(g is None for g in originals):return None
+    shapes=[_screen(g) for g in originals]
     union=s.union_all(shapes)
     seed=_screen(s.Point(point))
     for land in polygons(union):
         for ring in land.interiors:
             boundary=s.Polygon(ring)
             if boundary.contains(seed):return boundary.difference(union)
-    raise ValueError('검수 기준 영역 누락 · '+_zones[index][-1])
+    return None
 
-def classify_area(who,day,kind,poly,owner,edition):
+def classify_area(who,day,kind,poly,owner,revision,edition):
     for index,(category,start,end,entities,sources,point,reason) in enumerate(_zones):
         if who not in entities or not start<=day<=end:continue
         if kind==0:continue
-        mask=_review_mask(index,edition)
-        if not mask.intersects(poly):continue
+        mask=_review_mask(index,revision,edition)
+        if mask is None or not mask.intersects(poly):continue
         yield category,poly.intersection(mask),reason
         poly=poly.difference(mask)
         if poly.is_empty:return
@@ -94,7 +106,7 @@ def classify_area(who,day,kind,poly,owner,edition):
 
 def check(rows,q,shape,payload,html,original,edition):
     global water
-    d=q['date'];who=q['id']
+    d=q['date'];who=q['id'];revision=q.get('revision')
     live={r['id']:r for r in rows if active(r['life'],d) and active(r['geo'],d)}
     def ancestors(i):
         found=set()
@@ -104,28 +116,22 @@ def check(rows,q,shape,payload,html,original,edition):
         return found
     def get(i):return shape(active(live[i]['geo'],d)[2])[0]
     g=get(who)
-    result=dict(neighbors=[],areas=[],overlaps=[],lines=[],summary='',coverageBoxes=[])
+    result=dict(neighbors=[],areas=[],overlaps=[],gapRepairs=[],lines=[],summary='',coverageBoxes=[])
     if q.get('coverageOnly'):
         children=[i for i in live if (active(live[i]['parents'],d) or ['','',''])[2]==who]
-        if children:
-            def add(k,geom):
-                for p in polygons(geom):
-                    if p.area>1e-9:result['areas'].append([k,s.geometry.mapping(p)['coordinates']])
-            target=valid(g)
-            # Unallocated parent territory may be intentional direct administration.
-            # Show it as a coverage candidate rather than a topology error.
-            child_polys=[p for i in children for p in polygons(valid(get(i)))]
-            coverage=s.union_all(child_polys)
-            parent=s.union_all(list(polygons(target)))
-            missing=parent.difference(coverage)
-            excess=coverage.difference(parent)
-            add(2,missing);add(3,excess)
-            result['coverageBoxes']=[dict(bounds=list(p.bounds),km2=p.area*U*U/1e6) for p in sorted(polygons(missing),key=lambda p:p.area,reverse=True) if p.area>1e-9]
-            result['summary']+=f"\n산하 미배정 후보 {missing.area*U*U/1e6:,.2f} km² · 외곽 초과 {excess.area*U*U/1e6:,.2f} km²"
-
-            return result
+        parent=original(active(live[who]['geo'],d)[2])
+        if children and parent.is_valid:
+            child_geometries=[original(active(live[i]['geo'],d)[2]) for i in children]
+            excess=s.union_all([obj.difference(parent) for obj in child_geometries if obj.is_valid])
+            geodesic=Geod(ellps='WGS84')
+            for part in polygons(excess):
+                if part.area<=0:continue
+                panel=s.transform(part,lambda xy:np.column_stack(_projection.transform(*xy.T))/U)
+                area=abs(geodesic.geometry_area_perimeter(s.orient_polygons(part))[0])/1e6
+                result['areas'].append([3,s.geometry.mapping(panel)['coordinates']])
+                result['coverageBoxes'].append(dict(bounds=list(panel.bounds),km2=area))
+        return result
     target=valid(g)
-    nearby=[]
     source=original(active(live[who]['geo'],d)[2]) if q['issues'] else None
     for i in live:
         if i in ancestors(who) or who in ancestors(i):continue
@@ -136,7 +142,6 @@ def check(rows,q,shape,payload,html,original,edition):
             candidate=original(active(live[i]['geo'],d)[2])
             if not candidate.is_valid or not source.envelope.intersects(candidate.envelope) or not source.intersects(candidate):continue
         result['neighbors'].append(i)
-        if q['issues']:nearby.append(valid(other))
     if q['issues']:
         if water is None:water=fixed_water(payload[1],html)
         notes={}
@@ -150,16 +155,13 @@ def check(rows,q,shape,payload,html,original,edition):
             return ''
         def add(kind,geom,owner=None):
             if geom.is_empty:return
-            for k,portion,reason in classify_area(who,d,kind,geom,owner,edition):
+            for k,portion,reason in classify_area(who,d,kind,geom,owner,revision,edition):
                 if reason and portion.area>1e-9:notes[k]=reason
                 append_area(k,portion,owner)
         def append_area(k,geom,owner):
             for p in polygons(geom):
                 if p.area<=1e-9:continue
                 result['areas'].append([k,s.geometry.mapping(p)['coordinates']])
-        # Clip neighbors, not the selected country. Ignore clipped/open rings.
-        bounds=s.box(*(np.asarray(target.bounds)+[-4,-4,4,4]))
-        adjacent=[p.intersection(bounds) for p in nearby]
         source=original(active(live[who]['geo'],d)[2])
         geodesic=Geod(ellps='WGS84')
         if source.is_valid:
@@ -176,30 +178,56 @@ def check(rows,q,shape,payload,html,original,edition):
                     panel=s.transform(piece,lambda xy:np.column_stack(_projection.transform(*xy.T))/U)
                     if panel.is_empty:continue
                     coords=[list(r.coords) for r in s.get_rings(panel)]
-                    result['overlaps'].append(dict(kind=kind,peer=name,bounds=list(panel.bounds),
-                                                   polygons=[coords],km2=area,reason=reason))
+                    result['overlaps'].append(dict(kind=kind,peer=name,pieceKey=overlap_piece_key(piece),bounds=list(panel.bounds),
+                                                   polygons=[coords],km2=area,reason=reason,**issue_focus(panel)))
                     result['areas'].append([kind,coords])
                     if reason:notes[kind]=reason
-        union=s.union_all([target,*adjacent])
-        for p in polygons(union):
-            for ring in p.interiors:
-                hole=s.Polygon(ring)
-                if not hole.intersects(target) or hole.intersects(bounds.boundary):continue
-                if not any(hole.intersects(o) for o in adjacent):continue
-                hole=hole.difference(union)
-                for lake in water.geometries[water.query(hole)]:hole=hole.difference(lake)
-                for i in live:
-                    if hole.is_empty:break
-                    if i in ancestors(who) or i in result['neighbors']:continue
-                    obj=get(i)
-                    if hole.intersects(obj):hole=hole.difference(valid(obj))
-                add(1,hole)
+        # A projected gap is a display artifact unless the original WGS84
+        # polygons enclose an actual uncovered area. Exclude existing water and
+        # all other owners in the selected date.
+        if source.is_valid:
+            raw_neighbors={i:original(active(live[i]['geo'],d)[2]) for i in result['neighbors']}
+            adjacent=[obj for obj in raw_neighbors.values() if obj.is_valid]
+            if adjacent:
+                union=s.union_all([source,*adjacent])
+                for part in polygons(union):
+                    for ring in part.interiors:
+                        hole=s.Polygon(ring)
+                        if hole.boundary.intersection(source.boundary).length<=0:continue
+                        if not any(hole.boundary.intersection(obj.boundary).length>0 for obj in adjacent):continue
+                        hole=hole.difference(union)
+                        if any(not obj.is_valid and obj.envelope.intersects(hole.envelope) for obj in raw_neighbors.values()):continue
+                        panel_bounds=s.transform(hole,lambda xy:np.column_stack(_projection.transform(*xy.T))/U).envelope
+                        for i in live:
+                            if hole.is_empty:break
+                            if i==who or i in result['neighbors']:continue
+                            if not get(i).envelope.intersects(panel_bounds.buffer(.001)):continue
+                            obj=original(active(live[i]['geo'],d)[2])
+                            if not obj.envelope.intersects(hole.envelope):continue
+                            if not obj.is_valid:
+                                # Cannot establish uncovered territory against an invalid owner.
+                                hole=s.Polygon();break
+                            if hole.intersects(obj):hole=hole.difference(obj)
+                        for piece in polygons(hole):
+                            panel=s.transform(piece,lambda xy:np.column_stack(_projection.transform(*xy.T))/U)
+                            if not panel.is_valid:continue
+                            dry=panel
+                            for lake in water.geometries[water.query(panel)]:dry=dry.difference(lake)
+                            first_area=len(result['areas'])
+                            add(1,dry)
+                            if not panel.equals(dry) or len(result['areas'])!=first_area+1 or result['areas'][first_area][0]!=1:continue
+                            owners=[i for i,obj in {who:source,**raw_neighbors}.items() if obj.is_valid and piece.boundary.intersection(obj.boundary).length>0]
+                            if len(owners)<2:continue
+                            coords=result['areas'][first_area][1]
+                            result['gapRepairs'].append(dict(areaIndex=first_area,pieceKey=overlap_piece_key(piece),
+                                owners=owners,geometry=s.geometry.mapping(piece),bounds=list(panel.bounds),polygons=[coords],
+                                km2=abs(geodesic.geometry_area_perimeter(s.orient_polygons(piece))[0])/1e6,**issue_focus(panel)))
         # A clipped neighbor may open a reviewed interior ring on one side.
         # Inspect only the portion still unassigned on the selected date.
         for index,(category,start,end,entities,sources,point,reason) in enumerate(_zones):
             if category!=4 or who not in entities or not start<=d<=end or category in notes:continue
-            footprint=_review_mask(index,edition)
-            if not target.intersects(footprint):continue
+            footprint=_review_mask(index,revision,edition)
+            if footprint is None or not target.intersects(footprint):continue
             missing=footprint
             for name in live:
                 obj=get(name)
