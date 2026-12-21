@@ -65,6 +65,11 @@ def describe(data):
             for item in obj[:35]:walk(item,depth+1)
         elif isinstance(obj,str) and len(obj)<500:strings.append(obj)
     walk(data)
+    if isinstance(data,dict):
+        for key in ('sourceType','sourceFamily','depictedYear','publicationYear'):
+            value=data.get(key)
+            if isinstance(value,(str,int)) and len(str(value))<=300:fields[key]=value
+    fields['_sourceSchema']=3
     return ' '.join(strings)[:6500].casefold(),json.dumps(fields,ensure_ascii=False)
 
 
@@ -75,7 +80,7 @@ def index_sources(db,rev):
               **{k:v['revision'] for k,v in owners.items() if v.get('revision')}}
     result={'updated':0,'metadata':0,'unavailable':[]}
     for edition,r in editions.items():
-        key='archive-v2:'+edition
+        key='archive-v3:'+edition
         if db.execute('SELECT 1 FROM state WHERE k=? AND v=?',(key,r)).fetchone():continue
         try:
             raw=subprocess.run(['git','-C',str(ROOT),'show',r+':archive/index.json'],
@@ -91,7 +96,7 @@ def index_sources(db,rev):
         db.executemany('INSERT INTO locations VALUES (?,?,?,?,?)',
             ((edition,k,v['sha256'],r,v.get('bytes',0)) for k,v in entries.items()))
         db.execute('DELETE FROM excluded WHERE edition=?',(edition,))
-        known={row[0] for row in db.execute('SELECT hash FROM documents')}
+        known={row[0] for row in db.execute('SELECT hash FROM documents WHERE description LIKE \'%"_sourceSchema": 3%\' OR description=\'{}\'')}
         with subprocess.Popen(['git','-C',str(ROOT),'cat-file','--batch'],stdin=-1,stdout=-1,creationflags=CREATE) as proc:
             try:
                 for name,m in entries.items():
@@ -111,7 +116,7 @@ def index_sources(db,rev):
                         continue
                     try:body,desc=describe(json.loads(data))
                     except (UnicodeError,json.JSONDecodeError):body,desc='','{}'
-                    db.execute('INSERT INTO documents VALUES (?,?,?)',(h,body,desc))
+                    db.execute('INSERT OR REPLACE INTO documents VALUES (?,?,?)',(h,body,desc))
                     known.add(h)
                     result['metadata']+=1
             finally:
@@ -122,7 +127,7 @@ def index_sources(db,rev):
     for (edition,) in db.execute('SELECT DISTINCT edition FROM locations').fetchall():
         if edition not in editions:
             db.execute('DELETE FROM locations WHERE edition=?',(edition,))
-            db.execute('DELETE FROM state WHERE k=?',('archive-v2:'+edition,))
+            db.execute('DELETE FROM state WHERE k=?',('archive-v3:'+edition,))
     result['excluded']=db.execute('SELECT count(distinct path) FROM excluded').fetchone()[0]
     result['unique']=db.execute('SELECT count(DISTINCT hash) FROM locations').fetchone()[0]
     db.commit()
@@ -149,14 +154,33 @@ def search(db,words,day='',bbox=None,kind='',limit=6,filters=None):
         if bbox and known_box and any(box[i]>bbox[i+2] or bbox[i]>box[i+2] for i in (0,1)):continue
         risk=bool(re.search(r'\bosm\b|openstreetmap|odbl',text))
         year=day[:4]
-        dated=year and year in text
+        category=str(data.get('sourceType','')).casefold()
+        reconstruction=category in ('reconstruction','historical-gis','historical-atlas')
+        if not category:
+            reconstruction=bool(re.search(r'복원도|역사지도집|historical[-_ ](?:atlas|gis)|reconstructed[-_ ]map',text))
+        depicted=str(data.get('depictedYear',''))
+        dated=bool(year and (depicted==year if depicted else year in text and str(data.get('publicationYear'))!=year))
         vector=ext in ('shp','gpkg','geojson','zip')
         in_period=bool(day and (data.get('validFrom') or data.get('validTo')) and
             str(data.get('validFrom',''))<=day<=str(data.get('validTo') or '9999-12-31'))
         score=10*sum(t in path.casefold() for t in terms)+6*bool(dated)+5*vector+4*bool(data.get('georeferenced'))+3*('/borders/' in path)-50*risk
         score+=8*in_period+4*bool(data.get('status')=='approved')+8*bool(bbox and known_box)
+        if year.isdigit():
+            y=int(year)
+            if reconstruction and not risk and data.get('status')!='rejected':
+                score+=14 if y<1850 else 6 if y<1900 else 0
+            elif category=='contemporary' and y>=1850:score+=6 if y<1900 else 14
+            if (depicted.isdigit() and int(depicted)!=y and not in_period) or (
+                (data.get('validFrom') or data.get('validTo')) and not in_period):score-=24
         if data.get('status') in ('provisional','rejected'):score-=3
         seen.add(h)
         results.append((score,dict(path=path,sha256=h,edition=edition,revision=revision,format=ext,
-            restricted=risk,metadata=data,extentVerified=bool(known_box))))
-    return [v for _,v in sorted(results,key=lambda r:-r[0])[:min(limit,40)]]
+            restricted=risk,reconstruction=reconstruction,metadata=data,extentVerified=bool(known_box))))
+    ranked=[v for _,v in sorted(results,key=lambda r:-r[0])]
+    families=set()
+    first,related=[],[]
+    for item in ranked:
+        family=str(item['metadata'].get('sourceFamily','')).strip().casefold()
+        (related if family and family in families or item['restricted'] or item['metadata'].get('status')=='rejected' else first).append(item)
+        if family:families.add(family)
+    return (first+related)[:min(limit,40)]
