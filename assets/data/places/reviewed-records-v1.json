@@ -287,7 +287,7 @@
       "file": "reports/places/tier1-major-cities-batch40-europe.json",
       "cityCount": 1251,
       "publishedCount": 1251,
-      "sourceBlobSha": "86eb95baac493f662e859b09ceb7e6d6dfa47e8e"
+      "sourceBlobSha": "1640d985af34fef36a1171f689e1e9b99a3870f5"
     },
     {
       "batch": "41-asia",
@@ -180883,6 +180883,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1991-04-15",
+          "ko": "푼샬",
+          "en": "Funchal",
+          "native": "Funchal",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "푼샬",
           "en": "Funchal",
@@ -180907,10 +180914,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1990-07"
+            "fromDate": "1991-04-15"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://gisserver.ine.pt/arcgis/rest/services/BGRI2021/BGRE_1991/FeatureServer/0/query?where=LUG_1991%3D%27027405%27&outFields=BGRE1991,LUG91DSG,LUG_1991,DTCCFR91,RESIDENTES_T,ANO&returnGeometry=true&outSR=32628&resultRecordCount=3000&f=geojson",
+        "researchNote": "Official 1991 INE named locality Funchal 027405, exclusively municipality 3103: 97,833 disclosed residents in 611 distinct subsections, of which 26 have suppressed or missing headcounts not treated as zero. A connected conservative subset of 350 occupied sections through the central urban parishes and Sao Martinho, each at most 15 hectares and sharing over 1 metre of boundary on connected paths, gives 54,643 residents. This excludes all other municipalities and peripheral parishes. Historical INE Table 3.2 reports Funchal 44,100 in 1981 and 99,200 in 1991, but boundary comparability is not assumed. Previous 1990-07 UN DEGURBA modeled midyear was not a direct named locality observation. This date is the first directly verified observation used here, not actual crossing."
       }
     },
     {
@@ -328524,7 +328532,7 @@
   ],
   "stats": {
     "cityCount": 7383,
-    "timelineEntries": 4970,
+    "timelineEntries": 4971,
     "stagedCount": 7394,
     "withheldCount": 11,
     "sourceBatchCount": 89,
