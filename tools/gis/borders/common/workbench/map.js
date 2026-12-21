@@ -85,11 +85,6 @@ function paint(rows){
   }
   if(deltaReport&&comparing())paintArea(deltaReport.areas,['#239e60a0','#e05256a0']);
   if(selectedIssue?.bounds&&!selectedIssue.polygons&&!edit){const [a,b,c,d]=selectedIssue.focusBounds||selectedIssue.bounds;ctx.save();ctx.strokeStyle='#c24b25';ctx.lineWidth=2/z;ctx.setLineDash([5/z,3/z]);ctx.strokeRect(a,b,c-a,d-b);ctx.restore()}
-  if(comparisonDraft){
-    ctx.save();ctx.strokeStyle='#008771';ctx.lineWidth=2/z;
-    for(const p of comparisonDraft)ctx.stroke(p.path);
-    ctx.restore()
-  }
   drawEdit();
   if(scopedResult?.draftPaths){
   ctx.save();ctx.strokeStyle='#00825a';ctx.lineWidth=2.4/z;ctx.beginPath();
@@ -163,7 +158,7 @@ function shapeOptions(id,row,day){
 let reviewToken;
 async function api(url,q,bin=false){
  const headers={};
- if(['save','retry','presence','publications','release-preview','release','initialize','draft-shape'].includes(url))headers['X-Review']=reviewToken??(await api('session')).token;
+ if(['save','presence','publications','release'].includes(url))headers['X-Review']=reviewToken??(await api('session')).token;
  if(q?.rev)q={revision:q.rev.split(':')[0],...q};
  const res=await fetch('/'+url,q?{method:'POST',headers,body:JSON.stringify(q)}:{});
  if(res.status===403)reviewToken=null;
@@ -195,9 +190,24 @@ async function refresh(d,update=false,compareDate=referenceDate,targetDate=compa
  const next=dateRows(c,d);
  const before=multi?dateRows({rows:rc.rows.filter(o=>o.id===picked)},ref):[];
  const after=multi?(target===d?next:dateRows(c,target)):[];
+ async function loadFaces(rows,source,day){
+  if(!source.worldFaces)return;
+  const packet=await api('faces',{rev:source.rev,date:day,revision:source.rev.split(':')[0],ids:rows.map(o=>o.id)});
+  if(!packet)return;
+  for(const row of rows)row.faceGeneration=packet.generation;
+  for(const row of rows)if(Object.hasOwn(packet.paths,row.id)){
+   const bytes=Uint8Array.from(atob(packet.paths[row.id]),ch=>ch.charCodeAt(0));
+   row.parts=parse(new Float32Array(bytes.buffer));
+   row.faceGeneration=packet.generation;
+  }
+ }
+ await loadFaces(next,c,d);
+ if(multi&&after!==next)await loadFaces(after,c,target);
+ if(multi&&before.length)await loadFaces(before,rc,ref);
+ if(token!==seq)return;
  async function loadShapes(rows,source,revision=source.rev.split(':')[0]){
   const ids=[];
-  for(const h of new Set(rows.map(o=>o.h))){
+  for(const h of new Set(rows.filter(o=>!o.parts).map(o=>o.h))){
    if(cache.has(h)){const parts=cache.get(h);cache.delete(h);cache.set(h,parts)}
    else ids.push(h)
   }
@@ -212,7 +222,7 @@ async function refresh(d,update=false,compareDate=referenceDate,targetDate=compa
  if(token!==seq)return;
  if(multi)await loadShapes(before,rc,selectedRev||rc.rev.split(':')[0]);
  if(token!==seq)return;
- for(const o of [...next,...before,...after])o.parts=cache.get(o.h);
+ for(const o of [...next,...before,...after])o.parts??=cache.get(o.h);
  if(needModern)modernParts=modernRows.flatMap(o=>cache.get(o.h));
  if(c!==cat)syncLabel(c.sync);
  active=next;comparisonActive=after;referenceActive=before;referenceDate=ref;comparisonDate=target;referenceCatalog=rc;
@@ -282,6 +292,10 @@ function resultDetail(entry){
  }
  if(entry.reason)addText(root,'small',entry.reason);
  if(entry.explanation)addText(root,'small',entry.explanation);
+ if(entry.kind==='collapsed-component'&&entry.pieceKey&&!pinned){
+   const button=addText(root,'button','왕복 잔선 제거');
+   button.onclick=()=>queueRepair(entry,picked,'collapsed-component');
+ }
  if((entry.kind==='overlap'||entry.kind==='gap')&&entry.pieceKey&&!entry.reason&&!pinned){
    const fill=entry.kind==='gap',buttons=new Map();
    const hint=addText(root,'small','현대 국경 좌표 대조 중…');
@@ -490,6 +504,7 @@ function select(id,move=false){
  if(!id&&comparing()){picked='';el('detail').hidden=true;document.querySelector('article').hidden=true;return compareMode('')}  if(id!==picked){selectedIssue=null;showAllResults=false;el('panel-body').scrollTop=0} findings=[];el('step').hidden=true;scopedResult=null;el('bulk-actions').hidden=true;el('result-filters').hidden=true;el('finding-detail').hidden=true;el('finding').hidden=false;el('finding').replaceChildren();el('summary-stats').hidden=true;txt('review-status','');
  picked=id;report=null;deltaReport=null;const token=++analysis;txt('compare-summary','');el('regions').hidden=true;txt('which','');
  const f=cat?.rows.find(o=>o.id===id)||referenceCatalog?.rows.find(o=>o.id===id),o=active.find(o=>o.id===id);
+ el('face-begin').hidden=o?.faceGeneration===undefined||!!pinned||comparing();
  el('begin').disabled=!!pinned||!o||comparing()||repairQueue.length>0;
  document.querySelector('article').hidden=!f;el('detail').hidden=!f;txt('segment','');
  if(f){
@@ -507,8 +522,14 @@ function select(id,move=false){
    el('next-shape').disabled=!adjacentPeriodFor(id,1,comparisonDate);
   }
   if(move&&(o||comparisonActive.some(v=>v.id===id)||referenceActive.some(v=>v.id===id)))focus();
-  if(o&&!comparing())inspect(id,token);
-  if(comparing())inspectDifference(id,token)
+ const faceRows=[...active,...comparisonActive,...referenceActive].filter(row=>row.id===id&&row.faceGeneration!==undefined);
+ if(faceRows.length){
+  const changed=faceRows.some(row=>row.faceGeneration>0);
+  txt(comparing()?'compare-summary':'review-status',changed?'로컬 영토 조각 편집판 · 원본 판본의 검수 결과와 분리됨':'공유 경계와 날짜별 조각 귀속으로 표시 중');
+  if(!changed&&comparing())inspectDifference(id,token)
+  else if(!changed&&o)inspect(id,token)
+ }else if(comparing())inspectDifference(id,token);
+ else if(o)inspect(id,token);
  }
  draw()
 }

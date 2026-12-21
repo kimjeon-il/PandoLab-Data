@@ -4,15 +4,15 @@ The runtime stays pinned. A single SQLite transaction switches readers only
 after the modern cohort is complete. Historical cohorts can then be appended.
 """
 import argparse
-from datetime import date, timedelta
 import json
 from contextlib import closing, contextmanager
 from functools import lru_cache
 import sqlite3
+import subprocess
 import re
 import time
 
-from boundary_graph import Binding, Compiler, Graph, schema
+from boundary_graph import Binding, Compiler, Graph, interval_dates, schema
 from history_sources import ROOT, database, git
 
 STORE = ROOT/'.pando-store'
@@ -20,15 +20,17 @@ GRAPH = STORE/'boundary-recipes.sqlite'
 FREEZE = STORE/'modern-boundary-freeze.json'
 
 
-def catalog(reader):
+def catalog(reader, selected=None):
     index = json.loads(reader.blob('index.json'))
     assets = {(a['id'],a['version']):a for a in index['geometryAssets']}
     result = []
     for row in index['readIndex']['records']['geometryBindings']:
+        key = (row['objectRef']['id'], row.get('validFrom') or '', row.get('validTo') or '')
+        if selected is not None and key not in selected:
+            continue
         ref = row['geometryRef']
         a = assets[ref['id'],ref['version']]
-        result.append((Binding(row['objectRef']['id'],row.get('validFrom') or '',
-                              row.get('validTo') or '',a['contentSha256']),a))
+        result.append((Binding(*key,a['contentSha256']),a))
     return result
 
 
@@ -98,13 +100,16 @@ def historical_splits(existing, incoming, owners):
         owner, start, end = key
         if owner not in owners or not start or not end:
             raise ValueError('Changed scope or time window requires explicit re-binding')
-        parts = sorted(k for k in additions if k[0] == owner and start <= k[1] <= end)
-        cursor = start
+        first, last = interval_dates(start, end)
+        parts = sorted(k for k in additions if k[0] == owner
+                       and first <= interval_dates(k[1], k[2])[0] <= last)
+        cursor = first.toordinal()
         for _, left, right in parts:
-            if left != cursor or not left <= right <= end:
+            left_date, right_date = interval_dates(left, right)
+            if left_date.toordinal() != cursor or not left_date <= right_date <= last:
                 raise ValueError('Invalid split coverage')
-            cursor = (date.fromisoformat(right) + timedelta(days=1)).isoformat()
-        if len(parts) < 2 or parts[-1][2] != end:
+            cursor = right_date.toordinal() + 1
+        if len(parts) < 2 or cursor != last.toordinal() + 1:
             raise ValueError('Incomplete split coverage')
         splits[key] = parts
     return splits
@@ -227,25 +232,24 @@ def project_shared_draft(chosen,old,new,path=GRAPH):
     if not current:
         return {}
     graph=_reader(path)
-    hits={}
-    for target in chosen:
-        h=target['hash']
-        if h not in hits:
-            hits[h]=graph.locate(h,old)
-    if len(set(hits.values()))!=1 or None in hits.values():
+    hit=graph.locate(chosen[0]['hash'],old)
+    if hit is None:
         return {}
-    version,lo,hi,direction=next(iter(hits.values()))
-    start=min(t['start'] for t in chosen)
-    end=max((t['end'] or '9999-12-31') for t in chosen)
-    end='' if end=='9999-12-31' else end
+    version,lo,hi,direction=hit
+    intervals=[interval_dates(t['start'],t['end']) for t in chosen]
+    start=min(a for a,_ in intervals).isoformat()
+    end=max(b for _,b in intervals).isoformat()
     requested={Binding(t['id'],t['start'],t['end'],t['hash']) for t in chosen}
-    actual={b for b,i,j in graph.uses(current[0],version,start,end)
-            if min(i,j)<hi and max(i,j)>lo}
+    uses=[(b,min(i,j),max(i,j)) for b,i,j in graph.uses(current[0],version,start,end)
+          if min(i,j)<hi and max(i,j)>lo]
+    if any(i>lo or j<hi for _,i,j in uses):
+        return {}
+    actual={b for b,_,_ in uses}
     if not requested.issubset(actual):
         return {}
     for other in actual-requested:
-        if any(other.start<=(b.end or '9999-12-31') and b.start<=(other.end or '9999-12-31')
-               for b in requested):
+        first,last=interval_dates(other.start,other.end)
+        if any(first<=b_end and b_start<=last for b_start,b_end in intervals):
             raise ValueError('같은 기간에 연결된 경계가 누락되었습니다: '+other.owner)
     if actual!=requested:
         return {}
@@ -282,24 +286,59 @@ def update_review(command, revision, payload):
         edition=row[0]
         targets={(c['id'],c['start'],c['end']):c['hash'] for c in payload['changes']}
         proofs={(c['id'],c['start'],c['end']):payload['evidence'][c['key']] for c in payload['changes']}
-        selected=[(b,a) for b,a in catalog(reader) if (b.owner,b.start,b.end) in targets]
+        selected=catalog(reader,targets)
         if len(selected)!=len(targets):
             raise ValueError('Review interval changed')
+        after={(b.owner,b.start,b.end):b.content for b,_ in selected}
         schema(db)
-        compiler=Compiler(Graph(db))
-        compiler.resume(edition,targets.values())
         with db:
             db.execute('BEGIN IMMEDIATE')
             if db.execute("SELECT v FROM state WHERE k='active'").fetchone()!=row:
                 raise ValueError('Active edition changed during save')
+            previous={key:record[0] for key in targets
+                      if (record:=db.execute('SELECT content FROM boundary_binding WHERE edition=? AND owner=? AND start=? AND end=?',
+                                             (edition,*key)).fetchone())}
+            stale={key for key,content in previous.items()
+                   if content!=targets[key] and content!=after[key]}
+            if stale:
+                origin=db.execute("SELECT v FROM state WHERE k='source'").fetchone()
+                origin=origin[0] if origin else edition
+                parent=git('rev-parse',revision+'^').decode().strip()
+                git('merge-base','--is-ancestor',origin,parent)
+                with source.Reader(origin) as prior_reader,source.Reader(parent) as parent_reader:
+                    inherited={(b.owner,b.start,b.end):b.content for b,_ in catalog(prior_reader,stale)}
+                    preimage={(b.owner,b.start,b.end):b.content for b,_ in catalog(parent_reader,stale)}
+                for key in stale:
+                    if preimage.get(key)!=targets[key]:
+                        raise ValueError('Stale boundary recipe for '+key[0])
+                    if inherited.get(key)==previous[key]:
+                        continue
+                    # Earlier approved reviews can also be the cache source.
+                    # Reconcile only a provenance revision on the true parent
+                    # history whose immutable binding proves the cached hash.
+                    evidence=db.execute('SELECT DISTINCT evidence FROM boundary_decision WHERE owner=? AND start=? AND end=? AND content=?',
+                                        (*key,previous[key])).fetchall()
+                    verified=False
+                    for (candidate,) in evidence:
+                        if not re.fullmatch('[a-f0-9]{40}',candidate):
+                            continue
+                        try:
+                            git('merge-base','--is-ancestor',candidate,parent)
+                        except subprocess.CalledProcessError:
+                            continue
+                        with source.Reader(candidate) as accepted_reader:
+                            versions={(b.owner,b.start,b.end):b.content for b,_ in catalog(accepted_reader,{key})}
+                        if versions.get(key)==previous[key]:
+                            verified=True
+                            break
+                    if not verified:
+                        raise ValueError('Stale boundary recipe for '+key[0])
+            compiler=Compiler(Graph(db))
+            compiler.resume(edition,set(targets.values()) | set(previous.values()))
             for binding,asset in selected:
                 key=(binding.owner,binding.start,binding.end)
-                previous=db.execute('SELECT content FROM boundary_binding WHERE edition=? AND owner=? AND start=? AND end=?',
-                                    (edition,*key)).fetchone()
-                if not previous or previous[0]==binding.content:
+                if key not in previous or previous[key]==binding.content:
                     continue
-                if previous[0]!=targets[key]:
-                    raise ValueError('Stale boundary recipe for '+binding.owner)
                 if not db.execute('SELECT 1 FROM boundary_shape WHERE content=?',(binding.content,)).fetchone():
                     reader.packs.update({p['sha256']:p for p in asset.get('arcPacks',[])})
                     compiler.convert(binding.content,source.restore(asset),revision+':'+binding.content)
@@ -308,6 +347,8 @@ def update_review(command, revision, payload):
                 proof=proofs[key]
                 if proof.get('comparison',{}).get('arcSha256') and 'parameters' in proof:
                     compiler.graph.decision(binding,proof,revision)
+        from federation import refresh_after_save
+        refresh_after_save(db, revision, targets)
 
 
 def migrate(args):
