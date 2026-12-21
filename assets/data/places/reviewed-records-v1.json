@@ -189,7 +189,7 @@
       "file": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "cityCount": 135,
       "publishedCount": 135,
-      "sourceBlobSha": "f9285630d70f46ebaa654b9ee7929819f38b8372"
+      "sourceBlobSha": "bf63ff52a5b18b81ffa1c5f58f20d0ab3ae60f14"
     },
     {
       "batch": "27-europe-corroborated",
@@ -287,7 +287,7 @@
       "file": "reports/places/tier1-major-cities-batch40-europe.json",
       "cityCount": 1251,
       "publishedCount": 1251,
-      "sourceBlobSha": "b0842ce2dbf94f654d3623a0570f1ba549f44cde"
+      "sourceBlobSha": "fb03cf57795aed0f8d0b5a14a58e5981da72fec7"
     },
     {
       "batch": "41-asia",
@@ -25516,7 +25516,22 @@
       "nameEn": "Daugavpils",
       "nameNative": "Daugavpils",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1897-02-09",
+          "ko": "드빈스크",
+          "en": "Dvinsk",
+          "native": "Двинскъ",
+          "nativeExtras": []
+        },
+        {
+          "fromDate": "1920-01-03",
+          "ko": "다우가프필스",
+          "en": "Daugavpils",
+          "native": "Daugavpils",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         26.53333,
@@ -25530,19 +25545,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=1511",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=1511",
-        "pointOffsetKm": 0
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1897-02-09"
           }
-        ]
+        ],
+        "sourceUrl": "https://istmat.org/files/uploads/15771/perepis_1897_vypusk_5.pdf#page=6",
+        "researchNote": "Official Russian Empire census 1897-01-28 Julian (=1897-02-09 Gregorian), Vitebsk guberniya named Dvinsk, 69,675 including 13,602 explicitly listed as suburban: 56,073 after excluding the latter. The unqualified 1884 reported 61,816 (1 Jan imperial calendar), compared in original press to the broader 69,675 census row, does not independently establish city-proper threshold. The approximate 1875 report up to 40,000 is an earlier lead, not exact or proven identical perimeter. Use earliest independently separable named-city evidence, not census invention or actual crossing. Municipal history attests Daugavpils used officially in documents from 1920-01-03; this marks documented usage, not claim of precise statutory enactment."
       }
     },
     {
@@ -38763,6 +38774,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1959-01-15",
+          "ko": "샤울랴이",
+          "en": "Šiauliai",
+          "native": "Šiauliai",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "샤울랴이",
           "en": "Šiauliai",
@@ -38783,14 +38801,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "source-grounded-selected-periods-unresolved-eras-not-exhaustive",
-      "reviewStatus": "source-reviewed-urban-coverage",
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1959-01-15"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://static.statmuseum.ru/results/1959/itogi-vsesoyuznoy-perepisi-naseleniya-1959-goda-sssr-svodnyy-tom.pdf#page=18",
+        "researchNote": "Official 1959 census consolidated Table 6 printed p33 names Siauliai 59,722 and retrospective 1939 comparison estimate 31,300 (not Soviet census of independent Lithuania). Detailed central city row 59,722 excludes separate Siauliai district 55,700. The 1960 boundary classification is not the count date. Historical LSSR Presidium administrative guide lists all 1959 changes without Siauliai annexation; the Siauliai boundary determination is actually 1968-10-23, not neighbouring 1959 entries. Later Lieporiai/Dainai and Rekyva major expansions do not enter the 1959 city row; 1947 city estimate 32,200 from archival study. Earliest firm observed above threshold, not interpolation or actual crossing date. Source retains separate earlier coarse DEGURBA midyear eligibility as superseded evidence."
       }
     },
     {
@@ -325300,7 +325319,7 @@
   ],
   "stats": {
     "cityCount": 7332,
-    "timelineEntries": 4796,
+    "timelineEntries": 4799,
     "stagedCount": 7343,
     "withheldCount": 11,
     "sourceBatchCount": 66,
