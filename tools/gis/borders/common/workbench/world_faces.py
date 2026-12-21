@@ -146,7 +146,10 @@ def handle(r,route,q,rev,current):
         elif route=='/vertices':
             rows=call(rev,'near',**args)
             if 'start' not in q:return nearest(r,q,rows)
-            return dict(pins=[],coordinates=dict(rows)[q['ring']][q['start']:q['end']+1])
+            line=dict(rows)[q['ring']]
+            if not 0<=q['start']<q['end']<len(line):raise ValueError('공유선 범위를 확인하세요.')
+            coords=line[q['start']:q['end']+1]
+            return dict(pins=[],coordinates=coords,fixedAnchors=[coords[0],coords[-1]])
         else:
             inside=[q['start']+p if type(p) is int else list(r.proj.transform(
                 p[0]*r.U,p[1]*r.U,direction=TransformDirection.INVERSE,errcheck=True)) for p in q['inside']]

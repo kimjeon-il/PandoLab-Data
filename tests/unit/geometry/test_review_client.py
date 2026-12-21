@@ -45,6 +45,35 @@ class ReviewClientTests(unittest.TestCase):
         self.assertEqual(client.call.call_count,2)
         self.assertEqual(client.call.call_args.args[1]["bbox"],[10,50,12,50])
 
+    def test_reconstructions_rank_by_depicted_date_and_independent_origin(self):
+        sys.path.insert(0,str(workbench.parent))
+        self.addCleanup(sys.path.pop,0)
+        from history_sources import database, describe, search
+        db=database(":memory:")
+        self.addCleanup(db.close)
+        for name,kind,year,family in [
+            ("atlas.png","historical-atlas",1820,"atlas"),
+            ("copy.png","reconstruction",1820,"atlas"),
+            ("later.geojson","historical-gis",1900,"other"),
+            ("survey.geojson","contemporary",1820,"survey")]:
+            body,meta=describe(dict(sourceType=kind,depictedYear=year,sourceFamily=family,publicationYear=1820))
+            db.execute("INSERT INTO documents VALUES (?,?,?)",(name,body,meta))
+            db.execute("INSERT INTO locations VALUES (?,?,?,?,?)",("working","danube/"+name,name,"rev",1))
+        early=search(db,["danube"],"1820-10-01",limit=2)
+        self.assertEqual([row["path"] for row in early],["danube/atlas.png","danube/survey.geojson"])
+        self.assertEqual(search(db,["danube"],"1900-01-01")[0]["path"],"danube/later.geojson")
+
+    def test_world_source_plan_uses_current_generation(self):
+        client=Workbench()
+        client.catalog=Mock(return_value={"worldFaces":True,"rev":"abc:abc","rows":[{"id":"a",
+            "life":[["1800-01-01",""]],"geo":[["1800-01-01","","hash"]]}]})
+        client.call=Mock(side_effect=[{"generation":3},{"coordinates":[[1,2],[3,4]],
+            "fixedAnchors":[[1,2],[3,4]]},{"sources":[]},{"generation":4}])
+        q=dict(id="a",date="1820-10-01",ring=10,start=0,end=1)
+        self.assertEqual(source_plan(client,q)["request"]["faceGeneration"],3)
+        with self.assertRaisesRegex(ValueError,"generation"):
+            source_plan(client,dict(q,faceGeneration=3))
+
     def test_grid_observations_are_reserved_before_fit(self):
         points=[{"id":str(i),"image":[x,y],"coordinate":[10+x,50-y]}
                 for i,(x,y) in enumerate((x,y) for x in (.1,.4,.6,.9) for y in (.1,.5,.9))]
