@@ -196,7 +196,7 @@
       "file": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "cityCount": 73,
       "publishedCount": 73,
-      "sourceBlobSha": "799ef4aacb03e8cf48bcd9eaa9ecf17f6a83fd78"
+      "sourceBlobSha": "836502542b2f93eb77f5931d410c77ed59371d8d"
     },
     {
       "batch": "28-europe-local-sources",
@@ -217,7 +217,7 @@
       "file": "reports/places/tier1-major-cities-batch30-europe-national-registers.json",
       "cityCount": 71,
       "publishedCount": 71,
-      "sourceBlobSha": "f44c66ba2eff6789ce7cc67ebd01fed06035ffa3"
+      "sourceBlobSha": "80fb839e7985e3ab1634ba1f7cb7d47e900acdc1"
     },
     {
       "batch": "31-europe-historical-sites",
@@ -231562,7 +231562,24 @@
       "nameNativeExtras": [
         "Uviéu"
       ],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1950,
+          "ko": "오비에도",
+          "en": "Oviedo",
+          "native": "Oviedo",
+          "nativeExtras": []
+        },
+        {
+          "fromDate": "2019-03-21",
+          "ko": "오비에도",
+          "en": "Oviedo",
+          "native": "Oviedo",
+          "nativeExtras": [
+            "Uviéu"
+          ]
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -5.84476,
@@ -231576,18 +231593,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch30-europe-national-registers.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.ine.es/daco/daco42/codmun/26codmun.xlsx",
-        "nameSource": "https://transparencia.asturias.es/documents/2213862/2403887/20240430_ACG_Instrucciones_criterios_linguisticos.pdf/b17a29ec-57a1-5999-0aff-d9df372d0794?t=1714466062958#page=7"
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1950
           }
-        ]
+        ],
+        "sourceUrl": "https://www.asturias.es/Asturias/descargas/PDF%20DE%20TEMAS/Infraestructuras%20y%20Territorio/Territorio%20y%20Urbanismo/Ordenacion%20del%20territorio%20%28directrices%29/sintesis.pdf#page=7",
+        "researchNote": "named Oviedo núcleo, separate Olloniego, Trubia and other sections; no city-wide municipal total. about 42,000 in 1930 for city core and suburbs as published; 1940 same named city observation not verified. 1950 regional table prints year, not census day. First >50,000 evidence located, not claim actual crossing day."
       }
     },
     {
@@ -232423,8 +232437,27 @@
       "name": "히혼",
       "nameEn": "Xixón",
       "nameNative": "Gijón",
-      "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameNativeExtras": [
+        "Xixón"
+      ],
+      "nameTimeline": [
+        {
+          "fromDate": "1930-12-31",
+          "ko": "히혼",
+          "en": "Gijón",
+          "native": "Gijón",
+          "nativeExtras": []
+        },
+        {
+          "fromDate": "2006-10-04",
+          "ko": "히혼",
+          "en": "Xixón",
+          "native": "Gijón",
+          "nativeExtras": [
+            "Xixón"
+          ]
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -5.66152,
@@ -232438,19 +232471,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_populated_places.geojson",
-        "nameSource": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_populated_places.geojson",
-        "pointOffsetKm": 0.933
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1930-12-31"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.asturias.es/documents/d/guest/arquitectura-sin-arquitectos#page=112",
+        "researchNote": "named city Gijón capital only, excludes Jove 5,623 and whole concejo 78,239. 1910 city core 31,494, excludes La Calzada and El Llano. Government published city study quotes original dated census 1930-12-31; 1920 comparable core not verified, no actual first crossing claimed. First >50,000 evidence located, not claim actual crossing day."
       }
     },
     {
@@ -327771,7 +327800,7 @@
   ],
   "stats": {
     "cityCount": 7378,
-    "timelineEntries": 4894,
+    "timelineEntries": 4898,
     "stagedCount": 7389,
     "withheldCount": 11,
     "sourceBatchCount": 85,
