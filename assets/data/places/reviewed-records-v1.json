@@ -217,7 +217,7 @@
       "file": "reports/places/tier1-major-cities-batch30-europe-national-registers.json",
       "cityCount": 71,
       "publishedCount": 71,
-      "sourceBlobSha": "80fb839e7985e3ab1634ba1f7cb7d47e900acdc1"
+      "sourceBlobSha": "9e49853efdbd6aae769b660ffb65952406dd0829"
     },
     {
       "batch": "31-europe-historical-sites",
@@ -287,7 +287,7 @@
       "file": "reports/places/tier1-major-cities-batch40-europe.json",
       "cityCount": 1251,
       "publishedCount": 1251,
-      "sourceBlobSha": "f869688e969974d297ec825001eb3b7fdb35b89e"
+      "sourceBlobSha": "e99c71232c0479820b5a79670ce319a920223b61"
     },
     {
       "batch": "41-asia",
@@ -235664,6 +235664,14 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1921-12-01",
+          "untilMonthExclusive": "2026-12",
+          "ko": "파르마",
+          "en": "Parma",
+          "native": "Parma",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "파르마",
           "en": "Parma",
@@ -235688,10 +235696,11 @@
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1921-12-01"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://ebiblio.istat.it/digibib/Censimenti%20popolazione/censpop1921/VolumeII_Regioni/UBO0296435_XIX_Relazione_generale%2BOCR_ottimizzato.pdf#page=131",
+        "researchNote": "Original 1921 general census Prospetto 26 and original final named locality tables explicitly identify the named built cluster, not a modern municipality aggregate. Reference day 1921-12-01. In 1911 original Union Table 3 the named urban center was below threshold. First directly confirmed observation, not exact crossing."
       }
     },
     {
@@ -235962,7 +235971,15 @@
       "nameEn": "Modena",
       "nameNative": "Modena",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1921-12-01",
+          "ko": "모데나",
+          "en": "Modena",
+          "native": "Modena",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         10.92539,
@@ -235975,19 +235992,16 @@
       "priority": 70,
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch30-europe-national-registers.json",
-      "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=1532",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=1532"
-      },
+      "historicalDisplayCoverage": "source-grounded-selected-periods-unresolved-eras-not-exhaustive",
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1921-12-01"
           }
-        ]
+        ],
+        "sourceUrl": "https://ebiblio.istat.it/digibib/Censimenti%20popolazione/censpop1921/VolumeII_Regioni/UBO0296435_XIX_Relazione_generale%2BOCR_ottimizzato.pdf#page=131",
+        "researchNote": "Original 1921 general census Prospetto 26 and original final named locality tables explicitly identify the named built cluster, not a modern municipality aggregate. Reference day 1921-12-01. In 1911 original Union Table 3 the named urban center was below threshold. First directly confirmed observation, not exact crossing."
       }
     },
     {
@@ -328386,7 +328400,7 @@
   ],
   "stats": {
     "cityCount": 7383,
-    "timelineEntries": 4948,
+    "timelineEntries": 4950,
     "stagedCount": 7394,
     "withheldCount": 11,
     "sourceBatchCount": 89,
