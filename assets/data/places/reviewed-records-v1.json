@@ -196,7 +196,7 @@
       "file": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "cityCount": 73,
       "publishedCount": 73,
-      "sourceBlobSha": "836502542b2f93eb77f5931d410c77ed59371d8d"
+      "sourceBlobSha": "38ed97b8e43a6b98361973dacbcd11a1acd9a77a"
     },
     {
       "batch": "28-europe-local-sources",
@@ -287,7 +287,7 @@
       "file": "reports/places/tier1-major-cities-batch40-europe.json",
       "cityCount": 1251,
       "publishedCount": 1251,
-      "sourceBlobSha": "e277c4abb37d92b0b97a3b2b20cfd863ca201b3a"
+      "sourceBlobSha": "bd29a168d3f2b8aa72fd52cbc7251716602f46c0"
     },
     {
       "batch": "41-asia",
@@ -180621,7 +180621,15 @@
       "nameEn": "Leiria",
       "nameNative": "Leiria",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "2021-04-19",
+          "ko": "레이리아",
+          "en": "Leiria",
+          "native": "Leiria",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -8.80705,
@@ -180635,19 +180643,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q206933",
-        "nameSource": "https://www.wikidata.org/wiki/Q206933",
-        "pointOffsetKm": 0.063
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "2021-04-19"
           }
-        ]
+        ],
+        "sourceUrl": "https://gisserver.ine.pt/arcgis/rest/services/BGRI2021/BGRI/FeatureServer/2/query?where=LUG21COD%3D%27016264%27&outFields=LUG21COD%2CLUG21DESIG%2CN_INDIVIDUOS&returnGeometry=false&f=pjson",
+        "researchNote": "2011 49,877 and 2021 55,074 from INE named city locality code 016264, not municipality. Independent municipal diagnostic finds 50,533 in the narrower urban perimeter in 2021. First direct observation above 50,000; no claim of actual crossing day or identical boundaries."
       }
     },
     {
@@ -210218,7 +210222,15 @@
       "nameEn": "Porto",
       "nameNative": "Porto",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1838,
+          "ko": "포르투",
+          "en": "Porto",
+          "native": "Porto",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         -8.61097,
@@ -210232,19 +210244,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=3429",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=3429",
-        "pointOffsetKm": 1.239
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1838
           }
-        ]
+        ],
+        "sourceUrl": "https://www.cepese.pt/portal/pt/populacao-e-sociedade/edicoes/revista-populacao-e-sociedade-no-2/a-cidade-do-porto-na-1-a-metade-do-seculo-xix-populacao-e-urbanismo/a-cidade-do-porto-na-1-a-metade-do-seculo-xix-populacao-e-urbanismo/%40%40download/file/A%20cidade%20do%20Porto%20na%201.%C2%AA%20metade%20do%20se%CC%81culo%20XIX.pdf#page=2",
+        "researchNote": "1838 named city statistical compilation (Arredondamento Parochial, figures transcribed in published archival historical study), 59,370 across nine named city parishes. Parliamentary sanction was 1841-12-11; no exact reference day is established. 1833 approximately 50,000 is not proof above the threshold and its historical parish scope is not interchangeable with 1838. The 1787 52,010 historical estimate is disputed in method and scope; no interpolated crossing date is asserted. Name Porto is contemporaneously attested; no legal rename claimed."
       }
     },
     {
@@ -327819,7 +327827,7 @@
   ],
   "stats": {
     "cityCount": 7378,
-    "timelineEntries": 4899,
+    "timelineEntries": 4901,
     "stagedCount": 7389,
     "withheldCount": 11,
     "sourceBatchCount": 85,
