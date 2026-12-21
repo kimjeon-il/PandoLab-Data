@@ -287,7 +287,7 @@
       "file": "reports/places/tier1-major-cities-batch40-europe.json",
       "cityCount": 1251,
       "publishedCount": 1251,
-      "sourceBlobSha": "9ab2918fae113e848477fc5fe0b3d366d562d755"
+      "sourceBlobSha": "b9b2ca25975c1ae38937b7d215592f2e6a398325"
     },
     {
       "batch": "41-asia",
@@ -38750,6 +38750,13 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1970-01-15",
+          "ko": "파네베지스",
+          "en": "Panevėžys",
+          "native": "Panevėžys",
+          "nativeExtras": []
+        },
+        {
           "fromMonth": "2026-12",
           "ko": "파네베지스",
           "en": "Panevėžys",
@@ -38770,14 +38777,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "source-grounded-selected-periods-unresolved-eras-not-exhaustive",
-      "reviewStatus": "source-reviewed-urban-coverage",
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1970-01-15"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://www.demoscope.ru/weekly/ssp/ussr70_reg1.php",
+        "researchNote": "Named settlement Panevezys only. Soviet census 1959 central publication (1960), 1970 archival table 1s RGAE fund 1562 inventory 336 files 3831–3838; exact town rows independently copied in Lithuanian settlement data, with municipal urban history confirming about 73,000 in 1970. Not wider rayon or extrapolated WUP. Census reference date, not actual threshold day."
       }
     },
     {
@@ -38787,7 +38795,23 @@
       "nameEn": "Marijampolė",
       "nameNative": "Marijampolė",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1955-04-09",
+          "untilDateExclusive": "1989-03-21",
+          "ko": "캅수카스",
+          "en": "Kapsukas",
+          "native": "Kapsukas",
+          "nativeExtras": []
+        },
+        {
+          "fromDate": "1989-03-21",
+          "ko": "마리얌폴레",
+          "en": "Marijampolė",
+          "native": "Marijampolė",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         23.35004,
@@ -38801,19 +38825,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q1351046",
-        "nameSource": "https://www.wikidata.org/wiki/Q1351046",
-        "pointOffsetKm": 0.314
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1989-01-12"
           }
-        ]
+        ],
+        "sourceUrl": "https://pop-stat.mashke.org/lithuania-census1989.htm",
+        "researchNote": "Named Kapsukas city, excluding district, 1979 census 38,451 and 1989 census 50,887 (January 12). Municipality cites contemporaneous Kapsukas January 1 50,780, but original statistical measurement methodology not stated, so not used as census start. Official municipal account gives April 9, 1955 renaming to Kapsukas and March 21, 1989 Supreme Soviet Presidium decree XI-2843 restoring Marijampole. No historic town date inferred."
       }
     },
     {
@@ -38983,7 +39003,15 @@
       "nameEn": "Alytus",
       "nameNative": "Alytus",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1979-01-17",
+          "ko": "알리투스",
+          "en": "Alytus",
+          "native": "Alytus",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         24.03885,
@@ -38997,19 +39025,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q450625",
-        "nameSource": "https://www.wikidata.org/wiki/Q450625",
-        "pointOffsetKm": 0.863
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1979-01-17"
           }
-        ]
+        ],
+        "sourceUrl": "https://www.demoscope.ru/weekly/ssp/ussr79_reg1.php",
+        "researchNote": "Named Alytus town = 28,074 in 1970, excluding other urban settlements in the 31,313 district-urban aggregate. 1979 direct city row 55,255 after Alytus became a republic-subordinate city in 1977, not Alytus district. Archived census Table 1s RGAE fund 1562 inventory 336 files 5943–5951. Not inferred crossing date."
       }
     },
     {
@@ -325029,7 +325053,7 @@
   ],
   "stats": {
     "cityCount": 7331,
-    "timelineEntries": 4756,
+    "timelineEntries": 4760,
     "stagedCount": 7342,
     "withheldCount": 11,
     "sourceBatchCount": 65,
