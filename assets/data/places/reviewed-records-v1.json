@@ -196,7 +196,7 @@
       "file": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "cityCount": 73,
       "publishedCount": 73,
-      "sourceBlobSha": "9944e51b71e719f3553ada23cc369a912cf6437c"
+      "sourceBlobSha": "799ef4aacb03e8cf48bcd9eaa9ecf17f6a83fd78"
     },
     {
       "batch": "28-europe-local-sources",
@@ -210,7 +210,7 @@
       "file": "reports/places/tier1-major-cities-batch29-europe-historical-seats.json",
       "cityCount": 2,
       "publishedCount": 2,
-      "sourceBlobSha": "8481b71a1114e349023a981fe50acd3456e1666e"
+      "sourceBlobSha": "5ba905cb10bb59aa7648ab18b09ede7d79c981d4"
     },
     {
       "batch": "30-europe-national-registers",
@@ -42576,7 +42576,15 @@
       "nameEn": "Târgu Mureş",
       "nameNative": "Târgu Mureș",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1956-02-21",
+          "ko": "트르구무레슈",
+          "en": "Târgu Mureş",
+          "native": "Târgu Mureș",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         24.55747,
@@ -42590,19 +42598,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=1887",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=1887",
-        "pointOffsetKm": 1.095
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1956-02-21"
           }
-        ]
+        ],
+        "sourceUrl": "https://biblioteca-digitala.ro/reviste/Studii-si-articole-de-Istorie/dl.asp?filename=006-Studii-si+articole+de+istorie-VI_1964_356.pdf#page=11",
+        "researchNote": "Named city census observation, not county, metro, an interpolated crossing day or an exact old-core count. Mureșeni was a city component in the 1956 census; its independent observations were 1,399 in 1941 and 4,986 in 1966; do not subtract either from 1956. The 1955 figure 65,455 appears in an ambiguous retrospective planning list and under 1956 elsewhere; no earlier reliable time anchor promoted. Historical print Tîrgu-Mureș (or Tîrgu Mureș) is an orthographic variant of Târgu Mureș, not a demonstrated municipal rename; preserve existing normalized labels, with 1993–94 general Romanian orthography cited separately. Marosvásárhely is a contemporary parallel Hungarian name, not treated as a Romanian post-1956 legal change."
       }
     },
     {
@@ -42780,7 +42784,15 @@
       "nameEn": "Iași",
       "nameNative": "Iași",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromYear": 1859,
+          "ko": "이아시",
+          "en": "Iași",
+          "native": "Iași",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [
         {
           "countryId": "state:moldavia",
@@ -42803,19 +42815,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch27-europe-corroborated.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_populated_places.geojson",
-        "nameSource": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_populated_places.geojson",
-        "pointOffsetKm": 1.903
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromYear": 1859
           }
-        ]
+        ],
+        "sourceUrl": "https://www.primaria-iasi.ro/imagini-iasi/fisiere-iasi/1517248113-eficienta_energetica.pdf#page=25",
+        "researchNote": "The city authority attributes 65,745 to 1859; a Romanian Academy historical review independently assigns the same number to the 1859 census. The first official Moldavian inquiry as a whole ran in 1859–1860 and presented its results in 1861; exact reference date for the city's reported population is not established. The fromYear field encodes year precision only, not an actual January 1 observation or an independently known crossing day. Earlier 1845 household-derived approximations are not promoted to direct population counts. Preserve all original conditional Moldavia capital behavior and no asserted city rename."
       }
     },
     {
@@ -237203,6 +237211,14 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
+          "fromDate": "1831-12-18",
+          "untilDateExclusive": "1838-01-01",
+          "ko": "체티네",
+          "en": "Cetinje",
+          "native": "Cetinje",
+          "nativeExtras": []
+        },
+        {
           "fromYear": 1838,
           "ko": "체티네",
           "en": "Cetinje"
@@ -237215,7 +237231,7 @@
           "functions": [
             "administrative"
           ],
-          "fromDate": "1878-07-13",
+          "fromDate": "1831-12-18",
           "untilDateExclusive": "1916-01-13",
           "source": "https://www.cetinje.me/cetinje/site_mne/public/index/artikli?id=4"
         }
@@ -325535,7 +325551,7 @@
   ],
   "stats": {
     "cityCount": 7333,
-    "timelineEntries": 4826,
+    "timelineEntries": 4829,
     "stagedCount": 7344,
     "withheldCount": 11,
     "sourceBatchCount": 67,
@@ -325544,6 +325560,6 @@
   },
   "capitalReview": {
     "file": "reports/places/territorial-capitals-v1.json",
-    "sha256": "74045775d5169ad905c0ada7f60a6f2b00c6620a05dd66a06937f5bdd016b88a"
+    "sha256": "99515964ac76f67ed54d2684b37d8c2b6274f3c5ea81aaa157e18e9bccdf15e3"
   }
 }
