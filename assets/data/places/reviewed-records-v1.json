@@ -4,8 +4,8 @@
   "generatedFrom": "reports/places/tier1-major-cities-batch*.json",
   "approval": {
     "file": "reports/places/runtime-release-approvals-v1.json",
-    "sha256": "9ab93bbbad9b4e98a97fd668b15465369382961069e515abbdd1df05b35c8aca",
-    "approvedIds": 7330
+    "sha256": "aa44868003df8901689732b874047f68478c8176c446b1f1ed03eaf23319e659",
+    "approvedIds": 7331
   },
   "status": "curated-verified-city-runtime-input",
   "reviewBatches": [
@@ -287,7 +287,7 @@
       "file": "reports/places/tier1-major-cities-batch40-europe.json",
       "cityCount": 1251,
       "publishedCount": 1251,
-      "sourceBlobSha": "2443f71762343ad246f82bd15b2e37e4eef7ac6f"
+      "sourceBlobSha": "63008821a29df61fe95c7adb13de0d5c6fb208aa"
     },
     {
       "batch": "41-asia",
@@ -449,6 +449,13 @@
       "cityCount": 2,
       "publishedCount": 2,
       "sourceBlobSha": "a856d8bd88f4c4d6576978df053cccef2f61b70f"
+    },
+    {
+      "batch": "68-czech-plzen-settlement",
+      "file": "reports/places/tier1-major-cities-batch68-czech-plzen-settlement.json",
+      "cityCount": 1,
+      "publishedCount": 1,
+      "sourceBlobSha": "080957dafd747de70e1bb41633a3681a25480f0a"
     }
   ],
   "records": [
@@ -225686,6 +225693,46 @@
     },
     {
       "source": "geonames",
+      "sourceId": "3068160",
+      "name": "플젠",
+      "nameEn": "Plzeň",
+      "nameNative": "Plzeň",
+      "nameNativeExtras": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1890-12-31",
+          "ko": "플젠",
+          "en": "Plzeň",
+          "native": "Plzeň",
+          "nativeExtras": []
+        }
+      ],
+      "capitalPeriods": [],
+      "coordinates": [
+        13.37759,
+        49.74747
+      ],
+      "countryCode": "CZ",
+      "featureCode": "PPLA",
+      "population": 0,
+      "kind": "city",
+      "priority": 70,
+      "minZoom": 1.25,
+      "reviewFile": "reports/places/tier1-major-cities-batch68-czech-plzen-settlement.json",
+      "historicalDisplayCoverage": "source-grounded-selected-periods-unresolved-eras-not-exhaustive",
+      "reviewStatus": "historical-city-source-reviewed",
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromDate": "1890-12-31"
+          }
+        ],
+        "sourceUrl": "https://csu.gov.cz/docs/107508/c5c90841-22ca-8603-b424-715b6212e3f4/130084150323.pdf?version=1.0#page=3",
+        "researchNote": "Same 2,363-ha official retrospective inner-city urban territorial unit: 1880 38,883 -> 1890 50,221. Exact census reference date only. https://csu.gov.cz/scitani-lidu-v-rakousko-uhersku-1868-1910"
+      }
+    },
+    {
+      "source": "geonames",
       "sourceId": "3068799",
       "name": "오스트라바",
       "nameEn": "Ostrava",
@@ -225776,7 +225823,7 @@
       "nameNativeExtras": [],
       "nameTimeline": [
         {
-          "fromMonth": "2026-12",
+          "fromDate": "1961-03-01",
           "ko": "하비르조프",
           "en": "Havířov",
           "native": "Havířov",
@@ -225796,14 +225843,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "source-grounded-selected-periods-unresolved-eras-not-exhaustive",
-      "reviewStatus": "source-reviewed-urban-coverage",
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "1975-07"
+            "fromDate": "1961-03-01"
           }
         ],
-        "sourceUrl": "https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx"
+        "sourceUrl": "https://csu.gov.cz/docs/107508/8bc22eb2-b0bd-8ff2-1256-dd9373457cd4/13n106cd1.pdf#page=53",
+        "researchNote": "Czech statistical office original-city row 50,629, less than 63,209 for the broad modern district (excluded). The city reports 16,640 in 1956 soon after separate establishment. This is the first confirmed census not necessarily literal threshold crossing. https://www.havirov-city.cz/historie-soucasnost/historie-soucasnost/historie-soucasnost 1956 16640; 1961-03-01 50629. https://csu.gov.cz/ceskoslovenske-scitani-lidu-1961"
       }
     },
     {
@@ -235118,6 +235166,16 @@
         {
           "countryId": "HRV",
           "role": "capital",
+          "functions": [
+            "administrative"
+          ],
+          "fromDate": "1941-04-16",
+          "untilDateExclusive": "1945-05-06",
+          "source": "https://hrcak.srce.hr/file/11118#page=2"
+        },
+        {
+          "countryId": "HRV",
+          "role": "capital",
           "functions": [],
           "fromDate": "1991-10-08",
           "source": "https://github.com/factbook/factbook.json/blob/144d6977b2b01ac1cbd220de754c0a005616760b/europe/hr.json"
@@ -235316,7 +235374,22 @@
       "nameEn": "Užice",
       "nameNative": "Užice",
       "nameNativeExtras": [],
-      "nameTimeline": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1991-03-31",
+          "ko": "티토보우지체",
+          "en": "Titovo Užice",
+          "native": "Титово Ужице",
+          "nativeExtras": []
+        },
+        {
+          "fromDate": "1991-08-11",
+          "ko": "우지체",
+          "en": "Užice",
+          "native": "Užice",
+          "nativeExtras": []
+        }
+      ],
       "capitalPeriods": [],
       "coordinates": [
         19.84878,
@@ -235330,19 +235403,15 @@
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch40-europe.json",
       "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://www.wikidata.org/wiki/Q59473",
-        "nameSource": "https://www.wikidata.org/wiki/Q59473",
-        "pointOffsetKm": 0.962
-      },
+      "reviewStatus": "historical-city-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
-            "fromMonth": "2026-12"
+            "fromDate": "1991-03-31"
           }
-        ]
+        ],
+        "sourceUrl": "https://publikacije.stat.gov.rs/G2014/Pdf/G20144008.pdf",
+        "researchNote": "RZS named settlement row only. The name at the 1991 census was Titovo Užice. National Assembly voted on 1991-07-24, but constitutional-court judgment gives law 47/91 effective on 1991-08-11. The 1992 later usage dates do not override the legal effective date. https://www.ei.sanu.ac.rs/index.php/gei/en/article/download/269/267#page=6 1981-03-31 47046; 1991-03-31 53864. https://publikacije.stat.gov.rs/Popis91CD/popis/Szmet.htm"
       }
     },
     {
@@ -324907,16 +324976,16 @@
     }
   ],
   "stats": {
-    "cityCount": 7330,
-    "timelineEntries": 4748,
-    "stagedCount": 7340,
+    "cityCount": 7331,
+    "timelineEntries": 4751,
+    "stagedCount": 7341,
     "withheldCount": 10,
-    "sourceBatchCount": 63,
-    "unrankedCount": 7330,
+    "sourceBatchCount": 64,
+    "unrankedCount": 7331,
     "urbanIdentityFlagged": 0
   },
   "capitalReview": {
     "file": "reports/places/territorial-capitals-v1.json",
-    "sha256": "782cfec46cc78fb6696a06f647ba0e3e9ab7421d3c353a09b7eb09ac105bb140"
+    "sha256": "7530177da9f9596ce8a77e6250a2bede3e0970fc1d1eac55f558da90b56f69e6"
   }
 }
