@@ -298,6 +298,11 @@ def source_plan(client, payload):
             "id": payload["id"], "date": payload["date"]}
     base["hash"] = client.binding(catalog, base["id"], base["date"])[2]
     selection = {**base, **{k: payload[k] for k in ("ring", "start", "end")}}
+    if catalog.get("worldFaces"):
+        generation=client.call("faces",{**base,"ids":[]})["generation"]
+        if payload.get("faceGeneration",generation)!=generation:
+            raise ValueError("Selected face generation changed")
+        selection["faceGeneration"]=generation
     if "periodRange" in payload:
         selection["periodRange"] = payload["periodRange"]
     result = client.call("vertices", {**selection, "position": [0, 0],
