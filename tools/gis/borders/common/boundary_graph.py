@@ -5,6 +5,7 @@ immutable WGS84 line; the same line can be used backwards or only in part.
 The spatial index is disposable. Source identities and approvals are not.
 """
 from dataclasses import dataclass
+from calendar import monthrange
 from datetime import date
 from functools import lru_cache
 import json
@@ -13,6 +14,22 @@ import zlib
 import shapely as sh
 import history_arcs
 from history_sources import sha
+
+
+def interval_dates(start, end):
+    """Expand inclusive partial dates without changing the stored binding identity."""
+    start = start or '0001-01-01'
+    end = end or '9999-12-31'
+    if len(start) == 4:
+        start += '-01-01'
+    elif len(start) == 7:
+        start += '-01'
+    if len(end) == 4:
+        end += '-12-31'
+    elif len(end) == 7:
+        year, month = map(int, end.split('-'))
+        end += f'-{monthrange(year, month)[1]:02d}'
+    return date.fromisoformat(start), date.fromisoformat(end)
 
 
 @dataclass(frozen=True)
@@ -25,7 +42,8 @@ class Binding:
     def __post_init__(self):
         if not self.owner or not self.content:
             raise ValueError('Missing source identity')
-        if date.fromisoformat(self.start or '0001-01-01') > date.fromisoformat(self.end or '9999-12-31'):
+        start, end = interval_dates(self.start, self.end)
+        if start > end:
             raise ValueError('Inverted validity interval')
 
 
@@ -87,7 +105,9 @@ class Graph:
         return bool(row[0]), json.loads(zlib.decompress(row[1]))
 
     def compose(self, content, replacements=None):
-        multi, parts = self.recipe(content)
+        return self.assemble(*self.recipe(content), replacements)
+
+    def assemble(self, multi, parts, replacements=None):
         polygons = []
         for part in parts:
             rings = []
@@ -136,13 +156,15 @@ class Graph:
              kind,certainty,revision))
 
     def uses(self, edition, version, start='', end=''):
+        first, last = interval_dates(start, end)
         rows = self.db.execute("""
             SELECT b.owner,b.start,b.end,b.content,u.first,u.last FROM boundary_use u
             JOIN boundary_binding b USING(content)
             WHERE u.version=? AND b.edition=? AND b.start<=?
-            AND (b.end='' OR b.end>=?) ORDER BY b.owner,b.start
-        """,(version,edition,end or '9999-12-31',start))
-        return [(Binding(*row[:4]),row[4],row[5]) for row in rows]
+            ORDER BY b.owner,b.start
+        """,(version,edition,last.isoformat()))
+        return [(Binding(*row[:4]),row[4],row[5]) for row in rows
+                if interval_dates(row[1], row[2])[1] >= first]
 
     def locate(self,content,points):
         """Locate a directed subpath, never coalescing approximate matches."""
@@ -181,15 +203,21 @@ class Graph:
                 raise ValueError('Split at the intermediate junction first')
             return piece[:first-lo]+tuple(map(tuple,points))+piece[last-lo+1:]
         result = {}
+        prepared = {}
+        first_date, last_date = interval_dates(start, end)
         for binding,_,_ in uses:
             if binding in result:
                 continue
-            if start>binding.start or end and (not binding.end or end<binding.end):
+            binding_start, binding_end = interval_dates(binding.start, binding.end)
+            if first_date > binding_start or last_date < binding_end:
                 raise ValueError('Split the affected time interval before editing')
-            g = self.compose(binding.content,{version:substitute})
-            if not g.is_valid:
-                raise ValueError(sh.is_valid_reason(g))
-            result[binding] = g
+            if binding.content not in prepared:
+                recipe = self.recipe(binding.content)
+                g = self.assemble(*recipe, {version:substitute})
+                if not g.is_valid:
+                    raise ValueError(sh.is_valid_reason(g))
+                prepared[binding.content] = g
+            result[binding] = prepared[binding.content]
         return result
 
 

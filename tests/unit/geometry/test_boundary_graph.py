@@ -30,6 +30,23 @@ class BoundaryGraphTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 historical_splits({before:1},{first:1,('RUS',day,before[2]):2},['RUS'])
 
+    def test_partial_period_split_and_inclusive_shared_use(self):
+        old = ('A', '1820', '1820-09')
+        parts = [('A', '1820', '1820-02'), ('A', '1820-03', '1820-09')]
+        self.assertEqual(historical_splits({old: 1}, dict.fromkeys(parts), ['A']), {old: parts})
+        with self.assertRaises(ValueError):
+            historical_splits({old: 1}, {parts[0]: 1, ('A', '1820-03-02', '1820-09'): 2}, ['A'])
+
+        content = self.add('A', sh.box(0, 0, 1, 1), '1820-02', '1820-09')
+        version = self.graph.recipe(content)[1][0][0][0][0]
+        binding = Binding('A', '1820-02', '1820-09', content)
+        for day in ('1820-02-01', '1820-02-29', '1820-09-30'):
+            self.assertEqual([b for b, _, _ in self.graph.uses('v1', version, day, day)], [binding])
+        for day in ('1820-01-31', '1820-10-01'):
+            self.assertEqual(self.graph.uses('v1', version, day, day), [])
+        with self.assertRaises(ValueError):
+            Binding('A', '1820-10', '1820-09', content)
+
     def setUp(self):
         self.db = database(':memory:')
         self.addCleanup(self.db.close)

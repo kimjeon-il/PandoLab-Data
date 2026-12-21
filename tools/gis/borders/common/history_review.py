@@ -7,6 +7,7 @@ from pathlib import Path
 import shapely as sh
 import numpy as np
 import history_arcs as arcs
+import float32_geometry as precision
 from history_sources import sha, database, index_sources, search, git
 
 
@@ -248,7 +249,7 @@ def query(r,compare,rev,rows,q,db):
     dates={i:interval([active(allrows[i]['geo'],day),active(allrows[i]['life'],day)]) for i in selected}
     signature=key(['repairable-geometry-issues-v7',who,context,dates,modern,epoch,r.digest,[(i,p['sourceId']) for i in sorted(selected) for p in allrows[i].get('occupation',[]) if p['validFrom']<=day<=p['validTo']],
                    q.get('tol',.1),rules,sha(old.wkb) if old is not None else None,
-                   [sha(Path(x).read_bytes()) for x in (__file__,arcs.__file__,compare.__file__,r.__file__)]])
+                   [sha(Path(x).read_bytes()) for x in (__file__,arcs.__file__,compare.__file__,precision.__file__,r.__file__)]])
     cached=db.execute('SELECT result FROM audits WHERE hash=?',(signature,)).fetchone()
     if cached and not rules and not q.get('draft') and not q.get('fresh'):
         result=json.loads(zlib.decompress(cached[0]))
@@ -297,6 +298,12 @@ def query(r,compare,rev,rows,q,db):
         (exceptions if entry['kind']==5 else issues).append(detail)
     for problem in checks(g,view):
         note(problem,view.bounds)
+    for part in precision.collapsed_components(r,g):
+        screen=projected(r,part)
+        if roi is not None and not screen.intersects(roi):continue
+        issues.append(dict(kind='collapsed-component',label='숫자 오차로 붕괴한 왕복 잔선',peer=who,
+                           bounds=list(screen.bounds),pieceKey=compare.overlap_piece_key(part),
+                           km2=0,**compare.issue_focus(screen)))
     inventory=[]
     shared=set()
     for peer in peers:
