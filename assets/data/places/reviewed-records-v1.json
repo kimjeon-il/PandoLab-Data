@@ -189,7 +189,7 @@
       "file": "reports/places/tier1-major-cities-batch26-europe-verified.json",
       "cityCount": 135,
       "publishedCount": 135,
-      "sourceBlobSha": "957eaa4888c80724a98741b2b0b22bbb7edad7ad"
+      "sourceBlobSha": "4e6f7f3c329b4af1c8c1865f5c3c428167815460"
     },
     {
       "batch": "27-europe-corroborated",
@@ -47385,8 +47385,28 @@
       "nameEn": "Debrecen",
       "nameNative": "Debrecen",
       "nameNativeExtras": [],
-      "nameTimeline": [],
-      "capitalPeriods": [],
+      "nameTimeline": [
+        {
+          "fromDate": "1849-01-08",
+          "untilDateExclusive": "1849-06-05",
+          "ko": "데브레첸",
+          "en": "Debrecen",
+          "native": "Debreczen",
+          "nativeExtras": []
+        }
+      ],
+      "capitalPeriods": [
+        {
+          "countryId": "HUN",
+          "role": "temporary",
+          "functions": [
+            "administrative"
+          ],
+          "fromDate": "1849-01-08",
+          "untilDateExclusive": "1849-06-05",
+          "source": "https://mek.oszk.hu/04900/04995/html/index.htm"
+        }
+      ],
       "coordinates": [
         21.62444,
         47.53167
@@ -47398,20 +47418,16 @@
       "priority": 70,
       "minZoom": 1.25,
       "reviewFile": "reports/places/tier1-major-cities-batch26-europe-verified.json",
-      "historicalDisplayCoverage": "modern-observed-month-coverage",
-      "reviewStatus": "modern-city-source-reviewed",
-      "modernCoverage": {
-        "observedMonth": "2026-12",
-        "identitySource": "https://ungegn.un.org/dashboard/cities/details?id=1827",
-        "nameSource": "https://ungegn.un.org/dashboard/cities/details?id=1827",
-        "pointOffsetKm": 0.693
-      },
+      "historicalDisplayCoverage": "source-grounded-selected-periods-unresolved-eras-not-exhaustive",
+      "reviewStatus": "historical-capital-seat-name-source-reviewed",
       "temporalEligibility": {
         "activeIntervals": [
           {
             "fromMonth": "2026-12"
           }
-        ]
+        ],
+        "sourceUrl": "https://ungegn.un.org/dashboard/cities/details?id=1827",
+        "researchNote": "Previous 2026-12 city population visibility is preserved. The historical timeline supplies an independently attested local name exclusively during the administrative seat; it is not a historical population threshold."
       }
     },
     {
@@ -324989,7 +325005,7 @@
   ],
   "stats": {
     "cityCount": 7331,
-    "timelineEntries": 4752,
+    "timelineEntries": 4753,
     "stagedCount": 7342,
     "withheldCount": 11,
     "sourceBatchCount": 65,
@@ -324998,6 +325014,6 @@
   },
   "capitalReview": {
     "file": "reports/places/territorial-capitals-v1.json",
-    "sha256": "a2aa178f3ce32b6f7aeb868a64d196c49862014a131c681f9016cd27567852fa"
+    "sha256": "8e1f81093af42f011cae95b2cfa8dfdde307bb673b75644921e84775eb26e361"
   }
 }
