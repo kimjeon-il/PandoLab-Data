@@ -4,8 +4,8 @@
   "generatedFrom": "reports/places/tier1-major-cities-batch*.json",
   "approval": {
     "file": "reports/places/runtime-release-approvals-v1.json",
-    "sha256": "c74983173e334345ba4a56886fbabdcc32e38ed6fd78bccc67f1cbb3ddf29a02",
-    "approvedIds": 7380
+    "sha256": "586144080ab975edd6df7857954e7af5c3228ad72b7722c34e3878ddca3aae5f",
+    "approvedIds": 7381
   },
   "status": "curated-verified-city-runtime-input",
   "reviewBatches": [
@@ -287,7 +287,7 @@
       "file": "reports/places/tier1-major-cities-batch40-europe.json",
       "cityCount": 1251,
       "publishedCount": 1251,
-      "sourceBlobSha": "bd29a168d3f2b8aa72fd52cbc7251716602f46c0"
+      "sourceBlobSha": "6b472e3e76a9323a6ac5925dd01ed74edbd990ac"
     },
     {
       "batch": "41-asia",
@@ -610,6 +610,13 @@
       "cityCount": 2,
       "publishedCount": 2,
       "sourceBlobSha": "fddacb3300a243cfcf92c0124599ab7a7d18aab7"
+    },
+    {
+      "batch": "94-portugal-odivelas",
+      "file": "reports/places/tier1-major-cities-batch94-portugal-odivelas.json",
+      "cityCount": 1,
+      "publishedCount": 1,
+      "sourceBlobSha": "bfca42d7e8d25f1cf98ea81eb0ba1f6b89ddf649"
     }
   ],
   "records": [
@@ -180513,7 +180520,7 @@
     {
       "source": "geonames",
       "sourceId": "2263480",
-      "name": "산타렝군",
+      "name": "산타렘",
       "nameEn": "Santarém",
       "nameNative": "Santarém",
       "nameNativeExtras": [],
@@ -180544,6 +180551,52 @@
             "fromMonth": "2026-12"
           }
         ]
+      }
+    },
+    {
+      "source": "geonames",
+      "sourceId": "2265467",
+      "name": "오디벨라스",
+      "nameEn": "Odivelas",
+      "nameNative": "Odivelas",
+      "nameNativeExtras": [],
+      "nameTimeline": [
+        {
+          "fromDate": "2001-03-12",
+          "ko": "오디벨라스",
+          "en": "Odivelas",
+          "native": "Odivelas",
+          "nativeExtras": []
+        }
+      ],
+      "capitalPeriods": [],
+      "coordinates": [
+        -9.1838,
+        38.79269
+      ],
+      "countryCode": "PT",
+      "featureCode": "PPL",
+      "population": 0,
+      "kind": "city",
+      "priority": 70,
+      "minZoom": 1.25,
+      "reviewFile": "reports/places/tier1-major-cities-batch94-portugal-odivelas.json",
+      "historicalDisplayCoverage": "source-grounded-selected-periods-unresolved-eras-not-exhaustive",
+      "reviewStatus": "historical-city-source-reviewed",
+      "reviewedPopulation": {
+        "count": 57834,
+        "source": "https://gisserver.ine.pt/arcgis/rest/services/BGRI2021/BGRI/FeatureServer/2",
+        "referenceDate": "2021-04-19",
+        "scope": "INE named built-up locality (lugar), not municipality, administrative parish or metropolitan area"
+      },
+      "temporalEligibility": {
+        "activeIntervals": [
+          {
+            "fromDate": "2001-03-12"
+          }
+        ],
+        "sourceUrl": "https://gisserver.ine.pt/arcgis/rest/services/BGRI2021/BGRI_2001/FeatureServer/0/query?where=LUG_2001%3D%27022433%27&outFields=BGRI2001,RESIDENTES_T&returnGeometry=false&resultRecordCount=2000&f=pjson",
+        "researchNote": "1991 INE named Odivelas 022433 lower bound 48,417 (176 reported counts among 181 distinct census subsections). Arroja 022507 disjoint lower bound 4,757. The official entire parish total 53,531 bounds Odivelas above by 48,774 even assigning all 357 unallocated residents to Odivelas. 2001 named Odivelas 53,449 is the 289 distinct disclosed resident counts plus two null/null subsection joins; positive known sum already exceeds threshold and independently equals the officially published whole parish total. Pre-split 1981 parish and modern municipality are incomparable. No precise crossing inferred."
       }
     },
     {
@@ -327925,12 +327978,12 @@
     }
   ],
   "stats": {
-    "cityCount": 7380,
-    "timelineEntries": 4903,
-    "stagedCount": 7391,
+    "cityCount": 7381,
+    "timelineEntries": 4904,
+    "stagedCount": 7392,
     "withheldCount": 11,
-    "sourceBatchCount": 86,
-    "unrankedCount": 7380,
+    "sourceBatchCount": 87,
+    "unrankedCount": 7381,
     "urbanIdentityFlagged": 0
   },
   "capitalReview": {
