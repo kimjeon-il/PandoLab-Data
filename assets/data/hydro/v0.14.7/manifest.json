@@ -47,8 +47,8 @@
   },
   "index": {
     "url": "hydro.bin",
-    "bytes": 4991,
-    "sha256": "c55e378ce1c13c04c6f7b54753342c3c9f2396fe4f252b300442dc16be0b11e3",
+    "bytes": 4995,
+    "sha256": "7c6d9f8a46e7f614b5ef34bc68cd645b92d747de2ce2c28dcd9c48901984e3b4",
     "tileCount": 115,
     "logicalFeatureCount": 1366,
     "offset": 0
@@ -58,30 +58,30 @@
     "featureCount": 1366,
     "core": {
       "url": "hydro.bin",
-      "bytes": 53434,
-      "sha256": "867f73f437ed86e6a2564525e2c7bd3998e15fc57317e9c734b211aae745b3f6",
-      "offset": 4991
+      "bytes": 53436,
+      "sha256": "e4bea10057d1ec3aa4386ddd5af4ad204ee549f2001a46ff9866a13c1001ec76",
+      "offset": 4995
     },
     "detail": {
       "url": "hydro.bin",
-      "bytes": 8610,
-      "sha256": "ea5eb685697b42f02a1b9fb6634344f11ed8f489bc9adb4c536c9da791d4ded3",
+      "bytes": 9113,
+      "sha256": "e9338f8ab421ee6a9721e97796fd0b4793f99c5aef8a0202dc097a9a3e3c13c5",
       "lazy": true,
-      "offset": 58425
+      "offset": 58431
     }
   },
   "shards": [
     {
       "id": 0,
       "url": "hydro.bin",
-      "bytes": 1060870,
-      "sha256": "9a156b648ac5099529d8bef6a13f96498ba4f2b5304975c6fbb94fd72b0fa4d5",
+      "bytes": 1124304,
+      "sha256": "e162b80e889b616d4d929512947dd3d02ff37876cd57293aa9f264ee65604ff1",
       "packs": 113,
-      "offset": 67035
+      "offset": 67544
     }
   ],
   "cache": {
-    "name": "pandolab-water-v0.14.7-3736c3d404be9f4f",
+    "name": "pandolab-water-v0.14.7-32d02d7a9fb889ec",
     "backgroundDownload": true,
     "rangeRequests": true
   },
@@ -95,7 +95,7 @@
   ],
   "stats": {
     "featureCount": 1366,
-    "coordinateCount": 243496,
+    "coordinateCount": 270252,
     "categoryCounts": {
       "lake": 1366
     },
@@ -112,7 +112,7 @@
     "shardCount": 1,
     "indexTileCount": 115,
     "logicalFeatureCount": 1366,
-    "compressedBytes": 1127905,
+    "compressedBytes": 1191848,
     "largestPackBytes": 178312
   },
   "sources": {
@@ -4898,12 +4898,232 @@
         "lakes_local:dnipro-bug-liman"
       ],
       "method": "Promoted to source coastline. Unrelated encoded features unchanged."
+    },
+    "lakeNameCorrections": {
+      "file": "hydro-cijara-name-review.json",
+      "sha256": "ee842710c55194ad6d8b01c58d6f0286809c91e0fe358089da4ecc710a7943f5",
+      "names": {
+        "lakes_base:1159125665": {
+          "fid": 16416,
+          "logicalFid": 5041,
+          "awId": "lakes_base:1159125665",
+          "previousNameKo": "엠발스드칼라호",
+          "nameKo": "시하라 저수지",
+          "previousNameEs": "Embalse de Cala",
+          "nameEs": "Embalse de Cíjara",
+          "shortNameEs": "Cíjara",
+          "nameKoStatus": "rule-derived NIKL Spanish transcription, not established official exonym",
+          "independentSources": [
+            {
+              "type": "basin authority official data",
+              "url": "https://www.chguadiana.es/cuenca-hidrografica/infraestructuras/infraestructuras-de-regulacion/presas-de-embalse-de-la-cuenca-media",
+              "note": "Identifies Cíjara, then García de Sola and Orellana upstream–downstream along the Guadiana."
+            },
+            {
+              "type": "official station coordinates",
+              "url": "https://www.chguadiana.es/node/3284",
+              "note": "Guadiana immediately below Cíjara dam at 39.36N −5.02E, at the upper edge of García de Sola downstream."
+            },
+            {
+              "type": "reservoir owner",
+              "url": "https://www.chguadiana.es/node/10459",
+              "note": "Embalse de Cíjara orthography; extent in Badajoz, Toledo and Ciudad Real; 6,565 ha / 1,505 hm³."
+            },
+            {
+              "type": "distinct Cala primary inventory negative check",
+              "url": "https://www.juntadeandalucia.es/medioambiente/web/Bloques_Tematicos/agencia_andaluza_agua/gestion/patrimonio_hidraulico_publico/inventario_balsas/cala.pdf#page=1",
+              "note": "The real Cala belongs to the Andalusian Guadalquivir and was put in service in 1927; cannot name this Guadiana asset."
+            },
+            {
+              "type": "transliteration rules, not a separately attested exonym",
+              "url": "https://www.korean.go.kr/common/download.do%3Bfront%3DA54B71D9B047F3EFD85D7BE616BEB425?c_file_name=5eba0e3c-5d9e-4899-ae73-ea8163e2e6de.pdf&file_path=etcData&o_file_name=%ED%95%9C%EA%B5%AD%EC%96%B4%EB%AC%B8%EA%B7%9C%EC%A0%95%EC%A7%91%282011%29.pdf#page=129",
+              "note": "Cíjara → 시하라 by Spanish transliteration; 저수지 is translation of Embalse and not an asserted official Korean exonym."
+            }
+          ],
+          "sourceId": "1159125665",
+          "scope": {
+            "coreNameOnly": true,
+            "geometryChanged": false,
+            "datesChanged": false,
+            "identityChanged": false,
+            "detailChanged": false
+          },
+          "preimage": {
+            "rev": "2d97ebfdece94f82716d2693f71e360c07223e39",
+            "version": "0.14.7",
+            "container": {
+              "url": "hydro.bin",
+              "bytes": 1127905,
+              "sha256": "3736c3d404be9f4fe415aaecd555d085d223b711f625de72d95c3438f9288f25",
+              "format": "byte-concatenated-subresources-v1",
+              "roles": [
+                "index",
+                "metadata-core",
+                "metadata-detail",
+                "shard-0"
+              ]
+            },
+            "coreSha": "867f73f437ed86e6a2564525e2c7bd3998e15fc57317e9c734b211aae745b3f6",
+            "detailSha": "ea5eb685697b42f02a1b9fb6634344f11ed8f489bc9adb4c536c9da791d4ded3",
+            "indexSha": "c55e378ce1c13c04c6f7b54753342c3c9f2396fe4f252b300442dc16be0b11e3",
+            "row": {
+              "fid": 16416,
+              "logicalFid": 5041,
+              "awId": "lakes_base:1159125665",
+              "name": "엠발스드칼라호",
+              "layerId": "lakes_natural_earth",
+              "category": "lake",
+              "bounds": [
+                -5050254,
+                39250471,
+                -4773760,
+                39422738
+              ],
+              "stage": 0,
+              "flags": 0,
+              "fragmentIndex": 0,
+              "fragmentCount": 1,
+              "width": 1
+            },
+            "detail": {
+              "fid": 16416,
+              "sourceId": "1159125665",
+              "source": "Natural Earth 5.0.0 1:10m"
+            },
+            "out": [
+              {
+                "spec": {
+                  "id": 8,
+                  "shard": 0,
+                  "offset": 443397,
+                  "length": 21940,
+                  "stage": 0
+                },
+                "shardSha256": "9a156b648ac5099529d8bef6a13f96498ba4f2b5304975c6fbb94fd72b0fa4d5",
+                "rawPackSha256": "d1788a126a33dc0e8af30f9cb9f2362eea649df748fc6f6762712b37fd3d19d1",
+                "geometrySha256": "94a587d1bcec8e82cfea8548ce57be78c9103f21ddbdeab4163196dfcbc2d18b"
+              }
+            ]
+          }
+        }
+      },
+      "geometryChanged": false
+    },
+    "reviewedIgnStandingWater": {
+      "parentContainerSha256": "85bc4ca15029925d9a4067d696b8e659c54e9b5f8468dcfa101a2758315bc720",
+      "lakes": [
+        {
+          "fid": 16400,
+          "logicalFid": 5025,
+          "awId": "lakes_base:1159125457",
+          "source": {
+            "featureId": "ES030HYSWTS0000000924086",
+            "hydroid": "ES030HYSWTS0000000000493",
+            "elevation": 718,
+            "crs": "OGC:CRS84 (longitude, latitude)",
+            "url": "https://api-features.idee.es/collections/standingwater/items/ES030HYSWTS0000000924086?f=json",
+            "sha256": "772123c750d83501c522e7288dc68969b9f4cf0943785985c4c705e801fe44f3",
+            "license": "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf",
+            "attribution": "Obra derivada de IGR-HI v0 2019 CC-BY 4.0 Instituto Geográfico Nacional de España (ign.es)",
+            "sourceRecordDate": "2018-09-19",
+            "publicServiceEditionYear": 2019,
+            "publicationEvidence": "https://www.ign.es/web/resources/actividades/memoria/Memoria_IGN_2019.pdf#page=88"
+          },
+          "oldFeatureSha256": "cb0bebc51a5dc334b428ed8508f4a32d3c99f3876d6caacba9578f71671f237b",
+          "oldSourceId": "1159125457",
+          "receipt": {
+            "geometryChanged": true,
+            "lowerPoolHistoryNotChanged": true,
+            "dateGate": "1956-12-31",
+            "quantizationMaxDegrees": 4.999938352234778e-7
+          }
+        },
+        {
+          "fid": 16442,
+          "logicalFid": 5067,
+          "awId": "lakes_base:1159126023",
+          "source": {
+            "featureId": "ES030HYSWTS0000000924091",
+            "hydroid": "ES030HYSWTS0000000000498",
+            "elevation": 712,
+            "crs": "OGC:CRS84 (longitude, latitude)",
+            "url": "https://api-features.idee.es/collections/standingwater/items/ES030HYSWTS0000000924091?f=json",
+            "sha256": "9c8e7d0a01f3ad6e1ec57ba84b8ca37da04274fa473fc1858e6786fb8b0b8948",
+            "license": "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf",
+            "attribution": "Obra derivada de IGR-HI v0 2019 CC-BY 4.0 Instituto Geográfico Nacional de España (ign.es)",
+            "sourceRecordDate": "2018-09-19",
+            "publicServiceEditionYear": 2019,
+            "publicationEvidence": "https://www.ign.es/web/resources/actividades/memoria/Memoria_IGN_2019.pdf#page=88"
+          },
+          "oldFeatureSha256": "09c002eb48c154e038878981ee49e61918f41fbc4a1ee18e0f48c1a1996991eb",
+          "oldSourceId": "1159126023",
+          "receipt": {
+            "geometryChanged": true,
+            "lowerPoolHistoryNotChanged": true,
+            "dateGate": "1957-12-31",
+            "quantizationMaxDegrees": 4.999974905217641e-7
+          }
+        }
+      ],
+      "historyChanged": false,
+      "abstract": "Obra derivada de IGR-HI v0 2019 CC-BY 4.0 Instituto Geográfico Nacional de España (ign.es)",
+      "lineage": {
+        "attribution": "Obra derivada de IGR-HI v0 2019 CC-BY 4.0 Instituto Geográfico Nacional de España (ign.es)",
+        "publicationEvidence": "https://www.ign.es/web/resources/actividades/memoria/Memoria_IGN_2019.pdf#page=88",
+        "adaptation": "quantized horizontal polygons at 1e-6 degrees; source elevations and record dates documented per feature"
+      },
+      "accessConstraints": {
+        "attribution": "Obra derivada de IGR-HI v0 2019 CC-BY 4.0 Instituto Geográfico Nacional de España (ign.es)",
+        "license": "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf"
+      }
+    },
+    "reviewedEsaWorldCoverLakeIslands": {
+      "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)",
+      "doi": "https://doi.org/10.5281/zenodo.7254221",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "document": "https://github.com/ESA-WorldCover/esa-worldcover-datasets",
+      "adaptation": "Two interior islands only. Polygonized confirmed dry components on ESA WorldCover 2021 v200 at 10m; simplify 8m in UTM 34N, then quantize to 1e-6-degree runtime grid. Neither shoreline outside these holes nor territory changed. Data are not observations for other years.",
+      "tile": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39E018_Map.tif",
+      "fid": 15945,
+      "cut": {
+        "FID": 15945,
+        "awId": "lakes_base:1159118183",
+        "sourceTileSha256": "221cd99d48e0066bae1df97c3221f2fa6e02fc3e38122d8aedb9726dc20915cf",
+        "sourceClipSha256": "35a8233da21ac6acb016da8a0b4545ac9ee0081f6e2b8478cc4e7c4345b8a2d8",
+        "originalShellUnchanged": true,
+        "waterAreaBeforeKm2": 275.21406409404517,
+        "waterAreaAfterKm2": 274.9156954062024,
+        "islands": [
+          {
+            "name": "Golem",
+            "center": [
+              20.98961,
+              40.86908
+            ],
+            "rawDryAreaKm2": 0.24132720568423718,
+            "keptIslandAreaKm2": 0.24245724477612227,
+            "vertices": 78,
+            "oldOverlayCovers": true
+          },
+          {
+            "name": "Mali",
+            "center": [
+              20.93361,
+              40.7931
+            ],
+            "rawDryAreaKm2": 0.05597431848990172,
+            "keptIslandAreaKm2": 0.05591144306659698,
+            "vertices": 42,
+            "oldOverlayCovers": true
+          }
+        ]
+      }
     }
   },
   "container": {
     "url": "hydro.bin",
-    "bytes": 1127905,
-    "sha256": "3736c3d404be9f4fe415aaecd555d085d223b711f625de72d95c3438f9288f25",
+    "bytes": 1191848,
+    "sha256": "32d02d7a9fb889ec9258136f7b23d2b141cf0ee51a3afdebe166874f2d9a7ccb",
     "format": "byte-concatenated-subresources-v1",
     "roles": [
       "index",

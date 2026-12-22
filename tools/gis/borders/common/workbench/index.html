@@ -133,13 +133,13 @@ small{color:var(--muted)}#msg{color:#a14416}
 </style>
 <header><strong>지도 검수</strong><div id="search-box"><input id="pick" placeholder="객체 검색" type="search" autocomplete="off" aria-label="객체 검색"><div id="search-results" hidden></div></div>
 <button id="latest" hidden>최신판과 비교</button><button id="live" hidden>최신판 열기</button>
-<span id="sync"></span><button id="retry" hidden>동기화 재시도</button><button id="open-publish">게시</button><button id="open-restore">복구</button><button hidden id="close-overlay">수정안 닫기</button><button id="copy">링크 복사</button><nav id="display-options" aria-label="지도 표시"><label><input id="overlay" type="checkbox">현대 국경선</label>
+<span id="sync"></span><button id="retry" hidden>동기화 재시도</button><button id="open-publish">게시</button><button id="copy">링크 복사</button><nav id="display-options" aria-label="지도 표시"><label><input id="overlay" type="checkbox">현대 국경선</label>
 <label><input id="lakes" type="checkbox">호수</label>
 <label><input id="hierarchy" type="checkbox">하위 객체</label>
 </nav></header>
 
 <dialog id="publication" aria-label="지도 게시 및 복구">
-<section><select id="release-mode" aria-label="작업"><option value="publish">수정 게시</option><option value="restore">전체 판본 복구</option><option value="undo">개별 수정 복구</option></select>
+<section><strong>통합 영토 조각 변경 게시</strong>
 <button id="select-releases">전체 선택·해제</button><form method="dialog"><button>닫기</button></form></section>
 <div id="publication-list"></div><div id="publication-state" role="status"></div>
 <button id="release-action" disabled>변경 확인</button></dialog>
@@ -149,6 +149,7 @@ small{color:var(--muted)}#msg{color:#a14416}
 <div class="panel-title"><h2 id="name"></h2><button id="focus" title="선택 객체 전체 보기" aria-label="선택 객체 전체 보기">전체 보기</button><button id="clear" aria-label="선택 해제">×</button></div>
 <small id="meta"></small><select id="review-period" aria-label="검수할 형상"></select>
 <nav id="object-actions"><button id="end-date" aria-pressed="true">검수</button><button id="object-compare" aria-pressed="false">형상 비교</button><button id="begin" class="accent">국경 수정</button></nav>
+<button id="face-begin" hidden>영토 조각 귀속 변경</button>
 </div><div id="panel-body">
 <section id="comparison" hidden>
 <div id="comparison-period"><div class="comparison-field"><label for="period">기준 형상</label><select id="period" aria-label="기준 형상"></select></div><div class="comparison-field"><label for="compare-period">비교 형상</label><div class="comparison-stepper"><button id="previous-shape" title="이전 비교 형상" aria-label="이전 비교 형상">‹</button><select id="compare-period" aria-label="비교 형상"></select><button id="next-shape" title="다음 비교 형상" aria-label="다음 비교 형상">›</button></div></div></div>
@@ -165,6 +166,14 @@ small{color:var(--muted)}#msg{color:#a14416}
 </div>
 <div id="edit">
 <div id="tools" hidden><ol id="edit-steps"><li>구간 선택</li><li>선 수정</li><li>변경 확인</li><li>저장</li></ol>
+<section id="face-tools" hidden><strong id="face-name"></strong>
+<label>소속<select id="face-owner"></select></label>
+<label>시작일<input id="face-from" type="date"></label><label>종료일<input id="face-to" type="date"></label>
+<button id="face-preview" class="accent">귀속 변경 확인</button></section>
+<section id="face-dates" hidden>
+<label><input type="checkbox" id="face-limit">공유 경계 교정 기간 지정</label>
+<div id="face-span" hidden><label>시작일<input id="arc-from" type="date"></label><label>종료일<input id="arc-to" type="date"></label></div>
+<small>기간을 지정하지 않으면 같은 선을 쓰는 모든 시기에 적용합니다.</small></section>
 <div id="shared-warning" hidden role="status">다른 작업에서 같은 형상을 수정 중입니다. 계속 편집할 수 있습니다.</div><div id="edit-note" role="status"></div>
 <details id="photo-settings"><summary>참조 이미지</summary><small>PNG·JPEG와 월드 파일, EPSG:8857</small>
 <input type="file" id="photo" multiple accept=".png,.jpg,.jpeg,.pgw,.jgw,.wld">

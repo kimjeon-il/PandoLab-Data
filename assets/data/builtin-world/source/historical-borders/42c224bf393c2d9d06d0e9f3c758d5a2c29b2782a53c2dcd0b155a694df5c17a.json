@@ -1,0 +1,39 @@
+{
+  "baseline": "eb76f10fe0f8aad5a716f889946f3a5f17ea25d6",
+  "definition": "Restore a missing 7.02047 km2 historical face at the Germany/Lithuania/Soviet junction, solely to the exact Soviet historical exterior rows and Byelorussian SSR child row in which the same prior Soviet territory was dropped on the 1939-10-28 Vilnius transfer. No date or non-target geometry changes.",
+  "references": [
+    "https://www.servat.unibe.ch/dns/RGBl_1940_II_3_B_deutsch-sowjetischer_Grenzvertrag_Zusatzprotokoll.pdf#page=3",
+    "https://treaties.un.org/doc/Publication/UNTS/LON/Volume%208/v8.pdf#page=175"
+  ],
+  "checks": "Raw historical Polish predecessor and Soviet 1939-10-27 substantively cover all of this exact face. Lithuania covers none throughout, Germany borders it but has no area inside, and the early August 1940 Soviet exterior and Byelorussian SSR again independently cover it. Restore only the face, use exact contemporary predecessor vertices, preserve Germany/Lithuania boundaries and the excluded Czech spur, and require zero new overlap and exact decoded roundtrip.",
+  "affected": [
+    {
+      "id": "BLR",
+      "begin": "1939-11-02",
+      "end": "1940-08-02",
+      "preimage": "7a9f24a3f99c18e9ffbb916f9ac2a1f5c5168a099431c44b28d131bc8ab68afc",
+      "newGeometry": "historical-world:4ad1fab8eed5b65ea451ed3fd8a05a7fd6536199463454bc6c0347f16595182f"
+    },
+    {
+      "id": "state:soviet-union",
+      "begin": "1939-10-28",
+      "end": "1940-03-11",
+      "preimage": "de71724ceabbd40df7f2d94ab16990922471b54e69432e3f4c5fb0116a324fea",
+      "newGeometry": "historical-world:3b09ab49e41f29099cc767928dc59eb9249fcadb24757252bd6a20c3ee29d90d"
+    },
+    {
+      "id": "state:soviet-union",
+      "begin": "1940-03-12",
+      "end": "1940-06-27",
+      "preimage": "5ba76f944433587b265153fdb27c2cf807865abd7bf384a361903cdb32f7a9d3",
+      "newGeometry": "historical-world:017747af66b65a53e31c61858d5dd149d2896bfc12c1f08388e7cd3f8cabb295"
+    },
+    {
+      "id": "state:soviet-union",
+      "begin": "1940-06-28",
+      "end": "1940-08-02",
+      "preimage": "edb144734266cbdd77e57c624693192160f64d0cc584d678bead7bfb3cb46c73",
+      "newGeometry": "historical-world:5c265dc5cf14c26359621eae4aeceac5f5b4515c051f9cb122f03359fa5538fc"
+    }
+  ]
+}

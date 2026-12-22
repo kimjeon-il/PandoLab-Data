@@ -86,7 +86,7 @@ class Workbench:
                 results.append({"id": owner, "date": day, "hash": binding[2], **result})
                 continue
             entries = [e for e in result.get("issues", [])
-                       if e.get("kind") in ("gap", "overlap") and e.get("pieceKey")]
+                       if e.get("kind") in ("gap", "overlap", "collapsed-component") and e.get("pieceKey")]
             items = list({(e["kind"], e.get("peer", ""), e["pieceKey"]):
                           {k: e[k] for k in ("kind", "peer", "pieceKey") if k in e}
                           for e in entries}.values())
@@ -99,7 +99,7 @@ class Workbench:
                 if not selected:
                     unresolved.append({**issue, "reason": row.get("blocked") or "Evidence insufficient"})
                     continue
-                kind = "fill" if issue["kind"] == "gap" else "subtract"
+                kind = {"gap": "fill", "overlap": "subtract", "collapsed-component": "collapsed-component"}[issue["kind"]]
                 op = {"date": day, "id": selected, "hash": self.binding(catalog, selected, day)[2],
                       "source": owner, "kind": kind, "pieceKey": issue["pieceKey"]}
                 if kind == "subtract":
@@ -114,7 +114,7 @@ class Workbench:
                             "summary": result.get("summary"), "issueCount": len(result.get("issues", [])),
                             "cached": result.get("cached", False), "unresolved": unresolved,
                             "otherIssues": [e for e in result.get("issues", [])
-                                            if e.get("kind") not in ("gap", "overlap") or not e.get("pieceKey")]})
+                                            if e.get("kind") not in ("gap", "overlap", "collapsed-component") or not e.get("pieceKey")]})
         return {"revision": rev, "results": results, "repairs": repairs}
 
     def preview(self, request):
@@ -298,6 +298,13 @@ def source_plan(client, payload):
             "id": payload["id"], "date": payload["date"]}
     base["hash"] = client.binding(catalog, base["id"], base["date"])[2]
     selection = {**base, **{k: payload[k] for k in ("ring", "start", "end")}}
+    if catalog.get("worldFaces"):
+        generation=client.call("faces",{**base,"ids":[]})["generation"]
+        if payload.get("faceGeneration",generation)!=generation:
+            raise ValueError("Selected face generation changed")
+        selection["faceGeneration"]=generation
+    if "periodRange" in payload:
+        selection["periodRange"] = payload["periodRange"]
     result = client.call("vertices", {**selection, "position": [0, 0],
                          "scope": True, "sourceRange": True})
     coords = result["coordinates"]
@@ -560,7 +567,7 @@ def work_item(value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("catalog", "review", "recommend", "sources", "vertices",
+    parser.add_argument("command", choices=("catalog", "faces", "face-preview", "face-save", "face-prepare", "face-publish", "review", "recommend", "sources", "vertices",
                                             "check", "difference", "preview", "save", "toolkit-export",
                                             "toolkit-prepare", "toolkit-preview", "source-plan", "toolkit-stage", "toolkit-run", "source-focus"))
     parser.add_argument("--output",type=Path,help="Store workflow state in a task-owned file instead of printing coordinate arrays")
@@ -568,7 +575,14 @@ def main():
     args = parser.parse_args()
     payload = json.load(sys.stdin)
     client = Workbench(args.port)
-    if args.command == "catalog":
+    if args.command in ("face-prepare","face-publish"):
+        import world_faces
+        result=world_faces.store(payload["revision"],publish=args.command=="face-publish")
+    elif args.command in ("face-preview","face-save"):
+        result=client.call(args.command[5:],{**payload,"rev":client.catalog(payload["revision"])["rev"]})
+    elif args.command == "faces":
+        result=client.call("faces",{**payload,"rev":client.catalog(payload["revision"])["rev"]})
+    elif args.command == "catalog":
         catalog = client.catalog(payload.get("revision"))
         result = {"rev": catalog["rev"], "rows": catalog["rows"]}
     elif args.command in ("review", "recommend", "sources"):

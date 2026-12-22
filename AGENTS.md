@@ -30,6 +30,14 @@ source analysis, registration and tracing tools for applicable raster maps.
 Preserve independent historical evidence, fixed display coordinates and the
 existing save and publication contracts.
 
+For early nineteenth-century and older research, search regional historical
+reconstructions, atlases and historical GIS before tracing individual lines.
+Compare adjacent dates in the workbench and reuse signed boundaries. Record
+sourceType (reconstruction, historical-gis, historical-atlas or contemporary),
+sourceFamily (shared original), depictedYear or validFrom/validTo, publicationYear,
+bbox, provenance and rights in the source record. Search priority is not
+approval. Verify ownership and dates independently under the paired GIS policy.
+
 For scripted review use `workbench/client.py` in the same directory. Pass
 JSON on stdin to its `sources`, `review`, `recommend`, `preview` and `save`
 commands. Batch targets use object IDs and real dates; keep the returned

@@ -7,15 +7,65 @@
     "ko": "레소토"
   },
   "alternateNames": [],
+  "nameVersions": [
+    {
+      "names": {
+        "en": {
+          "common": "Basutoland"
+        },
+        "ko": {
+          "common": "바수톨란드"
+        }
+      },
+      "validFrom": "1884-03-18",
+      "validTo": "1966-10-03"
+    },
+    {
+      "names": {
+        "ko": {
+          "common": "레소토"
+        }
+      },
+      "validFrom": "1966-10-04",
+      "validTo": null
+    }
+  ],
   "lifetime": {
-    "validFrom": "1966-10-04",
+    "validFrom": "1884-03-18",
     "validTo": null
   },
   "parentEntityId": "",
   "geometryVersions": [
     {
+      "versionId": "state:LSO:basutoland-same-territory",
+      "validFrom": "1884-03-18",
+      "validTo": "1966-10-03",
+      "certainty": "high",
+      "sourceId": "basutoland-british-boundary-and-modern-donor-review",
+      "historicalProvenance": {
+        "basis": "Same territorial scope; modern vertices reused as existing project proxy, not historical survey coordinates.",
+        "sources": [
+          "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs143.pdf#page=4",
+          "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469256/469256_1934/469256_1934_opt.pdf#page=5",
+          "https://www.legislation.gov.uk/ukpga/1966/24/enacted?timeline=false"
+        ],
+        "currentSourceVersion": "state:LSO:natural-earth-5.1.1"
+      },
+      "geometryResource": {
+        "logicalRef": {
+          "id": "state:LSO:state:LSO:basutoland-same-territory",
+          "version": 1
+        },
+        "role": "source",
+        "type": "Polygon",
+        "file": "geometries/sha256-0657ec99d8a173b3626dcf1e1c136063da29a94ad65695fe2e2d119edcc3e13b.json",
+        "sha256": "0657ec99d8a173b3626dcf1e1c136063da29a94ad65695fe2e2d119edcc3e13b",
+        "bytes": 31673
+      }
+    },
+    {
       "versionId": "state:LSO:natural-earth-5.1.1",
-      "validFrom": null,
+      "validFrom": "1966-10-04",
       "validTo": null,
       "certainty": "high",
       "sourceId": "approved-current-world-display-20261107",
@@ -90,7 +140,14 @@
       "sourceTag": "LES",
       "sourcePath": "common/countries/colors.txt",
       "report": "reports/borders/data/country-default-colors.json"
-    }
+    },
+    "affiliationTypeHistory": [
+      {
+        "validFrom": "1884-03-18",
+        "validTo": "1966-10-03",
+        "type": "보호령"
+      }
+    ]
   },
   "sourceInfo": {
     "sourceId": "approved-current-world-display-20261107",

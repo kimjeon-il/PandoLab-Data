@@ -10,13 +10,93 @@ def display(r, geometry):
 
 
 def issue(r, geometry):
-    projected = display(r, geometry)
+    return display_issue(display(r, geometry))
+
+
+def display_issue(projected):
     if projected.is_valid:
         return None
     reason = sh.is_valid_reason(projected)
     match = re.search(r'\[([^ ]+) ([^\]]+)\]', reason)
     point = [float(match[1]), float(match[2])] if match else None
     return dict(reason=reason, position=point)
+
+
+def same_display_boundary_at(r, before, after, position):
+    """Check the actual stored display line around a pre-existing error."""
+    window = sh.Point(position).buffer(.001).envelope
+    left = display(r, before).boundary.intersection(window)
+    right = display(r, after).boundary.intersection(window)
+    return not left.is_empty and left.equals(right)
+
+
+def exterior_returns(geometry):
+    """Find near-zero-width out-and-back exterior excursions."""
+    for part_index, part in enumerate(sh.get_parts(geometry)):
+        coords = np.asarray(part.exterior.coords[:-1])
+        previous = np.roll(coords, 1, axis=0)
+        following = np.roll(coords, -1, axis=0)
+        base = following - previous
+        offset = coords - previous
+        length = np.linalg.norm(base, axis=1)
+        cross = np.abs(base[:, 0] * offset[:, 1] - base[:, 1] * offset[:, 0])
+        along = np.sum(base * offset, axis=1)
+        indices = np.flatnonzero((length > 1e-10) & (cross <= 2e-12) &
+                                 (cross <= length * 1e-10) &
+                                 ((along < 0) | (along > length * length)))
+        for index in indices:
+            piece = Polygon([previous[index], coords[index], following[index]])
+            if piece.is_valid and 0 < piece.area <= 1e-12 and len(coords)>3:
+                yield part_index, int(index), piece
+
+
+def collapsed_components(r, geometry):
+    """Identify numerical return triangles and zero-width interior rings."""
+    if geometry.geom_type not in ('Polygon','MultiPolygon') or not geometry.is_valid:
+        return []
+    result = []
+    for part in sh.get_parts(geometry):
+        for ring in part.interiors:
+            hole = Polygon(ring)
+            # Numerically zero-area overlay remnants may collapse to a line or
+            # become self-intersecting after display conversion. Keep real holes.
+            if hole.area <= 1e-12 and hole.length and 2 * hole.area / hole.length <= 1e-10:
+                result.append(hole)
+        if geometry.geom_type != 'MultiPolygon':
+            continue
+        points = np.asarray(part.exterior.coords[:-1])
+        if len(points) != 3 or part.interiors or part.area > 1e-12:
+            continue
+        distances = np.linalg.norm(points - np.roll(points, -1, axis=0), axis=1)
+        if min(distances) > 1e-10 or len(np.unique(points, axis=0)) != 3:
+            continue
+        error = issue(r, part)
+        if error and error['reason'].startswith('Too few points'):
+            result.append(part)
+    result.extend(piece for _, _, piece in exterior_returns(geometry))
+    return result
+
+
+def remove_collapsed_component(r, geometry, piece):
+    candidates = [part for part in collapsed_components(r, geometry) if part.equals_exact(piece, 0)]
+    if len(candidates) != 1:
+        raise ValueError('Collapsed component changed; review it again')
+    returns = [(part_index, vertex) for part_index, vertex, triangle in exterior_returns(geometry)
+               if triangle.equals_exact(piece, 0)]
+    remaining = []
+    for part_index, part in enumerate(sh.get_parts(geometry)):
+        if part.equals_exact(piece, 0):
+            continue
+        holes = [ring for ring in part.interiors if not Polygon(ring).equals_exact(piece, 0)]
+        points = [point for index, point in enumerate(part.exterior.coords[:-1])
+                  if (part_index, index) not in returns]
+        remaining.append(Polygon(points, holes))
+    if not remaining:
+        raise ValueError('A geometric repair cannot remove an entire object')
+    result = MultiPolygon(remaining) if geometry.geom_type == 'MultiPolygon' else remaining[0]
+    if not result.is_valid or result.symmetric_difference(geometry).area > 1e-12:
+        raise ValueError('Unexpected area change in collapsed component repair')
+    return result
 
 
 def ring_path(ring):

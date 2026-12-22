@@ -7,15 +7,76 @@
     "ko": "마다가스카르"
   },
   "alternateNames": [],
+  "nameVersions": [
+    {
+      "names": {
+        "en": {
+          "common": "Madagascar",
+          "formal": "Malagasy Republic"
+        },
+        "ko": {
+          "common": "마다가스카르",
+          "formal": "말라가시 공화국"
+        },
+        "native": [
+          {
+            "common": "Madagascar",
+            "formal": "République malgache",
+            "language": "fr"
+          }
+        ]
+      },
+      "validFrom": "1958-10-14",
+      "validTo": "1960-06-25"
+    },
+    {
+      "names": {
+        "ko": {
+          "common": "마다가스카르"
+        }
+      },
+      "validFrom": "1960-06-26",
+      "validTo": null
+    }
+  ],
   "lifetime": {
-    "validFrom": "1960-06-26",
+    "validFrom": "1958-10-14",
     "validTo": null
   },
   "parentEntityId": "",
   "geometryVersions": [
     {
+      "versionId": "state:MDG:autonomous-malagasy-republic",
+      "validFrom": "1958-10-14",
+      "validTo": "1960-06-25",
+      "certainty": "high",
+      "sourceId": "autonomous-malagasy-republic",
+      "historicalProvenance": {
+        "basis": "The provincial congress proclaimed the Malagasy Republic in the French Community on 14 October 1958; joint declaration documented independence on 26 June 1960. Existing Madagascar main and adjacent island faces only. The dispersed island administration decree signed 1 April 1960 took effect 14 June 1960. Disconnected low-area territories are not a separate silhouette or date slice at 1:10M: Europa 30 km², Glorieuses 7, Juan de Nova 5, Bassas near 0 emerged; all five including separately administered Tromelin 43 km² overall (not a present territorial claim judgment). Excludes Comoros.",
+        "sources": [
+          "https://mjp.univ-perp.fr/constit/mg1958.htm",
+          "https://mjp.univ-perp.fr/constit/mg1960ind.htm",
+          "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000877911",
+          "https://taaf.fr/content/uploads/2019/09/livret-doc-projet-Eparses.pdf#page=5",
+          "https://cnes.fr/geoimage/ocean-indien-iles-eparses-bassas-de-india-un-levier-daffirmation-de-la-france-outre-mer"
+        ],
+        "currentSourceVersion": "state:MDG:natural-earth-5.1.1"
+      },
+      "geometryResource": {
+        "logicalRef": {
+          "id": "state:MDG:state:MDG:autonomous-malagasy-republic",
+          "version": 1
+        },
+        "role": "source",
+        "type": "MultiPolygon",
+        "file": "geometries/sha256-ae83d09daa61c30ba1f40c808ddd19781880e5d18fc3fa1c839e376f08bf2588.json",
+        "sha256": "ae83d09daa61c30ba1f40c808ddd19781880e5d18fc3fa1c839e376f08bf2588",
+        "bytes": 3234378
+      }
+    },
+    {
       "versionId": "state:MDG:natural-earth-5.1.1",
-      "validFrom": null,
+      "validFrom": "1960-06-26",
       "validTo": null,
       "certainty": "high",
       "sourceId": "dos-world-polygons-11.4-beta-raw",
@@ -115,7 +176,14 @@
       "sourceTag": "MAD",
       "sourcePath": "common/countries/colors.txt",
       "report": "reports/borders/data/country-default-colors.json"
-    }
+    },
+    "affiliationTypeHistory": [
+      {
+        "validFrom": "1958-10-14",
+        "validTo": "1960-06-25",
+        "type": "프랑스 공동체 자치국"
+      }
+    ]
   },
   "sourceInfo": {
     "sourceId": "dos-world-polygons-11.4-beta-raw",

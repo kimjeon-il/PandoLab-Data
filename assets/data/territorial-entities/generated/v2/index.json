@@ -6664,18 +6664,87 @@
         "ko": "보츠와나"
       },
       "alternateNames": [],
+      "nameVersions": [
+        {
+          "names": {
+            "en": {
+              "common": "Bechuanaland",
+              "formal": "Bechuanaland Protectorate"
+            },
+            "ko": {
+              "common": "베추아날란드",
+              "formal": "베추아날란드 보호령"
+            }
+          },
+          "validFrom": "1965-03-03",
+          "validTo": "1966-09-29"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "보츠와나"
+            }
+          },
+          "validFrom": "1966-09-30",
+          "validTo": null
+        }
+      ],
       "lifetime": {
-        "validFrom": "1966-09-30",
+        "validFrom": "1965-03-03",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:BWA:self-governing-bechuanaland-same-territory",
+          "validFrom": "1965-03-03",
+          "validTo": "1966-09-29",
+          "certainty": "high",
+          "sourceId": "bechuanaland-1965-autonomy-and-modern-donor-review",
+          "historicalProvenance": {
+            "basis": "Same territorial scope; modern vertices reused as existing project proxy, not historical survey coordinates.",
+            "sources": [
+              "https://www.legislation.gov.uk/uksi/1965/134/pdfs/uksi_19650134_en.pdf#page=2",
+              "https://www.legislation.gov.uk/ukpga/1966/23/body/enacted",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs148.pdf#page=11",
+              "https://icj-web.leman.un-icc.cloud/case/98"
+            ],
+            "currentSourceVersion": "state:BWA:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:BWA:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1966-09-30",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "BWA",
+            "geometrySha256": "2f9c2f76c5ba169b4a04368ec076b2588a087a097d14feedc17dac43c8ac1be5",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -6696,26 +6765,34 @@
           "sourceTag": "BOT",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1965-03-03",
+            "validTo": "1966-09-29",
+            "type": "보호령"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-BWA.json.gz",
-      "validFrom": "1966-09-30",
+      "validFrom": "1965-03-03",
       "validTo": null,
-      "compressedBytes": 9761,
-      "decodedBytes": 76902,
-      "sha256": "9d4a7253ce60be8b076cac3aaaa8984f52a9a789f28d0d67c0e5065f05930ce0",
+      "compressedBytes": 2706,
+      "decodedBytes": 8138,
+      "sha256": "429c5ae00c4e96039ed464ca277464668ff7f14facf075428cdf6f5f292d04df",
       "bbox": [
-        19.978346,
-        -26.891794,
-        29.350074,
-        -17.781808
+        19.99914700000005,
+        -26.90754499999997,
+        29.37530400000003,
+        -17.778253999999947
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 2,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -6726,18 +6803,91 @@
         "ko": "중앙아프리카 공화국"
       },
       "alternateNames": [],
+      "nameVersions": [
+        {
+          "names": {
+            "en": {
+              "common": "Central African Republic",
+              "formal": "Central African Republic"
+            },
+            "ko": {
+              "common": "중앙아프리카 공화국",
+              "formal": "중앙아프리카 공화국"
+            }
+          },
+          "validFrom": "1958-12-01",
+          "validTo": "1960-08-12"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "중앙아프리카 공화국"
+            }
+          },
+          "validFrom": "1960-08-13",
+          "validTo": null
+        }
+      ],
       "lifetime": {
-        "validFrom": "1960-08-13",
+        "validFrom": "1958-12-01",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:CAF:autonomous-central-african-republic",
+          "validFrom": "1958-12-01",
+          "validTo": "1960-08-12",
+          "certainty": "high",
+          "sourceId": "autonomous-central-african-republic",
+          "historicalProvenance": {
+            "basis": "Territorial assembly adopted French Community state status on 1 December and declared the republic. The legal powers agreement entered into force on 12 August; local independence was proclaimed at 00:00 on 13 August, tracked on the existing civil-day boundary. No separate territorial cession or geometry change. Reuses shared project arcs at the existing generalization.",
+            "sources": [
+              "https://mjp.univ-perp.fr/constit/cf1958.htm",
+              "https://treaties.un.org/doc/source/docs/CAR.pdf#page=2",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs016.pdf#page=3",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs083.pdf#page=3",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs145.pdf#page=4",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs109.pdf",
+              "https://treaties.un.org/pages/treaties.un.org/doc/Publication/Monthly%20Statement/1972/03/monstate.pdf#page=7",
+              "https://malraux.org/wp-content/uploads/2010/07/images_documents_m_bangui1.pdf#page=2"
+            ],
+            "currentSourceVersion": "state:CAF:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:CAF:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1960-08-13",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "CAF",
+            "geometrySha256": "a87bfd4369c955daab613ea27159a3fa95cdd8cbd65d979fcdb4166b6a31df42",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -6758,26 +6908,34 @@
           "sourceTag": "CAR",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1958-12-01",
+            "validTo": "1960-08-12",
+            "type": "프랑스 공동체 자치국"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-CAF.json.gz",
-      "validFrom": "1960-08-13",
+      "validFrom": "1958-12-01",
       "validTo": null,
-      "compressedBytes": 17116,
-      "decodedBytes": 139350,
-      "sha256": "b30ef54691c28623459d2b1a95e130417ec32d494905cd777c81031b68107e0b",
+      "compressedBytes": 2908,
+      "decodedBytes": 8903,
+      "sha256": "bed7627ed577bd378123010ff81ff43e473406015df775ea01612719abab27d5",
       "bbox": [
-        14.387266,
-        2.236454,
-        27.441301,
-        11.000828
+        14.415684000000056,
+        2.22305300000005,
+        27.456583000000023,
+        11.017953000000034
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 2,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -7618,18 +7776,97 @@
         "ko": "코트디부아르"
       },
       "alternateNames": [],
+      "nameVersions": [
+        {
+          "names": {
+            "en": {
+              "common": "Côte d’Ivoire",
+              "formal": "Republic of Côte d’Ivoire"
+            },
+            "ko": {
+              "common": "코트디부아르",
+              "formal": "코트디부아르 공화국"
+            },
+            "native": [
+              {
+                "common": "Côte d’Ivoire",
+                "formal": "République de Côte d’Ivoire",
+                "language": "fr"
+              }
+            ]
+          },
+          "validFrom": "1958-12-04",
+          "validTo": "1960-08-06"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "코트디부아르"
+            }
+          },
+          "validFrom": "1960-08-07",
+          "validTo": null
+        }
+      ],
       "lifetime": {
-        "validFrom": "1960-08-07",
+        "validFrom": "1958-12-04",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:CIV:autonomous-ivory-coast-republic",
+          "validFrom": "1958-12-04",
+          "validTo": "1960-08-06",
+          "certainty": "high",
+          "sourceId": "autonomous-ivory-coast-republic",
+          "historicalProvenance": {
+            "basis": "Autonomous republic within the French Community from 4 December 1958. Civil proclamation of independence on 7 August 1960 is kept at the established data boundary. This period is after reconstitution of Upper Volta, and no territorial transfer is implemented at independence. Reuses the five project faces as generalized land geometry, not a claim of exact colonial delimitation in the lagoons or the Guinea alignment.",
+            "sources": [
+              "https://mjp.univ-perp.fr/constit/ci1960ind.htm",
+              "https://downloads.bceao.int/sites/default/files/2026-08/Rapport_d_activit%C3%A9_de_la_BCEAO_1961.pdf#page=28",
+              "https://www.senat.fr/fileadmin/import/files/fileadmin/Fichiers/Images/archives/D57/DOC_NUM/FR_SENAT_ACTES_INFORMATIONS_1960.pdf#page=108",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs169.pdf#page=4",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs132.pdf",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs171.pdf",
+              "https://www.itlos.org/fileadmin/itlos/documents/cases/case_no.23_merits/pleadings/C23_Memorial_Ghana.pdf#page=18"
+            ],
+            "currentSourceVersion": "state:CIV:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:CIV:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1960-08-07",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "CIV",
+            "geometrySha256": "3c9f13294bad0e3293a928d410caf0ce8978fe4be24ba1f558774837f2ce66d2",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -7650,26 +7887,34 @@
           "sourceTag": "CDI",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1958-12-04",
+            "validTo": "1960-08-06",
+            "type": "프랑스 공동체 자치국"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-CIV.json.gz",
-      "validFrom": "1960-08-07",
+      "validFrom": "1958-12-04",
       "validTo": null,
-      "compressedBytes": 14946,
-      "decodedBytes": 137571,
-      "sha256": "f62b40ddbb2949771579822b1b9b02b6a8b8f92b5cb683b4e80fe64618582af1",
+      "compressedBytes": 3106,
+      "decodedBytes": 9075,
+      "sha256": "c77363d64c62e888d8595f21667acf82930ee4314412736258470f356cc61441",
       "bbox": [
-        -8.61872,
-        4.344062,
-        -2.506328,
-        10.726478
+        -8.60205899999994,
+        4.361959500000069,
+        -2.4930309999999736,
+        10.741094600000054
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 2,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -7815,18 +8060,91 @@
         "ko": "콩고 공화국"
       },
       "alternateNames": [],
+      "nameVersions": [
+        {
+          "names": {
+            "en": {
+              "common": "Republic of the Congo",
+              "formal": "Republic of the Congo"
+            },
+            "ko": {
+              "common": "콩고 공화국",
+              "formal": "콩고 공화국"
+            }
+          },
+          "validFrom": "1958-11-28",
+          "validTo": "1960-08-14"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "콩고 공화국"
+            }
+          },
+          "validFrom": "1960-08-15",
+          "validTo": null
+        }
+      ],
       "lifetime": {
-        "validFrom": "1960-08-15",
+        "validFrom": "1958-11-28",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:COG:autonomous-congo-republic",
+          "validFrom": "1958-11-28",
+          "validTo": "1960-08-14",
+          "certainty": "high",
+          "sourceId": "autonomous-congo-republic",
+          "historicalProvenance": {
+            "basis": "Same territory as the self-governing republic in the French Community. The legal powers agreement entered into force on 14 August; local independence was proclaimed at the midnight civil-day transition to 15 August, as in the Congolese Ministry record. No separate territorial cession or geometry change. Existing shared Congo River rendering is not asserted to be an exact treaty demarcation. No Cabinda, and retains Mbamou in Congo-Brazzaville, as separately checked.",
+            "sources": [
+              "https://www.sgg.cg/JO/1958/congo-jo-1958-01.pdf#page=5",
+              "https://legal.un.org/legislativeseries/book17.shtml",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs127.pdf#page=8",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs145.pdf#page=4",
+              "https://www.sgg.cg/JO/1947/aef-jo-1947-22.pdf#page=23",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs105.pdf",
+              "https://legal.un.org/legislativeseries/pdfs/chapters/book17/book17_part1_II.pdf#page=68",
+              "https://www.loc.gov/item/2008700232/"
+            ],
+            "currentSourceVersion": "state:COG:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:COG:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1960-08-15",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "COG",
+            "geometrySha256": "0569e938e57d7325b5496574aefec966a7fa51cb98024c094a926450590c0628",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -7847,26 +8165,34 @@
           "sourceTag": "CNG",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1958-11-28",
+            "validTo": "1960-08-14",
+            "type": "프랑스 공동체 자치국"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-COG.json.gz",
-      "validFrom": "1960-08-15",
+      "validFrom": "1958-11-28",
       "validTo": null,
-      "compressedBytes": 13166,
-      "decodedBytes": 105637,
-      "sha256": "c5f69396e2590d5dbaf53fc72749ca923c7b34c110680e9afd8d68077529e155",
+      "compressedBytes": 2929,
+      "decodedBytes": 8793,
+      "sha256": "e8805ac8824c5921d43c87c2e42846d310c8891f4fd188f52f9e491e8cd4ce1b",
       "bbox": [
-        11.114016,
-        -5.019631,
-        18.642407,
-        3.708276
+        11.15206100000006,
+        -5.040970499999958,
+        18.64988450000004,
+        3.707791000000043
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 2,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -8122,6 +8448,89 @@
           "names": {
             "en": {
               "common": "Cape Verde",
+              "formal": "Cape Verde"
+            },
+            "ko": {
+              "common": "카보베르데",
+              "formal": "카보베르데"
+            },
+            "native": [
+              {
+                "common": "Cabo Verde",
+                "language": "pt"
+              }
+            ]
+          },
+          "validFrom": "1880-03-01",
+          "validTo": "1951-06-15"
+        },
+        {
+          "names": {
+            "en": {
+              "common": "Cabo Verde",
+              "formal": "Overseas Province of Cape Verde"
+            },
+            "ko": {
+              "common": "카보베르데",
+              "formal": "카보베르데 해외주"
+            },
+            "native": [
+              {
+                "common": "Cabo Verde",
+                "formal": "Província de Cabo Verde",
+                "language": "pt"
+              }
+            ]
+          },
+          "validFrom": "1951-06-16",
+          "validTo": "1974-12-16"
+        },
+        {
+          "names": {
+            "en": {
+              "common": "Cabo Verde",
+              "formal": "State of Cape Verde"
+            },
+            "ko": {
+              "common": "카보베르데",
+              "formal": "카보베르데국"
+            },
+            "native": [
+              {
+                "common": "Cabo Verde",
+                "formal": "Estado de Cabo Verde",
+                "language": "pt"
+              }
+            ]
+          },
+          "validFrom": "1974-12-17",
+          "validTo": "1974-12-29"
+        },
+        {
+          "names": {
+            "en": {
+              "common": "Cabo Verde",
+              "formal": "State of Cape Verde"
+            },
+            "ko": {
+              "common": "카보베르데",
+              "formal": "카보베르데국"
+            },
+            "native": [
+              {
+                "common": "Cabo Verde",
+                "formal": "Estado de Cabo Verde",
+                "language": "pt"
+              }
+            ]
+          },
+          "validFrom": "1974-12-30",
+          "validTo": "1975-07-04"
+        },
+        {
+          "names": {
+            "en": {
+              "common": "Cape Verde",
               "formal": "Republic of Cape Verde"
             },
             "ko": {
@@ -8129,7 +8538,7 @@
               "formal": "카보베르데 공화국"
             }
           },
-          "validFrom": null,
+          "validFrom": "1975-07-05",
           "validTo": "2013-10-23"
         },
         {
@@ -8148,17 +8557,134 @@
         }
       ],
       "lifetime": {
-        "validFrom": "1975-07-05",
+        "validFrom": "1880-03-01",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:CPV:cape-verde-separate-colonial-administration-attested",
+          "validFrom": "1880-03-01",
+          "validTo": "1951-06-15",
+          "certainty": "high",
+          "sourceId": "cape-verde-separate-colonial-administration-attested",
+          "historicalProvenance": {
+            "basis": "Conservative display coverage from 1 March 1880, a dated contemporary first-hand account attesting that the separate Governor of Portuguese Guinea had already arrived and acted on the ground. Not the founding or actual transfer date; the 18 March 1879 separation act predates confirmed operation, and 14 July in the 1894 note refers to the Congo district's governor in 1887, not Guinea. The 1926 charter explicitly confirms the Cape Verde archipelago footprint; reuses 11 existing island faces, with the already-verified 1951 provincial, 1974 transitional and 1975 independence periods retained. Common name is used across the period without imposing a single potentially anachronistic formal style.",
+            "sources": [
+              "https://legislacaoregia.parlamento.pt/V/1/53/32/p40",
+              "https://hemerotecadigital.cm-lisboa.pt/obras/ocidente/1880/N53/N53_master/N53.pdf#page=5",
+              "https://www.fd.unl.pt/Anexos/Investigacao/1404.pdf#page=13",
+              "https://governodosoutros.wordpress.com/wp-content/uploads/2011/03/carta-orgc3a2nica-da-colc3b3nia-de_cabo-verde_1926.pdf#page=1",
+              "https://files.diariodarepublica.pt/1s/1951/06/12200/04450445.pdf"
+            ],
+            "currentSourceVersion": "state:CPV:cape-verde-overseas-province"
+          }
+        },
+        {
+          "versionId": "state:CPV:cape-verde-overseas-province",
+          "validFrom": "1951-06-16",
+          "validTo": "1974-12-29",
+          "certainty": "high",
+          "sourceId": "cape-verde-overseas-province",
+          "historicalProvenance": {
+            "basis": "Same archipelago under Portuguese administration. Decree 38,305 explicitly applied the revised provincial framework immediately on 16 June 1951. Organic Statute re-designated the entity as State of Cape Verde on 17 December 1974 (name only on that day); transitional cabinet took office on 30 December, preserved as separate operational administration, with no shape change or sovereignty change in December.",
+            "sources": [
+              "https://www.parlamento.pt/Parlamento/Documents/Lei2048.pdf",
+              "https://files.diariodarepublica.pt/1s/1951/06/12200/04450445.pdf",
+              "https://diariodarepublica.pt/dr/detalhe/decreto/38552-1951-567679",
+              "https://diariodarepublica.pt/dr/detalhe/lei/13-1974-298204",
+              "https://www.un.org/dppa/decolonization/sites/www.un.org.dppa.decolonization/files/decon_num_4-2.pdf#page=4"
+            ],
+            "currentSourceVersion": "state:CPV:cape-verde-transitional-government"
+          }
+        },
+        {
+          "versionId": "state:CPV:cape-verde-transitional-government",
+          "validFrom": "1974-12-30",
+          "validTo": "1975-07-04",
+          "certainty": "high",
+          "sourceId": "cape-verde-transitional-government",
+          "historicalProvenance": {
+            "basis": "Effective operation of the transitional cabinet established by statute under continued Portuguese sovereignty. Same islands through independence; modern project geometry reused as a proxy, no outside geometry. Legal statute promulgated 17 December; actual assumption of office 30 December 1974.",
+            "sources": [
+              "https://diariodarepublica.pt/dr/detalhe/lei/13-1974-298204",
+              "https://www.un.org/dppa/decolonization/sites/www.un.org.dppa.decolonization/files/decon_num_4-2.pdf#page=4",
+              "https://www.parlamento.cv/conhecer/historia-an/1974-VIIILegislatura"
+            ],
+            "currentSourceVersion": "state:CPV:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:CPV:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1975-07-05",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "dos-world-polygons-11.4-beta-raw",
+          "modernBoundarySupplement": {
+            "sourceId": "dos-world-polygons-11.4-beta-raw",
+            "status": "raw-original-source-adopted-not-runtime-approved",
+            "sourceFile": "D:\\dev\\PandoLab-library-data\\reports\\.edits\\gis\\borders\\validation\\ne-world-map-rebase-2026-11-08\\historical-modern-reuse-local-20261109\\c-raw-versus-prepared-audit\\official-original-preserved\\WorldPolygons11_4.gpkg",
+            "rawLayer": "DoS_WP_11_4",
+            "sourceWP_IDs": [
+              "0e7e31bf-7483-4985-a608-664c610db4db"
+            ],
+            "rawBlobSha256": "a4d22d7f481f346b7a7889fd124eb1ab4eea1092180e1011640854dbc4b81b4d",
+            "geometrySha256": "d643eb3a31d9d00205f6b45c6490146d67b61c85f858162d3d7e7175fb509633",
+            "adoptionMode": "lossless-original-coordinate-selection-no-simplification",
+            "sourceProperties": {
+              "fid": 47,
+              "WP_Name": "Cabo Verde",
+              "WP_Name_ND": "Cabo Verde",
+              "DOS_Short": "Cabo Verde",
+              "DOS_Long": "Republic of Cabo Verde",
+              "Map_Label": "CABO VERDE",
+              "US_Recog": "Independent",
+              "Show_Disp": null,
+              "Map_Disp": null,
+              "NOTES": null,
+              "NOTES_Cont": null,
+              "MapTint_2": "CV",
+              "MapTint_3": "CPV",
+              "GENC_Short": "Cabo Verde",
+              "GENC_Full": "Republic of Cabo Verde",
+              "GENC_2": "CV",
+              "GENC_3": "CPV",
+              "ISO_3166_1": null,
+              "ISO_3166_2": null,
+              "WP_ID": "0e7e31bf-7483-4985-a608-664c610db4db",
+              "WP_PREV_ID": "0e7e31bf-7483-4985-a608-664c610db4db",
+              "WP_PAR_ID": "0e7e31bf-7483-4985-a608-664c610db4db"
+            },
+            "priorPreparedAttribution": {
+              "sourceId": "approved-current-world-display-20261107",
+              "status": "approved-prepared-current-source-adoption",
+              "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+              "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+              "featureId": "CPV",
+              "geometrySha256": "e16e3422da58b65b6e5cf0383370d918603546753612e09c31088fe5281863d5",
+              "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+              "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+              "historicalAccuracyVerified": false,
+              "effectiveDateEstablished": false,
+              "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+              "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+              "upstream": {
+                "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+                "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+                "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+                "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+                "sourceFileBytesLocallyVerified": false,
+                "sourceWP_IDs": [],
+                "sourceWP_IDsEvidence": null
+              },
+              "sourceReview": {
+                "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+                "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+              }
+            },
+            "scope": "Only existing modern source version, unchanged entity identity and dates. Rendering derivatives and LOD handled separately.",
+            "historicalAccuracyVerified": false
+          }
         }
       ],
       "instantiation": {
@@ -8179,26 +8705,44 @@
           "sourceTag": "VER",
           "sourcePath": "common/countries/Cape Verde.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1880-03-01",
+            "validTo": "1951-06-15",
+            "type": "포르투갈 식민지"
+          },
+          {
+            "validFrom": "1951-06-16",
+            "validTo": "1974-12-29",
+            "type": "해외주"
+          },
+          {
+            "validFrom": "1974-12-30",
+            "validTo": "1975-07-04",
+            "type": "과도정부"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "U.S. Department of State World Polygons 11.4 beta raw original",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "dos-world-polygons-11.4-beta-raw"
       },
       "file": "state-CPV.json.gz",
-      "validFrom": "1975-07-05",
+      "validFrom": "1880-03-01",
       "validTo": null,
-      "compressedBytes": 5092,
-      "decodedBytes": 40906,
-      "sha256": "7a9b312793a9af8985c04d4d8bd95dbd3a1134125a14b4095d205032fbcec5af",
+      "compressedBytes": 4588,
+      "decodedBytes": 16658,
+      "sha256": "fb4e951f4e39dda66d83ef51f54d4ba482a5449beb0e57ebbc7760e269d7dff6",
       "bbox": [
-        -25.360422,
-        14.803941,
-        -22.666575,
-        17.196601
+        -25.36120429999994,
+        14.802902000000074,
+        -22.656228099999964,
+        17.206296700000053
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 4,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -11177,18 +11721,96 @@
         "ko": "가봉"
       },
       "alternateNames": [],
+      "nameVersions": [
+        {
+          "names": {
+            "en": {
+              "common": "Gabon",
+              "formal": "Gabonese Republic"
+            },
+            "ko": {
+              "common": "가봉",
+              "formal": "가봉 공화국"
+            },
+            "native": [
+              {
+                "common": "Gabon",
+                "formal": "République gabonaise",
+                "language": "fr"
+              }
+            ]
+          },
+          "validFrom": "1958-11-28",
+          "validTo": "1960-08-16"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "가봉"
+            }
+          },
+          "validFrom": "1960-08-17",
+          "validTo": null
+        }
+      ],
       "lifetime": {
-        "validFrom": "1960-08-17",
+        "validFrom": "1958-11-28",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:GAB:autonomous-gabonese-republic",
+          "validFrom": "1958-11-28",
+          "validTo": "1960-08-16",
+          "certainty": "high",
+          "sourceId": "autonomous-gabonese-republic",
+          "historicalProvenance": {
+            "basis": "Territorial assembly declared the Gabonese Republic in the French Community on 28 November 1958. Legal power transfer effective 16 August; local independence proclaimed 17 August 1960 as in project. The existing faces do not add the small contested Corisco Bay islets. This is a generalized land-only representation, not a new delineation or ownership adjudication for unsettled Congo map alignments.",
+            "sources": [
+              "https://mjp.univ-perp.fr/constit/ga1958.htm",
+              "https://mjp.univ-perp.fr/constit/ga1960ind.htm",
+              "https://documents1.worldbank.org/curated/en/518271468252025745/pdf/multi0page.pdf#page=43",
+              "https://ireda.ceped.org/inventaire/ressources/aef-1956_recensement_%20population_non_originaire.pdf#page=19",
+              "https://api.icj-cij.org/sites/default/files/case-related/179/179-20250519-jud-01-00-en.pdf#page=50",
+              "https://icj-web.leman.un-icc.cloud/sites/default/files/case-related/179/179-20211005-wri-01-05-en.pdf#page=77"
+            ],
+            "currentSourceVersion": "state:GAB:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:GAB:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1960-08-17",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "GAB",
+            "geometrySha256": "f0e0a00e5c2a377964851876c59191e67c64223247368c3401608e8e7b9b4b40",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -11209,26 +11831,34 @@
           "sourceTag": "GAB",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1958-11-28",
+            "validTo": "1960-08-16",
+            "type": "프랑스 공동체 자치국"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-GAB.json.gz",
-      "validFrom": "1960-08-17",
+      "validFrom": "1958-11-28",
       "validTo": null,
-      "compressedBytes": 13757,
-      "decodedBytes": 125881,
-      "sha256": "79e5fb409cc3db490e9d2ca8a01b6a948e1e033d344a340be78bc62e214ac0c6",
+      "compressedBytes": 2968,
+      "decodedBytes": 8737,
+      "sha256": "cc76465cf77311932498547c24ffe0640582ed343dac44fb13288cb6678a5800",
       "bbox": [
-        8.695567,
-        -3.936856,
-        14.498991,
-        2.322495
+        8.699083100000053,
+        -3.961830999999961,
+        14.526923000000068,
+        2.3181090000000495
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 2,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -18624,18 +19254,84 @@
         "ko": "레소토"
       },
       "alternateNames": [],
+      "nameVersions": [
+        {
+          "names": {
+            "en": {
+              "common": "Basutoland"
+            },
+            "ko": {
+              "common": "바수톨란드"
+            }
+          },
+          "validFrom": "1884-03-18",
+          "validTo": "1966-10-03"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "레소토"
+            }
+          },
+          "validFrom": "1966-10-04",
+          "validTo": null
+        }
+      ],
       "lifetime": {
-        "validFrom": "1966-10-04",
+        "validFrom": "1884-03-18",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:LSO:basutoland-same-territory",
+          "validFrom": "1884-03-18",
+          "validTo": "1966-10-03",
+          "certainty": "high",
+          "sourceId": "basutoland-british-boundary-and-modern-donor-review",
+          "historicalProvenance": {
+            "basis": "Same territorial scope; modern vertices reused as existing project proxy, not historical survey coordinates.",
+            "sources": [
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs143.pdf#page=4",
+              "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469256/469256_1934/469256_1934_opt.pdf#page=5",
+              "https://www.legislation.gov.uk/ukpga/1966/24/enacted?timeline=false"
+            ],
+            "currentSourceVersion": "state:LSO:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:LSO:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1966-10-04",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "LSO",
+            "geometrySha256": "f48d5e337bc256f5b3b1714bb6f7b0c8d1d158dd592a80800883baf96a7317a6",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -18669,26 +19365,34 @@
           "sourceTag": "LES",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1884-03-18",
+            "validTo": "1966-10-03",
+            "type": "보호령"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-LSO.json.gz",
-      "validFrom": "1966-10-04",
+      "validFrom": "1884-03-18",
       "validTo": null,
-      "compressedBytes": 6464,
-      "decodedBytes": 31449,
-      "sha256": "69c08fd26346a58280be372450fd2217da0f167298b8b15e33e61db32c13c5be",
+      "compressedBytes": 5138,
+      "decodedBytes": 12329,
+      "sha256": "5ca6565dcb35c05430a972fc192e58f904ea1af7372acc50a3acffb83944e9c1",
       "bbox": [
-        27.002155,
-        -30.658799,
-        29.435908,
-        -28.570761
+        27.01157900000004,
+        -30.67760599999997,
+        29.456192000000044,
+        -28.570505999999966
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 2,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -20141,18 +20845,133 @@
         "ko": "마다가스카르"
       },
       "alternateNames": [],
+      "nameVersions": [
+        {
+          "names": {
+            "en": {
+              "common": "Madagascar",
+              "formal": "Malagasy Republic"
+            },
+            "ko": {
+              "common": "마다가스카르",
+              "formal": "말라가시 공화국"
+            },
+            "native": [
+              {
+                "common": "Madagascar",
+                "formal": "République malgache",
+                "language": "fr"
+              }
+            ]
+          },
+          "validFrom": "1958-10-14",
+          "validTo": "1960-06-25"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "마다가스카르"
+            }
+          },
+          "validFrom": "1960-06-26",
+          "validTo": null
+        }
+      ],
       "lifetime": {
-        "validFrom": "1960-06-26",
+        "validFrom": "1958-10-14",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:MDG:autonomous-malagasy-republic",
+          "validFrom": "1958-10-14",
+          "validTo": "1960-06-25",
+          "certainty": "high",
+          "sourceId": "autonomous-malagasy-republic",
+          "historicalProvenance": {
+            "basis": "The provincial congress proclaimed the Malagasy Republic in the French Community on 14 October 1958; joint declaration documented independence on 26 June 1960. Existing Madagascar main and adjacent island faces only. The dispersed island administration decree signed 1 April 1960 took effect 14 June 1960. Disconnected low-area territories are not a separate silhouette or date slice at 1:10M: Europa 30 km², Glorieuses 7, Juan de Nova 5, Bassas near 0 emerged; all five including separately administered Tromelin 43 km² overall (not a present territorial claim judgment). Excludes Comoros.",
+            "sources": [
+              "https://mjp.univ-perp.fr/constit/mg1958.htm",
+              "https://mjp.univ-perp.fr/constit/mg1960ind.htm",
+              "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000877911",
+              "https://taaf.fr/content/uploads/2019/09/livret-doc-projet-Eparses.pdf#page=5",
+              "https://cnes.fr/geoimage/ocean-indien-iles-eparses-bassas-de-india-un-levier-daffirmation-de-la-france-outre-mer"
+            ],
+            "currentSourceVersion": "state:MDG:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:MDG:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1960-06-26",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "dos-world-polygons-11.4-beta-raw",
+          "modernBoundarySupplement": {
+            "sourceId": "dos-world-polygons-11.4-beta-raw",
+            "status": "raw-original-source-adopted-not-runtime-approved",
+            "sourceFile": "D:\\dev\\PandoLab-library-data\\reports\\.edits\\gis\\borders\\validation\\ne-world-map-rebase-2026-11-08\\historical-modern-reuse-local-20261109\\c-raw-versus-prepared-audit\\official-original-preserved\\WorldPolygons11_4.gpkg",
+            "rawLayer": "DoS_WP_11_4",
+            "sourceWP_IDs": [
+              "a7e48c1a-3739-42ab-9dcb-60ebcd80abe7"
+            ],
+            "rawBlobSha256": "9c2fe1e05ef481f63fcbf2d187a7bb9777f9df60e77394deb4844e3c73bf14b0",
+            "geometrySha256": "3a82a065fe5b0a526076d6a91a8801c142874eafa64e88b7193d429518144ce3",
+            "adoptionMode": "lossless-original-coordinate-selection-no-simplification",
+            "sourceProperties": {
+              "fid": 180,
+              "WP_Name": "Madagascar",
+              "WP_Name_ND": "Madagascar",
+              "DOS_Short": "Madagascar",
+              "DOS_Long": "Republic of Madagascar",
+              "Map_Label": "MADAGASCAR",
+              "US_Recog": "Independent",
+              "Show_Disp": null,
+              "Map_Disp": null,
+              "NOTES": null,
+              "NOTES_Cont": null,
+              "MapTint_2": "MG",
+              "MapTint_3": "MDG",
+              "GENC_Short": "Madagascar",
+              "GENC_Full": "Republic of Madagascar",
+              "GENC_2": "MG",
+              "GENC_3": "MDG",
+              "ISO_3166_1": null,
+              "ISO_3166_2": null,
+              "WP_ID": "a7e48c1a-3739-42ab-9dcb-60ebcd80abe7",
+              "WP_PREV_ID": "a7e48c1a-3739-42ab-9dcb-60ebcd80abe7",
+              "WP_PAR_ID": "a7e48c1a-3739-42ab-9dcb-60ebcd80abe7"
+            },
+            "priorPreparedAttribution": {
+              "sourceId": "approved-current-world-display-20261107",
+              "status": "approved-prepared-current-source-adoption",
+              "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+              "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+              "featureId": "MDG",
+              "geometrySha256": "822a7f035bd8caab3d30b525836b763fe38c6bf09149570f7cce4a9b12b7d5cc",
+              "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+              "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+              "historicalAccuracyVerified": false,
+              "effectiveDateEstablished": false,
+              "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+              "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+              "upstream": {
+                "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+                "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+                "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+                "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+                "sourceFileBytesLocallyVerified": false,
+                "sourceWP_IDs": [],
+                "sourceWP_IDsEvidence": null
+              },
+              "sourceReview": {
+                "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+                "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+              }
+            },
+            "scope": "Only existing modern source version, unchanged entity identity and dates. Rendering derivatives and LOD handled separately.",
+            "historicalAccuracyVerified": false
+          }
         }
       ],
       "instantiation": {
@@ -20173,26 +20992,34 @@
           "sourceTag": "MAD",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1958-10-14",
+            "validTo": "1960-06-25",
+            "type": "프랑스 공동체 자치국"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "U.S. Department of State World Polygons 11.4 beta raw original",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "dos-world-polygons-11.4-beta-raw"
       },
       "file": "state-MDG.json.gz",
-      "validFrom": "1960-06-26",
+      "validFrom": "1958-10-14",
       "validTo": null,
-      "compressedBytes": 15690,
-      "decodedBytes": 144824,
-      "sha256": "328d0e047d34e647cdd6ff4978b631cde1cdd6f00925afd52e4360fece79c2cc",
+      "compressedBytes": 3648,
+      "decodedBytes": 10737,
+      "sha256": "2768844cc1354e2fcdc348bdda1a21f1721412a36132822e768d591ea9af6e65",
       "bbox": [
-        43.222911,
-        -25.598565,
-        50.503917,
-        -11.943617
+        43.188091600000064,
+        -25.604970399999956,
+        50.486374900000044,
+        -11.952634599999953
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 2,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -20963,18 +21790,88 @@
         "ko": "모잠비크"
       },
       "alternateNames": [],
+      "nameVersions": [
+        {
+          "names": {
+            "en": {
+              "common": "Mozambique",
+              "formal": "Mozambique under the Transitional Government"
+            },
+            "ko": {
+              "common": "모잠비크",
+              "formal": "포르투갈령 모잠비크"
+            }
+          },
+          "validFrom": "1974-09-20",
+          "validTo": "1975-06-24"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "모잠비크"
+            }
+          },
+          "validFrom": "1975-06-25",
+          "validTo": null
+        }
+      ],
       "lifetime": {
-        "validFrom": "1975-06-25",
+        "validFrom": "1974-09-20",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:MOZ:lusaka-transitional-government",
+          "validFrom": "1974-09-20",
+          "validTo": "1975-06-24",
+          "certainty": "high",
+          "sourceId": "lusaka-transitional-government",
+          "historicalProvenance": {
+            "basis": "Lusaka transition from the effective swearing-in of the joint government; same territory led to independence. Reuses existing faces: no assertion of a separate handover on agreement signature or earlier Portuguese effective control.",
+            "sources": [
+              "https://files.diariodarepublica.pt/gratuitos/1s/1974/09/21002.pdf",
+              "https://www.un.org/dppa/decolonization/sites/www.un.org.dppa.decolonization/files/decon_num_2.pdf",
+              "https://treaties.fcdo.gov.uk/data/Library2/pdf/1962-TS0064.pdf#page=2",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs039.pdf",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs118.pdf"
+            ],
+            "currentSourceVersion": "state:MOZ:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:MOZ:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1975-06-25",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "MOZ",
+            "geometrySha256": "3889cfb2351c198704004a55b2ded7b3da439afb490eb7ffc59328a5e49f72e8",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -20995,26 +21892,34 @@
           "sourceTag": "MOZ",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1974-09-20",
+            "validTo": "1975-06-24",
+            "type": "과도정부"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-MOZ.json.gz",
-      "validFrom": "1975-06-25",
+      "validFrom": "1974-09-20",
       "validTo": null,
-      "compressedBytes": 21691,
-      "decodedBytes": 204461,
-      "sha256": "598f6f285bd299d774f4d290f9a01fbca31479ea8981562ec26211f5738fcac6",
+      "compressedBytes": 2780,
+      "decodedBytes": 8382,
+      "sha256": "fae400232a74117564f9e7551c9a79de9f7a2c927f1a60dde4d76b2ad24d028f",
       "bbox": [
-        30.213845,
-        -26.860272,
-        40.847992,
-        -10.469008
+        30.21560500000004,
+        -26.868161999999984,
+        40.83749990000007,
+        -10.47439769999994
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 2,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -21169,18 +22074,156 @@
         "ko": "모리셔스"
       },
       "alternateNames": [],
+      "nameVersions": [
+        {
+          "names": {
+            "en": {
+              "common": "Mauritius",
+              "formal": "Colony of Mauritius"
+            },
+            "ko": {
+              "common": "모리셔스",
+              "formal": "모리셔스 식민지"
+            }
+          },
+          "validFrom": "1965-11-08",
+          "validTo": "1967-08-11"
+        },
+        {
+          "names": {
+            "en": {
+              "common": "Mauritius",
+              "formal": "Colony of Mauritius"
+            },
+            "ko": {
+              "common": "모리셔스",
+              "formal": "모리셔스 식민지"
+            }
+          },
+          "validFrom": "1967-08-12",
+          "validTo": "1968-03-11"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "모리셔스"
+            }
+          },
+          "validFrom": "1968-03-12",
+          "validTo": null
+        }
+      ],
       "lifetime": {
-        "validFrom": "1968-03-12",
+        "validFrom": "1965-11-08",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:MUS:mauritius-after-detachment-before-full-internal-government",
+          "validFrom": "1965-11-08",
+          "validTo": "1967-08-11",
+          "certainty": "high",
+          "sourceId": "mauritius-after-detachment-before-full-internal-government",
+          "historicalProvenance": {
+            "basis": "Administrative footprint from the effective British detachment of Chagos on 8 November 1965 through the day before full internal self-government, as distinct from whether detachment was lawful. No changes to BIOT, Chagos or Tromelin geometry or ownership; same five generalized existing Mauritius faces.",
+            "sources": [
+              "https://www.legislation.gov.uk/uksi/1965/1920/pdfs/uksi_19651920_en.pdf",
+              "https://www.icj-cij.org/case/169",
+              "https://hansard.parliament.uk/Commons/1967-10-24/debates/37beadc7-6da4-41ee-aa8c-c40145baf6e3/Mauritius",
+              "https://digitallibrary.un.org/record/173447/files/E_1990_5_Add.21-EN.pdf#page=2"
+            ],
+            "currentSourceVersion": "state:MUS:internally-self-governing-mauritius"
+          }
+        },
+        {
+          "versionId": "state:MUS:internally-self-governing-mauritius",
+          "validFrom": "1967-08-12",
+          "validTo": "1968-03-11",
+          "certainty": "high",
+          "sourceId": "internally-self-governing-mauritius",
+          "historicalProvenance": {
+            "basis": "Same actually administered Mauritius, Rodrigues, Agalega and Cargados Carajos as independence. This is not a statement of sovereign title over the separate Chagos or Tromelin; the existing five project faces contain neither. Uses only the verified full internal self-government period, not the 1965 separation date.",
+            "sources": [
+              "https://hansard.parliament.uk/Commons/1967-10-24/debates/37beadc7-6da4-41ee-aa8c-c40145baf6e3/Mauritius",
+              "https://www.legislation.gov.uk/ukpga/1968/8/enacted",
+              "https://digitallibrary.un.org/record/173447/files/E_1990_5_Add.21-EN.pdf#page=2",
+              "https://www.icj-cij.org/case/169"
+            ],
+            "currentSourceVersion": "state:MUS:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:MUS:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1968-03-12",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "dos-world-polygons-11.4-beta-raw",
+          "modernBoundarySupplement": {
+            "sourceId": "dos-world-polygons-11.4-beta-raw",
+            "status": "raw-original-source-adopted-not-runtime-approved",
+            "sourceFile": "D:\\dev\\PandoLab-library-data\\reports\\.edits\\gis\\borders\\validation\\ne-world-map-rebase-2026-11-08\\historical-modern-reuse-local-20261109\\c-raw-versus-prepared-audit\\official-original-preserved\\WorldPolygons11_4.gpkg",
+            "rawLayer": "DoS_WP_11_4",
+            "sourceWP_IDs": [
+              "2a233e35-bb67-445a-a026-911cd0af9f2f"
+            ],
+            "rawBlobSha256": "7decc5cda7fb34fe40e60595499fc74e4bd2935ce3edd4730e9de108ea34e54f",
+            "geometrySha256": "0fe46ae8024b83014a5b76b57ea0c3439b916353a2932fc246d68b48d5b654bd",
+            "adoptionMode": "lossless-original-coordinate-selection-no-simplification",
+            "sourceProperties": {
+              "fid": 190,
+              "WP_Name": "Mauritius",
+              "WP_Name_ND": "Mauritius",
+              "DOS_Short": "Mauritius",
+              "DOS_Long": "Republic of Mauritius",
+              "Map_Label": "MAURITIUS",
+              "US_Recog": "Independent",
+              "Show_Disp": null,
+              "Map_Disp": null,
+              "NOTES": null,
+              "NOTES_Cont": null,
+              "MapTint_2": "MU",
+              "MapTint_3": "MUS",
+              "GENC_Short": "Mauritius",
+              "GENC_Full": "Republic of Mauritius",
+              "GENC_2": "MU",
+              "GENC_3": "MUS",
+              "ISO_3166_1": null,
+              "ISO_3166_2": null,
+              "WP_ID": "2a233e35-bb67-445a-a026-911cd0af9f2f",
+              "WP_PREV_ID": "2a233e35-bb67-445a-a026-911cd0af9f2f",
+              "WP_PAR_ID": "2a233e35-bb67-445a-a026-911cd0af9f2f"
+            },
+            "priorPreparedAttribution": {
+              "sourceId": "approved-current-world-display-20261107",
+              "status": "approved-prepared-current-source-adoption",
+              "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+              "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+              "featureId": "MUS",
+              "geometrySha256": "c0b7249e821889c6aaed943a8a168717d43ae63ca7a47bd66f8d390ace7edca7",
+              "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+              "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+              "historicalAccuracyVerified": false,
+              "effectiveDateEstablished": false,
+              "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+              "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+              "upstream": {
+                "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+                "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+                "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+                "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+                "sourceFileBytesLocallyVerified": false,
+                "sourceWP_IDs": [],
+                "sourceWP_IDsEvidence": null
+              },
+              "sourceReview": {
+                "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+                "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+              }
+            },
+            "scope": "Only existing modern source version, unchanged entity identity and dates. Rendering derivatives and LOD handled separately.",
+            "historicalAccuracyVerified": false
+          }
         }
       ],
       "instantiation": {
@@ -21201,26 +22244,39 @@
           "sourceTag": "MRT",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1965-11-08",
+            "validTo": "1967-08-11",
+            "type": "식민지"
+          },
+          {
+            "validFrom": "1967-08-12",
+            "validTo": "1968-03-11",
+            "type": "자치 식민지"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "U.S. Department of State World Polygons 11.4 beta raw original",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "dos-world-polygons-11.4-beta-raw"
       },
       "file": "state-MUS.json.gz",
-      "validFrom": "1968-03-12",
+      "validFrom": "1965-11-08",
       "validTo": null,
-      "compressedBytes": 1870,
-      "decodedBytes": 11523,
-      "sha256": "8d4057e1f7c0192bc644ddd412433c1e819d045bc77c874b0409fc222d032f7b",
+      "compressedBytes": 3607,
+      "decodedBytes": 12161,
+      "sha256": "521fbae85c0f7f29eb842f84b39fb87707d4025cb5159ab5a214b3643f8daabe",
       "bbox": [
-        56.524181,
-        -20.517348,
-        63.493907,
-        -10.323907
+        56.58520640000006,
+        -20.52596219999998,
+        63.50277070000004,
+        -10.336914999999976
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 3,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -21231,18 +22287,87 @@
         "ko": "말라위"
       },
       "alternateNames": [],
+      "nameVersions": [
+        {
+          "names": {
+            "en": {
+              "common": "Nyasaland",
+              "formal": "Nyasaland Protectorate"
+            },
+            "ko": {
+              "common": "니아살랜드",
+              "formal": "니아살랜드 보호령"
+            }
+          },
+          "validFrom": "1964-01-01",
+          "validTo": "1964-07-05"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "말라위"
+            }
+          },
+          "validFrom": "1964-07-06",
+          "validTo": null
+        }
+      ],
       "lifetime": {
-        "validFrom": "1964-07-06",
+        "validFrom": "1964-01-01",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:MWI:post-federation-nyasaland-protectorate",
+          "validFrom": "1964-01-01",
+          "validTo": "1964-07-05",
+          "certainty": "high",
+          "sourceId": "post-federation-nyasaland-protectorate",
+          "historicalProvenance": {
+            "basis": "Distinct post-federation protectorate through same-territory independence. Project modern land faces only; do not adjudicate the disputed Lake Nyasa boundary or extend to the pre-1955 lake extent.",
+            "sources": [
+              "https://www.legislation.gov.uk/uksi/1963/2085/pdfs/uksi_19632085_en.pdf#page=1",
+              "https://www.legislation.gov.uk/ukpga/1964/46/ni/data.html",
+              "https://treaties.fcdo.gov.uk/data/Library2/pdf/1962-TS0064.pdf#page=2",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs037.pdf#page=6"
+            ],
+            "currentSourceVersion": "state:MWI:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:MWI:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1964-07-06",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "MWI",
+            "geometrySha256": "6adc8fe050baf77c2d4182e4ee4a4a3c9048e473c2d20e5fb22dd298efadfcd6",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -21281,26 +22406,34 @@
           "sourceTag": "MLW",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1964-01-01",
+            "validTo": "1964-07-05",
+            "type": "보호령"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-MWI.json.gz",
-      "validFrom": "1964-07-06",
+      "validFrom": "1964-01-01",
       "validTo": null,
-      "compressedBytes": 9821,
-      "decodedBytes": 74812,
-      "sha256": "327064443804290f994b1fb135c093fd3850f63b3cb8ce0e498f6ae1aa56cbb9",
+      "compressedBytes": 3877,
+      "decodedBytes": 10759,
+      "sha256": "d56376d642bb57177d23dffc991e2348d0f0578b5016c0db709ca92f7a74e820",
       "bbox": [
-        32.663308,
-        -17.135335,
-        35.904299,
-        -9.381235
+        32.67252060000004,
+        -17.12952169999994,
+        35.91857310000006,
+        -9.367256999999938
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 2,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -26902,18 +28035,182 @@
         "ko": "상투메프린시페"
       },
       "alternateNames": [],
+      "nameVersions": [
+        {
+          "names": {
+            "en": {
+              "common": "São Tomé and Príncipe",
+              "formal": "São Tomé and Príncipe"
+            },
+            "ko": {
+              "common": "상투메프린시페",
+              "formal": "상투메프린시페"
+            },
+            "native": [
+              {
+                "common": "São Tomé e Príncipe",
+                "language": "pt"
+              }
+            ]
+          },
+          "validFrom": "1857-10-03",
+          "validTo": "1951-06-15"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "상투메프린시페",
+              "formal": "상투메프린시페 해외주"
+            },
+            "native": [
+              {
+                "common": "São Tomé e Príncipe",
+                "formal": "Província de São Tomé e Príncipe",
+                "language": "pt"
+              }
+            ]
+          },
+          "validFrom": "1951-06-16",
+          "validTo": "1974-12-20"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "상투메프린시페",
+              "formal": "상투메프린시페국"
+            },
+            "native": [
+              {
+                "common": "São Tomé e Príncipe",
+                "formal": "Estado de São Tomé e Príncipe",
+                "language": "pt"
+              }
+            ]
+          },
+          "validFrom": "1974-12-21",
+          "validTo": "1975-07-11"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "상투메프린시페"
+            }
+          },
+          "validFrom": "1975-07-12",
+          "validTo": null
+        }
+      ],
       "lifetime": {
-        "validFrom": "1975-07-12",
+        "validFrom": "1857-10-03",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:STP:sao-tome-principe-unified-colonial-administration-attested",
+          "validFrom": "1857-10-03",
+          "validTo": "1951-06-15",
+          "certainty": "high",
+          "sourceId": "sao-tome-principe-unified-colonial-administration-attested",
+          "historicalProvenance": {
+            "basis": "Bounded operating colonial-province coverage from the verified launch of its governmental gazette on 3 October 1857 (not formation or first sovereignty date). Portugal's 1894 annotated official charter records this date; the 1869 charter expressly describes the islands of Sao Tome and Principe plus the small Ajuda establishment, less than the 50 square-km map threshold, corroborated by the 1934 Portuguese gazette. The older unified-colony formation and pre-Spanish-transfer claims on other islands are not represented here. Two current island faces only. Common name retained rather than imposing a formal style for every decade.",
+            "sources": [
+              "https://www.fd.unl.pt/Anexos/Investigacao/1404.pdf#page=57",
+              "https://www.fd.unl.pt/Anexos/Investigacao/1404.pdf#page=13",
+              "https://journals.openedition.org/cp/pdf/842#page=4",
+              "https://files.diariodarepublica.pt/1s/1934/11/27100/19992000.pdf#page=2",
+              "https://academia.marinha.pt/pt/edicoes/historiadamarinha/Livro%20VIAGENS%20E%20OPERAC%CC%A7O%CC%83ES%20NAVAIS%201824-1974%20Final.pdf#page=358"
+            ],
+            "currentSourceVersion": "state:STP:portuguese-overseas-stp-same-territory"
+          }
+        },
+        {
+          "versionId": "state:STP:portuguese-overseas-stp-same-territory",
+          "validFrom": "1951-06-16",
+          "validTo": "1975-07-11",
+          "certainty": "high",
+          "sourceId": "stp-overseas-province-and-transition-documents",
+          "historicalProvenance": {
+            "basis": "The two island groups and adjacent islets. Under the project 50 km² rule, excludes the separately dependent tiny fort in Dahomey. Modern vertices are an existing project proxy, not historical survey coordinates.",
+            "sources": [
+              "https://files.diariodarepublica.pt/1s/1934/11/27100/19992000.pdf#page=2",
+              "https://files.diariodarepublica.pt/1s/1951/06/12200/04450445.pdf#page=1",
+              "https://diariodarepublica.pt/dr/detalhe/protocolo-acordo/1974-298205"
+            ],
+            "currentSourceVersion": "state:STP:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:STP:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1975-07-12",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "dos-world-polygons-11.4-beta-raw",
+          "modernBoundarySupplement": {
+            "sourceId": "dos-world-polygons-11.4-beta-raw",
+            "status": "raw-original-source-adopted-not-runtime-approved",
+            "sourceFile": "D:\\dev\\PandoLab-library-data\\reports\\.edits\\gis\\borders\\validation\\ne-world-map-rebase-2026-11-08\\historical-modern-reuse-local-20261109\\c-raw-versus-prepared-audit\\official-original-preserved\\WorldPolygons11_4.gpkg",
+            "rawLayer": "DoS_WP_11_4",
+            "sourceWP_IDs": [
+              "7ba1dfae-094e-499a-9d5f-3b995dc754ff"
+            ],
+            "rawBlobSha256": "78ae9f19f5dc787e63c5a5a79fa83d09e1397740c6855e900398dcd35066a9f7",
+            "geometrySha256": "6877b32fcbc9fe295c2ea2ce3cd4c3f58f7c00da8fd93e969547eb26d8a1b1ea",
+            "adoptionMode": "lossless-original-coordinate-selection-no-simplification",
+            "sourceProperties": {
+              "fid": 252,
+              "WP_Name": "Sao Tome and Principe",
+              "WP_Name_ND": "Sao Tome and Principe",
+              "DOS_Short": "Sao Tome and Principe",
+              "DOS_Long": "Democratic Republic of Sao Tome and Principe",
+              "Map_Label": "SAO TOME AND PRINCIPE",
+              "US_Recog": "Independent",
+              "Show_Disp": null,
+              "Map_Disp": null,
+              "NOTES": null,
+              "NOTES_Cont": null,
+              "MapTint_2": "ST",
+              "MapTint_3": "STP",
+              "GENC_Short": "Sao Tome and Principe",
+              "GENC_Full": "Democratic Republic of Sao Tome and Principe",
+              "GENC_2": "ST",
+              "GENC_3": "STP",
+              "ISO_3166_1": null,
+              "ISO_3166_2": null,
+              "WP_ID": "7ba1dfae-094e-499a-9d5f-3b995dc754ff",
+              "WP_PREV_ID": "7ba1dfae-094e-499a-9d5f-3b995dc754ff",
+              "WP_PAR_ID": "7ba1dfae-094e-499a-9d5f-3b995dc754ff"
+            },
+            "priorPreparedAttribution": {
+              "sourceId": "approved-current-world-display-20261107",
+              "status": "approved-prepared-current-source-adoption",
+              "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+              "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+              "featureId": "STP",
+              "geometrySha256": "898fd05f19b013d235399e40cb71bb7462069cf029ae7dc7459345fe4bc0989c",
+              "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+              "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+              "historicalAccuracyVerified": false,
+              "effectiveDateEstablished": false,
+              "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+              "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+              "upstream": {
+                "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+                "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+                "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+                "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+                "sourceFileBytesLocallyVerified": false,
+                "sourceWP_IDs": [],
+                "sourceWP_IDsEvidence": null
+              },
+              "sourceReview": {
+                "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+                "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+              }
+            },
+            "scope": "Only existing modern source version, unchanged entity identity and dates. Rendering derivatives and LOD handled separately.",
+            "historicalAccuracyVerified": false
+          }
         }
       ],
       "instantiation": {
@@ -26934,26 +28231,44 @@
           "sourceTag": "SAO",
           "sourcePath": "common/countries/Sao Tome.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1857-10-03",
+            "validTo": "1951-06-15",
+            "type": "포르투갈 식민지"
+          },
+          {
+            "validFrom": "1951-06-16",
+            "validTo": "1974-12-20",
+            "type": "해외주"
+          },
+          {
+            "validFrom": "1974-12-21",
+            "validTo": "1975-07-11",
+            "type": "과도정부"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "U.S. Department of State World Polygons 11.4 beta raw original",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "dos-world-polygons-11.4-beta-raw"
       },
       "file": "state-STP.json.gz",
-      "validFrom": "1975-07-12",
+      "validFrom": "1857-10-03",
       "validTo": null,
-      "compressedBytes": 1707,
-      "decodedBytes": 9730,
-      "sha256": "d88211952e20d81cd74f74ea1ed6a3e2763fb20641f399a651203963b5856be8",
+      "compressedBytes": 4037,
+      "decodedBytes": 13389,
+      "sha256": "a959d03c7b9772240efe29c8d6c90ca47db9fd5758e990c0b2cad81ed9a09e6e",
       "bbox": [
-        6.461681,
-        0.024115,
-        7.462738,
-        1.699774
+        6.461021000000073,
+        -0.014951999999937016,
+        7.4696160000000305,
+        1.7254670000000374
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 3,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -27357,13 +28672,41 @@
         {
           "names": {
             "en": {
+              "common": "Swaziland",
+              "formal": "Swaziland Protectorate"
+            },
+            "ko": {
+              "common": "스와질란드",
+              "formal": "스와질란드 보호령"
+            }
+          },
+          "validFrom": "1907-03-31",
+          "validTo": "1967-04-24"
+        },
+        {
+          "names": {
+            "en": {
+              "common": "Swaziland",
+              "formal": "Kingdom of Swaziland"
+            },
+            "ko": {
+              "common": "스와질란드",
+              "formal": "스와질란드 왕국"
+            }
+          },
+          "validFrom": "1967-04-25",
+          "validTo": "1968-09-05"
+        },
+        {
+          "names": {
+            "en": {
               "common": "Swaziland"
             },
             "ko": {
               "common": "스와질란드"
             }
           },
-          "validFrom": null,
+          "validFrom": "1968-09-06",
           "validTo": "1999-12-31"
         },
         {
@@ -27396,17 +28739,78 @@
         }
       ],
       "lifetime": {
-        "validFrom": "1968-09-06",
+        "validFrom": "1907-03-31",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:SWZ:swaziland-high-commissioner-admin-attested",
+          "validFrom": "1907-03-31",
+          "validTo": "1967-04-24",
+          "certainty": "high",
+          "sourceId": "swaziland-high-commissioner-admin-attested",
+          "historicalProvenance": {
+            "basis": "Existing protectorate coverage no later than the close of the 1906–07 reporting period on 31 March 1907: the contemporaneous official report records transfer of fiscal and administrative control from Transvaal Governor under Proclamation No. 4, dated 22 February; exact local operational date remains unverified. This is a conservative observation cutoff, not the date Swaziland was founded. Reuses generalized current land face, since the documented 1927 narrow Mozambique boundary settlement is below the project 50 square-km threshold (about 24.88 square km); retains the existing 1967 autonomy and 1968 independence. No geometry adjusted.",
+            "sources": [
+              "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469190/469190_1906_1907/469190_1906_1907_opt.pdf#page=5",
+              "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469190/469190_1906_1907/469190_1906_1907_opt.pdf#page=8",
+              "https://treaties.fcdo.gov.uk/data/Library2/pdf/1928-TS0007.pdf#page=7",
+              "https://www.legislation.gov.uk/uksi/1968/1377/pdfs/uksi_19681377_en.pdf#page=13"
+            ],
+            "currentSourceVersion": "state:SWZ:swaziland-uk-protected-kingdom-same-territory"
+          }
+        },
+        {
+          "versionId": "state:SWZ:swaziland-uk-protected-kingdom-same-territory",
+          "validFrom": "1967-04-25",
+          "validTo": "1968-09-05",
+          "certainty": "high",
+          "sourceId": "swaziland-1967-protected-kingdom-and-modern-donor-review",
+          "historicalProvenance": {
+            "basis": "Same territorial scope; modern vertices reused as existing project proxy, not historical survey coordinates.",
+            "sources": [
+              "https://www.legislation.gov.uk/uksi/1967/241/pdfs/uksi_19670241_en.pdf#page=2",
+              "https://www.cvce.eu/content/publication/2015/10/15/da3b0afe-bc33-45be-9065-a399990b1f50/publishable_en.pdf#page=3",
+              "https://www.legislation.gov.uk/ukpga/1968/56/enacted",
+              "https://treaties.fcdo.gov.uk/data/Library2/pdf/1928-TS0007.pdf#page=7"
+            ],
+            "currentSourceVersion": "state:SWZ:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:SWZ:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1968-09-06",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "SWZ",
+            "geometrySha256": "412694240930970746c291224ed0ac8b88cf5cc5321817f9ce10e56aaf403344",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -27427,26 +28831,39 @@
           "sourceTag": "SWA",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1907-03-31",
+            "validTo": "1967-04-24",
+            "type": "영국 보호령"
+          },
+          {
+            "validFrom": "1967-04-25",
+            "validTo": "1968-09-05",
+            "type": "보호령"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-SWZ.json.gz",
-      "validFrom": "1968-09-06",
+      "validFrom": "1907-03-31",
       "validTo": null,
-      "compressedBytes": 2016,
-      "decodedBytes": 9762,
-      "sha256": "2e205a50ceb147abefeb011d43d02c7680cc352df2e48aee6b3db84756719b6f",
+      "compressedBytes": 3502,
+      "decodedBytes": 11916,
+      "sha256": "5e53699a77253a7201554c627f982df917676733f8f981f87d6aa3f1bb7c26ad",
       "bbox": [
-        30.782906,
-        -27.316264,
-        32.117398,
-        -25.735999
+        30.790661000000057,
+        -27.31740199999996,
+        32.134906700000045,
+        -25.717919999999935
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 3,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -27783,18 +29200,146 @@
         "ko": "토고"
       },
       "alternateNames": [],
+      "nameVersions": [
+        {
+          "names": {
+            "en": {
+              "common": "Togoland",
+              "formal": "Togoland under French administration"
+            },
+            "ko": {
+              "common": "토고",
+              "formal": "프랑스령 토고"
+            },
+            "native": [
+              {
+                "common": "Togo",
+                "formal": "Togo sous administration française",
+                "language": "fr"
+              }
+            ]
+          },
+          "validFrom": "1946-12-13",
+          "validTo": "1956-08-29"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "토고",
+              "formal": "토고 자치공화국"
+            },
+            "native": [
+              {
+                "common": "Togo",
+                "formal": "République autonome du Togo",
+                "language": "fr"
+              }
+            ]
+          },
+          "validFrom": "1956-08-30",
+          "validTo": "1958-03-04"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "토고",
+              "formal": "토고 공화국"
+            },
+            "native": [
+              {
+                "common": "Togo",
+                "formal": "République du Togo",
+                "language": "fr"
+              }
+            ]
+          },
+          "validFrom": "1958-03-05",
+          "validTo": "1960-04-26"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "토고"
+            }
+          },
+          "validFrom": "1960-04-27",
+          "validTo": null
+        }
+      ],
       "lifetime": {
-        "validFrom": "1960-04-27",
+        "validFrom": "1946-12-13",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:TGO:french-togoland-trust-territory",
+          "validFrom": "1946-12-13",
+          "validTo": "1956-08-29",
+          "certainty": "high",
+          "sourceId": "french-togoland-trust-territory",
+          "historicalProvenance": {
+            "basis": "United Nations trust agreement entered into force on approval (13 December 1946). Article 1 describes the French-administered east of the 1919 demarcation, with actual finalized west line 1929–1930 confirmed by subsequent UN and US technical sources. The 1956 internal-autonomy event is preserved and was not termination of UN trusteeship. Uses the same two existing French (not British or German) land faces; no surveyed lines imported, no independent sovereign flag assigned.",
+            "sources": [
+              "https://treaties.un.org/doc/Publication/UNTS/Volume%208/v8.pdf#page=179",
+              "https://digitallibrary.un.org/nanna/record/675325/files/T_8-EN.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0#page=29",
+              "https://digitallibrary.un.org/record/1633717/files/T_2S_1stPartSupp-EN.pdf#page=81",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs126.pdf#page=4",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs128.pdf#page=4"
+            ],
+            "currentSourceVersion": "state:TGO:french-autonomous-togo-same-territory"
+          }
+        },
+        {
+          "versionId": "state:TGO:french-autonomous-togo-same-territory",
+          "validFrom": "1956-08-30",
+          "validTo": "1960-04-26",
+          "certainty": "high",
+          "sourceId": "togo-french-trusteeship-border-review",
+          "historicalProvenance": {
+            "basis": "Same territorial scope; modern vertices reused as existing project proxy, not historical survey coordinates.",
+            "sources": [
+              "https://digitallibrary.un.org/record/1639523/files/T_186-EN.pdf#page=156",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs124.pdf#page=4",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs128.pdf#page=5",
+              "https://digitallibrary.un.org/record/629504/files/S_PV-864-FR.pdf#page=5"
+            ],
+            "currentSourceVersion": "state:TGO:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:TGO:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1960-04-27",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "TGO",
+            "geometrySha256": "0480a866dd5626a8f05a6c5baeb5b4e8587e6aa0d18d47c2bcd2a9a93b93dff7",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -27815,26 +29360,39 @@
           "sourceTag": "TOG",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1946-12-13",
+            "validTo": "1956-08-29",
+            "type": "프랑스 신탁통치령"
+          },
+          {
+            "validFrom": "1956-08-30",
+            "validTo": "1960-04-26",
+            "type": "자치령"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-TGO.json.gz",
-      "validFrom": "1960-04-27",
+      "validFrom": "1946-12-13",
       "validTo": null,
-      "compressedBytes": 5264,
-      "decodedBytes": 38529,
-      "sha256": "e662ee7ef3c54c8b46efcef309b5a0574ee970964db68a5fc36c7165f46a1a53",
+      "compressedBytes": 3280,
+      "decodedBytes": 10998,
+      "sha256": "91419707f3ea8373ff5ead47735b8bef34537fe7b9dc5f43cc270df3fd28f296",
       "bbox": [
-        -0.166109,
-        6.100491,
-        1.782351,
-        11.13498
+        -0.14404199999995626,
+        6.112262000000044,
+        1.808359400307903,
+        11.139617000000044
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 3,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -28433,7 +29991,7 @@
       "entityKind": "general",
       "lineageId": "transcaucasian-sfsr",
       "names": {
-        "ko": "자캅카스 소비에트 연방 사회주의 공화국",
+        "ko": "자캅카스",
         "en": "Transcaucasian Socialist Federative Soviet Republic"
       },
       "alternateNames": [
@@ -28547,16 +30105,44 @@
       "file": "state-soviet-union-transcaucasian-sfsr.json.gz",
       "validFrom": "1922-12-13",
       "validTo": "1936-12-04",
-      "compressedBytes": 53006,
-      "decodedBytes": 344169,
-      "sha256": "4c75c66efa0af004048e1f672ced31c8085e9fdce67b1fbf8fa634d4cee44f9b",
+      "compressedBytes": 53146,
+      "decodedBytes": 344836,
+      "sha256": "4ecde185cf61de8a9d928b91851b1112a17e6030f700a9d55a97782ff9cdaf7f",
       "bbox": [
         40.12017296416585,
         38.392645,
         50.27927927927928,
         43.538971
       ],
-      "geometryVersionCount": 2
+      "geometryVersionCount": 2,
+      "nameVersions": [
+        {
+          "validFrom": "1922-12-13",
+          "validTo": "1922-12-29",
+          "names": {
+            "en": {
+              "common": "Transcaucasian Socialist Federative Soviet Republic"
+            },
+            "ko": {
+              "common": "자캅카스",
+              "formal": "자캅카스 소비에트 연방 사회주의 공화국"
+            }
+          }
+        },
+        {
+          "validFrom": "1922-12-30",
+          "validTo": "1936-12-04",
+          "names": {
+            "en": {
+              "common": "Transcaucasian Socialist Federative Soviet Republic"
+            },
+            "ko": {
+              "common": "자캅카스",
+              "formal": "자캅카스 사회주의 연방 소비에트 공화국"
+            }
+          }
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -28987,18 +30573,90 @@
         "ko": "우간다"
       },
       "alternateNames": [],
+      "nameVersions": [
+        {
+          "names": {
+            "en": {
+              "common": "Uganda",
+              "formal": "Uganda Protectorate"
+            },
+            "ko": {
+              "common": "우간다",
+              "formal": "우간다 보호령"
+            }
+          },
+          "validFrom": "1962-03-01",
+          "validTo": "1962-10-08"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "우간다"
+            }
+          },
+          "validFrom": "1962-10-09",
+          "validTo": null
+        }
+      ],
       "lifetime": {
-        "validFrom": "1962-10-09",
+        "validFrom": "1962-03-01",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:UGA:self-governing-uganda-protectorate-same-territory",
+          "validFrom": "1962-03-01",
+          "validTo": "1962-10-08",
+          "certainty": "high",
+          "sourceId": "uganda-1962-autonomy-and-modern-donor-review",
+          "historicalProvenance": {
+            "basis": "Same territorial scope; modern vertices reused as existing project proxy, not historical survey coordinates.",
+            "sources": [
+              "https://www.legislation.gov.uk/uksi/1962/405/pdfs/uksi_19620405_en.pdf#page=1",
+              "https://parliament.go.ug/index.php/page/history-parliament",
+              "https://www.legislation.gov.uk/ukpga/Eliz2/10-11/57?view=plain",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs139.pdf#page=4",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs104.pdf#page=6",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs054.pdf",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs055.pdf"
+            ],
+            "currentSourceVersion": "state:UGA:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:UGA:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1962-10-09",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "UGA",
+            "geometrySha256": "119ea864f3e3c3041f6244d06977ea14bbb57e09aeb8ef857038e7bf4a00f5ae",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -29019,26 +30677,34 @@
           "sourceTag": "UGA",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1962-03-01",
+            "validTo": "1962-10-08",
+            "type": "보호령"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-UGA.json.gz",
-      "validFrom": "1962-10-09",
+      "validFrom": "1962-03-01",
       "validTo": null,
-      "compressedBytes": 6445,
-      "decodedBytes": 48632,
-      "sha256": "f5f1d66310a91da8e932cf9b6c23ca0646cb26695023c00d50a504d782759750",
+      "compressedBytes": 2693,
+      "decodedBytes": 8396,
+      "sha256": "1f56339ca4f659433e7de0496c0e6c054578760fd8a15e390bd20467b1dfce8d",
       "bbox": [
-        29.54846,
-        -1.475206,
-        35.006473,
-        4.219692
+        29.57379527901643,
+        -1.481139297396452,
+        35.03198815105332,
+        4.224449313565853
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 2,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -32289,7 +33955,7 @@
       "entityKind": "general",
       "lineageId": "vat",
       "names": {
-        "ko": "바티칸 시국"
+        "ko": "바티칸"
       },
       "alternateNames": [],
       "lifetime": {
@@ -32334,16 +34000,28 @@
       "file": "state-VAT.json.gz",
       "validFrom": "1929-06-07",
       "validTo": null,
-      "compressedBytes": 817,
-      "decodedBytes": 2131,
-      "sha256": "9d3951dd11911cf5c3e67f52f9df01b3e0ff00b04b57cf67c3b8777826073d3d",
+      "compressedBytes": 859,
+      "decodedBytes": 2340,
+      "sha256": "f9cdfa401d6ba8320ca5f124efb113a695727715070b8cf9b08fdec08b24a1e5",
       "bbox": [
         12.452714,
         41.902752,
         12.454035,
         41.903915
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 1,
+      "nameVersions": [
+        {
+          "validFrom": "1929-06-07",
+          "validTo": null,
+          "names": {
+            "ko": {
+              "common": "바티칸",
+              "formal": "바티칸 시국"
+            }
+          }
+        }
+      ]
     },
     {
       "schemaVersion": 2,
@@ -33346,18 +35024,90 @@
         "ko": "짐바브웨"
       },
       "alternateNames": [],
+      "nameVersions": [
+        {
+          "names": {
+            "en": {
+              "common": "Southern Rhodesia",
+              "formal": "Southern Rhodesia"
+            },
+            "ko": {
+              "common": "남로디지아",
+              "formal": "남로디지아"
+            }
+          },
+          "validFrom": "1979-12-12",
+          "validTo": "1980-04-17"
+        },
+        {
+          "names": {
+            "ko": {
+              "common": "짐바브웨"
+            }
+          },
+          "validFrom": "1980-04-18",
+          "validTo": null
+        }
+      ],
       "lifetime": {
-        "validFrom": "1980-04-18",
+        "validFrom": "1979-12-12",
         "validTo": null
       },
       "parentEntityId": "",
       "geometryVersions": [
         {
+          "versionId": "state:ZWE:restored-british-governorship",
+          "validFrom": "1979-12-12",
+          "validTo": "1980-04-17",
+          "certainty": "high",
+          "sourceId": "restored-british-governorship",
+          "historicalProvenance": {
+            "basis": "The British governor took office on 12 December during the final transition, not the date the interim order was made. The same Southern Rhodesia territory became Zimbabwe on 18 April. Reuses generalized project boundary with existing choices at tiny river junctions.",
+            "sources": [
+              "https://digitallibrary.un.org/record/10451/files/S_13688-EN.pdf#page=1",
+              "https://www.legislation.gov.uk/ukpga/1979/60/enacted",
+              "https://www.legislation.gov.uk/uksi/1980/394/made/data.xht",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs148.pdf#page=3",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs030.pdf#page=3",
+              "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs118.pdf#page=4",
+              "https://ggim.un.org/knowledgebase/Attachment2235.aspx?AttachmentType=1#page=7"
+            ],
+            "currentSourceVersion": "state:ZWE:natural-earth-5.1.1"
+          }
+        },
+        {
           "versionId": "state:ZWE:natural-earth-5.1.1",
-          "validFrom": null,
+          "validFrom": "1980-04-18",
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "ZWE",
+            "geometrySha256": "84eea486989c9c36976303c4ec857aec9a056145af648ffd595f63e269bc1093",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -33378,26 +35128,34 @@
           "sourceTag": "ZIM",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "affiliationTypeHistory": [
+          {
+            "validFrom": "1979-12-12",
+            "validTo": "1980-04-17",
+            "type": "직할 식민지"
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-ZWE.json.gz",
-      "validFrom": "1980-04-18",
+      "validFrom": "1979-12-12",
       "validTo": null,
-      "compressedBytes": 8053,
-      "decodedBytes": 61916,
-      "sha256": "79eb5a71f4ca854aa2cfbd790a7a9a68b2fc669682a93f81f5f4ed5fada16a1b",
+      "compressedBytes": 2823,
+      "decodedBytes": 8523,
+      "sha256": "b41e2f7ce7a8c909d70e3b7ddb96d5a514f632b0c2f046f33bc0051a48c7360e",
       "bbox": [
-        25.21937,
-        -22.39734,
-        33.042768,
-        -15.614808
+        25.23744800000003,
+        -22.42199899999997,
+        33.06823600000007,
+        -15.609619799999962
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 2,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
