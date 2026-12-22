@@ -13,6 +13,95 @@ import editing
 
 
 class ReviewWorkbench(unittest.TestCase):
+    def test_explicit_historical_period_filters_out_unrelated_shapes(self):
+        rows=[dict(id='A',geo=[['1800','1918-03','old'],['1918-04','1940-06','historic'],['1940-07','','modern']]),
+              dict(id='B',geo=[['1950','','later']])]
+        q=dict(date='1937-01-01',periodRange=['1918-04-09','1940-06-27'])
+        scoped=editing.period_rows(rows,q)
+        self.assertEqual(list(editing.periods(scoped)),[dict(id='A',start='1918-04',end='1940-06',hash='historic')])
+        with self.assertRaises(ValueError):editing.period_rows(rows,{**q,'date':'1940-07-01'})
+
+    def test_reviewed_wgs84_path_preserves_exact_coordinates(self):
+        g=Polygon([(0,0),(1,0),(1,1),(0,1)])
+        p=(.516238097610773,-.012345678901234)
+        q=dict(ring=0,start=0,end=1,insideWgs84=[list(p)])
+        old,new=editing.projected_edit(SimpleNamespace(),g,q)
+        self.assertEqual(old,[(0,0),(1,0)])
+        self.assertEqual(new,[(0,0),p,(1,0)])
+        with self.assertRaises(ValueError):
+            editing.projected_edit(SimpleNamespace(),g,{**q,'inside':[]})
+
+    def test_modern_reference_checks_only_the_boundary_in_the_gap(self):
+        import shapely as sh
+        raw={'left':sh.box(0,0,1,1),'right':sh.box(1,0,2,1),'far':sh.box(5,5,6,6)}
+        rows=[dict(id=h,geo=[['1900','',h]],life=[['1900','']],parents=[]) for h in raw]
+        with patch.object(editing,'nearby',return_value=set(raw)),patch.object(editing,'require_reference') as require:
+            line,refs=editing.modern_shared_reference(SimpleNamespace(original=raw.get),rows,sh.box(.9,.2,1.1,.8),{})
+        self.assertAlmostEqual(line.length,.6)
+        self.assertEqual({entry[0] for entry in refs},{'left','right'})
+        self.assertEqual({call.args[1] for call in require.call_args_list},{'left','right'})
+
+    def test_shared_edit_preserves_unrelated_existing_overlap(self):
+        import shapely as sh
+        left=Polygon([(0,0),(1,0),(1,1),(1,2),(1,3),(0,3)])
+        right=Polygon([(1,0),(2,0),(2,3),(.9,3),(.9,2),(1,2),(1,1)])
+        rows=[dict(id=h,geo=[['1900','',h]]) for h in ('left','right')]
+        draft=editing.single(rows,[(1,0),(1,1)],[(1,0),(1.1,.5),(1,1)],None,dict(left=left,right=right))
+        a,b=[shape(draft['shapes'][h]) for h in ('left','right')]
+        self.assertTrue(a.union(b).equals(left.union(right)))
+        self.assertEqual(a.intersection(b).symmetric_difference(left.intersection(right)).area,0)
+
+    def test_numerically_coincident_densified_seam_moves_both_sides(self):
+        import shapely as sh
+        left=sh.box(0,0,1,1)
+        right=Polygon([(1,0),(2,0),(2,1),(1,1),(1+2e-15,.5)])
+        raw=dict(left=left,right=right)
+        rows=[dict(id=h,geo=[['1900','',h]]) for h in raw]
+        old=[(1,0),(1,1)]; new=[(1,0),(1.05,.5),(1,1)]
+        reader=SimpleNamespace(original=raw.__getitem__)
+        with patch.object(editing,'nearby',return_value=set(raw)):
+            draft=editing.plan(reader,rows,old,new)
+        a,b=[shape(draft['shapes'][h]) for h in raw]
+        self.assertTrue(a.is_valid and b.is_valid)
+        self.assertTrue(a.boundary.intersection(b.boundary).equals(sh.LineString(new)))
+        self.assertEqual(a.intersection(b).area,0)
+        self.assertLess(a.union(b).symmetric_difference(left.union(right)).area,1e-12)
+
+    def test_parent_and_child_with_reversed_rings_share_the_same_side(self):
+        import shapely as sh
+        child=Polygon([(0,0),(1,0),(1,1),(0,1)])
+        parent=Polygon(list(sh.box(-1,0,1,1).exterior.coords)[::-1])
+        right=sh.box(1,0,2,1)
+        raw=dict(child=child,parent=parent,right=right)
+        rows=[dict(id=h,geo=[['1900','',h]]) for h in raw]
+        draft=editing.single(rows,[(1,0),(1,1)],[(1,0),(1.1,.5),(1,1)],None,raw)
+        c,p,r=[shape(draft['shapes'][h]) for h in ('child','parent','right')]
+        self.assertTrue(p.covers(c))
+        self.assertEqual(c.intersection(r).area,0)
+        self.assertEqual(p.intersection(r).area,0)
+        self.assertTrue(p.union(r).equals(parent.union(right)))
+
+    def test_restore_explicit_parent_extent_preserves_later_direct_growth(self):
+        import shapely as sh
+        import compare
+        direct=sh.box(10,50,11,51)
+        child=sh.box(11,50,12,51)
+        later=sh.box(10,51,11,52)
+        raw=dict(before=direct,first=direct.union(child),later=direct.union(child).union(later),child=child)
+        rows=[dict(id='parent',life=[['1900','']],geo=[['1900','1939-03-15','before'],['1939-03-16','1939-03-21','first'],['1939-03-22','1945-05-07','later']],parents=[]),
+              dict(id='child',life=[['1939-03-14','1945-05-07']],geo=[['1939-03-14','1945-05-07','child']],parents=[['1939-03-16','1945-05-07','parent','explicit']])]
+        reader=SimpleNamespace(original=raw.get,proj=Transformer.from_crs(4326,8857,always_xy=True),U=2645.8333333333335)
+        operations=[dict(kind='restore-parent-extent',source='parent',id='parent',peer='child',hash=h,date=day,
+                         transitionDate='1939-03-16',pieceKey=compare.overlap_piece_key(child))
+                    for h,day in [('first','1939-03-16'),('later','1939-03-22')]]
+        draft=editing.batch_repair_plan(reader,rows,dict(repairs=operations),'rev')
+        self.assertEqual(set(draft['shapes']),{'first','later'})
+        self.assertTrue(shape(draft['shapes']['first']).equals(direct))
+        self.assertTrue(shape(draft['shapes']['later']).equals(direct.union(later)))
+        self.assertTrue(raw['child'].equals(child))
+        rows[1]['parents'][0][3]='partition'
+        with self.assertRaises(ValueError):editing.batch_repair_plan(reader,rows,dict(repairs=operations),'rev')
+
     def test_whole_outline_moves_both_arms_of_a_junction(self):
         import shapely as sh
         old=Polygon([(0,0),(1,0),(1,1),(1,2),(0,2)])
@@ -163,6 +252,48 @@ class ReviewWorkbench(unittest.TestCase):
             self.assertIsNone(editing.queued(cmd,ready=True))
             with closing(editing.journal(cmd)) as db:
                 self.assertEqual(db.execute('SELECT revision FROM changesets WHERE record=?',(keys[1],)).fetchone()[0],local)
+
+    def test_arc_batch_preserves_each_approved_record(self):
+        import json
+        import tempfile
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as directory:
+            command=['git','-C',directory]
+            records=[]
+            for start,end,h in [('1900','1909','a'),('1910','1919','b')]:
+                change=dict(id='A',start=start,end=end,hash=h,key=h)
+                records.extend(editing.save_locally(command,dict(base='base',changes=[change],shapes={h:{}},
+                    evidence={h:{}},reason='approved',arc={'before':[[0,0],[1,0]],'after':[[0,0],[.5,.1],[1,0]]})))
+            result=SimpleNamespace(returncode=0,stdout=b'{"revision":"saved"}',stderr=b'')
+            with patch.object(editing,'git',return_value=''),patch.object(editing.subprocess,'run',return_value=result) as run:
+                self.assertEqual(editing.apply_arc_batch(command,records),records)
+            body=json.loads(run.call_args.kwargs['input'])
+            self.assertEqual(body['reviewRecords'],records)
+            self.assertEqual(len(body['changes']),2)
+            with closing(editing.journal(command)) as db:
+                self.assertEqual(db.execute('SELECT revision FROM changesets ORDER BY created').fetchall(),[('saved',),('saved',)])
+
+    def test_single_shared_arc_publishes_as_one_review_record(self):
+        r=SimpleNamespace(git=['git','-C','dummy'])
+        draft=dict(selected=[],shapes={},arc={'before':[[0,0],[1,0]],'after':[[0,0],[.5,.1],[1,0]]},precision={'issues':[]})
+        with patch.object(editing,'save_locally',return_value=['record']) as save,patch.object(editing,'kick'):
+            result=editing.publish(r,'revision',draft,'approved',{})
+        self.assertEqual(result['records'],['record'])
+        self.assertTrue(save.call_args.args[1]['connected'])
+
+    def test_retry_claims_only_the_exact_failed_record(self):
+        import tempfile
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as directory:
+            cmd=['git','-C',directory]
+            one=editing.save_locally(cmd,dict(reason='one',changes=[],evidence={}))[0]
+            two=editing.save_locally(cmd,dict(reason='two',changes=[],evidence={}))[0]
+            with closing(editing.journal(cmd)) as db,db:
+                db.execute('UPDATE changesets SET error=? WHERE record=?',('old code',two))
+            claim=editing.queued(cmd,ready=True,owner='retry',record=two,retry=True)
+            self.assertEqual(claim['record'],two)
+            self.assertIsNone(editing.queued(cmd,ready=True,owner='other',record=two,retry=True))
+            self.assertEqual(editing.queued(cmd,ready=True,owner='other')['record'],one)
 
     def test_review_claims_and_disjoint_edits(self):
         import tempfile
@@ -331,7 +462,7 @@ class ReviewWorkbench(unittest.TestCase):
             self.assertEqual(len(preview['repairAreas']),2)
             draft=editing.batch_repair_plan(reader,rows,q,'rev')
             self.assertTrue(shape(draft['shapes']['A']).equals(raw['A'].difference(retained).union(gap)))
-            with patch.object(editing,'publish',return_value={'localSaved':True}) as publish:
+            with patch.object(editing,'publish',return_value={'localSaved':True}) as publish,patch.object(editing,'batch_repair_plan',side_effect=AssertionError('approved preview must be reused')):
                 save=dict(q,stamp=preview['stamp'],reason='review',approval=dict(confirmed=True,stamp=preview['stamp'],visual=dict(reference='frame',sha256='d'*64)))
                 self.assertTrue(editing.handle(reader,'/save',save,rows,'rev','rev')['localSaved'])
                 publish.assert_called_once()

@@ -33,7 +33,7 @@ git=['git','-C',LIB]
 LOCAL=Path(os.environ.get('PANDO_REVIEW_DATA', 'D:/dev/worktrees/PandoLab-review-data'))
 SOURCE_CACHE=LOCAL/'sources'
 CACHE_LIMIT=512*1024*1024
-CACHE_FORMAT='review-v1:'+sh.__version__+':'+pyproj_version+':'+hashlib.sha256((Path('D:/dev/PandoLab/src/data/builtin-boundary-arcs.js')).read_bytes()).hexdigest()
+CACHE_FORMAT='review-v1:'+sh.__version__+':'+pyproj_version+':'+hashlib.sha256((Path('D:/dev/PandoLab/scripts/lib/globe-face-topology.mjs')).read_bytes()).hexdigest()
 
 @functools.lru_cache(1)
 def prepared_db():
@@ -44,6 +44,30 @@ def prepared_db():
     conn.execute('CREATE TABLE IF NOT EXISTS prepared (kind TEXT, hash TEXT, body BLOB NOT NULL, used INTEGER NOT NULL, PRIMARY KEY(kind,hash))')
     return conn
 
+_prepared_lock=threading.RLock()
+
+def cached_operation(fallback):
+    # A remounted volume invalidates long-lived SQLite handles on Windows.
+    # Only this disposable cache can fall back to the immutable Git source.
+    def wrap(operation):
+        @functools.wraps(operation)
+        def run(*args,**kwargs):
+            with _prepared_lock:
+                for attempt in range(2):
+                    try:
+                        return operation(*args,**kwargs)
+                    except sqlite3.OperationalError as error:
+                        if getattr(error,'sqlite_errorcode',0)&255 != sqlite3.SQLITE_IOERR:
+                            raise
+                        if prepared_db.cache_info().currsize:
+                            try:prepared_db().close()
+                            except sqlite3.Error:pass
+                        prepared_db.cache_clear()
+                        if attempt:return fallback()
+        return run
+    return wrap
+
+@cached_operation(lambda:None)
 def cache_get(kind,h):
     kind=CACHE_FORMAT+':'+kind
     conn=prepared_db()
@@ -54,12 +78,15 @@ def cache_get(kind,h):
         except zlib.error:conn.execute('DELETE FROM prepared WHERE kind=? AND hash=?',(kind,h))
     return None
 
+@cached_operation(set)
 def cache_keys(kind):
     return {h for h, in prepared_db().execute('SELECT hash FROM prepared WHERE kind=?',(CACHE_FORMAT+':'+kind,))}
 
+@cached_operation(lambda:None)
 def cache_put(kind,h,body):
     prepared_db().execute('INSERT OR REPLACE INTO prepared VALUES (?,?,?,?)',(CACHE_FORMAT+':'+kind,h,zlib.compress(body,1),time.time_ns()))
 
+@cached_operation(lambda:None)
 def trim_cache():
     conn=prepared_db()
     size=conn.execute('SELECT coalesce(sum(length(body)),0) FROM prepared').fetchone()[0]
@@ -220,6 +247,7 @@ def read_catalog(rev):
         idx=json.loads(db.blob('index.json'))
         ids={}
         for a in idx['geometryAssets']:
+            if not a.get('topology'):raise ValueError('통합 영토 조각 판본이 필요합니다.')
             ids[key(a)]=h=a['contentSha256']
             assets[h]=a
         saved=cache_keys('descriptor')
@@ -237,57 +265,7 @@ def read_catalog(rev):
         if len(descriptors)>2048:
             used={e['sha256'] for e in idx['entities']}
             for content in set(descriptors)-used:del descriptors[content]
-    return dict(rev=rev,modern=digest,rows=rows,scopedReview=True),assets
-
-decoder=None
-@functools.lru_cache(128)
-def pack(h):
-    reader=display.reader if hasattr(display,'reader') else db
-    records=reader.packs if hasattr(display,'reader') else packs
-    encoded=base64.b64encode(reader.read(records[h]))
-    with decoder_lock:
-        return decode_pack(encoded)
-
-
-def decode_pack(encoded):
-    global decoder
-    if decoder is None or decoder.poll() is not None:
-        decoder=subprocess.Popen(['node','--input-type=module','-e', '''
-import {decodeBoundaryArcPack} from 'file:///D:/dev/PandoLab/src/data/builtin-boundary-arcs.js';
-import {createInterface} from 'node:readline';
-for await(const line of createInterface({input:process.stdin})){
- const arcs=decodeBoundaryArcPack(Buffer.from(line,'base64'));
- const xy=new Float64Array(arcs.flat(2));
- console.log(JSON.stringify(arcs.map(a=>a.length)));
- process.stdout.write(Buffer.from(xy.buffer));
-}
-'''],stdin=-1,stdout=-1,creationflags=flags)
-    decoder.stdin.write(encoded+b'\n')
-    decoder.stdin.flush()
-    lengths=json.loads(decoder.stdout.readline())
-    buf=decoder.stdout.read(sum(lengths)*16)
-    return np.split(np.frombuffer(buf,'<f8').reshape(-1,2),np.cumsum(lengths)[:-1])
-
-def restore(a):
-    data=(display.reader if hasattr(display,"reader") else db).read(a)
-    if not a.get('arcPacks'):
-        return sh.from_geojson(data)
-    recipe=json.loads(data)
-    refs=recipe['packs']
-    arcs=[pack(h) for h in refs]
-    def ring(spans):
-        pieces=[]
-        for p,i,start,end in spans:
-            line=arcs[p][i][min(start,end):max(start,end)+1]
-            if start>end:line=line[::-1]
-            if pieces and not np.array_equal(pieces[-1][-1],line[0]):raise ValueError('Arc discontinuity')
-            pieces.append(line[1:] if pieces else line)
-        return np.concatenate(pieces)
-    polygons=[]
-    for poly in recipe['polygons']:
-        shell,*holes=map(ring,poly)
-        polygons.append(sh.Polygon(shell,holes))
-    return sh.MultiPolygon(polygons) if a['type']=='MultiPolygon' else polygons[0]
+    return dict(rev=rev,modern=digest,rows=rows,scopedReview=True,worldFaces=True),assets
 
 def encode(g):
     blocks=[]
@@ -301,21 +279,12 @@ def encode(g):
 @functools.lru_cache(560)
 def original(h):
     a=(display.reader.assets if hasattr(display,"reader") else assets)[h]
-    from boundary_migration import active_geometry
-    assembled=active_geometry(h)
-    if assembled is not None:return assembled
-    cached=cache_get('original',h)
+    import world_faces
+    reader=display.reader if hasattr(display,'reader') else db
+    cached=cache_get('world-topology',h)
     if cached is not None:return sh.from_wkb(cached)
-    if isinstance(a,bytes):
-        geo=sh.from_geojson(a)
-    else:
-        refs=a.get('arcPacks',[])
-        reader=display.reader if hasattr(display,'reader') else db
-        records=reader.packs if hasattr(display,'reader') else packs
-        reader.prefetch([a,*refs])
-        records.update({p['sha256']:p for p in refs})
-        geo=restore(a)
-    cache_put('original',h,sh.to_wkb(geo))
+    geo=world_faces.original(reader.rev,a)
+    cache_put('world-topology',h,sh.to_wkb(geo))
     return geo
 
 @functools.lru_cache(560)
@@ -344,18 +313,17 @@ def reference_revision(rev, requested):
 
 @functools.lru_cache(64)
 def edition(rev,who,date):
-    global db,assets,packs
-    prev=db,assets,packs
+    global db,assets
+    prev=db,assets
     try:
         with Reader(rev) as db:
             rows,assets=base_catalog(rev)
-            packs={}
             import compare
             row=next((f for f in rows['rows'] if f['id']==who),None)
             binding=row and compare.active(row['geo'],date)
             return original(binding[2]) if binding else None
     finally:
-        db,assets,packs=prev
+        db,assets=prev
 
 import sys
 from contextlib import closing
@@ -382,23 +350,22 @@ def analysis_request(rev,rows,q):
         return scoped.short(result) if q.get('compact') else result
 
 def request(path,q):
-    global db,assets,packs
+    global db,assets
     if path=='/':return 'text/html',(CODE/'index.html').read_bytes()
     if path=='/map.js':return 'text/javascript',(CODE/'map.js').read_bytes()
     if path=='/reference.js':return 'text/javascript',reference_script
     if path in ['/0','/1']:return 'application/octet-stream',gzip.decompress(payload[int(path[1])])
     if path=='/edit.js':return 'text/javascript',(CODE/'edit.js').read_bytes()
     if path=='/session':
-        editing.kick(git)
-        return dict(token=TOKEN,**editing.local_status(git))
-    if path in ('/publications','/release-preview','/release','/initialize','/presence','/retry'):
-        return publication.handle(git,path,q)
-    if path=='/draft-shape':
-        with closing(editing.journal(git)) as conn:
-            row=conn.execute('SELECT payload FROM changesets WHERE record=?',(q['record'],)).fetchone()
-        if not row:raise ValueError('저장된 수정이 없습니다.')
-        item=json.loads(row[0])
-        return 'application/octet-stream',encode(scoped.projected(sys.modules[__name__],sh.geometry.shape(item['shapes'][q['hash']])))
+        return dict(token=TOKEN)
+    if path=='/presence':return publication.handle(git,path,q)
+    if path in ('/publications','/release'):
+        import world_faces
+        rev=head()
+        if q.get('revision')!=rev:raise ValueError('현재 판본에서 게시하세요.')
+        if path=='/publications':return world_faces.publication_list(rev)
+        if not q.get('token'):raise ValueError('게시 내역 확인이 필요합니다.')
+        return world_faces.store(rev,publish=True,token=q['token'])
     rev,sync=heads()
     current_rev=rev
     q={k:v for k,v in q.items() if k not in ('previous','authored')}
@@ -416,12 +383,14 @@ def request(path,q):
     wire_revision=f'{rev}:{rev}'
     if path=='/head':
         check_remote()
-        editing.kick(git)
-        return dict(workbench=20,rev=wire_revision,syncWarning=sync_error,sync=sync,**editing.local_status(git))
+        return dict(workbench=21,rev=wire_revision,syncWarning=sync_error,sync=sync)
     if path=='/catalog':
         check_remote()
         return {**base_catalog(rev)[0],'rev':wire_revision,'sync':sync}
     if q['rev']!=wire_revision:raise ValueError('review changed')
+    if path=='/faces':
+        import world_faces
+        return world_faces.display(sys.modules[__name__],rev,q['date'],q.get('ids',[]))
     if path=='/shapes':
         records=base_catalog(rev)[1]
         ids=list(dict.fromkeys(q['ids']))
@@ -429,9 +398,6 @@ def request(path,q):
         out=bytearray()
         with Reader(rev) as reader:
             reader.assets=records
-            reader.packs={}
-            prepared=cache_keys('projected')|cache_keys('original')
-            reader.prefetch([record for h in ids if h not in prepared for record in [records[h],*records[h].get('arcPacks',[])]])
             display.reader=reader
             try:
                 for h in ids:
@@ -449,14 +415,13 @@ def request(path,q):
             import compare
             old_rev=reference_revision(current_rev,q['referenceRevision'])
             old_rows,assets=base_catalog(old_rev)
-            packs={}
             with Reader(old_rev) as db:
                 old_geometry=compare.geometry_at(old_rows['rows'],q['id'],q['before'],shape)
             rows,assets=base_catalog(rev)
-        packs={}
         with Reader(rev) as db:
             if path in ('/vertices','/preview','/save'):
-                return editing.handle(sys.modules[__name__],path,q,rows['rows'],rev,current_rev)
+                import world_faces
+                return world_faces.handle(sys.modules[__name__],path,q,rev,current_rev)
             if path=='/review':
                 return analysis_request(rev,rows['rows'],q)
             if path=='/check':
@@ -475,11 +440,11 @@ class Handler(BaseHTTPRequestHandler):
     def respond(self,post):
         if self.headers.get('Host')!=f'127.0.0.1:{self.server.server_port}' or self.headers.get('Sec-Fetch-Site')=='cross-site':
             return self.send_error(403)
-        if self.path not in ('/','/map.js','/review','/reference.js','/head','/catalog','/0','/1','/shapes','/check','/difference','/edit.js','/session','/vertices','/preview','/save','/retry','/publications','/release-preview','/release','/initialize','/presence','/draft-shape'):
+        if self.path not in ('/','/map.js','/review','/reference.js','/head','/catalog','/0','/1','/shapes','/faces','/check','/difference','/edit.js','/session','/vertices','/preview','/save','/publications','/release','/presence'):
             return self.send_error(404)
         try:
             n=int(self.headers.get('Content-Length',0))
-            if self.path in ('/save','/retry','/publications','/release-preview','/release','/initialize','/presence','/draft-shape'):
+            if self.path in ('/save','/publications','/release','/presence'):
                 if not post or self.headers.get('Origin')!='http://'+self.headers['Host'] or not secrets.compare_digest(self.headers.get('X-Review',''),TOKEN):
                     return self.send_error(403)
             if not 0<=n<=2000000 or (n and not post):raise ValueError('invalid size')
