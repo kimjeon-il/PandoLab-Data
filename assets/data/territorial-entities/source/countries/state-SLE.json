@@ -7,15 +7,69 @@
     "ko": "시에라리온"
   },
   "alternateNames": [],
+  "nameVersions": [
+    {
+      "names": {
+        "en": {
+          "common": "Sierra Leone",
+          "formal": "Sierra Leone Colony and Protectorate"
+        },
+        "ko": {
+          "common": "시에라리온",
+          "formal": "시에라리온 식민지 및 보호령"
+        }
+      },
+      "validFrom": "1931-01-01",
+      "validTo": "1961-04-26"
+    },
+    {
+      "names": {
+        "ko": {
+          "common": "시에라리온"
+        }
+      },
+      "validFrom": "1961-04-27",
+      "validTo": null
+    }
+  ],
   "lifetime": {
-    "validFrom": "1961-04-27",
+    "validFrom": "1931-01-01",
     "validTo": null
   },
   "parentEntityId": "",
   "geometryVersions": [
     {
+      "versionId": "state:SLE:sierra-leone-post-1930-demarcation",
+      "validFrom": "1931-01-01",
+      "validTo": "1961-04-26",
+      "certainty": "high",
+      "sourceId": "sierra-leone-post-1930-demarcation",
+      "historicalProvenance": {
+        "basis": "Modern display footprint reused only from the first day after the confirmed 1930 boundary redemarcation year; 1931-01-01 is a conservative evidence cutoff, not the actual withdrawal or foundation day. The UK agreed in January 1930 to return misadministered Liberian land; June 30 was the deadline for optional resident movement, not handover. The US State Department boundary study confirms 69 markers installed in 1930. The 1961 independence Act combined the Colony and Protectorate as one territory; this is the external footprint, not a claim that their internal statuses were identical. No external geometry imported or pre-1931 extents asserted.",
+        "sources": [
+          "https://treaties.fcdo.gov.uk/data/Library2/pdf/1930-TS0017.pdf#page=2",
+          "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs129.pdf#page=5",
+          "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs136.pdf#page=4",
+          "https://history.state.gov/historicaldocuments/frus1943v04/d764",
+          "https://www.legislation.gov.uk/ukpga/Eliz2/9-10/16/pdfs/ukpga_19610016_en.pdf#page=5"
+        ],
+        "currentSourceVersion": "state:SLE:natural-earth-5.1.1"
+      },
+      "geometryResource": {
+        "logicalRef": {
+          "id": "state:SLE:state:SLE:sierra-leone-post-1930-demarcation",
+          "version": 1
+        },
+        "role": "source",
+        "type": "MultiPolygon",
+        "file": "geometries/sha256-5a8945d0989815ab3b6a072dbe31d47e1b69947347cacb124ad9b2c532ea792e.json",
+        "sha256": "5a8945d0989815ab3b6a072dbe31d47e1b69947347cacb124ad9b2c532ea792e",
+        "bytes": 173479
+      }
+    },
+    {
       "versionId": "state:SLE:natural-earth-5.1.1",
-      "validFrom": null,
+      "validFrom": "1961-04-27",
       "validTo": null,
       "certainty": "high",
       "sourceId": "approved-current-world-display-20261107",
@@ -77,7 +131,14 @@
       "sourceTag": "SIE",
       "sourcePath": "common/countries/colors.txt",
       "report": "reports/borders/data/country-default-colors.json"
-    }
+    },
+    "affiliationTypeHistory": [
+      {
+        "validFrom": "1931-01-01",
+        "validTo": "1961-04-26",
+        "type": "식민지 및 보호령"
+      }
+    ]
   },
   "sourceInfo": {
     "sourceId": "approved-current-world-display-20261107",
