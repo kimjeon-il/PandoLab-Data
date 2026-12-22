@@ -7,15 +7,53 @@
     "ko": "앙골라"
   },
   "alternateNames": [],
-  "lifetime": {
-    "validFrom": "1975-11-11",
-    "validTo": null
-  },
+  "lifetime": [
+    {
+      "validFrom": "1964-10-21",
+      "validTo": "1975-01-30"
+    },
+    {
+      "validFrom": "1975-11-11",
+      "validTo": null
+    }
+  ],
   "parentEntityId": "",
   "geometryVersions": [
     {
+      "versionId": "state:AGO:portuguese-angola-reviewed-existing-border",
+      "validFrom": "1964-10-21",
+      "validTo": "1975-01-30",
+      "certainty": "high",
+      "sourceId": "ago-1964-reviewed-inherited-borders",
+      "historicalProvenance": {
+        "basis": "1964-10-21 is the conservative modern-compatible coverage anchor (Angola/Northern Rhodesia boundary and tripoint demarcation accepted), not a founding date. Existing four territorial faces with Cabinda reused without geometry edits. Portuguese administrative continuity ends for this verified span on 1975-01-30; the following period awaits effective-control verification.",
+        "sources": [
+          "https://treaties.un.org/doc/Publication/UNTS/Volume%20539/volume-539-I-2841-English.pdf#page=1",
+          "https://www.parliament.gov.zm/sites/default/files/documents/committee_reports/NSFA%20REPORT.pdf#page=13",
+          "https://files.diariodarepublica.pt/gratuitos/1s/1955/07/14700.pdf#page=19",
+          "https://files.diariodarepublica.pt/gratuitos/1s/1972/12/29601.pdf#page=23",
+          "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs105.pdf#page=4",
+          "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs144.pdf#page=3",
+          "https://treaties.fcdo.gov.uk/data/Library2/pdf/1926-TS0029.pdf#page=4",
+          "https://diariodarepublica.pt/dr/detalhe/diario-republica/25-1975-76449",
+          "https://diariodarepublica.pt/dr/detalhe/decreto-lei/458-a-1975-232888"
+        ]
+      },
+      "geometryResource": {
+        "logicalRef": {
+          "id": "state:AGO:state:AGO:portuguese-angola-reviewed-existing-border",
+          "version": 1
+        },
+        "role": "source",
+        "type": "MultiPolygon",
+        "file": "geometries/sha256-b50a6b497b49adec763b75f2bf9861c4c801389c6ed80cf66553a5bed3517e22.json",
+        "sha256": "b50a6b497b49adec763b75f2bf9861c4c801389c6ed80cf66553a5bed3517e22",
+        "bytes": 138813
+      }
+    },
+    {
       "versionId": "state:AGO:natural-earth-5.1.1",
-      "validFrom": null,
+      "validFrom": "1975-11-11",
       "validTo": null,
       "certainty": "high",
       "sourceId": "approved-current-world-display-20261107",
@@ -77,7 +115,21 @@
       "sourceTag": "AGL",
       "sourcePath": "common/countries/colors.txt",
       "report": "reports/borders/data/country-default-colors.json"
-    }
+    },
+    "affiliationTypeHistory": [
+      {
+        "validFrom": "1964-10-21",
+        "validTo": "1975-01-30",
+        "type": "포르투갈 해외주"
+      }
+    ],
+    "flagHistory": [
+      {
+        "validFrom": "1964-10-21",
+        "validTo": "1975-01-30",
+        "policy": "none"
+      }
+    ]
   },
   "sourceInfo": {
     "sourceId": "approved-current-world-display-20261107",
@@ -112,5 +164,68 @@
       }
     ]
   },
-  "storageLayout": "geometry-resources-v1"
+  "storageLayout": "geometry-resources-v1",
+  "nameVersions": [
+    {
+      "validFrom": "1964-10-21",
+      "validTo": "1972-12-31",
+      "names": {
+        "ko": {
+          "common": "앙골라",
+          "formal": "앙골라 해외주"
+        },
+        "en": {
+          "common": "Angola",
+          "formal": "Overseas Province of Angola"
+        },
+        "native": [
+          {
+            "language": "pt",
+            "common": "Angola",
+            "formal": "Província de Angola"
+          }
+        ]
+      }
+    },
+    {
+      "validFrom": "1973-01-01",
+      "validTo": "1975-01-30",
+      "names": {
+        "ko": {
+          "common": "앙골라",
+          "formal": "앙골라국"
+        },
+        "en": {
+          "common": "Angola",
+          "formal": "State of Angola"
+        },
+        "native": [
+          {
+            "language": "pt",
+            "common": "Angola",
+            "formal": "Estado de Angola"
+          }
+        ]
+      }
+    },
+    {
+      "validFrom": "1975-11-11",
+      "validTo": "1992-12-30",
+      "names": {
+        "ko": {
+          "common": "앙골라"
+        }
+      }
+    },
+    {
+      "validFrom": "1992-12-31",
+      "validTo": null,
+      "names": {
+        "ko": {
+          "common": "앙골라",
+          "formal": "앙골라 공화국"
+        }
+      }
+    }
+  ]
 }
