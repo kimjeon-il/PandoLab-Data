@@ -128,6 +128,47 @@ def preview(rev,edits,request):
         for path in result.pop('neighbours'):
             if not zone.intersection(sh.LineString(path)).difference(allowed).is_empty:
                 raise ValueError('인접 경계와 교차합니다.')
+    elif 'outlineRepairs' in request:
+        if not request['bindings'] or not request['outlineRepairs']:
+            raise ValueError('Empty outline repair')
+    elif 'territories' in request:
+        bodies=[]
+        for row in request['territories']:
+            poly=sh.geometry.shape(row['geometry'])
+            if poly.is_empty or not poly.is_valid:
+                raise ValueError(row['id']+' '+sh.is_valid_reason(poly))
+            for prior,peer in bodies:
+                if prior['start']<=row['end'] and row['start']<=prior['end'] and poly.intersection(peer).area>1e-12:
+                    raise ValueError('Overlapping replacements '+prior['id']+' '+row['id']+' '+row['start'])
+            bodies.append((row,poly))
+        candidate=edits+[dict(request=request,stamp='territory-preview-'+hashlib.sha256(json.dumps(request).encode()).hexdigest())]
+        projected=call(rev,'draftTerritories',edits=candidate)
+        for (row,poly),raw in zip(bodies,projected,strict=True):
+            actual=sh.geometry.shape(raw)
+            if not actual.is_valid or not actual.equals(poly):
+                raise ValueError('Territory projection mismatch '+row['id']+' '+row['start'])
+    elif 'restore' in request:
+        old,new=map(sh.LineString,(result['before'],result['line']))
+        if not new.is_simple or not new.is_valid:
+            raise ValueError('Invalid archived line')
+        lines=old.union(new)
+        zone=sh.union_all([lines,sh.polygonize(sh.get_parts(lines))]).buffer(1e-10)
+        candidate=edits+[dict(request=request,stamp='restore-preview-'+hashlib.sha256(json.dumps(request).encode()).hexdigest())]
+        originals=[]
+        for row in result['ranges']:
+            args=dict(date=row['start'],id=row['owners'][0])
+            originals.append(sh.from_geojson(json.dumps(call(rev,'draft',edits=edits,**args))))
+        restored=[]
+        for row,source in zip(result['ranges'],originals):
+            target=sh.from_geojson(json.dumps(call(rev,'draft',edits=candidate,date=row['start'],id=row['owners'][0])))
+            if not target.boundary.covers(new) or not target.symmetric_difference(source).difference(zone).is_empty:
+                raise ValueError('Restoration exceeds the archived boundary')
+            if sh.is_valid_reason(source)!=sh.is_valid_reason(target) and not target.is_valid:
+                raise ValueError(sh.is_valid_reason(target))
+            for other,peer in restored:
+                if row['start']<=other['end'] and other['start']<=row['end'] and target.intersection(peer).intersection(zone).area>1e-12:
+                    raise ValueError('Overlapping restored territories')
+            restored.append((row,target))
     else:
         result['ranges']=[dict(start=request['start'],end=request['end'],owners=sorted(set(result['ids']+result['previous'])))]
     stamp=hashlib.sha256(json.dumps([rev,[e['stamp'] for e in edits],request,result],sort_keys=True).encode()).hexdigest()
@@ -139,7 +180,23 @@ def handle(r,route,q,rev,current):
         edits=records(db,rev)
         if q.get('faceGeneration')!=len(edits):raise ValueError('영토 조각 판본을 다시 불러오세요.')
         args=dict(edits=edits,id=q['id'],date=q['date'])
-        if q.get('faceAction')=='ownership':
+        if q.get('faceAction')=='restore':
+            import editing
+            with closing(editing.journal(r.git)) as archive:
+                payload=archive.execute('SELECT payload FROM changesets WHERE record=? AND revision IS NOT NULL',(q['record'],)).fetchone()
+            if not payload:raise ValueError('Missing archived review')
+            change=json.loads(payload[0])
+            periods=q['intervals']
+            for row in periods:
+                if not any(c['id']==row['id'] and c['start']<=row['start']<=row['end']<=c['end'] for c in change['changes']):
+                    raise ValueError('Outside archived edit dates')
+            request=dict(restore=dict(current=change['arc']['after'],original=change['arc']['before'],intervals=periods))
+        elif q.get('faceAction')=='outlineRepairs':
+            request=dict(outlineRepairs=q['outlineRepairs'],bindings=q['bindings'])
+        elif q.get('faceAction')=='territories':
+            request=dict(territories=q['territories'],definitions=q.get('definitions',[]))
+            if 'seams' in q:request['seams']=q['seams']
+        elif q.get('faceAction')=='ownership':
             if route=='/vertices':return pick(r,q,call(rev,'faces',**args))
             request=q['transfer']
             if not request['start']<=q['date']<=request['end']:raise ValueError('선택 날짜를 확인하세요.')
@@ -162,7 +219,7 @@ def handle(r,route,q,rev,current):
             record=dict(request=request,stamp=stamp,approval=q['approval'],reason=q['reason'],ranges=result['ranges'])
             db.execute('INSERT INTO edits VALUES (?,?,?)',(rev,len(edits)+1,json.dumps(record)))
             return dict(localSaved=True,faceSaved=True,generation=len(edits)+1,queued=False)
-        if 'face' in request:return dict(stamp=stamp,change=result)
+        if 'face' in request or 'restore' in request or 'territories' in request or 'outlineRepairs' in request:return dict(stamp=stamp,change=result)
         return dict(stamp=stamp,faceEdit=True,affected=result['ranges'],line=project(r,result['line']).tolist(),
                     targets=[dict(id=q['id'],hash=q['hash'],start=q['date'],end=q['date'],key=stamp)],
                     groups=[dict(keys=[stamp],required=True)],similar=[],pins=[],anchors=[],segments=[])
