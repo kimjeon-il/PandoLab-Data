@@ -10,6 +10,27 @@
   "nameVersions": [
     {
       "names": {
+        "en": {
+          "common": "Togoland",
+          "formal": "Togoland under French administration"
+        },
+        "ko": {
+          "common": "토고",
+          "formal": "프랑스령 토고"
+        },
+        "native": [
+          {
+            "common": "Togo",
+            "formal": "Togo sous administration française",
+            "language": "fr"
+          }
+        ]
+      },
+      "validFrom": "1946-12-13",
+      "validTo": "1956-08-29"
+    },
+    {
+      "names": {
         "ko": {
           "common": "토고",
           "formal": "토고 자치공화국"
@@ -53,11 +74,40 @@
     }
   ],
   "lifetime": {
-    "validFrom": "1956-08-30",
+    "validFrom": "1946-12-13",
     "validTo": null
   },
   "parentEntityId": "",
   "geometryVersions": [
+    {
+      "versionId": "state:TGO:french-togoland-trust-territory",
+      "validFrom": "1946-12-13",
+      "validTo": "1956-08-29",
+      "certainty": "high",
+      "sourceId": "french-togoland-trust-territory",
+      "historicalProvenance": {
+        "basis": "United Nations trust agreement entered into force on approval (13 December 1946). Article 1 describes the French-administered east of the 1919 demarcation, with actual finalized west line 1929–1930 confirmed by subsequent UN and US technical sources. The 1956 internal-autonomy event is preserved and was not termination of UN trusteeship. Uses the same two existing French (not British or German) land faces; no surveyed lines imported, no independent sovereign flag assigned.",
+        "sources": [
+          "https://treaties.un.org/doc/Publication/UNTS/Volume%208/v8.pdf#page=179",
+          "https://digitallibrary.un.org/nanna/record/675325/files/T_8-EN.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0#page=29",
+          "https://digitallibrary.un.org/record/1633717/files/T_2S_1stPartSupp-EN.pdf#page=81",
+          "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs126.pdf#page=4",
+          "https://library.law.fsu.edu/Digital-Collections/LimitsinSeas/pdf/ibs128.pdf#page=4"
+        ],
+        "currentSourceVersion": "state:TGO:french-autonomous-togo-same-territory"
+      },
+      "geometryResource": {
+        "logicalRef": {
+          "id": "state:TGO:state:TGO:french-togoland-trust-territory",
+          "version": 1
+        },
+        "role": "source",
+        "type": "MultiPolygon",
+        "file": "geometries/sha256-d201fbdb19965d6b6193a9a1240f24094de48bf751642f929e04efddf3768b53.json",
+        "sha256": "d201fbdb19965d6b6193a9a1240f24094de48bf751642f929e04efddf3768b53",
+        "bytes": 66464
+      }
+    },
     {
       "versionId": "state:TGO:french-autonomous-togo-same-territory",
       "validFrom": "1956-08-30",
@@ -152,6 +202,11 @@
       "report": "reports/borders/data/country-default-colors.json"
     },
     "affiliationTypeHistory": [
+      {
+        "validFrom": "1946-12-13",
+        "validTo": "1956-08-29",
+        "type": "프랑스 신탁통치령"
+      },
       {
         "validFrom": "1956-08-30",
         "validTo": "1960-04-26",
