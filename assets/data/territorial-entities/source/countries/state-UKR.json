@@ -1986,11 +1986,11 @@
         },
         "role": "source",
         "type": "MultiPolygon",
-        "file": "geometries/sha256-ce7e601f044ec04ab9a6ef3a7339351d80cacf94bba6b1bc03540f2a6be80f10.json",
-        "sha256": "ce7e601f044ec04ab9a6ef3a7339351d80cacf94bba6b1bc03540f2a6be80f10",
-        "bytes": 247312
+        "file": "geometries/sha256-3be2623e6c6676c345178af9862d09b52e5748ccc9d7c160140e9b3110093a02.json",
+        "sha256": "3be2623e6c6676c345178af9862d09b52e5748ccc9d7c160140e9b3110093a02",
+        "bytes": 694546
       },
-      "notes": "2014-03-18 러시아의 크림반도 병합 조약을 실효 지배 지도상 전환 시점으로 채택. 우크라이나의 크림 제외 영역을 승인된 현대 지도 대용 외곽선으로 근사. 국제법상 크림 영유권 변화를 승인한 의미가 아니며 동부 전쟁과 2022년 이후 실제 통제선·분쟁지역 경계의 연도별 검증을 뜻하지 않음.",
+      "notes": "2014-03-18 러시아의 크림반도 병합 조약을 실효 지배 지도상 전환 시점으로 채택. 우크라이나의 크림 제외 영역을 승인된 현대 지도 대용 외곽선으로 근사. 국제법상 크림 영유권 변화를 승인한 의미가 아니며 동부 전쟁과 2022년 이후 실제 통제선·분쟁지역 경계의 연도별 검증을 뜻하지 않음. Existing reviewed Crimea face 1000017972 is explicitly subtracted from the validated preexisting Ukraine display geometry from 2014-03-18; no legal recognition claim, no source coordinates introduced. All pre-2014 source periods preserved.",
       "instantiation": {
         "mode": "territory-replacement",
         "countryUpdates": {}
@@ -2163,6 +2163,17 @@
             }
           ],
           "fixedAnchors": []
+        },
+        "reviewedFaceCorrection": {
+          "revision": "e760ec14e1bf09cd28fa85898c1c5deaf18a5928",
+          "maskFace": 1000017972,
+          "maskContentSha256": "7ff8ab97b67c2d201e227334ad6049d449230d948452a1119e8dd5e9feb42a8d",
+          "preexistingUKR": {
+            "id": "territorial-face:world:7eab34670385c116beb6d503ce32701fa5bc5eb41439ad09a5c087dd86ffcc05",
+            "version": 1
+          },
+          "method": "exact set difference, only existing coordinates, union maintained",
+          "source": "assets/data/builtin-world/source/historical-borders/crimea-sivash-reviewed-display-line.geojson"
         }
       },
       "modernBoundarySupplement": {
