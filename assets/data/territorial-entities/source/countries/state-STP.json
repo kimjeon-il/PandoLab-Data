@@ -10,6 +10,26 @@
   "nameVersions": [
     {
       "names": {
+        "en": {
+          "common": "São Tomé and Príncipe",
+          "formal": "São Tomé and Príncipe"
+        },
+        "ko": {
+          "common": "상투메프린시페",
+          "formal": "상투메프린시페"
+        },
+        "native": [
+          {
+            "common": "São Tomé e Príncipe",
+            "language": "pt"
+          }
+        ]
+      },
+      "validFrom": "1857-10-03",
+      "validTo": "1951-06-15"
+    },
+    {
+      "names": {
         "ko": {
           "common": "상투메프린시페",
           "formal": "상투메프린시페 해외주"
@@ -53,11 +73,40 @@
     }
   ],
   "lifetime": {
-    "validFrom": "1951-06-16",
+    "validFrom": "1857-10-03",
     "validTo": null
   },
   "parentEntityId": "",
   "geometryVersions": [
+    {
+      "versionId": "state:STP:sao-tome-principe-unified-colonial-administration-attested",
+      "validFrom": "1857-10-03",
+      "validTo": "1951-06-15",
+      "certainty": "high",
+      "sourceId": "sao-tome-principe-unified-colonial-administration-attested",
+      "historicalProvenance": {
+        "basis": "Bounded operating colonial-province coverage from the verified launch of its governmental gazette on 3 October 1857 (not formation or first sovereignty date). Portugal's 1894 annotated official charter records this date; the 1869 charter expressly describes the islands of Sao Tome and Principe plus the small Ajuda establishment, less than the 50 square-km map threshold, corroborated by the 1934 Portuguese gazette. The older unified-colony formation and pre-Spanish-transfer claims on other islands are not represented here. Two current island faces only. Common name retained rather than imposing a formal style for every decade.",
+        "sources": [
+          "https://www.fd.unl.pt/Anexos/Investigacao/1404.pdf#page=57",
+          "https://www.fd.unl.pt/Anexos/Investigacao/1404.pdf#page=13",
+          "https://journals.openedition.org/cp/pdf/842#page=4",
+          "https://files.diariodarepublica.pt/1s/1934/11/27100/19992000.pdf#page=2",
+          "https://academia.marinha.pt/pt/edicoes/historiadamarinha/Livro%20VIAGENS%20E%20OPERAC%CC%A7O%CC%83ES%20NAVAIS%201824-1974%20Final.pdf#page=358"
+        ],
+        "currentSourceVersion": "state:STP:portuguese-overseas-stp-same-territory"
+      },
+      "geometryResource": {
+        "logicalRef": {
+          "id": "state:STP:state:STP:sao-tome-principe-unified-colonial-administration-attested",
+          "version": 1
+        },
+        "role": "source",
+        "type": "MultiPolygon",
+        "file": "geometries/sha256-b4cc15937d8c3c05571a7d99e973e689dd44f80e41b982f8aed63def507bb11a.json",
+        "sha256": "b4cc15937d8c3c05571a7d99e973e689dd44f80e41b982f8aed63def507bb11a",
+        "bytes": 64434
+      }
+    },
     {
       "versionId": "state:STP:portuguese-overseas-stp-same-territory",
       "validFrom": "1951-06-16",
@@ -189,6 +238,11 @@
       "report": "reports/borders/data/country-default-colors.json"
     },
     "affiliationTypeHistory": [
+      {
+        "validFrom": "1857-10-03",
+        "validTo": "1951-06-15",
+        "type": "포르투갈 식민지"
+      },
       {
         "validFrom": "1951-06-16",
         "validTo": "1974-12-20",
