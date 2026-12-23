@@ -1,0 +1,88 @@
+{
+  "schema": "pando-historical-attributes-evidence-v1",
+  "sourceRevision": "a0d76da4762dd21e7fb457e3017a26814d44e6d1",
+  "viewerRevision": "445bb4ff9620a16e52be9911f50c81d18fa323b4",
+  "applied": [
+    {
+      "objectId": "state:ober-ost",
+      "property": "metadata.occupationHistory",
+      "value": [
+        {
+          "validFrom": "1916-01-01",
+          "validTo": "1917-02-28",
+          "phase": "wartime",
+          "occupierId": "DEU",
+          "territorialOwnerId": "RUS",
+          "referenceDate": "1917-03-01",
+          "sourceId": "state:ober-ost:1915-12-early-reconstruction-review",
+          "kind": "군사행정청",
+          "occupier": {
+            "name": "독일"
+          },
+          "owner": {
+            "name": "러시아 제국"
+          }
+        },
+        {
+          "validFrom": "1917-09-01",
+          "validTo": "1918-06-20",
+          "phase": "wartime",
+          "occupierId": "DEU",
+          "territorialOwnerId": "RUS",
+          "referenceDate": "1917-03-01",
+          "sourceId": "state:ober-ost:1917-admin-map-display",
+          "kind": "군사행정청",
+          "occupier": {
+            "name": "독일"
+          },
+          "owner": {
+            "name": "러시아 제국"
+          }
+        }
+      ],
+      "sources": [
+        "https://www.bundesarchiv.de/assets/bundesarchiv/de/Downloads/PDFs_Milhist-Fachliteratur-Auszuege/Cron_-_10_Das_Gebiet_des_Oberbefehlshabers_Ost.pdf#page=2",
+        "https://rcin.org.pl/Content/141168/PDF/WA303_175936_III3419_Volkava.pdf#page=49"
+      ],
+      "notes": "Exact previously approved 530cd6eb geometry continuity; reuse preceding wartime attribution, no new parent or owner."
+    },
+    {
+      "objectId": "state:ober-ost",
+      "property": "parentRelations",
+      "value": [
+        {
+          "id": "historical-world:parentRelations:state:ober-ost:lifetime:continuity:1916-01-01",
+          "objectRef": {
+            "domain": "territorial",
+            "id": "state:ober-ost"
+          },
+          "validFrom": "1916-01-01",
+          "validTo": "1917-02-28",
+          "parentId": "DEU",
+          "coverageMode": "explicit"
+        },
+        {
+          "id": "historical-world:parentRelations:state:ober-ost:lifetime:1917-03-01:continuity:1917-09-01",
+          "objectRef": {
+            "domain": "territorial",
+            "id": "state:ober-ost"
+          },
+          "validFrom": "1917-09-01",
+          "validTo": "1918-06-20",
+          "parentId": "DEU",
+          "coverageMode": "explicit"
+        }
+      ],
+      "sources": [
+        "https://www.bundesarchiv.de/assets/bundesarchiv/de/Downloads/PDFs_Milhist-Fachliteratur-Auszuege/Cron_-_10_Das_Gebiet_des_Oberbefehlshabers_Ost.pdf#page=2",
+        "https://rcin.org.pl/Content/141168/PDF/WA303_175936_III3419_Volkava.pdf#page=49"
+      ],
+      "notes": "Exact same DEU explicit parent continuity; all active original intervals preserved."
+    }
+  ],
+  "priorReview": {
+    "revision": "530cd6eb236b1820b9cddd20ea74a1ee50abdb67",
+    "path": "reports/borders/reconstruction/ober-ost-gap-continuity-022/manifest.json",
+    "sourceSha256": "e3787b0202bf2498b814f88caec2a27a0ccb9ed70490c9f52260f2d315fed909"
+  }
+}
