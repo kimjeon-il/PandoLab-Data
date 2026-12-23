@@ -4989,7 +4989,34 @@
           "validFrom": null,
           "validTo": null,
           "certainty": "high",
-          "sourceId": "natural-earth-5.1.1"
+          "sourceId": "approved-current-world-display-20261107",
+          "modernBoundarySupplement": {
+            "sourceId": "approved-current-world-display-20261107",
+            "status": "approved-prepared-current-source-adoption",
+            "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+            "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+            "featureId": "BFA",
+            "geometrySha256": "3e311922cbb9673bed9cd36c686911a5c5ff637a4ae7cb88bb37f098da74b1e3",
+            "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+            "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+            "historicalAccuracyVerified": false,
+            "effectiveDateEstablished": false,
+            "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+            "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+            "upstream": {
+              "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+              "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+              "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+              "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+              "sourceFileBytesLocallyVerified": false,
+              "sourceWP_IDs": [],
+              "sourceWP_IDsEvidence": null
+            },
+            "sourceReview": {
+              "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+              "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+            }
+          }
         }
       ],
       "instantiation": {
@@ -5010,26 +5037,41 @@
           "sourceTag": "BFA",
           "sourcePath": "common/countries/colors.txt",
           "report": "reports/borders/data/country-default-colors.json"
-        }
+        },
+        "flagHistory": [
+          {
+            "validFrom": "1960-08-05",
+            "validTo": "1984-08-03",
+            "policy": "embedded",
+            "flagDataUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NTAgMzAwIj48cmVjdCB3aWR0aD0iNDUwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzAwMCIvPjxyZWN0IHk9IjEwMCIgd2lkdGg9IjQ1MCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiNmZmYiLz48cmVjdCB5PSIyMDAiIHdpZHRoPSI0NTAiIGhlaWdodD0iMTAwIiBmaWxsPSIjY2UxMTI2Ii8+PC9zdmc+"
+          },
+          {
+            "validFrom": "1984-08-04",
+            "validTo": null,
+            "policy": "embedded",
+            "flagDataUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgOTAwIDYwMCI+PHBhdGggZmlsbD0iIzAwOWU0OSIgZD0iTTAgMGg5MDB2NjAwSDB6Ii8+PHBhdGggZmlsbD0iI2VmMmIyZCIgZD0iTTAgMGg5MDB2MzAwSDB6Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDUwIDMwMCkiIGZpbGw9IiNmY2QxMTYiPjxnIGlkPSJiIj48cGF0aCBpZD0iYSIgZD0iTTAtMTAwVjBoNTAiIHRyYW5zZm9ybT0icm90YXRlKDE4IDAgLTEwMCkiLz48dXNlIHhsaW5rOmhyZWY9IiNhIiB0cmFuc2Zvcm09InNjYWxlKC0xIDEpIi8+PC9nPjx1c2UgeGxpbms6aHJlZj0iI2IiIHRyYW5zZm9ybT0icm90YXRlKDcyKSIvPjx1c2UgeGxpbms6aHJlZj0iI2IiIHRyYW5zZm9ybT0icm90YXRlKDE0NCkiLz48dXNlIHhsaW5rOmhyZWY9IiNiIiB0cmFuc2Zvcm09InJvdGF0ZSgyMTYpIi8+PHVzZSB4bGluazpocmVmPSIjYiIgdHJhbnNmb3JtPSJyb3RhdGUoMjg4KSIvPjwvZz48L3N2Zz4="
+          }
+        ]
       },
       "sourceInfo": {
-        "title": "Natural Earth 5.1.1 Admin 0 Countries",
-        "license": "Public domain",
-        "sourceId": "natural-earth-5.1.1"
+        "title": "Approved prepared current display geometry; prior versions retain their own source provenance",
+        "license": "Composite prepared display: recorded U.S. Government work upstream; incorporated third-party material and retained local exceptions keep their respective rights. Prior attribution is preserved.",
+        "sourceId": "approved-current-world-display-20261107"
       },
       "file": "state-BFA.json.gz",
       "validFrom": "1960-08-05",
       "validTo": null,
-      "compressedBytes": 10898,
-      "decodedBytes": 87398,
-      "sha256": "497d435e3bc3904fe91c7b3037b155d271253d90b004f295e7135348b3f72e94",
+      "compressedBytes": 3573,
+      "decodedBytes": 8989,
+      "sha256": "e51bdbf86c7813bba0b7629311ca896c599d480e134717a379668853fdd75662",
       "bbox": [
-        -5.522578,
-        9.391883,
-        2.390169,
-        15.079908
+        -5.513206999999966,
+        9.410471800000039,
+        2.404271700000038,
+        15.084033500000032
       ],
-      "geometryVersionCount": 1
+      "geometryVersionCount": 1,
+      "storageLayout": "geometry-resources-v1"
     },
     {
       "schemaVersion": 2,
@@ -16017,6 +16059,22 @@
             "validFrom": "1930-08-19",
             "validTo": "1957-03-05",
             "policy": "none"
+          },
+          {
+            "validFrom": "1957-03-06",
+            "validTo": "1964-02-20",
+            "policy": "default"
+          },
+          {
+            "validFrom": "1964-02-21",
+            "validTo": "1966-02-27",
+            "policy": "embedded",
+            "flagDataUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NTAgMzAwIj48cmVjdCB3aWR0aD0iNDUwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2NlMTEyNiIvPjxyZWN0IHk9IjEwMCIgd2lkdGg9IjQ1MCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiNmZmYiLz48cmVjdCB5PSIyMDAiIHdpZHRoPSI0NTAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMDA2YjNmIi8+PHBvbHlnb24gcG9pbnRzPSIyMjUuMDAwLDEwMC4wMDAgMjM2LjIyNiwxMzQuNTQ5IDI3Mi41NTMsMTM0LjU0OSAyNDMuMTY0LDE1NS45MDIgMjU0LjM4OSwxOTAuNDUxIDIyNS4wMDAsMTY5LjA5OCAxOTUuNjExLDE5MC40NTEgMjA2LjgzNiwxNTUuOTAyIDE3Ny40NDcsMTM0LjU0OSAyMTMuNzc0LDEzNC41NDkiIGZpbGw9IiMwMDAiLz48L3N2Zz4="
+          },
+          {
+            "validFrom": "1966-02-28",
+            "validTo": null,
+            "policy": "default"
           }
         ]
       },
@@ -16028,9 +16086,9 @@
       "file": "state-GHA.json.gz",
       "validFrom": "1930-08-19",
       "validTo": null,
-      "compressedBytes": 4833,
-      "decodedBytes": 14530,
-      "sha256": "02887a9c2180de8eb5a2abde56dba65eef59ff094d886068d6e2e6dc9fd1d125",
+      "compressedBytes": 5961,
+      "decodedBytes": 16997,
+      "sha256": "ccab77464461181b6ec7ce5e3f0e67d3afe045683e97bc5465bf5354e91375bb",
       "bbox": [
         -3.260785999999939,
         4.740583400000048,
