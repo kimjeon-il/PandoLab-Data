@@ -14,8 +14,105 @@
   "parentEntityId": "state:USA",
   "geometryVersions": [
     {
+      "versionId": "state:ASM:natural-earth-5.1.1:pre-swains",
+      "validFrom": "1900-02-16",
+      "validTo": "1925-03-03",
+      "certainty": "high",
+      "sourceId": "dos-world-polygons-11.4-beta-raw",
+      "geometryResource": {
+        "logicalRef": {
+          "id": "state:ASM:state:ASM:natural-earth-5.1.1:pre-swains",
+          "version": 1
+        },
+        "role": "source",
+        "type": "MultiPolygon",
+        "file": "geometries/sha256-171315dbda895be3200aa62bb352c9b9ea75fe08c1340e70561aa3ea039918e9.json",
+        "sha256": "171315dbda895be3200aa62bb352c9b9ea75fe08c1340e70561aa3ea039918e9",
+        "bytes": 183054
+      },
+      "modernBoundarySupplement": {
+        "sourceId": "dos-world-polygons-11.4-beta-raw",
+        "status": "raw-original-source-adopted-not-runtime-approved",
+        "sourceFile": "D:\\dev\\PandoLab-library-data\\reports\\.edits\\gis\\borders\\validation\\ne-world-map-rebase-2026-11-08\\historical-modern-reuse-local-20261109\\c-raw-versus-prepared-audit\\official-original-preserved\\WorldPolygons11_4.gpkg",
+        "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+        "featureId": "ASM",
+        "geometrySha256": "b2c226cd6cc383b46b73aecc8a040dcbcff5f5e617dda61928951958c8f6f58e",
+        "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+        "adoptionMode": "lossless-original-feature",
+        "historicalAccuracyVerified": false,
+        "effectiveDateEstablished": false,
+        "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+        "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+        "upstream": {
+          "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+          "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+          "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+          "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+          "sourceFileBytesLocallyVerified": false,
+          "sourceWP_IDs": [],
+          "sourceWP_IDsEvidence": null
+        },
+        "sourceReview": {
+          "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+          "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+        },
+        "rawLayer": "DoS_WP_11_4",
+        "sourceWP_IDs": [
+          "19b349ad-64ad-44bc-b993-1cd9651062ec"
+        ],
+        "rawBlobSha256": "083c7315a8857d04796bccf44d18a0c71ab7d1abce8d0b843e78f17ebd0fbedd",
+        "priorPreparedAttribution": {
+          "sourceId": "approved-current-world-display-20261107",
+          "status": "approved-prepared-current-source-adoption",
+          "sourceFile": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/display-review-final-authorized-candidate.geojson",
+          "sourceFileSha256": "da1fbbf46e7a1e4cf41ec891133cf150f59e8a5f36c0fd990d1ed7c29d51956e",
+          "featureId": "ASM",
+          "geometrySha256": "0215aa8ce9e06ecf854bbd94fa84a581707e00e8e12b721577e5b75ce6998c56",
+          "geometryDigestFormat": "sha256(JSON.stringify([geometry.type, geometry.coordinates]))",
+          "adoptionMode": "complete-prepared-current-geometry; no additional simplification",
+          "historicalAccuracyVerified": false,
+          "effectiveDateEstablished": false,
+          "scope": "Only this selected current geometry version; source dates, identity, names, lifetime, hierarchy and other versions are unchanged.",
+          "limitations": "Approved composite modern display proxy. Some previously identified Natural Earth-derived edges remain in the broader donor and are being handled separately. This receipt does not claim all edges are LSIB or newly establish historical boundary accuracy.",
+          "upstream": {
+            "sourceId": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
+            "role": "Recorded upstream prepared display provider, with existing local political exceptions; not an assertion that every coordinate comes from that provider",
+            "sourceFile": "reports/borders/validation/world-map-integration-20261107/source/country-territory-review-small-holes-updated.gpkg",
+            "recordedSourceFileSha256": "903802ac3af29e071a608f27a3c1ca67372d38dba2125f8325b9569f454f519d",
+            "sourceFileBytesLocallyVerified": false,
+            "sourceWP_IDs": [],
+            "sourceWP_IDsEvidence": null
+          },
+          "sourceReview": {
+            "reference": "D:/dev/PandoLab-library-data/reports/.edits/gis/borders/validation/ne-world-map-rebase-2026-11-08/current-source-adoption-review/topology-and-preservation.json",
+            "sha256": "6a9bbc26842f436337ffc3496ca309f714982b6a9d91fc350cb56efb5dc9939c"
+          }
+        },
+        "rawSourceReview": {
+          "proofReference": "reports/borders/validation/modern-raw-source-20261110/isolated-composition-review-11/ASM-raw-proof.json",
+          "proofSha256": "dad27f6bfb875eb1a7bdeb170e6e06960b494b1851ee57a0c33121777787bc25",
+          "auditReference": "reports/borders/validation/modern-raw-source-20261110/isolated-composition-review-11/dependency-islands-audit.json",
+          "auditSha256": "df436e5d279d3fbce724fcbd3856d43605f59205ef0fc4475d6d8e03a96a7eaa",
+          "scope": "Existing dependency and parent preserved; no political or date reassignment."
+        }
+      },
+      "historicalProvenance": {
+        "reviewedSwains": {
+          "basis": "The Act of Congress approved 1925-03-04 expressly made Swains Island part of American Samoa and placed it under its administration. Prior private possession and Guano Act claim recorded but no earlier sovereign ownership inferred. Existing four native main-island faces and original nine main raw polygons unchanged before annexation, all five native faces and all ten original polygons retained from annexation. ASM object lifetime and USA parent unchanged.",
+          "sources": [
+            "https://www.govinfo.gov/content/pkg/STATUTE-43/pdf/STATUTE-43-Pg1357.pdf#page=1",
+            "https://www.nass.usda.gov/AgCensus/archive/files/1940-Territories_and_Possessions-AMERICAN_SAMOA-1473-1940-04-16-intro.pdf#page=6",
+            "https://uscode.house.gov/us/usc/t48/chapter13.html"
+          ],
+          "validFrom": "1900-02-16",
+          "validTo": "1925-03-03",
+          "originalGeometrySha256": "432926c4816dc9bb9ae9ae2200c64bdc5a056eef41b93832c001ae27a8baadec"
+        }
+      }
+    },
+    {
       "versionId": "state:ASM:natural-earth-5.1.1",
-      "validFrom": null,
+      "validFrom": "1925-03-04",
       "validTo": null,
       "certainty": "high",
       "sourceId": "dos-world-polygons-11.4-beta-raw",
