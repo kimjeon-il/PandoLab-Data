@@ -108,6 +108,11 @@
     "representativeGeometryVersionId": "state:VIR:natural-earth-5.1.1",
     "affiliationTypeHistory": [
       {
+        "validFrom": "1672-01-01",
+        "validTo": "1917-03-30",
+        "type": "식민지"
+      },
+      {
         "validFrom": "1917-03-31",
         "validTo": "1936-06-21",
         "type": "영토"
@@ -118,7 +123,14 @@
         "type": "조직비편입영토"
       }
     ],
-    "defaultColor": null
+    "defaultColor": null,
+    "flagHistory": [
+      {
+        "validFrom": "1672-01-01",
+        "validTo": "1917-03-30",
+        "policy": "none"
+      }
+    ]
   },
   "sourceInfo": {
     "sourceId": "dos-world-polygons-11.4-beta-raw",
@@ -179,7 +191,49 @@
         "upstreamProvider": "dos-world-polygons-11.4-beta-reviewed-2000m-250m",
         "licenseNotice": "Recorded U.S. Government work upstream; incorporated third-party material and preserved local exceptions retain their respective rights. Original source attribution is preserved."
       }
-    ]
+    ],
+    "attributeHistoryEvidence": {
+      "reviewedDanishWestIndies": {
+        "basis": "Correct existing visible Danish West Indies predecessor from 1776-07-04 through 1917-03-30 with sovereign Denmark parent. US effective transfer and possession began 1917-03-31, confirmed by contemporaneous State Department circular. Temporary British occupation 1801-02 and 1807-15 is not a sovereign cession; hatching chronology separately held for exact island-level dates. Official NPS confirms restoration 1815-11-20. Water Island private property transaction not sovereignty; all territory plus adjacent islands and rocks included in treaty, private rights preserved. Earlier object lifetime1672 retained without inferring full pre1776 geometry; no coordinates, face ownership, or current names/flags changed.",
+        "sources": [
+          "https://history.state.gov//historicaldocuments/frus1917/d889",
+          "https://tile.loc.gov/storage-services/service/ll/lltreaties/lltreaties-ustbv007/lltreaties-ustbv007.pdf#page=70",
+          "https://www.archives.gov/research/guide-fed-records/groups/055.html",
+          "https://arkivalieronline.rigsarkivet.dk/en/collection/theme/8",
+          "https://irma.nps.gov/DataStore/FileSource/Get/2284743?filename=20210303-HSR_NPS_FINAL.with+Completed-Sing-Sheet-pdf.pdf#page=30",
+          "https://www.thegazette.co.uk/London/issue/15363/page/519/data.pdf#page=1",
+          "https://history.state.gov/historicaldocuments/frus1917/d743"
+        ],
+        "validFrom": "1776-07-04",
+        "validTo": "1917-03-30",
+        "priorLifetime": "1672"
+      }
+    }
   },
-  "storageLayout": "geometry-resources-v1"
+  "storageLayout": "geometry-resources-v1",
+  "nameVersions": [
+    {
+      "validFrom": "1672-01-01",
+      "validTo": "1917-03-30",
+      "names": {
+        "ko": {
+          "common": "덴마크령 서인도제도",
+          "formal": "덴마크령 서인도제도"
+        },
+        "en": {
+          "common": "Danish West Indies",
+          "formal": "Danish West Indies"
+        }
+      }
+    },
+    {
+      "validFrom": "1917-03-31",
+      "validTo": null,
+      "names": {
+        "ko": {
+          "common": "미국령 버진아일랜드"
+        }
+      }
+    }
+  ]
 }
