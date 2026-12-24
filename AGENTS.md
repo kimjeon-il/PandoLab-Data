@@ -84,6 +84,21 @@ selection does not prepare real sources or regenerate historical geometry.
 Do not install local compilers, SDKs, GIS or training environments. Preserve
 existing QGIS profiles, running clients and source-bound native artifacts.
 
+## Exact shared-boundary source subdivision
+
+A source-derived vertex (intersection, split, inserted intermediate point)
+must use the authoritative source segment's exact endpoints and a rational
+parameter, never an independently rounded longitude/latitude or inverse
+screen projection. Shared runs are replaced once for all affected consumers
+and dates. Verify the pinned run hash and retain the original vertices in
+order; a subdivision must conserve the exact directed line. Reject a missing
+or stale source reference, non-interior parameter, or mixed redraw/subdivision.
+Intentional new trace coordinates are a separate, source-reviewed edit.
+WKB/float-only geometry tools may produce comparison candidates, not
+authoritative derived source cuts. Store non-binary-exact results as reduced
+fractions; display rounding does not change source geometry. See paired GIS
+policy for joint boundary validation.
+
 ## Independent GIS source rule
 
 Do not use OpenStreetMap, Overpass or any ODbL-derived OpenStreetMap

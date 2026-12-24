@@ -191,7 +191,7 @@ el('face-preview').onclick=async()=>{
 };
 el('cancel').onclick=()=>{if(edit?.q.repairs||!edit?.dirty||confirm('편집한 내용을 폐기하고 종료할까요?'))editing(null)};
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])*z;
-function vertices(){return [edit.old[0],...edit.q.inside.map(v=>typeof v==='number'?edit.old[v]:v),edit.old.at(-1)]}
+function vertices(){return [edit.old[0],...edit.q.inside.map(v=>typeof v==='number'?edit.old[v]:v?.sourceCut?v.preview:v),edit.old.at(-1)]}
 function snapshot(){return {ring:edit.ring,old:edit.old,stops:edit.stops,q:{...edit.q,inside:edit.q.inside?.slice()}}}
 function invalidate(){
  edit.change++;edit.confirmedStamp=null;delete edit.q.stamp;delete edit.q.selected;edit.preview=null;edit.display=null;edit.precisionIssues=[];edit.highlight=null;edit.dirty=!!edit.old&&(edit.q.inside.length!==edit.old.length-2||edit.q.inside.some((v,i)=>v!==i+1));
@@ -227,14 +227,14 @@ function nearestIndex(p,ring=edit.ring){
  return {index,distance:best}
 }
 function nearestSegment(p,line,closed=false){
- let best=Infinity,index=-1,closest=null;
+ let best=Infinity,index=-1,closest=null,parameter=null;
  for(let i=0;i<line.length-(closed?0:1);i++){
    const [a,b]=line[i],[c,d]=line[(i+1)%line.length],u=c-a,v=d-b;
    const t=Math.max(0,Math.min(1,((p[0]-a)*u+(p[1]-b)*v)/(u*u+v*v||1)));
    const next=[a+t*u,b+t*v],distance=dist(p,next);
-   if(distance<best){best=distance;index=i;closest=next}
+   if(distance<best){best=distance;index=i;closest=next;parameter=t}
  }
- return {index,distance:best,closest}
+ return {index,distance:best,closest,parameter}
 }
 let hoverTimer;
 function clearHover(){
@@ -438,7 +438,13 @@ async function editClick(p){
    }
    const i=near(p);if(i>=0){edit.selectedPoint=i;setTool('vertex');repaint();return}
    const hit=nearestSegment(p,vertices());
-   if(hit.distance<12)replaceInside(edit.q.inside.toSpliced(hit.index,0,hit.closest))
+   if(hit.distance<12){
+     if(edit.q.faceGeneration===undefined)throw Error('정확한 공유선 분할은 영토 조각 정본에서만 지원합니다.');
+     const original=[0,...edit.q.inside,edit.old.length-1],a=original[hit.index],b=original[hit.index+1];
+     if(!Number.isInteger(a)||!Number.isInteger(b)||b!==a+1)throw Error('원본 선분에서 분할점을 선택하세요. 새로 그린 선은 먼저 저장하고 다시 선택하세요.');
+     if(!(hit.parameter>0&&hit.parameter<1))return;
+     replaceInside(edit.q.inside.toSpliced(hit.index,0,{sourceCut:{segmentIndex:a,parameter:hit.parameter},preview:hit.closest}))
+   }
  }catch(e){if(edit===current)note(e.message)}
  finally{if(edit===current){current.busy=false;updateRangeButtons()}}
 }
