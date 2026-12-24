@@ -14,6 +14,7 @@ import shapely as sh
 from pyproj.enums import TransformDirection
 
 from editing import APP
+from workbench.source_cut import source_tokens
 
 
 def check_approval(q,stamp):
@@ -118,6 +119,14 @@ def preview(rev,edits,request):
         box=sh.MultiPoint(points).bounds
     result=call(rev,'preview',edits=edits,request=request,box=box)
     if 'run' in request:
+        if result.get('sourceSubdivisionProof',{}).get('exactDirectedLineConserved') is True:
+            if request.get('sourceSubdivision') is not True:
+                raise ValueError('Unexpected subdivision proof')
+            result.pop('neighbours',None)
+            stamp=hashlib.sha256(json.dumps([rev,[e['stamp'] for e in edits],request,result],sort_keys=True).encode()).hexdigest()
+            return result,stamp
+        if request.get('sourceSubdivision') is True:
+            raise ValueError('Missing exact source subdivision proof')
         moved=sh.LineString(result['line'])
         if not sh.LineString(result['candidate']).is_simple or any(
             a==b or abs(a[0]-b[0])>180 for a,b in zip(result['line'],result['line'][1:])):
@@ -208,10 +217,19 @@ def handle(r,route,q,rev,current):
             coords=line[q['start']:q['end']+1]
             return dict(pins=[],coordinates=coords,fixedAnchors=[coords[0],coords[-1]])
         else:
-            inside=[q['start']+p if type(p) is int else list(r.proj.transform(
-                p[0]*r.U,p[1]*r.U,direction=TransformDirection.INVERSE,errcheck=True)) for p in q['inside']]
+            exact=source_tokens(q['inside'],q['start'],q['end'])
+            if exact is not None:
+                source=call(rev,'runSource',**args,run=q['ring'])
+                if not 0<=q['start']<q['end']<source['count']:
+                    raise ValueError('Invalid source range')
+                inside=source_tokens(q['inside'],q['start'],q['end'],source['sourceSha256'])
+            else:
+                inside=[q['start']+p if type(p) is int else list(r.proj.transform(
+                    p[0]*r.U,p[1]*r.U,direction=TransformDirection.INVERSE,errcheck=True)) for p in q['inside']]
             request=dict(id=q['id'],run=q['ring'],date=q['date'],inside=inside,start=q['start'],
                          end=q['end'],periodRange=q.get('periodRange'))
+            if exact is not None:
+                request.update(sourceSubdivision=True,generatedSourceCut=True)
         result,stamp=preview(rev,edits,request)
         if route=='/save':
             if current!=rev or r.head()!=rev:raise ValueError('저장 판본이 달라졌습니다.')

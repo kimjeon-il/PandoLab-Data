@@ -5,6 +5,7 @@ import numpy as np
 from pyproj.enums import TransformDirection
 from boundary_migration import GRAPH
 from federation_boundary import edition_for, installed, USSR
+from workbench.source_cut import source_tokens,legacy_exact_points,raw_pairs
 from face_ownership import decode, edit, frame, period, visible, owners_at, inspect, variants
 
 
@@ -139,16 +140,21 @@ def handle(r,route,q,revision,current):
         old=path[i:j+1]
         if route=='/vertices':
             return dict(pins=[],coordinates=np.asarray(old,dtype=float).tolist())
-        inside=[]
-        for p in q['inside']:
-            if type(p) is int:
-                if not 0<p<len(old)-1:
-                    raise ValueError('Invalid vertex')
-                inside.append(tuple(map(float,old[p])))
-            else:
-                inside.append(r.proj.transform(p[0]*r.U,p[1]*r.U,direction=TransformDirection.INVERSE,errcheck=True))
-        request=dict(generation=state['generation'],arc=arc,start=i,end=j,insideWgs84=inside,
+        tokens=source_tokens(q['inside'],i,j)
+        if tokens is not None:
+            inside=legacy_exact_points(path,tokens)
+        else:
+            inside=[]
+            for p in q['inside']:
+                if type(p) is int:
+                    if not 0<p<len(old)-1:
+                        raise ValueError('Invalid vertex')
+                    inside.append(old[p])
+                else:
+                    inside.append(r.proj.transform(p[0]*r.U,p[1]*r.U,direction=TransformDirection.INVERSE,errcheck=True))
+        request=dict(generation=state['generation'],arc=arc,start=i,end=j,insideWgs84=raw_pairs(inside),
                      date=q['date'],periodRange=q.get('periodRange'))
+        if tokens is not None:request['sourceTokens']=tokens
         if route=='/save':
             if current!=revision:
                 raise ValueError('저장 판본이 달라졌습니다.')
