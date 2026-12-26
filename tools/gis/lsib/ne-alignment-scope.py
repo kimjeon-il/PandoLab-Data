@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import subprocess
 
-INDEX = "assets/data/builtin-world/generated/v1/index.json"
+INDEX = "assets/data/territories/index.json"
 ARC_RECEIPTS = "assets/data/builtin-world/source/ne-alignment/"
 
 

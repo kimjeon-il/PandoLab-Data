@@ -8,7 +8,10 @@ from pyproj import Transformer, __version__ as pyproj_version
 CODE=Path(__file__).resolve().parent
 HERE=Path.home()/'Downloads/PandoLab-coastlines/history-review'
 LIB=str(CODE.parents[4])
-PREFIX='assets/data/builtin-world/generated/v1/'
+def catalog_root(rev):
+    from world_faces import catalog_root as locate
+    return locate(LIB,rev)
+
 REFERENCE=HERE/'reference-data'
 manifest=json.loads((REFERENCE/'manifest.json').read_text(encoding='utf8'))
 digest=manifest['sourceHtmlSha256']
@@ -21,8 +24,11 @@ if hashlib.sha256(reference_script).hexdigest()!=manifest['referenceScriptSha256
 lakejs=reference_script.decode('utf8')
 U=254000/96
 proj=Transformer.from_crs(4326,8857,always_xy=True)
-lock=threading.RLock()
 catalog_lock=threading.Lock()
+_catalog_flights={}
+_catalog_versions={}
+_head_lock=threading.Lock()
+_known_heads=None
 decoder_lock=threading.Lock()
 # Display requests may overlap a long historical analysis. Their revision
 # and Git stream must not replace the analysis or migration reader.
@@ -35,70 +41,119 @@ SOURCE_CACHE=LOCAL/'sources'
 CACHE_LIMIT=512*1024*1024
 CACHE_FORMAT='review-v1:'+sh.__version__+':'+pyproj_version+':'+hashlib.sha256((Path('D:/dev/PandoLab/scripts/lib/globe-face-topology.mjs')).read_bytes()).hexdigest()
 
-@functools.lru_cache(1)
-def prepared_db():
-    LOCAL.mkdir(parents=True,exist_ok=True)
-    conn=sqlite3.connect(LOCAL/'prepared.sqlite',check_same_thread=False,isolation_level=None)
-    conn.execute('PRAGMA journal_mode=WAL')
-    conn.execute('PRAGMA synchronous=NORMAL')
-    conn.execute('CREATE TABLE IF NOT EXISTS prepared (kind TEXT, hash TEXT, body BLOB NOT NULL, used INTEGER NOT NULL, PRIMARY KEY(kind,hash))')
-    return conn
+# Metadata readers must not queue behind projection I/O or cache maintenance.
+class PreparedReader:
+    def __init__(self):
+        self.lock=threading.Lock()
+        self.db=None
 
-_prepared_lock=threading.RLock()
+    def run(self,operation,fallback=None):
+        with self.lock:
+            for attempt in range(2):
+                try:
+                    if self.db is None:
+                        LOCAL.mkdir(parents=True,exist_ok=True)
+                        self.db=sqlite3.connect(LOCAL/'prepared.sqlite',timeout=1,check_same_thread=False,isolation_level=None)
+                        self.db.execute('PRAGMA journal_mode=WAL')
+                        self.db.execute('PRAGMA synchronous=NORMAL')
+                        self.db.execute('CREATE TABLE IF NOT EXISTS prepared (kind TEXT, hash TEXT, body BLOB NOT NULL, used INTEGER NOT NULL, PRIMARY KEY(kind,hash))')
+                    return operation(self.db)
+                except sqlite3.OperationalError as error:
+                    code=getattr(error,'sqlite_errorcode',0)&255
+                    if code not in (sqlite3.SQLITE_IOERR,sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED):raise
+                    if self.db is not None:
+                        try:self.db.close()
+                        except sqlite3.Error:pass
+                        self.db=None
+                    # Only disposable prepared bytes can miss on contention.
+                    if attempt or code!=sqlite3.SQLITE_IOERR:return fallback
 
-def cached_operation(fallback):
-    # A remounted volume invalidates long-lived SQLite handles on Windows.
-    # Only this disposable cache can fall back to the immutable Git source.
-    def wrap(operation):
-        @functools.wraps(operation)
-        def run(*args,**kwargs):
-            with _prepared_lock:
-                for attempt in range(2):
-                    try:
-                        return operation(*args,**kwargs)
-                    except sqlite3.OperationalError as error:
-                        if getattr(error,'sqlite_errorcode',0)&255 != sqlite3.SQLITE_IOERR:
-                            raise
-                        if prepared_db.cache_info().currsize:
-                            try:prepared_db().close()
-                            except sqlite3.Error:pass
-                        prepared_db.cache_clear()
-                        if attempt:return fallback()
-        return run
-    return wrap
 
-@cached_operation(lambda:None)
+_metadata=PreparedReader()
+_projection=PreparedReader()
+_trim_lock=threading.Lock()
+_trim_running=False
+_trim_added=0
+_trim_remaining=0
+_recent={}
+
+
+def cache_store(kind):
+    return _projection if kind in ('world-topology','projected') else _metadata
+
+
 def cache_get(kind,h):
-    kind=CACHE_FORMAT+':'+kind
-    conn=prepared_db()
-    row=conn.execute('SELECT body,used FROM prepared WHERE kind=? AND hash=?',(kind,h)).fetchone()
-    if row:
-        # Avoid one WAL transaction per country on every process restart.
-        now=time.time_ns()
-        if now-row[1]>3600_000_000_000:
-            conn.execute('UPDATE prepared SET used=? WHERE kind=? AND hash=?',(now,kind,h))
-        try:return zlib.decompress(row[0])
-        except zlib.error:conn.execute('DELETE FROM prepared WHERE kind=? AND hash=?',(kind,h))
-    return None
+    key=(CACHE_FORMAT+':'+kind,h)
+    store=cache_store(kind)
+    row=store.run(lambda db:db.execute('SELECT body,used FROM prepared WHERE kind=? AND hash=?',key).fetchone())
+    if row is None:return None
+    try:body=zlib.decompress(row[0])
+    except zlib.error:
+        store.run(lambda db:db.execute('DELETE FROM prepared WHERE kind=? AND hash=? AND used=?',(*key,row[1])))
+        return None
+    now=time.time_ns()
+    if now-row[1]>3600_000_000_000:
+        with _trim_lock:_recent[key]=now
+    return body
 
-@cached_operation(set)
+
 def cache_keys(kind):
-    return {h for h, in prepared_db().execute('SELECT hash FROM prepared WHERE kind=?',(CACHE_FORMAT+':'+kind,))}
+    return _metadata.run(lambda db:{h for h, in db.execute('SELECT hash FROM prepared WHERE kind=?',(CACHE_FORMAT+':'+kind,))},set())
 
-@cached_operation(lambda:None)
+
 def cache_put(kind,h,body):
-    prepared_db().execute('INSERT OR REPLACE INTO prepared VALUES (?,?,?,?)',(CACHE_FORMAT+':'+kind,h,zlib.compress(body,1),time.time_ns()))
+    global _trim_added
+    compressed=zlib.compress(body,1)
+    key=CACHE_FORMAT+':'+kind,h
+    cache_store(kind).run(lambda db:db.execute('INSERT OR REPLACE INTO prepared VALUES (?,?,?,?)',(*key,compressed,time.time_ns())))
+    with _trim_lock:_trim_added+=len(compressed)
 
-@cached_operation(lambda:None)
+
+def _trim_prepared():
+    global _trim_running,_trim_remaining,_trim_added
+    with _trim_lock:
+        touched=tuple(_recent.items())
+        _recent.clear()
+        added=_trim_added
+        _trim_added=0
+    try:
+        with closing(sqlite3.connect(LOCAL/'prepared.sqlite',timeout=5)) as db:
+            db.execute('PRAGMA synchronous=NORMAL')
+            # Use one bounded transaction per batch, not one fsync per victim.
+            for at in range(0,len(touched),128):
+                with db:
+                    db.executemany('UPDATE prepared SET used=? WHERE kind=? AND hash=? AND used<?',
+                        [(now,*key,now) for key,now in touched[at:at+128]])
+            if not added:return
+            if _trim_remaining>added:
+                _trim_remaining-=added
+                return
+            size=db.execute('SELECT coalesce(sum(length(body)),0) FROM prepared').fetchone()[0]
+            if size>CACHE_LIMIT:
+                victims=[]
+                for kind,h,n,used in db.execute('SELECT kind,hash,length(body),used FROM prepared ORDER BY used'):
+                    victims.append((kind,h,used))
+                    size-=n
+                    if size<=CACHE_LIMIT*0.85:break
+                for at in range(0,len(victims),64):
+                    with db:
+                        db.executemany('DELETE FROM prepared WHERE kind=? AND hash=? AND used=?',victims[at:at+64])
+            # Periodically reconcile growth from other processes too.
+            _trim_remaining=min(max(0,CACHE_LIMIT-size),CACHE_LIMIT//32)
+    except sqlite3.OperationalError as error:
+        if getattr(error,'sqlite_errorcode',0)&255 not in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED,sqlite3.SQLITE_IOERR):raise
+        with _trim_lock:_trim_added+=added
+    finally:
+        with _trim_lock:_trim_running=False
+
+
 def trim_cache():
-    conn=prepared_db()
-    size=conn.execute('SELECT coalesce(sum(length(body)),0) FROM prepared').fetchone()[0]
-    if size<=CACHE_LIMIT:return
-    victims=[]
-    for kind,h,n in conn.execute('SELECT kind,hash,length(body) FROM prepared ORDER BY used'):
-        victims.append((kind,h));size-=n
-        if size<=CACHE_LIMIT*0.85:break
-    conn.executemany('DELETE FROM prepared WHERE kind=? AND hash=?',victims)
+    global _trim_running
+    with _trim_lock:
+        if _trim_running or not (_trim_added or _recent):return
+        _trim_running=True
+    threading.Thread(target=_trim_prepared,daemon=True,name='review-cache-trim').start()
+
 
 def source_path(record):
     name=record['sha256']
@@ -108,13 +163,14 @@ def source_path(record):
 
 @functools.lru_cache(4)
 def stored_objects(rev):
-    out=subprocess.check_output(git+['ls-tree','-r','-z',rev,'--',PREFIX],creationflags=flags)
+    prefix=catalog_root(rev)
+    out=subprocess.check_output(git+['ls-tree','-r','-z',rev,'--',prefix],creationflags=flags)
     paths={}
     for row in out.split(b'\0'):
         if not row:continue
         stat,path=row.split(b'\t',1)
         mode,kind,oid=stat.split()
-        if kind==b'blob':paths[path.decode('utf8')[len(PREFIX):]]=oid.decode()
+        if kind==b'blob':paths[path.decode('utf8')[len(prefix):]]=oid.decode()
     return paths
 
 flags=subprocess.CREATE_NO_WINDOW
@@ -154,10 +210,29 @@ def resolve(local,remote):
     if ancestor==remote:return local,'로컬 선행'
     return local,'분기됨 · 로컬 표시, 원격은 비교 판본에서 선택'
 
+def _ref_state():
+    # Git replaces refs atomically. Include packed refs and use Git for resolution.
+    root=Path(LIB)/'.git'
+    if not root.is_dir():return None
+    state=[]
+    for name in ('refs/heads/work/active',WORK,'packed-refs'):
+        try:
+            stat=(root/name).stat()
+            state.append((stat.st_ino,stat.st_mtime_ns,stat.st_size))
+        except FileNotFoundError:state.append(None)
+    return tuple(state)
+
+
 def heads():
-    local,remote=subprocess.check_output(git+['rev-parse','refs/heads/work/active',WORK],creationflags=flags).decode().splitlines()
-    rev,state=resolve(local,remote)
-    return rev,dict(local=local,remote=remote,state=state)
+    global _known_heads
+    with _head_lock:
+        before=_ref_state()
+        if before and _known_heads and before==_known_heads[0]:return _known_heads[1]
+        local,remote=subprocess.check_output(git+['rev-parse','refs/heads/work/active',WORK],creationflags=flags).decode().splitlines()
+        rev,state=resolve(local,remote)
+        result=rev,dict(local=local,remote=remote,state=state)
+        if before and before==_ref_state():_known_heads=(before,result)
+        return result
 
 def head():return heads()[0]
 
@@ -172,11 +247,17 @@ class Reader:
         self.p.stdin.close()
         self.p.stdout.close()
         self.p.wait()
-    def blob(self,path):
-        self.p.stdin.write(f'{self.rev}:{PREFIX}{path}\n'.encode())
-        self.p.stdin.flush()
-        line=self.p.stdout.readline()
-        if b' blob ' not in line:raise ValueError(line[:180])
+    def blob(self,path,expected=None):
+        target=f'{self.rev}:{catalog_root(self.rev)}{path}\n'.encode()
+        for attempt in range(2):
+            self.p.stdin.write(target)
+            self.p.stdin.flush()
+            line=self.p.stdout.readline()
+            if b' blob ' in line:break
+            if attempt or not line.endswith(b' missing\n'):raise ValueError(line[:180])
+            self.prefetch([],paths=[path])
+        if expected and line.split()[0].decode()!=expected:
+            raise ValueError('Catalog content identity mismatch')
         data=self.p.stdout.read(int(line.split()[-1]))
         if self.p.stdout.read(1)!=b'\n':raise ValueError(path)
         return data
@@ -200,7 +281,6 @@ class Reader:
         if path.is_file():
             data=path.read_bytes()
             if hashlib.sha256(data).hexdigest()==r['sha256']:return data
-        self.prefetch([r],force=True)
         data=b''.join(self.blob(p['file']) for p in r.get('parts') or [r])
         if hashlib.sha256(data).hexdigest()!=r['sha256']:raise ValueError(r['file'])
         path.parent.mkdir(parents=True,exist_ok=True)
@@ -236,16 +316,64 @@ def catalog_row(country):
         parents=[span(b)+[b['parentId'],b.get('coverageMode')] for b in t['parentRelations']],
         geo=[(span(b),key(b['geometryRef'])) for b in t['geometryBindings']])
 
-@functools.lru_cache(8)
-def base_catalog(rev):
+def _single_flight(key,build):
+    from concurrent.futures import Future
     with catalog_lock:
-        cached=cache_get('world-catalog-v2',rev)
-        if cached is not None:
-            catalog,assets=json.loads(cached)
-            if catalog['rev']==rev:return catalog,assets
-        catalog,assets=read_catalog(rev)
-        cache_put('world-catalog-v2',rev,json.dumps([catalog,assets],ensure_ascii=False).encode())
-        return catalog,assets
+        future=_catalog_flights.get(key)
+        if future is None:
+            owner=True
+            _catalog_flights[key]=future=Future()
+        else:owner=False
+    if not owner:return future.result()
+    try:
+        value=build()
+        future.set_result(value)
+        return value
+    except BaseException as exc:
+        future.set_exception(exc)
+        raise
+    finally:
+        with catalog_lock:_catalog_flights.pop(key,None)
+
+
+def _catalog_version(rev,oid):
+    with catalog_lock:
+        if oid in _catalog_versions:return _catalog_versions[oid]
+    cached=cache_get('territory-catalog',oid)
+    if cached is not None:
+        rows,assets=json.loads(cached)
+    else:
+        catalog,assets=read_catalog(rev,oid)
+        rows=catalog['rows']
+        cache_put('territory-catalog',oid,json.dumps([rows,assets],ensure_ascii=False).encode())
+    version=(rows,assets)
+    with catalog_lock:
+        if len(_catalog_versions)>=6:_catalog_versions.pop(next(iter(_catalog_versions)))
+        _catalog_versions[oid]=version
+    return version
+
+
+@functools.lru_cache(16)
+def base_catalog(rev):
+    import world_faces
+    def load():
+        oid=world_faces.catalog_objects(LIB,rev)[1]
+        rows,assets=_single_flight(('index',oid),lambda:_catalog_version(rev,oid))
+        return dict(rev=rev,modern=digest,rows=rows,scopedReview=True,worldFaces=True,catalogId=oid),assets
+    return _single_flight(('revision',rev),load)
+
+
+def catalog_response(catalog,known):
+    # Clients can only use a delta against the exact catalog they retained.
+    with catalog_lock:previous=_catalog_versions.get(known) if isinstance(known,str) else None
+    if not previous:return catalog
+    meta={key:value for key,value in catalog.items() if key!='rows'}
+    meta['baseCatalogId']=known
+    if known==catalog['catalogId']:return meta
+    prior={row['id']:row for row in previous[0]}
+    meta['order']=[row['id'] for row in catalog['rows']]
+    meta['changes']=[row for row in catalog['rows'] if prior.get(row['id'])!=row]
+    return meta
 
 
 def territorial_assets(idx):
@@ -263,27 +391,38 @@ def territorial_assets(idx):
             assets.setdefault(h,a)
     return ids,assets
 
-def read_catalog(rev):
+def read_catalog(rev,oid):
     rows=[]
+    # Fetch just the catalog blob. Its name is independent of the 7,000+
+    # files under the catalog root. Descriptors are fetched only on misses.
     with Reader(rev) as db:
-        db.prefetch([],paths=['index.json'])
-        idx=json.loads(db.blob('index.json'))
+        idx=json.loads(db.blob('index.json',expected=oid))
         ids,assets=territorial_assets(idx)
-        saved=cache_keys('descriptor')
-        db.prefetch([entry for entry in idx['entities'] if entry['sha256'] not in descriptors and entry['sha256'] not in saved])
+        # Local writes are already in the object store. Reuse the same Git pipe
+        # for small changes, only planning a bulk fetch on a cold installation.
+        unseen=[entry for entry in idx['entities'] if entry['sha256'] not in descriptors]
+        if len(unseen)>16:
+            saved=cache_keys('descriptor')
+            missing=[entry for entry in unseen if entry['sha256'] not in saved]
+            if len(missing)>16:db.prefetch(missing)
         for entry in idx['entities']:
             content=entry['sha256']
-            if content not in descriptors:
+            prepared=descriptors.get(content)
+            if prepared is None:
                 cached=cache_get('descriptor',content)
-                if cached is not None:descriptors[content]=json.loads(cached)
+                if cached is not None:row=json.loads(cached)
                 else:
-                    descriptors[content]=catalog_row(json.loads(db.read(entry)))
-                    cache_put('descriptor',content,json.dumps(descriptors[content],ensure_ascii=False).encode())
-            row=descriptors[content]
-            rows.append({**row,'geo':[dates+[ids[tuple(ref)]] for dates,ref in row['geo']]})
+                    row=catalog_row(json.loads(db.read(entry)))
+                    cache_put('descriptor',content,json.dumps(row,ensure_ascii=False).encode())
+            else:row=prepared[0]
+            hashes=tuple(ids[tuple(ref)] for _,ref in row['geo'])
+            if prepared is None or hashes!=prepared[1]:
+                bound={**row,'geo':[v+[h] for (v,_),h in zip(row['geo'],hashes)]}
+                descriptors[content]=prepared=(row,hashes,bound)
+            rows.append(prepared[2])
         if len(descriptors)>2048:
             used={e['sha256'] for e in idx['entities']}
-            for content in set(descriptors)-used:del descriptors[content]
+            for content in set(descriptors)-used:descriptors.pop(content,None)
     return dict(rev=rev,modern=digest,rows=rows,scopedReview=True,worldFaces=True),assets
 
 def encode(g):
@@ -297,9 +436,9 @@ def encode(g):
 
 @functools.lru_cache(560)
 def original(h):
-    a=(display.reader.assets if hasattr(display,"reader") else assets)[h]
+    reader=display.reader
+    a=reader.assets[h]
     import world_faces
-    reader=display.reader if hasattr(display,'reader') else db
     cached=cache_get('world-topology',h)
     if cached is not None:return sh.from_wkb(cached)
     geo=world_faces.original(reader.rev,a)
@@ -332,20 +471,17 @@ def reference_revision(rev, requested):
 
 @functools.lru_cache(64)
 def edition(rev,who,date):
-    global db,assets
-    prev=db,assets
-    try:
-        with Reader(rev) as db:
-            rows,assets=base_catalog(rev)
-            import compare
-            row=next((f for f in rows['rows'] if f['id']==who),None)
-            binding=row and compare.active(row['geo'],date)
-            return original(binding[2]) if binding else None
-    finally:
-        db,assets=prev
+    import compare
+    rows,assets=base_catalog(rev)
+    row=next((f for f in rows['rows'] if f['id']==who),None)
+    binding=row and compare.active(row['geo'],date)
+    if not binding:return None
+    with reading(rev,assets):
+        return original(binding[2])
 
 import sys
-from contextlib import closing
+from contextlib import closing, contextmanager
+from types import SimpleNamespace
 sys.path.insert(0,str(CODE.parent))
 import secrets
 TOKEN=secrets.token_hex(32)
@@ -353,6 +489,17 @@ import editing
 import publication
 import history_review as scoped
 import history_sources as sources
+
+@contextmanager
+def reading(rev,assets):
+    # A comparison may briefly open a second edition inside a review.
+    previous=getattr(display,'reader',None)
+    display.reader=SimpleNamespace(rev=rev,assets=assets)
+    try:yield
+    finally:
+        if previous is None:del display.reader
+        else:display.reader=previous
+
 
 def cached_review(rev,rows,q):
     # This path must never depend on the mutable Git reader, active assets
@@ -380,7 +527,7 @@ def analysis_request(rev,rows,q):
     if q.get('mode')=='repair-batch':return editing.recommend_batch(sys.modules[__name__],rows,q,rev)
     if q.get('mode')=='repair-recommendation':return editing.recommend_repair(sys.modules[__name__],rows,q,rev)
     with closing(sources.database()) as conn:
-        module=sys.modules[__name__]
+        module=SimpleNamespace(**dict(vars(sys.modules[__name__]),assets=display.reader.assets))
         q['rules']=scoped.load_rules(module,conn)
         if q.get('mode')=='changes':return scoped.edits(module,compare,rev,rows,q,conn)
         if q.get('mode')=='arcs':return scoped.related(conn,q['id'],q['peer'],q['date'])
@@ -394,7 +541,6 @@ def background(index):
 admitted=set()
 
 def request(path,q):
-    global db,assets
     if path=='/':return 'text/html',(CODE/'index.html').read_bytes()
     if path=='/map.js':return 'text/javascript',(CODE/'map.js').read_bytes()
     if path=='/reference.js':return 'text/javascript',reference_script
@@ -423,16 +569,11 @@ def request(path,q):
         ids=list(dict.fromkeys(q['ids']))
         if any(h not in records for h in ids):raise ValueError('unknown geometry')
         out=bytearray()
-        reader=Reader(rev)
-        reader.assets=records
-        display.reader=reader
-        try:
+        with reading(rev,records):
             for h in ids:
                 b=shape(h)[1]
                 out.extend(len(b).to_bytes(4,'little'))
                 out.extend(b)
-        finally:
-            del display.reader
         trim_cache()
         return 'application/octet-stream',out
     if path=='/review' and not (q.get('mode') or q.get('draft') or q.get('fresh')):
@@ -457,20 +598,34 @@ def request(path,q):
         # Keep its SQLite handle separate from the active archive Reader.
         with closing(world_faces.journal()) as journal:
             generation=world_faces.generation(journal,rev)
-            pending=journal.execute('SELECT 1 FROM pending_edits WHERE rev<>? AND error IS NULL LIMIT 1',(rev,)).fetchone()
-        result=dict(workbench=22,rev=wire_revision,generation=generation,carry=bool(pending),syncWarning=sync_error,sync=sync)
-        if not pending and q.get('rev')==wire_revision and q.get('generation')!=generation:
-            result['faceState']=world_faces.snapshot(rev,False)
+            pending=world_faces.pending_keys(journal,rev)
+        pending_key=world_faces.digest(pending) if pending else None
+        result=dict(workbench=22,rev=wire_revision,generation=generation,carry=bool(pending),
+                    pendingKey=pending_key,syncWarning=sync_error,sync=sync)
+        if q.get('rev')==wire_revision and (q.get('generation')!=generation or q.get('pendingKey')!=pending_key):
+            result['faceState']=world_faces.snapshot(rev,True,q.get('generation') if q.get('incremental') else 0)
+            result['generation']=result['faceState']['generation']
+            result['pendingKey']=result['faceState'].get('pendingKey')
+            result['carry']=bool(result['pendingKey'])
         return result
     if path=='/catalog':
         check_remote()
         import world_faces
-        catalog=base_catalog(rev)[0]
+        started=time.perf_counter()
+        catalog,assets=base_catalog(rev)
+        indexed=time.perf_counter()
         state=world_faces.snapshot(rev,rev==current_rev)
+        projected=time.perf_counter()
         with catalog_lock:
             if len(admitted)>=32:admitted.clear()
             admitted.add(rev)
-        return {**catalog,'rev':wire_revision,'sync':sync,'faceState':state,'projection':CACHE_FORMAT,'prepared':list(cache_keys('projected').intersection(base_catalog(rev)[1]))}
+        result=catalog_response(catalog,q.get('knownCatalogId'))
+        if 'rows' in result or 'changes' in result:
+            needed=assets if 'rows' in result else {binding[2] for row in result['changes'] for binding in row['geo']}
+            result={**result,'prepared':list(cache_keys('projected').intersection(needed))}
+        display.timing=(f'catalog;dur={(indexed-started)*1000:.1f}, journal;dur={(projected-indexed)*1000:.1f}, '
+                        f'change_set;dur={(time.perf_counter()-projected)*1000:.1f}')
+        return {**result,'rev':wire_revision,'sync':sync,'faceState':state,'projection':CACHE_FORMAT}
     if q['rev']!=wire_revision:raise ValueError('review changed')
     if path=='/faces':
         import world_faces
@@ -478,29 +633,27 @@ def request(path,q):
     if path in ('/vertices','/preview','/save'):
         if 'faceGeneration' not in q:raise ValueError('편집 세대를 확인하세요.')
         return editing.handle(sys.modules[__name__],path,q,None,rev,current_rev)
-    with lock:
-        rows,assets=base_catalog(rev)
-        old_geometry=None
-        if path=='/difference' and q.get('referenceRevision'):
+    rows,assets=base_catalog(rev)
+    old_geometry=None
+    if path=='/difference' and q.get('referenceRevision'):
+        import compare
+        old_rev=reference_revision(current_rev,q['referenceRevision'])
+        old_rows,old_assets=base_catalog(old_rev)
+        with reading(old_rev,old_assets):
+            old_geometry=compare.geometry_at(old_rows['rows'],q['id'],q['before'],shape)
+    with reading(rev,assets):
+        if path=='/review':
+            return analysis_request(rev,rows['rows'],q)
+        if path=='/check':
             import compare
-            old_rev=reference_revision(current_rev,q['referenceRevision'])
-            old_rows,assets=base_catalog(old_rev)
-            with Reader(old_rev) as db:
-                old_geometry=compare.geometry_at(old_rows['rows'],q['id'],q['before'],shape)
-            rows,assets=base_catalog(rev)
-        with Reader(rev) as db:
-            if path=='/review':
-                return analysis_request(rev,rows['rows'],q)
-            if path=='/check':
-                import compare
-                import world_faces
-                def comparison_vertices(ids,box):
-                    return world_faces.call(rev,'comparisonVertices',edits=[],ids=ids,date=q['date'],box=box)
-                return compare.check(rows['rows'],{**q,'revision':rev},shape,payload,lakejs,original,edition,
-                                     comparison_vertices=comparison_vertices)
-            if path=='/difference':
-                import compare
-                return compare.difference(rows['rows'],q,shape,old_geometry)
+            import world_faces
+            def comparison_vertices(ids,box):
+                return world_faces.call(rev,'comparisonVertices',edits=[],ids=ids,date=q['date'],box=box)
+            return compare.check(rows['rows'],{**q,'revision':rev},shape,payload,lakejs,original,edition,
+                                 comparison_vertices=comparison_vertices)
+        if path=='/difference':
+            import compare
+            return compare.difference(rows['rows'],q,shape,old_geometry)
     raise ValueError(path)
 
 class Handler(BaseHTTPRequestHandler):
@@ -523,6 +676,7 @@ class Handler(BaseHTTPRequestHandler):
             if isinstance(result,tuple):mime,data=result
             else:mime,data='application/json',json.dumps(result,allow_nan=False).encode()
             self.send_response(200)
+            if self.path=='/catalog':self.send_header('Server-Timing',display.timing)
             self.send_header('Cache-Control','no-store')
             self.send_header('Content-Type',mime)
             self.send_header('Content-Length',str(len(data)))
@@ -540,5 +694,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self,*args):pass
 
+class ReviewServer(ThreadingHTTPServer):
+    # Each open workbench requests the page, scripts and map in parallel.
+    request_queue_size=64
+
+
 if __name__=='__main__':
-    ThreadingHTTPServer(('127.0.0.1',int(os.environ.get('PANDO_HISTORY_REVIEW_PORT','8779'))),Handler).serve_forever()
+    import world_faces
+    # Keep the WAL open without a transaction. A short-lived catalog reader
+    # must not become the last connection and checkpoint other editors' writes.
+    with ReviewServer(('127.0.0.1',int(os.environ.get('PANDO_HISTORY_REVIEW_PORT','8779'))),Handler) as server, closing(world_faces.journal()) as anchor:
+        anchor.execute('SELECT 1 FROM edit_ranges LIMIT 1').fetchone()
+        server.serve_forever()
