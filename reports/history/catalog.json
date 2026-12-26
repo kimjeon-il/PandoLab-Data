@@ -24,6 +24,21 @@
       "application": "not-applied"
     },
     {
+      "id": "ENT-ANGOLA",
+      "type": "entity",
+      "path": "reports/history/countries/angola.json",
+      "title": "앙골라",
+      "entityKeys": [
+        "state:AGO"
+      ],
+      "eventIds": [
+        "EVT-1975-AGO-INDEPENDENCE-FLAG"
+      ],
+      "year": null,
+      "research": "source-reviewed",
+      "application": "not-applied"
+    },
+    {
       "id": "ENT-AUT",
       "type": "entity",
       "path": "reports/history/countries/austria.json",
@@ -1666,6 +1681,21 @@
         "state:MAR"
       ],
       "eventIds": [],
+      "year": null,
+      "research": "source-reviewed",
+      "application": "not-applied"
+    },
+    {
+      "id": "ENT-MOZAMBIQUE",
+      "type": "entity",
+      "path": "reports/history/countries/mozambique.json",
+      "title": "모잠비크",
+      "entityKeys": [
+        "state:MOZ"
+      ],
+      "eventIds": [
+        "EVT-1975-MOZ-INDEPENDENCE-FLAG"
+      ],
       "year": null,
       "research": "source-reviewed",
       "application": "not-applied"
@@ -4963,6 +4993,19 @@
       "application": "not-applied"
     },
     {
+      "id": "EVT-1975-AGO-INDEPENDENCE-FLAG",
+      "type": "event",
+      "path": "reports/history/decades/1970-1979/evt-1975-ago-independence-flag.json",
+      "title": "앙골라 독립 국기 교체",
+      "entityKeys": [
+        "state:AGO"
+      ],
+      "eventIds": [],
+      "year": 1975,
+      "research": "source-reviewed",
+      "application": "not-applied"
+    },
+    {
       "id": "EVT-1975-LAOS-OFFICIAL-NAME",
       "type": "event",
       "path": "reports/history/decades/1970-1979/evt-1975-laos-official-name.json",
@@ -4973,6 +5016,19 @@
       "eventIds": [],
       "year": 1975,
       "research": "provisional",
+      "application": "not-applied"
+    },
+    {
+      "id": "EVT-1975-MOZ-INDEPENDENCE-FLAG",
+      "type": "event",
+      "path": "reports/history/decades/1970-1979/evt-1975-moz-independence-flag.json",
+      "title": "모잠비크 독립 국기 교체",
+      "entityKeys": [
+        "state:MOZ"
+      ],
+      "eventIds": [],
+      "year": 1975,
+      "research": "source-reviewed",
       "application": "not-applied"
     },
     {
@@ -5580,6 +5636,7 @@
   "byType": {
     "entity": [
       "ENT-ACRE-REPUBLIC",
+      "ENT-ANGOLA",
       "ENT-AUT",
       "ENT-BADEN",
       "ENT-BAHAMAS",
@@ -5692,6 +5749,7 @@
       "ENT-MALDIVES",
       "ENT-MAURITIUS",
       "ENT-MOROCCO",
+      "ENT-MOZAMBIQUE",
       "ENT-NASSAU",
       "ENT-NAURU",
       "ENT-NEPAL",
@@ -5926,7 +5984,9 @@
       "EVT-1974-09-23-TURKMEN-SSR-FLAG",
       "EVT-1974-GRD-ASSOCIATION-END",
       "EVT-1974-NIUE-SELF-GOVERNMENT",
+      "EVT-1975-AGO-INDEPENDENCE-FLAG",
       "EVT-1975-LAOS-OFFICIAL-NAME",
+      "EVT-1975-MOZ-INDEPENDENCE-FLAG",
       "EVT-1975-SOLOMON-TERRITORY-NAME",
       "EVT-1975-SURINAME-KINGDOM-RELATION-END",
       "EVT-1975-TUVALU-COLONY-SEPARATION",
@@ -5981,6 +6041,10 @@
       "EVT-1899-ACRE-INDEPENDENCE-PROCLAMATION",
       "EVT-1900-ACRE-FIRST-REPUBLIC-END",
       "EVT-1904-PETROPOLIS-ACRE-TERRITORIAL-TRANSFER"
+    ],
+    "state:AGO": [
+      "ENT-ANGOLA",
+      "EVT-1975-AGO-INDEPENDENCE-FLAG"
     ],
     "state:AUT": [
       "ENT-AUT",
@@ -6483,6 +6547,10 @@
     ],
     "state:MAR": [
       "ENT-MOROCCO"
+    ],
+    "state:MOZ": [
+      "ENT-MOZAMBIQUE",
+      "EVT-1975-MOZ-INDEPENDENCE-FLAG"
     ],
     "research:state:nassau-duchy": [
       "ENT-NASSAU",
@@ -7182,7 +7250,9 @@
       "EVT-1974-NIUE-SELF-GOVERNMENT"
     ],
     "1975": [
+      "EVT-1975-AGO-INDEPENDENCE-FLAG",
       "EVT-1975-LAOS-OFFICIAL-NAME",
+      "EVT-1975-MOZ-INDEPENDENCE-FLAG",
       "EVT-1975-SOLOMON-TERRITORY-NAME",
       "EVT-1975-SURINAME-KINGDOM-RELATION-END",
       "EVT-1975-TUVALU-COLONY-SEPARATION"
@@ -7479,7 +7549,9 @@
       "EVT-1974-09-23-TURKMEN-SSR-FLAG",
       "EVT-1974-GRD-ASSOCIATION-END",
       "EVT-1974-NIUE-SELF-GOVERNMENT",
+      "EVT-1975-AGO-INDEPENDENCE-FLAG",
       "EVT-1975-LAOS-OFFICIAL-NAME",
+      "EVT-1975-MOZ-INDEPENDENCE-FLAG",
       "EVT-1975-SOLOMON-TERRITORY-NAME",
       "EVT-1975-SURINAME-KINGDOM-RELATION-END",
       "EVT-1975-TUVALU-COLONY-SEPARATION",
@@ -7899,6 +7971,17 @@
           "EVT-1963-ZANZIBAR-INDEPENDENCE",
           "EVT-1963-ZANZIBAR-KENYA-COASTAL-STRIP",
           "EVT-1964-TANGANYIKA-ZANZIBAR-UNION"
+        ]
+      }
+    },
+    "state:AGO": {
+      "recordIds": [
+        "ENT-ANGOLA",
+        "EVT-1975-AGO-INDEPENDENCE-FLAG"
+      ],
+      "byDecade": {
+        "1970-1979": [
+          "EVT-1975-AGO-INDEPENDENCE-FLAG"
         ]
       }
     },
@@ -8810,6 +8893,17 @@
         "ENT-FLAG-MNE"
       ],
       "byDecade": {}
+    },
+    "state:MOZ": {
+      "recordIds": [
+        "ENT-MOZAMBIQUE",
+        "EVT-1975-MOZ-INDEPENDENCE-FLAG"
+      ],
+      "byDecade": {
+        "1970-1979": [
+          "EVT-1975-MOZ-INDEPENDENCE-FLAG"
+        ]
+      }
     },
     "state:MUS": {
       "recordIds": [
