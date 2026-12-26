@@ -1,0 +1,6604 @@
+{
+  "version": "0.14.23",
+  "schema": "pandolab-water-shards-v5",
+  "crs": "EPSG:4326",
+  "dataset": "Natural Earth 5.0.0; National Land Survey of Finland, topographic map 2025-06",
+  "coordinatePolicy": "Approved fixed WGS84 display polygons encoded at the integer microdegree grid. Prior 126 lake rows retained.",
+  "selection": {
+    "lakes": "Baseline lake records and display thresholds"
+  },
+  "stages": [
+    {
+      "id": 0,
+      "minZoom": 6,
+      "columns": 8,
+      "rows": 4
+    },
+    {
+      "id": 1,
+      "minZoom": 6.7,
+      "columns": 16,
+      "rows": 8
+    },
+    {
+      "id": 2,
+      "minZoom": 7,
+      "columns": 32,
+      "rows": 16
+    },
+    {
+      "id": 3,
+      "minZoom": 7.5,
+      "columns": 64,
+      "rows": 32
+    }
+  ],
+  "format": {
+    "pack": 4,
+    "index": 4,
+    "metadata": 5,
+    "fragmentLogicalIds": true,
+    "riverSystemIds": true,
+    "featureFlags": {
+      "borderAligned": 1
+    },
+    "container": 1,
+    "lakeGeometry": "polygon-block-v1"
+  },
+  "index": {
+    "url": "hydro.bin",
+    "bytes": 4980,
+    "sha256": "f690f61c813067ab7566c1aad0019c9814484bea10e84a6fa56f03e5c04ba77e",
+    "tileCount": 115,
+    "logicalFeatureCount": 1362,
+    "offset": 0
+  },
+  "metadata": {
+    "version": 5,
+    "featureCount": 1362,
+    "core": {
+      "url": "hydro.bin",
+      "bytes": 53249,
+      "sha256": "c30ba3d51b41a8319edd8a6e6164603ae07f84834ffabac514211aae18097c52",
+      "offset": 4980
+    },
+    "detail": {
+      "url": "hydro.bin",
+      "bytes": 8585,
+      "sha256": "b51e23d2a7f257380b46fee7fa2b5b85143e70ceeacc58d6ff767ffeeb4f1aa8",
+      "lazy": true,
+      "offset": 58229
+    }
+  },
+  "shards": [
+    {
+      "id": 0,
+      "url": "hydro.bin",
+      "bytes": 1059900,
+      "sha256": "5d3cccdb9a9abe8df1f7e7d2f578323a126066f5184b5b24c4ddf5e7ccf20a99",
+      "packs": 113,
+      "offset": 66814
+    }
+  ],
+  "cache": {
+    "name": "pandolab-water-v0.14.23-961ea7ffdbb4",
+    "backgroundDownload": true,
+    "rangeRequests": true
+  },
+  "layers": [
+    {
+      "id": "lakes_natural_earth",
+      "category": "lake",
+      "label": "호수",
+      "locked": true
+    }
+  ],
+  "stats": {
+    "featureCount": 1362,
+    "coordinateCount": 243317,
+    "categoryCounts": {
+      "lake": 1362
+    },
+    "layerCounts": {
+      "lakes_natural_earth": 1362
+    },
+    "stageCounts": {
+      "lake:0": 882,
+      "lake:1": 1,
+      "lake:2": 470,
+      "lake:3": 9
+    },
+    "packCount": 113,
+    "shardCount": 1,
+    "indexTileCount": 115,
+    "logicalFeatureCount": 1362,
+    "compressedBytes": 1126714,
+    "largestPackBytes": 178312
+  },
+  "sources": {
+    "naturalEarthLakes": {
+      "file": "lakes_base.geojson",
+      "sha256": "13b3489aeb44af8991363f792430b39812293086e2a21590353bf33123da1bb2",
+      "selected": 1355,
+      "packageVersion": "0.13.4",
+      "packageSha256": "82cd70c2c0434ecfbc6e8be53843527c2dc0318ecdf814731a8c7441295230e2"
+    },
+    "inheritedNames": {
+      "packageVersion": "0.13.4",
+      "packageSha256": "82cd70c2c0434ecfbc6e8be53843527c2dc0318ecdf814731a8c7441295230e2"
+    },
+    "reviewedGrwlHydronyms": {
+      "packageVersion": "0.14.0",
+      "packageSha256": "b721c6c687c5785e360d10afbb65475cf03245408403d2834ccedfb515daede5",
+      "bindings": [
+        {
+          "objectId": 17337,
+          "name": "템스강",
+          "aliases": [
+            "River Thames",
+            "Thames"
+          ],
+          "sourceUrls": [
+            "https://www.gov.uk/guidance/river-thames-locks-and-facilities-for-boaters",
+            "https://pla.co.uk/sites/default/files/2024-12/PLA-Tide-Booklet-2025.pdf"
+          ],
+          "formerSystemId": "hydro-system:20336821",
+          "reviewBasis": "Oxford to Greenwich via Reading and the upper Tideway."
+        },
+        {
+          "objectId": 17415,
+          "name": "템스강",
+          "aliases": [
+            "River Thames",
+            "Thames Estuary"
+          ],
+          "sourceUrls": [
+            "https://www.gov.uk/guidance/dartford-and-erith-policy-unit-thames-estuary-2100",
+            "https://pla.co.uk/sites/default/files/2024-12/PLA-Tide-Booklet-2025.pdf"
+          ],
+          "formerSystemId": "hydro-system:20336821",
+          "reviewBasis": "Tidal reach from Greenwich downstream past Dartford and Gravesend."
+        },
+        {
+          "objectId": 19014,
+          "name": "트렌트강",
+          "aliases": [
+            "River Trent"
+          ],
+          "sourceUrls": [
+            "https://check-for-flooding.service.gov.uk/target-area/034FWFTRSWARKST",
+            "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/917513/Lower-Trent-and-Erewash-Abstraction-Licensing-Strategy.pdf"
+          ],
+          "formerSystemId": "hydro-system:20280632",
+          "reviewBasis": "Lower Trent from Swarkestone to the confluence with the Ouse."
+        },
+        {
+          "objectId": 39760,
+          "name": "피츠로이강",
+          "aliases": [
+            "Fitzroy River"
+          ],
+          "sourceUrls": [
+            "https://www.wa.gov.au/system/files/2026-04/draft-fitzroy-derby-water-plan-policy-and-guidance-april-2026_0.pdf"
+          ],
+          "formerSystemId": "hydro-system:50489059",
+          "reviewBasis": "Western Australia main channel through Fitzroy Crossing and Camballin toward King Sound."
+        },
+        {
+          "objectId": 42001,
+          "name": "마타우라강",
+          "aliases": [
+            "Mataura River"
+          ],
+          "sourceUrls": [
+            "https://teara.govt.nz/en/1966/mataura-river",
+            "https://www.es.govt.nz/environment/flood-warning/environmental-data-phone-line"
+          ],
+          "formerSystemId": "hydro-system:50836222",
+          "reviewBasis": "Lower Mataura from the Waikaia confluence area to Fortrose."
+        },
+        {
+          "objectId": 26244,
+          "name": "스켈레프텔벤강",
+          "aliases": [
+            "Skellefteälven"
+          ],
+          "sourceUrls": [
+            "https://viss.lansstyrelsen.se/ReferenceLibrary/54309/%C3%85tg%C3%A4rdsplan%20f%C3%B6r%20Skellefte%C3%A4lvens%20avrinningsomr%C3%A5de.pdf"
+          ],
+          "formerSystemId": "hydro-system:20078212",
+          "reviewBasis": "Main channel from Slagnäs to the Rengård area."
+        },
+        {
+          "objectId": 23190,
+          "name": "코케매에니오키강",
+          "aliases": [
+            "Kokemäenjoki"
+          ],
+          "sourceUrls": [
+            "https://www.vesi.fi/kokemaen-vesistoalueen-tulvariskien-hallintasuunnitelma/",
+            "https://www.ymparisto.fi/sites/default/files/documents/Kokem%C3%A4enjoen%20alaosan-Loimijoen%20pintavesien%20vesienhoidon%20toimenpideohjelma%20vuosille%202016-2021.pdf"
+          ],
+          "formerSystemId": "hydro-system:20138228",
+          "reviewBasis": "Lower Kokemäenjoki from Huittinen via Pori to Pihlavanlahti."
+        },
+        {
+          "objectId": 23196,
+          "name": "퀴미요키강",
+          "aliases": [
+            "Kymijoki"
+          ],
+          "sourceUrls": [
+            "https://www.vesi.fi/teemasivu/vesistojen-saannostely/kymijoen-vesistoalueen-saannostely/"
+          ],
+          "formerSystemId": "hydro-system:20155944",
+          "reviewBasis": "Iitin Pyhäjärvi to the Kymijoki main channel south of Kuusankoski."
+        },
+        {
+          "objectId": 14712,
+          "name": "마리차강",
+          "aliases": [
+            "Марица",
+            "Έβρος",
+            "Meriç"
+          ],
+          "sourceUrls": [
+            "https://earbd.bg/indexdetails.php?menu_id=343",
+            "https://www.edirne.gov.tr/enez",
+            "https://www.pamth.gov.gr/en/anaklisi-tis-apagoreysis-alieias-ston-potamo-evro-stoys-parapotamoys-toy-sta-kanalia-kai-stoys-loipoys-ydatinoys-schimatismoys-2/"
+          ],
+          "formerSystemId": "hydro-system:20597827",
+          "reviewBasis": "Edirne to the delta along the Greece–Türkiye reach."
+        },
+        {
+          "objectId": 17299,
+          "name": "나타쉬콴강",
+          "aliases": [
+            "Rivière Natashquan",
+            "Nutahquaniu Hipu"
+          ],
+          "sourceUrls": [
+            "https://toponymie.gouv.qc.ca/ct/ToposWeb/Fiche.aspx?no_seq=43499"
+          ],
+          "formerSystemId": "hydro-system:70249604",
+          "reviewBasis": "Main channel to the Gulf of St. Lawrence south of Petite rivière Natashquan."
+        },
+        {
+          "objectId": 2889,
+          "name": "산타마리아강",
+          "aliases": [
+            "Río Santa María"
+          ],
+          "sourceUrls": [
+            "https://cuencas.miambiente.gob.pa/wp-content/uploads/2020/08/Mapa-CUENCA-132_RIO-SANTA-MARIA.pdf"
+          ],
+          "formerSystemId": "hydro-system:70985279",
+          "reviewBasis": "Lower Río Santa María into the Gulf of Parita, basin 132."
+        },
+        {
+          "objectId": 29626,
+          "name": "콜라강",
+          "aliases": [
+            "Кола",
+            "Кульйок"
+          ],
+          "sourceUrls": [
+            "https://ke-culture.gov-murman.ru/slovnik/?ELEMENT_ID=95884",
+            "https://ke-culture.gov-murman.ru/slovnik/?ELEMENT_ID=95911"
+          ],
+          "formerSystemId": "hydro-system:20013763",
+          "reviewBasis": "Upper Kola downstream from the Kolozero–Pulozero system. Does not include the GRWL reach continuing into Kola Bay."
+        },
+        {
+          "objectId": 11547,
+          "name": "오요도가와",
+          "aliases": [
+            "大淀川",
+            "おおよどがわ",
+            "Ōyodo-gawa"
+          ],
+          "sourceUrls": [
+            "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-W05.html",
+            "https://www.qsr.mlit.go.jp/n-kawa/about/kasen/kanrikasen/ooyodo.html"
+          ],
+          "reference": {
+            "riverCode": "8909140001",
+            "url": "https://nlftp.mlit.go.jp/ksj/gml/data/W05/W05-07/W05-07_45_GML.zip",
+            "sha256": "dc350ae81dc5445dfc96228bf88002f5b7dababcf9d20f58d7a7d270b2b5ff24",
+            "method": "Length-weighted match to W05 named centrelines within 200 m, rounded to the nearest percent",
+            "matchingPercent": 100
+          }
+        },
+        {
+          "objectId": 13001,
+          "name": "아야키타가와",
+          "aliases": [
+            "綾北川",
+            "あやきたがわ",
+            "Ayakita-gawa"
+          ],
+          "sourceUrls": [
+            "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-W05.html"
+          ],
+          "reference": {
+            "riverCode": "8909140050",
+            "url": "https://nlftp.mlit.go.jp/ksj/gml/data/W05/W05-07/W05-07_45_GML.zip",
+            "sha256": "dc350ae81dc5445dfc96228bf88002f5b7dababcf9d20f58d7a7d270b2b5ff24",
+            "method": "Length-weighted match to W05 named centrelines within 200 m, rounded to the nearest percent",
+            "matchingPercent": 100
+          }
+        },
+        {
+          "objectId": 13011,
+          "name": "미미카와",
+          "aliases": [
+            "耳川",
+            "みみかわ",
+            "Mimi-kawa"
+          ],
+          "sourceUrls": [
+            "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-W05.html",
+            "https://www.pref.miyazaki.lg.jp/kasen/kurashi/shakaikiban/page00135.html"
+          ],
+          "reference": {
+            "riverCode": "4500170001",
+            "url": "https://nlftp.mlit.go.jp/ksj/gml/data/W05/W05-07/W05-07_45_GML.zip",
+            "sha256": "dc350ae81dc5445dfc96228bf88002f5b7dababcf9d20f58d7a7d270b2b5ff24",
+            "method": "Length-weighted match to W05 named centrelines within 200 m, rounded to the nearest percent",
+            "matchingPercent": 100
+          }
+        },
+        {
+          "objectId": 13020,
+          "name": "히토쓰세가와",
+          "aliases": [
+            "一ツ瀬川",
+            "ひとつせがわ",
+            "Hitotsuse-gawa"
+          ],
+          "sourceUrls": [
+            "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-W05.html",
+            "https://www.pref.miyazaki.lg.jp/kigyokyoku/shigoto/shokogyo/business/electric/ryuiki/hitotsuse.html"
+          ],
+          "reference": {
+            "riverCode": "4500240001",
+            "url": "https://nlftp.mlit.go.jp/ksj/gml/data/W05/W05-07/W05-07_45_GML.zip",
+            "sha256": "dc350ae81dc5445dfc96228bf88002f5b7dababcf9d20f58d7a7d270b2b5ff24",
+            "method": "Length-weighted match to W05 named centrelines within 200 m, rounded to the nearest percent",
+            "matchingPercent": 100
+          }
+        }
+      ]
+    },
+    "reviewedPrukljan": {
+      "sourcePath": "assets/data/builtin-world/source/ne-alignment/952f25c9867776e61ac99337c4adb595b722fb151d7ff3f37b259a971bae5353.json",
+      "sha256": "952f25c9867776e61ac99337c4adb595b722fb151d7ff3f37b259a971bae5353",
+      "baseContainerSha256": "1afcb59756ddb3efbadb04e265e1a9406c5d7beeac69e256a45609ec4a47746d",
+      "fid": 53594,
+      "logicalFid": 40098
+    },
+    "reviewedLakeGeometry": {
+      "packageVersion": "0.14.2",
+      "packageSha256": "0e90b822a1d691d6600eeca03e2dee4a1f1720ca39b7430f88e87d82866c638a",
+      "fid": 15834,
+      "awId": "lakes_base:1159116173",
+      "source": {
+        "url": "https://data.gov.ua/dataset/cadastre-surface-water",
+        "edition": "State Agency of Water Resources of Ukraine, WFS transit water bodies",
+        "featureId": "transit.fid--6b7489a1_1a224692612_-7e6a",
+        "sha256": "728b461f5bc6eab4e98495b2e5a2b4e35c21b17534a19a6505d7a9317e81aa07",
+        "attribution": "State Agency of Water Resources of Ukraine",
+        "license": "CC BY 4.0"
+      },
+      "fit": {
+        "reusedSplineIndices": null,
+        "metricsBefore": [
+          {
+            "p95": 1385.434,
+            "maximum": 1935.508,
+            "above1km": 14848.198,
+            "longestAbove1km": 6049.266
+          },
+          {
+            "p95": 1327.783,
+            "maximum": 1672.702,
+            "above1km": 18195.923,
+            "longestAbove1km": 4449.003
+          }
+        ],
+        "metricsAfter": [
+          {
+            "p95": 218.968,
+            "maximum": 291.106,
+            "above1km": 0,
+            "longestAbove1km": 0
+          },
+          {
+            "p95": 241.692,
+            "maximum": 527.201,
+            "above1km": 0,
+            "longestAbove1km": 0
+          }
+        ],
+        "coverageIoU": 0.968513175697986,
+        "projection": "EPSG:32636"
+      }
+    },
+    "reviewedLakeUpdates": {
+      "packageVersion": "0.14.3",
+      "packageSha256": "f7de35a85658ab7d7ae9391e476097346109bc00967573f9d0b76fa06ed4bda0",
+      "lakes": [
+        {
+          "fid": 53595,
+          "awId": "lakes_nls_finland:uusikaupunki-freshwater-basin",
+          "source": {
+            "url": "https://www.nic.funet.fi/index/geodata/mml/yleiskartta_45milj/2025/4_5_milj_shape_etrs-tm35fin.zip",
+            "edition": "National Land Survey of Finland Topographic Map 1:4,500,000, 06/2025",
+            "license": "CC BY 4.0",
+            "sha256": "cfa6f329fde1038ecd8cc7c18ef7e721c8eb451fd71a1bcd0187583584517452",
+            "featureId": "203",
+            "layer": "VesiAlue",
+            "classCode": 36200,
+            "rangeSource": {
+              "url": "https://www.nic.funet.fi/index/geodata/mml/yleiskartta_45milj/2025/4_5_milj_shape_etrs-tm35fin.zip",
+              "etag": "\"2e2ae1-637af3ba90100\"",
+              "transfer": 1311332,
+              "rangeSha256": "0e4880c9c194e24753d102412c6208a37c1f1bd323794cf0a0105f91e8a0ba47",
+              "license": "CC BY 4.0"
+            }
+          },
+          "fit": {
+            "method": "approximating cubic spline",
+            "projection": "EPSG:3035",
+            "rings": [
+              {
+                "verticesIn": 55,
+                "verticesOut": 43,
+                "smoothingMetres": 175,
+                "metrics": [
+                  {
+                    "p95": 242.837,
+                    "maximum": 414.229,
+                    "above1km": 0,
+                    "longestAbove1km": 0
+                  },
+                  {
+                    "p95": 321.379,
+                    "maximum": 481.157,
+                    "above1km": 0,
+                    "longestAbove1km": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "fid": 53596,
+          "awId": "lakes_nls_finland:larsmo-oja",
+          "source": {
+            "url": "https://www.nic.funet.fi/index/geodata/mml/yleiskartta_45milj/2025/4_5_milj_shape_etrs-tm35fin.zip",
+            "edition": "National Land Survey of Finland Topographic Map 1:4,500,000, 06/2025",
+            "license": "CC BY 4.0",
+            "sha256": "cfa6f329fde1038ecd8cc7c18ef7e721c8eb451fd71a1bcd0187583584517452",
+            "featureId": "43",
+            "layer": "VesiAlue",
+            "classCode": 36200,
+            "rangeSource": {
+              "url": "https://www.nic.funet.fi/index/geodata/mml/yleiskartta_45milj/2025/4_5_milj_shape_etrs-tm35fin.zip",
+              "etag": "\"2e2ae1-637af3ba90100\"",
+              "transfer": 1311332,
+              "rangeSha256": "0e4880c9c194e24753d102412c6208a37c1f1bd323794cf0a0105f91e8a0ba47",
+              "license": "CC BY 4.0"
+            }
+          },
+          "fit": {
+            "method": "approximating cubic spline",
+            "projection": "EPSG:3035",
+            "rings": [
+              {
+                "verticesIn": 122,
+                "verticesOut": 80,
+                "smoothingMetres": 175,
+                "metrics": [
+                  {
+                    "p95": 243.154,
+                    "maximum": 339.741,
+                    "above1km": 0,
+                    "longestAbove1km": 0
+                  },
+                  {
+                    "p95": 302.547,
+                    "maximum": 472.303,
+                    "above1km": 0,
+                    "longestAbove1km": 0
+                  }
+                ]
+              },
+              {
+                "verticesIn": 31,
+                "verticesOut": 10,
+                "smoothingMetres": 175,
+                "metrics": [
+                  {
+                    "p95": 159.599,
+                    "maximum": 186.396,
+                    "above1km": 0,
+                    "longestAbove1km": 0
+                  },
+                  {
+                    "p95": 311.799,
+                    "maximum": 459.306,
+                    "above1km": 0,
+                    "longestAbove1km": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "lakeOnly": {
+      "packageVersion": "0.14.4",
+      "packageSha256": "3abcd540968358ee0da91d068dfeed4ecc868e8480396f1546f5158985c9cfaa"
+    },
+    "reviewedLakePositions": {
+      "packageVersion": "0.14.5",
+      "packageSha256": "27dce66fab056f328a6af7ff05dd10abaec7de054ded8a63115f53be9cf61c7d",
+      "primary": {
+        "edition": "HydroLAKES v1.0",
+        "url": "https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip",
+        "sha256": "9ef63498569dd7ccd0b8d8852da026e009a75f42d293f00e483f3b9fcfe8e1f9",
+        "license": "CC BY 4.0"
+      },
+      "independent": {
+        "edition": "ESA WorldCover 2021 v200",
+        "url": "https://esa-worldcover.org/en/data-access",
+        "classification": 80,
+        "license": "CC BY 4.0"
+      },
+      "encoderRevision": "becc83ce1d3a9ec5f985af7eb4a8d4d7154e2842",
+      "counts": {
+        "keep": 645,
+        "held": 636,
+        "move": 78
+      },
+      "lakes": [
+        {
+          "awId": "lakes_base:1159107889",
+          "sourceFeatureId": "5008",
+          "sourceMethod": "NHD",
+          "deltaMicrodegrees": [
+            13971,
+            -15302
+          ],
+          "distanceM": 1881.9,
+          "maximumVertexMoveM": 1882.8,
+          "eastM": 797.6,
+          "northM": -1704.5,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N57W162_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N57W159_Map.tif"
+          ],
+          "independentCropSha256": "8cbe82c73d3d12515116980e1cf764a6b1f4f953a2f69a46719685022b065b67",
+          "independentGridShape": [
+            1100,
+            769
+          ],
+          "independentGridTransform": [
+            -159.1439620062556,
+            0.0004552613946829485,
+            0,
+            59.381220818181816,
+            0,
+            -0.00023292785123966295
+          ],
+          "independentBeforeP95M": [
+            2445.9,
+            1580.5
+          ],
+          "independentAfterP95M": [
+            954.9,
+            963.2
+          ]
+        },
+        {
+          "awId": "lakes_base:1159108077",
+          "sourceFeatureId": "369",
+          "sourceMethod": "CanVec",
+          "deltaMicrodegrees": [
+            4933,
+            -29984
+          ],
+          "distanceM": 3351.6,
+          "maximumVertexMoveM": 3351.7,
+          "eastM": 263.1,
+          "northM": -3341.3,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60W138_Map.tif"
+          ],
+          "independentCropSha256": "8488ca8214adb52f7a4e941627f2a61794e40e436f2c4c94ae42a8318573b158",
+          "independentGridShape": [
+            1100,
+            731
+          ],
+          "independentGridTransform": [
+            -137.62090023687287,
+            0.000992244150130975,
+            0,
+            61.70033572727273,
+            0,
+            -0.00047451404958678074
+          ],
+          "independentBeforeP95M": [
+            2965.1,
+            2978.8
+          ],
+          "independentAfterP95M": [
+            869.8,
+            1097.7
+          ]
+        },
+        {
+          "awId": "lakes_base:1159108145",
+          "sourceFeatureId": "4309",
+          "sourceMethod": "NHD",
+          "deltaMicrodegrees": [
+            26789,
+            -4717
+          ],
+          "distanceM": 1525.8,
+          "maximumVertexMoveM": 1527.6,
+          "eastM": 1432.5,
+          "northM": -525.3,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60W162_Map.tif"
+          ],
+          "independentCropSha256": "e6a97e1758a231d374a29e0d22c11ff8ffbed61e2c967c3e2faa42946fb388d3",
+          "independentGridShape": [
+            681,
+            744
+          ],
+          "independentGridTransform": [
+            -160.20028738719108,
+            0.0004495884064276444,
+            0,
+            61.45089554545455,
+            0,
+            -0.00021544506741423943
+          ],
+          "independentBeforeP95M": [
+            1629.7,
+            1687.2
+          ],
+          "independentAfterP95M": [
+            580.2,
+            610.4
+          ]
+        },
+        {
+          "awId": "lakes_base:1159109675",
+          "sourceFeatureId": "3039",
+          "sourceMethod": "NHD",
+          "deltaMicrodegrees": [
+            -3116,
+            -7476
+          ],
+          "distanceM": 845.9,
+          "maximumVertexMoveM": 845.9,
+          "eastM": -143.7,
+          "northM": -833.6,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N63W165_Map.tif"
+          ],
+          "independentCropSha256": "30cc5b79fc2ae80d4a620bd744ef319b6d8c008b6af9f25d485cd95507e5a38c",
+          "independentGridShape": [
+            711,
+            669
+          ],
+          "independentGridTransform": [
+            -163.37176860631246,
+            0.0005222170592300359,
+            0,
+            65.69179963636363,
+            0,
+            -0.0002154645186037407
+          ],
+          "independentBeforeP95M": [
+            926.8,
+            1261.4
+          ],
+          "independentAfterP95M": [
+            480.3,
+            659.1
+          ]
+        },
+        {
+          "awId": "lakes_base:1159110649",
+          "sourceFeatureId": "4634",
+          "sourceMethod": "NHD",
+          "deltaMicrodegrees": [
+            10473,
+            -11398
+          ],
+          "distanceM": 1395.3,
+          "maximumVertexMoveM": 1395.6,
+          "eastM": 578.1,
+          "northM": -1269.9,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60W162_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60W159_Map.tif"
+          ],
+          "independentCropSha256": "af4263113571fb43fdc3a0256ba0b883e26a8b98a1007c6c4f84719697eeb28c",
+          "independentGridShape": [
+            576,
+            915
+          ],
+          "independentGridTransform": [
+            -159.1098592238052,
+            0.00043563327607691957,
+            0,
+            60.425616181818185,
+            0,
+            -0.00021533743686869618
+          ],
+          "independentBeforeP95M": [
+            1896.1,
+            3051.8
+          ],
+          "independentAfterP95M": [
+            679.5,
+            1657
+          ]
+        },
+        {
+          "awId": "lakes_base:1159108561",
+          "sourceFeatureId": "743",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            -16132,
+            -13852
+          ],
+          "distanceM": 1975.9,
+          "maximumVertexMoveM": 1978,
+          "eastM": -1238.4,
+          "northM": -1539.7,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N45W114_Map.tif"
+          ],
+          "independentCropSha256": "2806872faf49e675e406a584057296565f5337b4cdc3c6b4480874331ad72073",
+          "independentGridShape": [
+            1100,
+            690
+          ],
+          "independentGridTransform": [
+            -111.76223747018379,
+            0.0004899173048805391,
+            0,
+            46.69674736363636,
+            0,
+            -0.0003375079338842953
+          ],
+          "independentBeforeP95M": [
+            2316.5,
+            2523.5
+          ],
+          "independentAfterP95M": [
+            884.3,
+            1406
+          ]
+        },
+        {
+          "awId": "lakes_base:1159109483",
+          "sourceFeatureId": "291",
+          "sourceMethod": "CanVec",
+          "deltaMicrodegrees": [
+            -28401,
+            -925
+          ],
+          "distanceM": 1396.9,
+          "maximumVertexMoveM": 1401.3,
+          "eastM": -1393.1,
+          "northM": -102.8,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N63W123_Map.tif"
+          ],
+          "independentCropSha256": "c77edf342d2a6b9f0c6eae6bfa79f12f570930437e36d9bc06bd986bf45f3945",
+          "independentGridShape": [
+            1100,
+            1027
+          ],
+          "independentGridTransform": [
+            -121.87157893337762,
+            0.0006173465109593349,
+            0,
+            64.11195272727274,
+            0,
+            -0.0002712058677686067
+          ],
+          "independentBeforeP95M": [
+            1858.8,
+            1901.1
+          ],
+          "independentAfterP95M": [
+            882.4,
+            1019.3
+          ]
+        },
+        {
+          "awId": "lakes_base:1159110033",
+          "sourceFeatureId": "6942",
+          "sourceMethod": "CanVec",
+          "deltaMicrodegrees": [
+            22152,
+            -10594
+          ],
+          "distanceM": 1892.4,
+          "maximumVertexMoveM": 1893.3,
+          "eastM": 1480.4,
+          "northM": -1178.8,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N51W096_Map.tif"
+          ],
+          "independentCropSha256": "90433628dce878370e2ff8848d7e16dd513119edf190263ec877da8f68320c06",
+          "independentGridShape": [
+            607,
+            577
+          ],
+          "independentGridTransform": [
+            -95.8162228974111,
+            0.0003598072700557929,
+            0,
+            53.270905272727276,
+            0,
+            -0.00021535015725626276
+          ],
+          "independentBeforeP95M": [
+            2203.1,
+            1705.4
+          ],
+          "independentAfterP95M": [
+            500.7,
+            482.1
+          ]
+        },
+        {
+          "awId": "lakes_base:1159110767",
+          "sourceFeatureId": "7863",
+          "sourceMethod": "CanVec",
+          "deltaMicrodegrees": [
+            9563,
+            989
+          ],
+          "distanceM": 691.1,
+          "maximumVertexMoveM": 692.2,
+          "eastM": 682.3,
+          "northM": 110.1,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N48W117_Map.tif"
+          ],
+          "independentCropSha256": "881aacb021ccb6b7c0a8ba35adb751c250562f5cd8540dab6d7c5f39650822ce",
+          "independentGridShape": [
+            841,
+            387
+          ],
+          "independentGridTransform": [
+            -115.92817037533212,
+            0.000336585919029043,
+            0,
+            50.316931363636364,
+            0,
+            -0.00021556329045508012
+          ],
+          "independentBeforeP95M": [
+            925.6,
+            1011.4
+          ],
+          "independentAfterP95M": [
+            482.5,
+            462.9
+          ]
+        },
+        {
+          "awId": "lakes_base:1159107393",
+          "sourceFeatureId": "778",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            21781,
+            -29465
+          ],
+          "distanceM": 3737.2,
+          "maximumVertexMoveM": 3739.2,
+          "eastM": 1804.7,
+          "northM": -3272.5,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39W114_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42W114_Map.tif"
+          ],
+          "independentCropSha256": "b3324057c32ad80fa559c6fa925f1aaf741a72efd41f94e2be8617e8173c324e",
+          "independentGridShape": [
+            1100,
+            570
+          ],
+          "independentGridTransform": [
+            -111.48780711028493,
+            0.0004770881062629123,
+            0,
+            42.208693181818184,
+            0,
+            -0.00035484578512396905
+          ],
+          "independentBeforeP95M": [
+            3956.1,
+            3757.7
+          ],
+          "independentAfterP95M": [
+            828.6,
+            871.9
+          ]
+        },
+        {
+          "awId": "lakes_base:1159107397",
+          "sourceFeatureId": "788",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            -12432,
+            -30111
+          ],
+          "distanceM": 3506.9,
+          "maximumVertexMoveM": 3507.7,
+          "eastM": -1058.4,
+          "northM": -3343.4,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39W114_Map.tif"
+          ],
+          "independentCropSha256": "38dfc6a0b94915dc02ba03b1be345322934b7dfc98646e2bf974d7bc0e226f52",
+          "independentGridShape": [
+            1100,
+            760
+          ],
+          "independentGridTransform": [
+            -111.98306933497548,
+            0.0004953008815144132,
+            0,
+            40.42864054545454,
+            0,
+            -0.0003783346280991718
+          ],
+          "independentBeforeP95M": [
+            3011.9,
+            3240.1
+          ],
+          "independentAfterP95M": [
+            1113.7,
+            1373.9
+          ]
+        },
+        {
+          "awId": "lakes_base:1159124453",
+          "sourceFeatureId": "781",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            -27865,
+            -14420
+          ],
+          "distanceM": 2831.7,
+          "maximumVertexMoveM": 2833.1,
+          "eastM": -2335.5,
+          "northM": -1601.1,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39W105_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39W102_Map.tif"
+          ],
+          "independentCropSha256": "5bdcb470ee1b6ed36f4b7704d955feddab0ddb4a3c38b60d52a11cfbfb2752f4",
+          "independentGridShape": [
+            560,
+            1100
+          ],
+          "independentGridTransform": [
+            -102.06525264291166,
+            0.0004386293507484657,
+            0,
+            41.35769736363636,
+            0,
+            -0.00032962629870129896
+          ],
+          "independentBeforeP95M": [
+            2593.1,
+            2625.2
+          ],
+          "independentAfterP95M": [
+            1517,
+            970
+          ]
+        },
+        {
+          "awId": "lakes_base:1159107347",
+          "sourceFeatureId": "9097",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            739,
+            -19458
+          ],
+          "distanceM": 2162.5,
+          "maximumVertexMoveM": 2162.4,
+          "eastM": 60.5,
+          "northM": -2161.6,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42W078_Map.tif"
+          ],
+          "independentCropSha256": "4b1b627aef93e22725d2d4f39155d6fccd073e3a7bb1d7cca784918e9d2a7bfc",
+          "independentGridShape": [
+            1100,
+            623
+          ],
+          "independentGridTransform": [
+            -77.41577716932873,
+            0.0003439844922270873,
+            0,
+            42.92999372727273,
+            0,
+            -0.00025281859504132663
+          ],
+          "independentBeforeP95M": [
+            1688.5,
+            1809
+          ],
+          "independentAfterP95M": [
+            564.1,
+            645
+          ]
+        },
+        {
+          "awId": "lakes_base:1159107371",
+          "sourceFeatureId": "9094",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            3572,
+            -17164
+          ],
+          "distanceM": 1929,
+          "maximumVertexMoveM": 1929,
+          "eastM": 291.9,
+          "northM": -1906.8,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42W078_Map.tif"
+          ],
+          "independentCropSha256": "e6f7afff1abfe74abddae438695a93015e833702e62f44559b154e902e3a6b31",
+          "independentGridShape": [
+            1100,
+            849
+          ],
+          "independentGridTransform": [
+            -76.4789276320313,
+            0.0003006999576709053,
+            0,
+            42.992631,
+            0,
+            -0.00022059272727273341
+          ],
+          "independentBeforeP95M": [
+            1454.2,
+            1510
+          ],
+          "independentAfterP95M": [
+            599.5,
+            688.2
+          ]
+        },
+        {
+          "awId": "lakes_base:1159110735",
+          "sourceFeatureId": "9815",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            -7447,
+            -4914
+          ],
+          "distanceM": 970.1,
+          "maximumVertexMoveM": 970.4,
+          "eastM": -803.5,
+          "northM": -543.7,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N12W084_Map.tif"
+          ],
+          "independentCropSha256": "3520aa316b956b0e2ab1c23bdf682db9f672af1dbcfa714f6f8accbdd975b63f",
+          "independentGridShape": [
+            940,
+            634
+          ],
+          "independentGridTransform": [
+            -83.36179296508085,
+            0.00022219862801532722,
+            0,
+            14.401451727272727,
+            0,
+            -0.00021548027079303555
+          ],
+          "independentBeforeP95M": [
+            1135,
+            1738.1
+          ],
+          "independentAfterP95M": [
+            531.8,
+            1263.1
+          ]
+        },
+        {
+          "awId": "lakes_base:1159114631",
+          "sourceFeatureId": "987",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            4430,
+            -22434
+          ],
+          "distanceM": 2519.5,
+          "maximumVertexMoveM": 2519.5,
+          "eastM": 377,
+          "northM": -2491.1,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S42W075_Map.tif"
+          ],
+          "independentCropSha256": "81cd3ea6ee42e9ecb52304a24e77685c4d9d76d353e628de20928fcb897b9d3a",
+          "independentGridShape": [
+            1005,
+            1100
+          ],
+          "independentGridTransform": [
+            -72.61702701769006,
+            0.00038035639580011153,
+            0,
+            -40.06095981818182,
+            0,
+            -0.0002902053369515983
+          ],
+          "independentBeforeP95M": [
+            2647.5,
+            3001.7
+          ],
+          "independentAfterP95M": [
+            1171.1,
+            1664.3
+          ]
+        },
+        {
+          "awId": "lakes_base:1159116611",
+          "sourceFeatureId": "982",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            13461,
+            -14744
+          ],
+          "distanceM": 2007.4,
+          "maximumVertexMoveM": 2007.8,
+          "eastM": 1161.9,
+          "northM": -1637,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S42W075_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S42W072_Map.tif"
+          ],
+          "independentCropSha256": "1f26d597f3d199e53d4c6f21a77a460ea33fc34c6adec8ee0534c75526c854d7",
+          "independentGridShape": [
+            686,
+            1100
+          ],
+          "independentGridTransform": [
+            -72.27236983181703,
+            0.00031045696694005447,
+            0,
+            -39.15691327272727,
+            0,
+            -0.00024036946726742938
+          ],
+          "independentBeforeP95M": [
+            2061.6,
+            2792.9
+          ],
+          "independentAfterP95M": [
+            882.7,
+            1411.3
+          ]
+        },
+        {
+          "awId": "lakes_base:1159117117",
+          "sourceFeatureId": "10625",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            -24751,
+            5902
+          ],
+          "distanceM": 2063.2,
+          "maximumVertexMoveM": 2064.4,
+          "eastM": -1956.3,
+          "northM": 655.6,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S45W075_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S45W072_Map.tif"
+          ],
+          "independentCropSha256": "c9c11242f3ccab000fb29ea646ba280f901ce6acb1a6ff3a14c29e97fa4ce20c",
+          "independentGridShape": [
+            504,
+            1100
+          ],
+          "independentGridTransform": [
+            -72.02304461334357,
+            0.0003884647515337747,
+            0,
+            -44.792302,
+            0,
+            -0.00027486507936507517
+          ],
+          "independentBeforeP95M": [
+            1552.3,
+            2266.8
+          ],
+          "independentAfterP95M": [
+            774.1,
+            1292.6
+          ]
+        },
+        {
+          "awId": "lakes_base:1159113889",
+          "sourceFeatureId": "1080",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            -7667,
+            -17403
+          ],
+          "distanceM": 1972.2,
+          "maximumVertexMoveM": 1972.9,
+          "eastM": -352.5,
+          "northM": -1940.5,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N63E030_Map.tif"
+          ],
+          "independentCropSha256": "5709913ef6e16355b448cb492645e537e93db8b16104ca7c338bd6ba8b4cf316",
+          "independentGridShape": [
+            1100,
+            1069
+          ],
+          "independentGridTransform": [
+            31.384241062627975,
+            0.0013269474974219435,
+            0,
+            65.94135672727273,
+            0,
+            -0.0005475158677685954
+          ],
+          "independentBeforeP95M": [
+            2345.7,
+            2630.7
+          ],
+          "independentAfterP95M": [
+            782.9,
+            1504.3
+          ]
+        },
+        {
+          "awId": "lakes_base:1159114609",
+          "sourceFeatureId": "1251",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            -5149,
+            -9814
+          ],
+          "distanceM": 1159.5,
+          "maximumVertexMoveM": 1159.9,
+          "eastM": -392.6,
+          "northM": -1091,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N45E015_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N45E018_Map.tif"
+          ],
+          "independentCropSha256": "0529c305941e9bed3f4bed7154fb1c52da9b8a3bc615718a491406d67c06692a",
+          "independentGridShape": [
+            644,
+            1100
+          ],
+          "independentGridTransform": [
+            17.208461483015835,
+            0.0009094436672439344,
+            0,
+            47.08730554545454,
+            0,
+            -0.0006215451722190738
+          ],
+          "independentBeforeP95M": [
+            1398.2,
+            1505.2
+          ],
+          "independentAfterP95M": [
+            692.9,
+            819.5
+          ]
+        },
+        {
+          "awId": "lakes_base:1159117291",
+          "sourceFeatureId": "11677",
+          "sourceMethod": "ECRINS",
+          "deltaMicrodegrees": [
+            41842,
+            3281
+          ],
+          "distanceM": 1873,
+          "maximumVertexMoveM": 1875.3,
+          "eastM": 1836.8,
+          "northM": 366.5,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66E015_Map.tif"
+          ],
+          "independentCropSha256": "5e47e7cdea1a0ddcea5e146af807a9e01a3d612ca1807bb1813f8965291e8914",
+          "independentGridShape": [
+            683,
+            624
+          ],
+          "independentGridTransform": [
+            15.908607809157461,
+            0.0005477233680850596,
+            0,
+            66.92392590909091,
+            0,
+            -0.00021543604419007283
+          ],
+          "independentBeforeP95M": [
+            2151.4,
+            1832.7
+          ],
+          "independentAfterP95M": [
+            564.3,
+            599.1
+          ]
+        },
+        {
+          "awId": "lakes_base:1159117761",
+          "sourceFeatureId": "11434",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            -19737,
+            -21852
+          ],
+          "distanceM": 2570.3,
+          "maximumVertexMoveM": 2571.1,
+          "eastM": -816.3,
+          "northM": -2437.2,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66E030_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66E033_Map.tif"
+          ],
+          "independentCropSha256": "0aa2186c1170cd88866973f9282abd10df0ac53f1ea7db0a93db9f8be45e4998",
+          "independentGridShape": [
+            1083,
+            794
+          ],
+          "independentGridTransform": [
+            32.99787555356739,
+            0.0005821875225002771,
+            0,
+            68.394726,
+            0,
+            -0.0002155235457063855
+          ],
+          "independentBeforeP95M": [
+            2255.9,
+            3103.7
+          ],
+          "independentAfterP95M": [
+            623.4,
+            1074.2
+          ]
+        },
+        {
+          "awId": "lakes_base:1159116941",
+          "sourceFeatureId": "15815",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            6028,
+            -9978
+          ],
+          "distanceM": 1285,
+          "maximumVertexMoveM": 1285,
+          "eastM": 657.9,
+          "northM": -1103.7,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N09E039_Map.tif"
+          ],
+          "independentCropSha256": "7fdb8aca749146475c0ddafb9c20034d06a19d40d435235c219269cd8fc37737",
+          "independentGridShape": [
+            419,
+            492
+          ],
+          "independentGridTransform": [
+            41.538112739412256,
+            0.00021979983978758158,
+            0,
+            11.428881454545454,
+            0,
+            -0.0002153625515296141
+          ],
+          "independentBeforeP95M": [
+            1465,
+            2272.6
+          ],
+          "independentAfterP95M": [
+            823.7,
+            1069.1
+          ]
+        },
+        {
+          "awId": "lakes_base:1159115275",
+          "sourceFeatureId": "1040",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            12774,
+            -35606
+          ],
+          "distanceM": 4006.2,
+          "maximumVertexMoveM": 4006.6,
+          "eastM": 526.6,
+          "northM": -3971.5,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66E087_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66E090_Map.tif"
+          ],
+          "independentCropSha256": "76717528cf6681bbf597675305f0840ded23f0e5517f53f5b0d3091a21b6e390",
+          "independentGridShape": [
+            392,
+            1100
+          ],
+          "independentGridTransform": [
+            89.11269805507223,
+            0.003132588990777766,
+            0,
+            68.62266563636365,
+            0,
+            -0.0011516461038961689
+          ],
+          "independentBeforeP95M": [
+            4274.7,
+            4381.1
+          ],
+          "independentAfterP95M": [
+            2002.3,
+            2151.6
+          ]
+        },
+        {
+          "awId": "lakes_base:1159115303",
+          "sourceFeatureId": "1033",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            17587,
+            -39097
+          ],
+          "distanceM": 4418.6,
+          "maximumVertexMoveM": 4419.2,
+          "eastM": 711.7,
+          "northM": -4361,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66E087_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66E090_Map.tif"
+          ],
+          "independentCropSha256": "27da0243b166cb628a7b5bcbeb5ab05629115f45dbe3f00e8d943bf8e9638eb6",
+          "independentGridShape": [
+            354,
+            1100
+          ],
+          "independentGridTransform": [
+            89.35303239231979,
+            0.002290466559418563,
+            0,
+            68.92607772727273,
+            0,
+            -0.0008282950693374528
+          ],
+          "independentBeforeP95M": [
+            5656.9,
+            4719.6
+          ],
+          "independentAfterP95M": [
+            1489.2,
+            1550
+          ]
+        },
+        {
+          "awId": "lakes_base:1159115317",
+          "sourceFeatureId": "1025",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            36246,
+            -30599
+          ],
+          "distanceM": 3697,
+          "maximumVertexMoveM": 3701.1,
+          "eastM": 1421.1,
+          "northM": -3413,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N69E087_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N69E090_Map.tif"
+          ],
+          "independentCropSha256": "f250d9de8402be7edb41f7edd84f5a77c7359d83c69c2662be070c619aaf29e8",
+          "independentGridShape": [
+            432,
+            1100
+          ],
+          "independentGridTransform": [
+            88.63784721677963,
+            0.002791737787673389,
+            0,
+            69.68545272727273,
+            0,
+            -0.0009768042929293164
+          ],
+          "independentBeforeP95M": [
+            3875.8,
+            4180.9
+          ],
+          "independentAfterP95M": [
+            1072.7,
+            1767.6
+          ]
+        },
+        {
+          "awId": "lakes_base:1159114885",
+          "sourceFeatureId": "1473",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            7180,
+            -16019
+          ],
+          "distanceM": 1908.4,
+          "maximumVertexMoveM": 1908.8,
+          "eastM": 699.9,
+          "northM": -1775.5,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N27E090_Map.tif"
+          ],
+          "independentCropSha256": "2f88799662d9742a7e086cd5f9a07261e1aaa4dd24f8626204a2756005c7cf5a",
+          "independentGridShape": [
+            808,
+            1100
+          ],
+          "independentGridTransform": [
+            90.3225650434638,
+            0.0006890444664294648,
+            0,
+            29.233570727272728,
+            0,
+            -0.0006022282853285353
+          ],
+          "independentBeforeP95M": [
+            2323.1,
+            2596.8
+          ],
+          "independentAfterP95M": [
+            1339.5,
+            1658.9
+          ]
+        },
+        {
+          "awId": "lakes_base:1159127195",
+          "sourceFeatureId": "1707",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            -40213,
+            -2376
+          ],
+          "distanceM": 3169.9,
+          "maximumVertexMoveM": 3185.2,
+          "eastM": -3158.9,
+          "northM": -264.9,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S48E165_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S48E168_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S45E165_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S45E168_Map.tif"
+          ],
+          "independentCropSha256": "4b18644d151e85e404991cc78b0d713ca96f491a55ec3c10eef76ae461ab2054",
+          "independentGridShape": [
+            1100,
+            763
+          ],
+          "independentGridTransform": [
+            167.43061742929157,
+            0.0007767839337048942,
+            0,
+            -44.88803209090909,
+            0,
+            -0.0005476971074380156
+          ],
+          "independentBeforeP95M": [
+            2914.5,
+            4026.6
+          ],
+          "independentAfterP95M": [
+            463.4,
+            1287.5
+          ]
+        },
+        {
+          "awId": "lakes_base:1159111187",
+          "sourceFeatureId": "4078",
+          "sourceMethod": "NHD",
+          "deltaMicrodegrees": [
+            5945,
+            -9801
+          ],
+          "distanceM": 1135.6,
+          "maximumVertexMoveM": 1135.8,
+          "eastM": 310.9,
+          "northM": -1092.3,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60W165_Map.tif"
+          ],
+          "independentCropSha256": "eaaf405f3867743efaad9d6d75ce9b591498382b787354dcfa107a3efbc6214f",
+          "independentGridShape": [
+            768,
+            711
+          ],
+          "independentGridTransform": [
+            -164.82449000670024,
+            0.0004602067699022651,
+            0,
+            62.14940627272727,
+            0,
+            -0.00021553065814393832
+          ],
+          "independentBeforeP95M": [
+            1285,
+            1642.9
+          ],
+          "independentAfterP95M": [
+            685.1,
+            852.2
+          ]
+        },
+        {
+          "awId": "lakes_base:1159111213",
+          "sourceFeatureId": "4217",
+          "sourceMethod": "NHD",
+          "deltaMicrodegrees": [
+            33655,
+            -4218
+          ],
+          "distanceM": 1845.9,
+          "maximumVertexMoveM": 1848,
+          "eastM": 1785.2,
+          "northM": -469.6,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60W162_Map.tif"
+          ],
+          "independentCropSha256": "bce3a880427c11d2b942a1f7615a16d57e9ae03708d6d530815d2de7d69d3eaf",
+          "independentGridShape": [
+            640,
+            747
+          ],
+          "independentGridTransform": [
+            -160.56030290012373,
+            0.00045351780488282517,
+            0,
+            61.695772545454545,
+            0,
+            -0.00021534232954545374
+          ],
+          "independentBeforeP95M": [
+            1835.7,
+            2006.2
+          ],
+          "independentAfterP95M": [
+            643.4,
+            737.2
+          ]
+        },
+        {
+          "awId": "lakes_base:1159111227",
+          "sourceFeatureId": "4419",
+          "sourceMethod": "NHD",
+          "deltaMicrodegrees": [
+            15078,
+            -7887
+          ],
+          "distanceM": 1198.4,
+          "maximumVertexMoveM": 1199,
+          "eastM": 814.8,
+          "northM": -878.8,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60W165_Map.tif"
+          ],
+          "independentCropSha256": "de4c4f3ab0b62c3c80f45c951994dbce32216df427c6b6cf4cc234980b1d8852",
+          "independentGridShape": [
+            573,
+            658
+          ],
+          "independentGridTransform": [
+            -163.40940753162715,
+            0.00044538003534088435,
+            0,
+            61.108517181818186,
+            0,
+            -0.0002153531651594615
+          ],
+          "independentBeforeP95M": [
+            1719.3,
+            1786.6
+          ],
+          "independentAfterP95M": [
+            903.6,
+            965.6
+          ]
+        },
+        {
+          "awId": "lakes_base:1159111295",
+          "sourceFeatureId": "5036",
+          "sourceMethod": "NHD",
+          "deltaMicrodegrees": [
+            9630,
+            -7080
+          ],
+          "distanceM": 962.6,
+          "maximumVertexMoveM": 963.1,
+          "eastM": 551.9,
+          "northM": -788.6,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N57W162_Map.tif"
+          ],
+          "independentCropSha256": "780b97d0ee58f073046d062728dcfd87d022927b852705b1d829ab74dcdd9042",
+          "independentGridShape": [
+            740,
+            643
+          ],
+          "independentGridTransform": [
+            -159.3673115072973,
+            0.0004194945794628333,
+            0,
+            59.18594154545454,
+            0,
+            -0.0002154568796068709
+          ],
+          "independentBeforeP95M": [
+            1051.3,
+            1069
+          ],
+          "independentAfterP95M": [
+            593.2,
+            619.7
+          ]
+        },
+        {
+          "awId": "lakes_base:1159111331",
+          "sourceFeatureId": "4437",
+          "sourceMethod": "NHD",
+          "deltaMicrodegrees": [
+            -8850,
+            -17084
+          ],
+          "distanceM": 1963.1,
+          "maximumVertexMoveM": 1963.2,
+          "eastM": -479.5,
+          "northM": -1903.6,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60W156_Map.tif"
+          ],
+          "independentCropSha256": "676888806ae8f1e0b4b205f1a69a3530741adf0eb0babb45c081c9d6d8189c94",
+          "independentGridShape": [
+            564,
+            934
+          ],
+          "independentGridTransform": [
+            -154.0916727025636,
+            0.0004440753802218829,
+            0,
+            61.033636,
+            0,
+            -0.00021525886524822758
+          ],
+          "independentBeforeP95M": [
+            2743.2,
+            3964.2
+          ],
+          "independentAfterP95M": [
+            927.9,
+            3490.6
+          ]
+        },
+        {
+          "awId": "lakes_base:1159111357",
+          "sourceFeatureId": "5203",
+          "sourceMethod": "NHD",
+          "deltaMicrodegrees": [
+            4681,
+            -7842
+          ],
+          "distanceM": 915.2,
+          "maximumVertexMoveM": 915.2,
+          "eastM": 272.9,
+          "northM": -873.5,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N57W159_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N57W156_Map.tif"
+          ],
+          "independentCropSha256": "84bf1fe00cabe50ae882990a2624d319fbeea7f637d300b4d4d8debbf3ab455f",
+          "independentGridShape": [
+            647,
+            909
+          ],
+          "independentGridTransform": [
+            -156.1104329283633,
+            0.00041259720211947465,
+            0,
+            58.58412463636363,
+            0,
+            -0.00021552128705914296
+          ],
+          "independentBeforeP95M": [
+            1170.8,
+            1445.7
+          ],
+          "independentAfterP95M": [
+            669.2,
+            841.7
+          ]
+        },
+        {
+          "awId": "lakes_base:1159111385",
+          "sourceFeatureId": "3816",
+          "sourceMethod": "NHD",
+          "deltaMicrodegrees": [
+            3142,
+            -6373
+          ],
+          "distanceM": 727.9,
+          "maximumVertexMoveM": 727.9,
+          "eastM": 158.7,
+          "northM": -710.4,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N63W144_Map.tif"
+          ],
+          "independentCropSha256": "3f2cc93bc0a5ca14a066f639bc0e5fa13872676191a9428d186d71ca85ff7979",
+          "independentGridShape": [
+            687,
+            618
+          ],
+          "independentGridTransform": [
+            -142.9074774297192,
+            0.00047640268517540384,
+            0,
+            63.18009590909091,
+            0,
+            -0.0002155848881831485
+          ],
+          "independentBeforeP95M": [
+            844,
+            971.6
+          ],
+          "independentAfterP95M": [
+            658.4,
+            825.8
+          ]
+        },
+        {
+          "awId": "lakes_base:1159111553",
+          "sourceFeatureId": "2408",
+          "sourceMethod": "CanVec",
+          "deltaMicrodegrees": [
+            -4932,
+            -8227
+          ],
+          "distanceM": 940.2,
+          "maximumVertexMoveM": 940.4,
+          "eastM": -205.1,
+          "northM": -917.6,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66W129_Map.tif"
+          ],
+          "independentCropSha256": "a1e780689b67686df46d929ac382711dd868f24c3582b87fb51ab963f57d63ad",
+          "independentGridShape": [
+            1100,
+            464
+          ],
+          "independentGridTransform": [
+            -126.73896987279916,
+            0.0005848507448239619,
+            0,
+            68.25097590909091,
+            0,
+            -0.00021789710743802133
+          ],
+          "independentBeforeP95M": [
+            883,
+            1323
+          ],
+          "independentAfterP95M": [
+            597.2,
+            801.7
+          ]
+        },
+        {
+          "awId": "lakes_base:1159111613",
+          "sourceFeatureId": "2455",
+          "sourceMethod": "CanVec",
+          "deltaMicrodegrees": [
+            -17657,
+            -15955
+          ],
+          "distanceM": 1926.8,
+          "maximumVertexMoveM": 1927.3,
+          "eastM": -739.1,
+          "northM": -1779.4,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66W135_Map.tif"
+          ],
+          "independentCropSha256": "baef673cf60828746bf7f33bfc3ca1bfa02a1d694cc1fb7f3e314af9f271e55d",
+          "independentGridShape": [
+            610,
+            852
+          ],
+          "independentGridTransform": [
+            -133.08131903421187,
+            0.0005749953854738809,
+            0,
+            68.056834,
+            0,
+            -0.00021531639344260145
+          ],
+          "independentBeforeP95M": [
+            1962.5,
+            2386.3
+          ],
+          "independentAfterP95M": [
+            975.7,
+            1054.4
+          ]
+        },
+        {
+          "awId": "lakes_base:1159111563",
+          "sourceFeatureId": "254",
+          "sourceMethod": "CanVec",
+          "deltaMicrodegrees": [
+            -6964,
+            -2719
+          ],
+          "distanceM": 442.4,
+          "maximumVertexMoveM": 443.6,
+          "eastM": -322.2,
+          "northM": -303.2,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N63W126_Map.tif"
+          ],
+          "independentCropSha256": "03744a769b4a2d4ccd30d136590feb3ee97dc57207586cdd38d96db29aa2f216",
+          "independentGridShape": [
+            1100,
+            853
+          ],
+          "independentGridTransform": [
+            -125.6141599718125,
+            0.0006253387381301204,
+            0,
+            65.65015845454545,
+            0,
+            -0.00025944264462808065
+          ],
+          "independentBeforeP95M": [
+            955.3,
+            1037.8
+          ],
+          "independentAfterP95M": [
+            628.3,
+            764.9
+          ]
+        },
+        {
+          "awId": "lakes_base:1159111889",
+          "sourceFeatureId": "223",
+          "sourceMethod": "CanVec",
+          "deltaMicrodegrees": [
+            -10280,
+            -10999
+          ],
+          "distanceM": 1303.1,
+          "maximumVertexMoveM": 1303.3,
+          "eastM": -439.5,
+          "northM": -1226.7,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66W123_Map.tif"
+          ],
+          "independentCropSha256": "537bbfed12831a86dc978ec7ad4d354be30b06be1becce5045df14eb3691838e",
+          "independentGridShape": [
+            642,
+            1100
+          ],
+          "independentGridTransform": [
+            -122.860484903608,
+            0.0006633298247418199,
+            0,
+            67.577826,
+            0,
+            -0.00025386292834891677
+          ],
+          "independentBeforeP95M": [
+            1682.4,
+            1881.4
+          ],
+          "independentAfterP95M": [
+            573.2,
+            853
+          ]
+        },
+        {
+          "awId": "lakes_base:1159112345",
+          "sourceFeatureId": "622",
+          "sourceMethod": "CanVec",
+          "deltaMicrodegrees": [
+            14490,
+            -8458
+          ],
+          "distanceM": 1364.6,
+          "maximumVertexMoveM": 1365.9,
+          "eastM": 988.2,
+          "northM": -941.1,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N51W087_Map.tif"
+          ],
+          "independentCropSha256": "a009d5178c92d5dfd6fce816163934d68fb1eeceaf8ccc53bf9979746145b6a3",
+          "independentGridShape": [
+            1097,
+            914
+          ],
+          "independentGridTransform": [
+            -85.37013400174423,
+            0.00035277133860881394,
+            0,
+            52.44865809090909,
+            0,
+            -0.00021559907184884666
+          ],
+          "independentBeforeP95M": [
+            1382.9,
+            1613
+          ],
+          "independentAfterP95M": [
+            668.1,
+            1086.2
+          ]
+        },
+        {
+          "awId": "lakes_base:1159112603",
+          "sourceFeatureId": "6864",
+          "sourceMethod": "CanVec",
+          "deltaMicrodegrees": [
+            -2677,
+            -11403
+          ],
+          "distanceM": 1281.4,
+          "maximumVertexMoveM": 1281.5,
+          "eastM": -177.7,
+          "northM": -1269.1,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N51W081_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N51W078_Map.tif"
+          ],
+          "independentCropSha256": "0559be7562ce0c30dc3e091e7be59d10f7ec2ad8012d454709d2ebced1310dbe",
+          "independentGridShape": [
+            606,
+            1100
+          ],
+          "independentGridTransform": [
+            -78.16794757469958,
+            0.00045358740854469073,
+            0,
+            53.58473572727272,
+            0,
+            -0.00026974992499248317
+          ],
+          "independentBeforeP95M": [
+            1877.5,
+            1777.2
+          ],
+          "independentAfterP95M": [
+            833.4,
+            1030.9
+          ]
+        },
+        {
+          "awId": "lakes_base:1159112683",
+          "sourceFeatureId": "538",
+          "sourceMethod": "CanVec",
+          "deltaMicrodegrees": [
+            16774,
+            -18126
+          ],
+          "distanceM": 2288.5,
+          "maximumVertexMoveM": 2289.1,
+          "eastM": 1079.8,
+          "northM": -2017.7,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N54W081_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N54W078_Map.tif"
+          ],
+          "independentCropSha256": "567fd1e7be1c31a29f083b815889f0a72c102f09859bf631f2a8748448d51ee0",
+          "independentGridShape": [
+            500,
+            1100
+          ],
+          "independentGridTransform": [
+            -78.69970835335029,
+            0.0007156906424550739,
+            0,
+            54.88909318181818,
+            0,
+            -0.00041242272727272676
+          ],
+          "independentBeforeP95M": [
+            2294.1,
+            2612.9
+          ],
+          "independentAfterP95M": [
+            1055.3,
+            1537.8
+          ]
+        },
+        {
+          "awId": "lakes_base:1159117941",
+          "sourceFeatureId": "919",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            19695,
+            -11099
+          ],
+          "distanceM": 2464.2,
+          "maximumVertexMoveM": 2464.9,
+          "eastM": 2136.4,
+          "northM": -1228,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S15W069_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S15W066_Map.tif"
+          ],
+          "independentCropSha256": "e0a591a9c90d95f1a897d01b8c471b3cb6bb04ec32e5cef28803529e34327fe8",
+          "independentGridShape": [
+            1100,
+            845
+          ],
+          "independentGridTransform": [
+            -66.07537233896171,
+            0.00027636648274961936,
+            0,
+            -12.871636545454544,
+            0,
+            -0.00026957991735537427
+          ],
+          "independentBeforeP95M": [
+            2603.9,
+            3417.8
+          ],
+          "independentAfterP95M": [
+            1460.6,
+            1746.8
+          ]
+        },
+        {
+          "awId": "lakes_base:1159117959",
+          "sourceFeatureId": "918",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            20598,
+            -9521
+          ],
+          "distanceM": 2471.2,
+          "maximumVertexMoveM": 2472.3,
+          "eastM": 2235.4,
+          "northM": -1053.4,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S15W066_Map.tif"
+          ],
+          "independentCropSha256": "0be05e6ac40e48ea3ce151ccb7a5ba8f53395fa39276129988fdb48b35c362ad",
+          "independentGridShape": [
+            1100,
+            676
+          ],
+          "independentGridTransform": [
+            -65.66330869200151,
+            0.00034036891124705396,
+            0,
+            -12.718797909090908,
+            0,
+            -0.00033204743801653046
+          ],
+          "independentBeforeP95M": [
+            2098,
+            3777.5
+          ],
+          "independentAfterP95M": [
+            1478.8,
+            1952.7
+          ]
+        },
+        {
+          "awId": "lakes_base:1159122453",
+          "sourceFeatureId": "13400",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            -4373,
+            -4526
+          ],
+          "distanceM": 579.2,
+          "maximumVertexMoveM": 579.4,
+          "eastM": -285.9,
+          "northM": -503.8,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N54E009_Map.tif"
+          ],
+          "independentCropSha256": "d1cc59c005e5c6516ea765c6e107ca96b76d7d6fbed04aec5bb391e5ea41be5e",
+          "independentGridShape": [
+            527,
+            510
+          ],
+          "independentGridTransform": [
+            10.299545006430977,
+            0.0003675313473295029,
+            0,
+            54.1812100909091,
+            0,
+            -0.00021558099016734928
+          ],
+          "independentBeforeP95M": [
+            578.6,
+            877.5
+          ],
+          "independentAfterP95M": [
+            405.7,
+            598
+          ]
+        },
+        {
+          "awId": "lakes_base:1159121605",
+          "sourceFeatureId": "1146",
+          "sourceMethod": "ECRINS",
+          "deltaMicrodegrees": [
+            21582,
+            14868
+          ],
+          "distanceM": 2027,
+          "maximumVertexMoveM": 2029.2,
+          "eastM": 1167.7,
+          "northM": 1656.9,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60E021_Map.tif"
+          ],
+          "independentCropSha256": "a1993a3e1d33e541a6018869a5d269914a0f77b0d6861834e84a07a3d6ab8b0f",
+          "independentGridShape": [
+            1100,
+            781
+          ],
+          "independentGridTransform": [
+            22.05812322338193,
+            0.0005274386084969762,
+            0,
+            61.128707909090906,
+            0,
+            -0.00025593165289255896
+          ],
+          "independentBeforeP95M": [
+            2010.4,
+            2332.7
+          ],
+          "independentAfterP95M": [
+            714.6,
+            823.5
+          ]
+        },
+        {
+          "awId": "lakes_base:1159121933",
+          "sourceFeatureId": "1066",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            16836,
+            -15570
+          ],
+          "distanceM": 1893.5,
+          "maximumVertexMoveM": 1894.7,
+          "eastM": 756,
+          "northM": -1736.1,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66E030_Map.tif"
+          ],
+          "independentCropSha256": "af62dafd6ec4c5cd9ad12a49a2796da094d31df100ee06cc86b51bb9e5b7209a",
+          "independentGridShape": [
+            985,
+            1100
+          ],
+          "independentGridTransform": [
+            31.50721328974087,
+            0.0006062231095620486,
+            0,
+            66.41133027272727,
+            0,
+            -0.0002436005537609579
+          ],
+          "independentBeforeP95M": [
+            2120.1,
+            2517.2
+          ],
+          "independentAfterP95M": [
+            634.8,
+            1309.2
+          ]
+        },
+        {
+          "awId": "lakes_base:1159122801",
+          "sourceFeatureId": "13010",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            -4817,
+            -3845
+          ],
+          "distanceM": 515.4,
+          "maximumVertexMoveM": 515.6,
+          "eastM": -286.9,
+          "northM": -428.2,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N57E024_Map.tif"
+          ],
+          "independentCropSha256": "864ad5f8d994d8e7f90d367804580818c95a4bbcbd921f3d02c07f343d6644e8",
+          "independentGridShape": [
+            652,
+            604
+          ],
+          "independentGridTransform": [
+            25.1167720282465,
+            0.0004040131515016482,
+            0,
+            57.81720409090909,
+            0,
+            -0.00021536070831008796
+          ],
+          "independentBeforeP95M": [
+            828.1,
+            833.6
+          ],
+          "independentAfterP95M": [
+            666.2,
+            627.3
+          ]
+        },
+        {
+          "awId": "lakes_base:1159121759",
+          "sourceFeatureId": "1108",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            1456,
+            -25439
+          ],
+          "distanceM": 2836.5,
+          "maximumVertexMoveM": 2836.5,
+          "eastM": 73.5,
+          "northM": -2835.5,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60E036_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N63E036_Map.tif"
+          ],
+          "independentCropSha256": "adf73e99f31161fe1e03116a600fcd9e709dbf5b13c1e369a46cc8c9371604fb",
+          "independentGridShape": [
+            1100,
+            812
+          ],
+          "independentGridTransform": [
+            37.84900846723402,
+            0.000564901558536893,
+            0,
+            63.254311,
+            0,
+            -0.0002556636363636371
+          ],
+          "independentBeforeP95M": [
+            3125.3,
+            5421.4
+          ],
+          "independentAfterP95M": [
+            1168.5,
+            3221.2
+          ]
+        },
+        {
+          "awId": "lakes_base:1159121865",
+          "sourceFeatureId": "11687",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            -39409,
+            -14325
+          ],
+          "distanceM": 2358.7,
+          "maximumVertexMoveM": 2360.8,
+          "eastM": -1735.8,
+          "northM": -1597,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66E036_Map.tif"
+          ],
+          "independentCropSha256": "2cdecc654185551c1a00671b6b9373b7da1243354fdb71f7b15c1aa6b3313600",
+          "independentGridShape": [
+            759,
+            1041
+          ],
+          "independentGridTransform": [
+            36.50402714258301,
+            0.0005467345963823064,
+            0,
+            66.86093236363637,
+            0,
+            -0.00021558330338962526
+          ],
+          "independentBeforeP95M": [
+            2162.8,
+            2447.4
+          ],
+          "independentAfterP95M": [
+            790.6,
+            1351
+          ]
+        },
+        {
+          "awId": "lakes_base:1159120973",
+          "sourceFeatureId": "12827",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            12744,
+            -12694
+          ],
+          "distanceM": 1585.1,
+          "maximumVertexMoveM": 1585.7,
+          "eastM": 716.2,
+          "northM": -1414.1,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N57E066_Map.tif"
+          ],
+          "independentCropSha256": "18fed6c7e4c494936c2ce5c6895af932e1c55c0ed4193c762585cf528ca99169",
+          "independentGridShape": [
+            739,
+            639
+          ],
+          "independentGridTransform": [
+            67.09496214684381,
+            0.0004281012618346831,
+            0,
+            59.851859636363635,
+            0,
+            -0.00021552946241849597
+          ],
+          "independentBeforeP95M": [
+            1553.9,
+            6046.3
+          ],
+          "independentAfterP95M": [
+            876.1,
+            4593.2
+          ]
+        },
+        {
+          "awId": "lakes_base:1159121139",
+          "sourceFeatureId": "1024",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            28477,
+            -14722
+          ],
+          "distanceM": 1983.9,
+          "maximumVertexMoveM": 1985.5,
+          "eastM": 1113.4,
+          "northM": -1642.1,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N69E066_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N69E069_Map.tif"
+          ],
+          "independentCropSha256": "8ac32b5be8cee1921fb91e83632fcf32d3ac0b0aa9244072f5406564c915cde2",
+          "independentGridShape": [
+            853,
+            1007
+          ],
+          "independentGridTransform": [
+            68.77656725468532,
+            0.0006159061475961987,
+            0,
+            69.6113010909091,
+            0,
+            -0.00021558520728978827
+          ],
+          "independentBeforeP95M": [
+            2745.6,
+            2430.4
+          ],
+          "independentAfterP95M": [
+            1439.4,
+            1481.7
+          ]
+        },
+        {
+          "awId": "lakes_base:1159121171",
+          "sourceFeatureId": "11128",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            -13037,
+            -21856
+          ],
+          "distanceM": 2489.7,
+          "maximumVertexMoveM": 2489.9,
+          "eastM": -503.8,
+          "northM": -2438.2,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N69E069_Map.tif"
+          ],
+          "independentCropSha256": "c2a313e7590494333b37c1c8305403a5766c7e1f5dde9f9aa56a8f3bc67043dc",
+          "independentGridShape": [
+            780,
+            849
+          ],
+          "independentGridTransform": [
+            70.67368562731917,
+            0.0006235285575520166,
+            0,
+            69.85757227272727,
+            0,
+            -0.00021547505827505174
+          ],
+          "independentBeforeP95M": [
+            2096,
+            2658.1
+          ],
+          "independentAfterP95M": [
+            659.5,
+            1067.9
+          ]
+        },
+        {
+          "awId": "lakes_base:1159120921",
+          "sourceFeatureId": "13004",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            3313,
+            -16692
+          ],
+          "distanceM": 1869.5,
+          "maximumVertexMoveM": 1869.5,
+          "eastM": 196.9,
+          "northM": -1859.1,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N57E066_Map.tif"
+          ],
+          "independentCropSha256": "400751e352b7c041cf2f5569322d38b3b8a04979f956321df1288cb2324d0793",
+          "independentGridShape": [
+            789,
+            582
+          ],
+          "independentGridTransform": [
+            68.42308024318628,
+            0.00040445964540796896,
+            0,
+            57.9137020909091,
+            0,
+            -0.00021551227099897324
+          ],
+          "independentBeforeP95M": [
+            2128.6,
+            2060.7
+          ],
+          "independentAfterP95M": [
+            771.7,
+            894.4
+          ]
+        },
+        {
+          "awId": "lakes_base:1159120733",
+          "sourceFeatureId": "13359",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            -17243,
+            -3045
+          ],
+          "distanceM": 1166.1,
+          "maximumVertexMoveM": 1167.2,
+          "eastM": -1115.8,
+          "northM": -338.8,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N54E078_Map.tif"
+          ],
+          "independentCropSha256": "8dd29b5c524700d3e702133f68d399532d0ffdff5e7811b5c84417b5b434d53a",
+          "independentGridShape": [
+            645,
+            823
+          ],
+          "independentGridTransform": [
+            78.35489337481962,
+            0.00037158232121597203,
+            0,
+            54.621615545454546,
+            0,
+            -0.00021550401691332238
+          ],
+          "independentBeforeP95M": [
+            1255.6,
+            1391.3
+          ],
+          "independentAfterP95M": [
+            569.9,
+            649.3
+          ]
+        },
+        {
+          "awId": "lakes_base:1159120857",
+          "sourceFeatureId": "13344",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            6633,
+            -13254
+          ],
+          "distanceM": 1536.3,
+          "maximumVertexMoveM": 1536.4,
+          "eastM": 428.2,
+          "northM": -1475.4,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N54E069_Map.tif"
+          ],
+          "independentCropSha256": "46ad9257356f4d6087c568099f547f709d93e8b6ae32df2efaf10fabc802ecc8",
+          "independentGridShape": [
+            776,
+            703
+          ],
+          "independentGridTransform": [
+            71.59947557183533,
+            0.0003723596818340539,
+            0,
+            54.744493,
+            0,
+            -0.00021548969072164996
+          ],
+          "independentBeforeP95M": [
+            2170.6,
+            2517.5
+          ],
+          "independentAfterP95M": [
+            686.4,
+            1412.2
+          ]
+        },
+        {
+          "awId": "lakes_base:1159121363",
+          "sourceFeatureId": "13776",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            4281,
+            -10072
+          ],
+          "distanceM": 1161.4,
+          "maximumVertexMoveM": 1161.4,
+          "eastM": 306.1,
+          "northM": -1120.3,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N48E066_Map.tif"
+          ],
+          "independentCropSha256": "32441ba592807bb8c36861858bd42ffdd32340c7cdf10ead9cc1c7d5fd45ad15",
+          "independentGridShape": [
+            628,
+            633
+          ],
+          "independentGridTransform": [
+            68.58826028680835,
+            0.0003363971980778841,
+            0,
+            50.205816818181816,
+            0,
+            -0.0002155774464389128
+          ],
+          "independentBeforeP95M": [
+            1421.6,
+            1495.2
+          ],
+          "independentAfterP95M": [
+            727.3,
+            939.9
+          ]
+        },
+        {
+          "awId": "lakes_base:1159121507",
+          "sourceFeatureId": "13529",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            -11692,
+            -10761
+          ],
+          "distanceM": 1431.7,
+          "maximumVertexMoveM": 1432.2,
+          "eastM": -784.7,
+          "northM": -1197.5,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N51E066_Map.tif"
+          ],
+          "independentCropSha256": "84af58b713ed3c8ab5d651fb85b2bc4849ed953e52509a0f78ce85b372387c6f",
+          "independentGridShape": [
+            722,
+            725
+          ],
+          "independentGridTransform": [
+            68.14870695360395,
+            0.0003584539210925578,
+            0,
+            53.099518090909086,
+            0,
+            -0.00021551825736589587
+          ],
+          "independentBeforeP95M": [
+            1917.8,
+            2190.6
+          ],
+          "independentAfterP95M": [
+            882.4,
+            965.2
+          ]
+        },
+        {
+          "awId": "lakes_base:1159118237",
+          "sourceFeatureId": "16689",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            456,
+            -7306
+          ],
+          "distanceM": 813.2,
+          "maximumVertexMoveM": 813.2,
+          "eastM": 33.3,
+          "northM": -812.5,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S51E069_Map.tif"
+          ],
+          "independentCropSha256": "5f7f9168ce01140c76f1b7e3335c92ba07c511b9926f5190716f5d58dd2f5466",
+          "independentGridShape": [
+            450,
+            503
+          ],
+          "independentGridTransform": [
+            70.38545013686456,
+            0.00032931754725817994,
+            0,
+            -49.09284463636364,
+            0,
+            -0.00021548161616162057
+          ],
+          "independentBeforeP95M": [
+            967,
+            1237.1
+          ],
+          "independentAfterP95M": [
+            440.5,
+            687.5
+          ]
+        },
+        {
+          "awId": "lakes_base:1159120203",
+          "sourceFeatureId": "1378",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            -1487,
+            -19848
+          ],
+          "distanceM": 2206.1,
+          "maximumVertexMoveM": 2206.2,
+          "eastM": -135.7,
+          "northM": -2202,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N33E078_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N33E081_Map.tif"
+          ],
+          "independentCropSha256": "977faf615209d163f5909e7c270b86b891c35d4dfe0f2742368aa589cede4185",
+          "independentGridShape": [
+            643,
+            1100
+          ],
+          "independentGridTransform": [
+            80.87813255777874,
+            0.00037310262222047446,
+            0,
+            35.14210409090909,
+            0,
+            -0.0003050951505726103
+          ],
+          "independentBeforeP95M": [
+            2422.8,
+            2750.6
+          ],
+          "independentAfterP95M": [
+            659.1,
+            1989.2
+          ]
+        },
+        {
+          "awId": "lakes_base:1159120155",
+          "sourceFeatureId": "1428",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            12035,
+            8285
+          ],
+          "distanceM": 1464.7,
+          "maximumVertexMoveM": 1465.5,
+          "eastM": 1140.7,
+          "northM": 918.7,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N30E087_Map.tif"
+          ],
+          "independentCropSha256": "88cb455699abf759dad1ddcb4fdfd22929b6ec8664c21f5c832e1238e39f8250",
+          "independentGridShape": [
+            726,
+            1100
+          ],
+          "independentGridTransform": [
+            87.78674236994239,
+            0.00038267932737747916,
+            0,
+            31.824357090909093,
+            0,
+            -0.00032544239919860294
+          ],
+          "independentBeforeP95M": [
+            1267.4,
+            1470.9
+          ],
+          "independentAfterP95M": [
+            702.2,
+            907.9
+          ]
+        },
+        {
+          "awId": "lakes_base:1159120311",
+          "sourceFeatureId": "1447",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            17479,
+            -4820
+          ],
+          "distanceM": 1752.4,
+          "maximumVertexMoveM": 1754.4,
+          "eastM": 1668.9,
+          "northM": -534.3,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N30E084_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N30E087_Map.tif"
+          ],
+          "independentCropSha256": "04fafd0a746d9adbb31cfd2c6bc60ff77bb3634282b54412cde3365de07fa64a",
+          "independentGridShape": [
+            946,
+            1100
+          ],
+          "independentGridTransform": [
+            86.92469319614709,
+            0.0003829541888234706,
+            0,
+            31.180254545454545,
+            0,
+            -0.0003281015760138363
+          ],
+          "independentBeforeP95M": [
+            3056.6,
+            3692.5
+          ],
+          "independentAfterP95M": [
+            1660.5,
+            2298.7
+          ]
+        },
+        {
+          "awId": "lakes_base:1159120347",
+          "sourceFeatureId": "1457",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            18101,
+            6267
+          ],
+          "distanceM": 1874.8,
+          "maximumVertexMoveM": 1876.8,
+          "eastM": 1741.3,
+          "northM": 694.9,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N30E084_Map.tif"
+          ],
+          "independentCropSha256": "dcafbaa90a13ffe5474e380a9d35e9ec536508588218ca4c8ed731585963e6b6",
+          "independentGridShape": [
+            1100,
+            743
+          ],
+          "independentGridTransform": [
+            86.28139262186308,
+            0.0003030131309203904,
+            0,
+            30.422496272727273,
+            0,
+            -0.00026197867768595206
+          ],
+          "independentBeforeP95M": [
+            2049.2,
+            2451
+          ],
+          "independentAfterP95M": [
+            778.3,
+            950
+          ]
+        },
+        {
+          "awId": "lakes_base:1159120465",
+          "sourceFeatureId": "1465",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            13396,
+            -8602
+          ],
+          "distanceM": 1607.8,
+          "maximumVertexMoveM": 1608.8,
+          "eastM": 1294.6,
+          "northM": -953.5,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N27E084_Map.tif"
+          ],
+          "independentCropSha256": "c94d8513a674272d72eee8c6212c22d99aa99f583b14c4db46646076110054b1",
+          "independentGridShape": [
+            1100,
+            575
+          ],
+          "independentGridTransform": [
+            85.62144672901331,
+            0.00029319050777978055,
+            0,
+            29.999717,
+            0,
+            -0.00025435454545454404
+          ],
+          "independentBeforeP95M": [
+            1649.2,
+            1883.4
+          ],
+          "independentAfterP95M": [
+            696.4,
+            812.5
+          ]
+        },
+        {
+          "awId": "lakes_base:1159119725",
+          "sourceFeatureId": "10817",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            51593,
+            -10125
+          ],
+          "distanceM": 2090,
+          "maximumVertexMoveM": 2097.1,
+          "eastM": 1758.8,
+          "northM": -1129.1,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N72E096_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N72E099_Map.tif"
+          ],
+          "independentCropSha256": "344e01431e6095ab5dc13943f7269b3c51152db73c81114f2e6e54f9ce80129a",
+          "independentGridShape": [
+            1077,
+            832
+          ],
+          "independentGridTransform": [
+            98.61108478089616,
+            0.0007058827382303653,
+            0,
+            72.34278763636364,
+            0,
+            -0.00021544964970035053
+          ],
+          "independentBeforeP95M": [
+            2384.3,
+            3688.2
+          ],
+          "independentAfterP95M": [
+            706.5,
+            2321.9
+          ]
+        },
+        {
+          "awId": "lakes_base:1159120681",
+          "sourceFeatureId": "1028",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            11864,
+            -25154
+          ],
+          "distanceM": 2844.8,
+          "maximumVertexMoveM": 2845.1,
+          "eastM": 468.5,
+          "northM": -2806,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N69E087_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N69E090_Map.tif"
+          ],
+          "independentCropSha256": "c154b3bf7405afb5e5ad6f654ff0c0eba77c012a0db176143587aa19f68f4f7f",
+          "independentGridShape": [
+            602,
+            1100
+          ],
+          "independentGridTransform": [
+            89.46805224142068,
+            0.001158908651962401,
+            0,
+            69.42455245454546,
+            0,
+            -0.00040922077922079945
+          ],
+          "independentBeforeP95M": [
+            3723.7,
+            5638.9
+          ],
+          "independentAfterP95M": [
+            1364.2,
+            4330.9
+          ]
+        },
+        {
+          "awId": "lakes_base:1159120717",
+          "sourceFeatureId": "10750",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            28408,
+            -16512
+          ],
+          "distanceM": 2042.7,
+          "maximumVertexMoveM": 2044.3,
+          "eastM": 881.8,
+          "northM": -1842.6,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N72E090_Map.tif"
+          ],
+          "independentCropSha256": "6a8158c180818dd17f53c007ad015228e5620920e8671c7109ff4a7daae1e98d",
+          "independentGridShape": [
+            941,
+            898
+          ],
+          "independentGridTransform": [
+            91.70684418073303,
+            0.0007761154103941493,
+            0,
+            73.97754963636363,
+            0,
+            -0.00021548594338711283
+          ],
+          "independentBeforeP95M": [
+            1989.9,
+            2407.7
+          ],
+          "independentAfterP95M": [
+            932.4,
+            1067.4
+          ]
+        },
+        {
+          "awId": "lakes_base:1159119645",
+          "sourceFeatureId": "1064",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            17693,
+            -41118
+          ],
+          "distanceM": 4651.2,
+          "maximumVertexMoveM": 4653,
+          "eastM": 780,
+          "northM": -4585.3,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66E093_Map.tif"
+          ],
+          "independentCropSha256": "d28381294e458f37f5492d2755d1ee81cf7640fbb543477d59b7377aee332e7f",
+          "independentGridShape": [
+            1100,
+            403
+          ],
+          "independentGridTransform": [
+            93.58252578344988,
+            0.001998239288089889,
+            0,
+            67.21469827272728,
+            0,
+            -0.0007890204958677703
+          ],
+          "independentBeforeP95M": [
+            2800.3,
+            2233
+          ],
+          "independentAfterP95M": [
+            1001.6,
+            964.7
+          ]
+        },
+        {
+          "awId": "lakes_base:1159119667",
+          "sourceFeatureId": "1055",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            7098,
+            -44562
+          ],
+          "distanceM": 4979.2,
+          "maximumVertexMoveM": 4979.3,
+          "eastM": 307.2,
+          "northM": -4969.7,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66E090_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66E093_Map.tif"
+          ],
+          "independentCropSha256": "c420efbb6613565687dc8096c0b25c6b96955b315af440eb7a413528c1fdb153",
+          "independentGridShape": [
+            1100,
+            656
+          ],
+          "independentGridTransform": [
+            92.49627382795764,
+            0.00123804625622671,
+            0,
+            67.51852109090909,
+            0,
+            -0.0004786701652892589
+          ],
+          "independentBeforeP95M": [
+            3463.4,
+            5823.5
+          ],
+          "independentAfterP95M": [
+            1002.9,
+            4347.4
+          ]
+        },
+        {
+          "awId": "lakes_base:1159119947",
+          "sourceFeatureId": "1367",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            1093,
+            -22182
+          ],
+          "distanceM": 2463.2,
+          "maximumVertexMoveM": 2463.2,
+          "eastM": 98.9,
+          "northM": -2461.2,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N33E090_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N33E093_Map.tif"
+          ],
+          "independentCropSha256": "2ca2ceaf4243f1e091ba2db638cfd7963dd415262ebbec2592fe07919338ac70",
+          "independentGridShape": [
+            699,
+            1100
+          ],
+          "independentGridTransform": [
+            92.5593436308596,
+            0.0004794152166189101,
+            0,
+            35.89889636363637,
+            0,
+            -0.00038883079724282157
+          ],
+          "independentBeforeP95M": [
+            3840.5,
+            5011.6
+          ],
+          "independentAfterP95M": [
+            1880.9,
+            3389.6
+          ]
+        },
+        {
+          "awId": "lakes_base:1159119815",
+          "sourceFeatureId": "10727",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            44682,
+            -5360
+          ],
+          "distanceM": 1461.5,
+          "maximumVertexMoveM": 1465,
+          "eastM": 1333.6,
+          "northM": -597.8,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N72E105_Map.tif"
+          ],
+          "independentCropSha256": "56f2c30f28b8bc89ecdbf9a2735f20bdd4193e8708c906333f8658e6b12097be",
+          "independentGridShape": [
+            738,
+            896
+          ],
+          "independentGridTransform": [
+            105.31095967991746,
+            0.0008065866519699602,
+            0,
+            74.585868,
+            0,
+            -0.00021536856368565088
+          ],
+          "independentBeforeP95M": [
+            1412,
+            2036.8
+          ],
+          "independentAfterP95M": [
+            517.7,
+            1749.6
+          ]
+        },
+        {
+          "awId": "lakes_base:1159119871",
+          "sourceFeatureId": "11626",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            21016,
+            -15949
+          ],
+          "distanceM": 1994,
+          "maximumVertexMoveM": 1994.5,
+          "eastM": 901.3,
+          "northM": -1778.6,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66E102_Map.tif"
+          ],
+          "independentCropSha256": "daa0a04b6f5c252448fc0749651253ec980c4d791f2063e007a8bf22dbf99eda",
+          "independentGridShape": [
+            641,
+            601
+          ],
+          "independentGridTransform": [
+            103.50910760951385,
+            0.0005610345773249605,
+            0,
+            67.49491490909091,
+            0,
+            -0.00021553481775633376
+          ],
+          "independentBeforeP95M": [
+            2123.6,
+            1864.6
+          ],
+          "independentAfterP95M": [
+            826.2,
+            1049.7
+          ]
+        },
+        {
+          "awId": "lakes_base:1159119217",
+          "sourceFeatureId": "13322",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            -2144,
+            -6191
+          ],
+          "distanceM": 702.9,
+          "maximumVertexMoveM": 702.8,
+          "eastM": -137.8,
+          "northM": -689.2,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N54E111_Map.tif"
+          ],
+          "independentCropSha256": "64f6057388a2728552ad3fb6b8feafa2ec35018f182f22da5ddd6593155fffe8",
+          "independentGridShape": [
+            524,
+            667
+          ],
+          "independentGridTransform": [
+            112.13898268586036,
+            0.0003739994426975828,
+            0,
+            54.89440163636364,
+            0,
+            -0.00021549097848717603
+          ],
+          "independentBeforeP95M": [
+            1128.3,
+            1321.4
+          ],
+          "independentAfterP95M": [
+            612.9,
+            740
+          ]
+        },
+        {
+          "awId": "lakes_base:1159119381",
+          "sourceFeatureId": "13645",
+          "sourceMethod": "SWBD",
+          "deltaMicrodegrees": [
+            -8813,
+            -26204
+          ],
+          "distanceM": 2977.9,
+          "maximumVertexMoveM": 2977.9,
+          "eastM": -605.5,
+          "northM": -2915.6,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N51E111_Map.tif"
+          ],
+          "independentCropSha256": "c3825162b5d13c41719636c034c4baee617e1d9ad06716e3eb9c8ba8a8ff3e65",
+          "independentGridShape": [
+            683,
+            618
+          ],
+          "independentGridTransform": [
+            112.43025770362198,
+            0.0003498245837476491,
+            0,
+            52.082122454545456,
+            0,
+            -0.00021554159456940792
+          ],
+          "independentBeforeP95M": [
+            2568.3,
+            3194.1
+          ],
+          "independentAfterP95M": [
+            1066,
+            1346.6
+          ]
+        },
+        {
+          "awId": "lakes_base:1159118527",
+          "sourceFeatureId": "1029",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            -936,
+            -12081
+          ],
+          "distanceM": 1348.2,
+          "maximumVertexMoveM": 1348.2,
+          "eastM": -37,
+          "northM": -1347.7,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N69E144_Map.tif"
+          ],
+          "independentCropSha256": "8a7873ba7f83013b698113808b931286162ec0445a2b0b2c3b06173d8957ce5b",
+          "independentGridShape": [
+            777,
+            1016
+          ],
+          "independentGridTransform": [
+            146.35015168258073,
+            0.0006088047586993504,
+            0,
+            69.351191,
+            0,
+            -0.0002153564993565017
+          ],
+          "independentBeforeP95M": [
+            1991.6,
+            2147.6
+          ],
+          "independentAfterP95M": [
+            803.5,
+            957.7
+          ]
+        },
+        {
+          "awId": "lakes_base:1159118543",
+          "sourceFeatureId": "10973",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            46706,
+            -12696
+          ],
+          "distanceM": 2211.4,
+          "maximumVertexMoveM": 2215.4,
+          "eastM": 1698.7,
+          "northM": -1415.9,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N69E144_Map.tif"
+          ],
+          "independentCropSha256": "05b6bfdb40f16331086447c2992c2635c3d0ba8bd9f9ca23b10611a1763f682e",
+          "independentGridShape": [
+            889,
+            784
+          ],
+          "independentGridTransform": [
+            146.2409714319421,
+            0.0006619797654537884,
+            0,
+            71.09725927272729,
+            0,
+            -0.00021548205337971967
+          ],
+          "independentBeforeP95M": [
+            2185.4,
+            2518.4
+          ],
+          "independentAfterP95M": [
+            868.4,
+            1197.9
+          ]
+        },
+        {
+          "awId": "lakes_base:1159118681",
+          "sourceFeatureId": "1018",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            20678,
+            -23655
+          ],
+          "distanceM": 2749.1,
+          "maximumVertexMoveM": 2749.8,
+          "eastM": 770.2,
+          "northM": -2639,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N69E156_Map.tif",
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N69E159_Map.tif"
+          ],
+          "independentCropSha256": "ab7f3c0260b0fbfca1367a5deed1ae590214a420b60dff7ef76de359d99dfc65",
+          "independentGridShape": [
+            966,
+            894
+          ],
+          "independentGridTransform": [
+            158.63222941132906,
+            0.0006463816301363122,
+            0,
+            70.63646245454545,
+            0,
+            -0.00021543468849990452
+          ],
+          "independentBeforeP95M": [
+            2491.9,
+            6900.3
+          ],
+          "independentAfterP95M": [
+            804.3,
+            4224.3
+          ]
+        },
+        {
+          "awId": "lakes_base:1159118699",
+          "sourceFeatureId": "1053",
+          "sourceMethod": "MODIS",
+          "deltaMicrodegrees": [
+            27860,
+            -19243
+          ],
+          "distanceM": 2454.2,
+          "maximumVertexMoveM": 2455.6,
+          "eastM": 1190.8,
+          "northM": -2145.9,
+          "independentTileUrls": [
+            "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N66E171_Map.tif"
+          ],
+          "independentCropSha256": "ad00d5a40ae495412721880678efd755cdba357c24b22103e19e69afd99d8fa8",
+          "independentGridShape": [
+            927,
+            882
+          ],
+          "independentGridTransform": [
+            171.81712373747757,
+            0.000563659325447678,
+            0,
+            67.60830754545454,
+            0,
+            -0.00021553947239383032
+          ],
+          "independentBeforeP95M": [
+            2758.1,
+            2704.2
+          ],
+          "independentAfterP95M": [
+            431.7,
+            544.9
+          ]
+        }
+      ]
+    },
+    "reviewedLakeDisplay": {
+      "packageSha256": "fff1b0fe61880417b1bf1cfdc40905ec3e010dac915cb38c42c0893a52acdd35",
+      "packageVersion": "0.14.6",
+      "comparison": {
+        "source": ".library-data/boundary-edition-20261210/world-modern-history-joint/country-polygon-empty-stage/coast-medium-022-great-lakes-generalized/world-modern-medium-022-great-lakes-generalized.shared.json.gz",
+        "sha256": "ecc15e42ca78fc4eb8fa7fedde4b8587ba773c5d2ba70bc8b890439a10a0765e",
+        "htmlSha256": "8c07eab3de9131303abfa246c5443887643cb9b5f48c1cff85b38190d2582491"
+      },
+      "lakes": [
+        "lakes_base:1159106893",
+        "lakes_base:1159106899",
+        "lakes_base:1159107077",
+        "lakes_base:1159107087",
+        "lakes_base:1159107207",
+        "lakes_base:1159107379",
+        "lakes_base:1159107499",
+        "lakes_base:1159107757",
+        "lakes_base:1159107859",
+        "lakes_base:1159107873",
+        "lakes_base:1159107889",
+        "lakes_base:1159107899",
+        "lakes_base:1159107913",
+        "lakes_base:1159107927",
+        "lakes_base:1159108077",
+        "lakes_base:1159108091",
+        "lakes_base:1159108105",
+        "lakes_base:1159108117",
+        "lakes_base:1159108131",
+        "lakes_base:1159108145",
+        "lakes_base:1159108157",
+        "lakes_base:1159108171",
+        "lakes_base:1159108183",
+        "lakes_base:1159108871",
+        "lakes_base:1159109675",
+        "lakes_base:1159109687",
+        "lakes_base:1159109693",
+        "lakes_base:1159109709",
+        "lakes_base:1159109945",
+        "lakes_base:1159109971",
+        "lakes_base:1159110415",
+        "lakes_base:1159110611",
+        "lakes_base:1159110627",
+        "lakes_base:1159110635",
+        "lakes_base:1159110649",
+        "lakes_base:1159110683",
+        "lakes_base:1159106721",
+        "lakes_base:1159106729",
+        "lakes_base:1159106739",
+        "lakes_base:1159106747",
+        "lakes_base:1159106799",
+        "lakes_base:1159106809",
+        "lakes_base:1159106817",
+        "lakes_base:1159106825",
+        "lakes_base:1159106843",
+        "lakes_base:1159106851",
+        "lakes_base:1159106863",
+        "lakes_base:1159106935",
+        "lakes_base:1159106943",
+        "lakes_base:1159106961",
+        "lakes_base:1159106971",
+        "lakes_base:1159107007",
+        "lakes_base:1159107015",
+        "lakes_base:1159107025",
+        "lakes_base:1159107099",
+        "lakes_base:1159107139",
+        "lakes_base:1159107217",
+        "lakes_base:1159107229",
+        "lakes_base:1159107275",
+        "lakes_base:1159107285",
+        "lakes_base:1159107297",
+        "lakes_base:1159107319",
+        "lakes_base:1159107335",
+        "lakes_base:1159107413",
+        "lakes_base:1159107427",
+        "lakes_base:1159107441",
+        "lakes_base:1159107451",
+        "lakes_base:1159107491",
+        "lakes_base:1159107513",
+        "lakes_base:1159107535",
+        "lakes_base:1159107549",
+        "lakes_base:1159107563",
+        "lakes_base:1159107587",
+        "lakes_base:1159107599",
+        "lakes_base:1159107627",
+        "lakes_base:1159107635",
+        "lakes_base:1159107655",
+        "lakes_base:1159107661",
+        "lakes_base:1159107699",
+        "lakes_base:1159107715",
+        "lakes_base:1159107747",
+        "lakes_base:1159107937",
+        "lakes_base:1159107951",
+        "lakes_base:1159107967",
+        "lakes_base:1159107971",
+        "lakes_base:1159107987",
+        "lakes_base:1159108035",
+        "lakes_base:1159108211",
+        "lakes_base:1159108225",
+        "lakes_base:1159108279",
+        "lakes_base:1159108291",
+        "lakes_base:1159108305",
+        "lakes_base:1159108339",
+        "lakes_base:1159108347",
+        "lakes_base:1159108359",
+        "lakes_base:1159108369",
+        "lakes_base:1159108391",
+        "lakes_base:1159108429",
+        "lakes_base:1159108453",
+        "lakes_base:1159108469",
+        "lakes_base:1159108483",
+        "lakes_base:1159108493",
+        "lakes_base:1159108505",
+        "lakes_base:1159108561",
+        "lakes_base:1159108595",
+        "lakes_base:1159108611",
+        "lakes_base:1159108619",
+        "lakes_base:1159108645",
+        "lakes_base:1159108663",
+        "lakes_base:1159108673",
+        "lakes_base:1159108693",
+        "lakes_base:1159108703",
+        "lakes_base:1159108715",
+        "lakes_base:1159108729",
+        "lakes_base:1159108835",
+        "lakes_base:1159108847",
+        "lakes_base:1159108859",
+        "lakes_base:1159108887",
+        "lakes_base:1159108899",
+        "lakes_base:1159108915",
+        "lakes_base:1159108931",
+        "lakes_base:1159108979",
+        "lakes_base:1159109021",
+        "lakes_base:1159109029",
+        "lakes_base:1159109097",
+        "lakes_base:1159109111",
+        "lakes_base:1159109119",
+        "lakes_base:1159109135",
+        "lakes_base:1159109147",
+        "lakes_base:1159109155",
+        "lakes_base:1159109169",
+        "lakes_base:1159109179",
+        "lakes_base:1159109285",
+        "lakes_base:1159109317",
+        "lakes_base:1159109329",
+        "lakes_base:1159109353",
+        "lakes_base:1159109395",
+        "lakes_base:1159109407",
+        "lakes_base:1159109421",
+        "lakes_base:1159109439",
+        "lakes_base:1159109455",
+        "lakes_base:1159109471",
+        "lakes_base:1159109483",
+        "lakes_base:1159109497",
+        "lakes_base:1159109515",
+        "lakes_base:1159109533",
+        "lakes_base:1159109547",
+        "lakes_base:1159109553",
+        "lakes_base:1159109581",
+        "lakes_base:1159109593",
+        "lakes_base:1159109607",
+        "lakes_base:1159109619",
+        "lakes_base:1159109627",
+        "lakes_base:1159109723",
+        "lakes_base:1159109735",
+        "lakes_base:1159109747",
+        "lakes_base:1159109759",
+        "lakes_base:1159109773",
+        "lakes_base:1159109791",
+        "lakes_base:1159109803",
+        "lakes_base:1159109819",
+        "lakes_base:1159109835",
+        "lakes_base:1159109845",
+        "lakes_base:1159109861",
+        "lakes_base:1159109871",
+        "lakes_base:1159109993",
+        "lakes_base:1159110005",
+        "lakes_base:1159110015",
+        "lakes_base:1159110087",
+        "lakes_base:1159110095",
+        "lakes_base:1159110157",
+        "lakes_base:1159110179",
+        "lakes_base:1159110193",
+        "lakes_base:1159110201",
+        "lakes_base:1159110219",
+        "lakes_base:1159110231",
+        "lakes_base:1159110247",
+        "lakes_base:1159110257",
+        "lakes_base:1159110273",
+        "lakes_base:1159110287",
+        "lakes_base:1159110303",
+        "lakes_base:1159110309",
+        "lakes_base:1159110323",
+        "lakes_base:1159110337",
+        "lakes_base:1159110371",
+        "lakes_base:1159110443",
+        "lakes_base:1159110485",
+        "lakes_base:1159110591",
+        "lakes_base:1159110689",
+        "lakes_base:1159123651",
+        "lakes_base:1159123665",
+        "lakes_base:1159123681",
+        "lakes_base:1159123697",
+        "lakes_base:1159123733",
+        "lakes_base:1159123751",
+        "lakes_base:1159123765",
+        "lakes_base:1159124009",
+        "lakes_base:1159124029",
+        "lakes_base:1159124039",
+        "lakes_base:1159124053",
+        "lakes_base:1159124087",
+        "lakes_base:1159124141",
+        "lakes_base:1159124293",
+        "lakes_base:1159124331",
+        "lakes_base:1159124345",
+        "lakes_base:1159124359",
+        "lakes_base:1159124399",
+        "lakes_base:1729949125",
+        "lakes_base:1159106907",
+        "lakes_base:1159107033",
+        "lakes_base:1159107195",
+        "lakes_base:1159107251",
+        "lakes_base:1159107393",
+        "lakes_base:1159107397",
+        "lakes_base:1159108013",
+        "lakes_base:1159108051",
+        "lakes_base:1159108581",
+        "lakes_base:1159108953",
+        "lakes_base:1159108993",
+        "lakes_base:1159109007",
+        "lakes_base:1159110463",
+        "lakes_base:1159110475",
+        "lakes_base:1159110517",
+        "lakes_base:1159110551",
+        "lakes_base:1159110757",
+        "lakes_base:1159123611",
+        "lakes_base:1159123625",
+        "lakes_base:1159123963",
+        "lakes_base:1159123979",
+        "lakes_base:1159124109",
+        "lakes_base:1159124183",
+        "lakes_base:1159124201",
+        "lakes_base:1159124305",
+        "lakes_base:1159124371",
+        "lakes_base:1159124385",
+        "lakes_base:1159124425",
+        "lakes_base:1159124439",
+        "lakes_base:1159124453",
+        "lakes_base:1159124467",
+        "lakes_base:1159124479",
+        "lakes_base:1159124507",
+        "lakes_base:1159124521",
+        "lakes_base:1159124537",
+        "lakes_base:1159124547",
+        "lakes_base:1159124567",
+        "lakes_base:1159124581",
+        "lakes_base:1159124635",
+        "lakes_base:1159124673",
+        "lakes_base:1159124687",
+        "lakes_base:1159124701",
+        "lakes_base:1159124713",
+        "lakes_base:1159124727",
+        "lakes_base:1159124741",
+        "lakes_base:1159124745",
+        "lakes_base:1159124757",
+        "lakes_base:1159124773",
+        "lakes_base:1159124783",
+        "lakes_base:1159124797",
+        "lakes_base:1159124813",
+        "lakes_base:1159124821",
+        "lakes_base:1159126421",
+        "lakes_base:1159126435",
+        "lakes_base:1159126453",
+        "lakes_base:1159126483",
+        "lakes_base:1159126491",
+        "lakes_base:1159126509",
+        "lakes_base:1159126529",
+        "lakes_base:1159123597",
+        "lakes_base:1159106833",
+        "lakes_base:1159106873",
+        "lakes_base:1159106925",
+        "lakes_base:1159107045",
+        "lakes_base:1159107053",
+        "lakes_base:1159107065",
+        "lakes_base:1159107115",
+        "lakes_base:1159107149",
+        "lakes_base:1159107159",
+        "lakes_base:1159107307",
+        "lakes_base:1159107323",
+        "lakes_base:1159107475",
+        "lakes_base:1159107521",
+        "lakes_base:1159107573",
+        "lakes_base:1159107609",
+        "lakes_base:1159107735",
+        "lakes_base:1159108063",
+        "lakes_base:1159108199",
+        "lakes_base:1159108237",
+        "lakes_base:1159108251",
+        "lakes_base:1159108319",
+        "lakes_base:1159108399",
+        "lakes_base:1159108417",
+        "lakes_base:1159108445",
+        "lakes_base:1159108519",
+        "lakes_base:1159108539",
+        "lakes_base:1159108549",
+        "lakes_base:1159108635",
+        "lakes_base:1159108745",
+        "lakes_base:1159108763",
+        "lakes_base:1159108773",
+        "lakes_base:1159108815",
+        "lakes_base:1159108825",
+        "lakes_base:1159109051",
+        "lakes_base:1159109085",
+        "lakes_base:1159109187",
+        "lakes_base:1159109203",
+        "lakes_base:1159109213",
+        "lakes_base:1159109223",
+        "lakes_base:1159109239",
+        "lakes_base:1159109245",
+        "lakes_base:1159109261",
+        "lakes_base:1159109275",
+        "lakes_base:1159109299",
+        "lakes_base:1159109305",
+        "lakes_base:1159109369",
+        "lakes_base:1159109377",
+        "lakes_base:1159109385",
+        "lakes_base:1159109567",
+        "lakes_base:1159109645",
+        "lakes_base:1159109661",
+        "lakes_base:1159109885",
+        "lakes_base:1159109903",
+        "lakes_base:1159109913",
+        "lakes_base:1159109931",
+        "lakes_base:1159110071",
+        "lakes_base:1159110107",
+        "lakes_base:1159110121",
+        "lakes_base:1159110133",
+        "lakes_base:1159110499",
+        "lakes_base:1159110537",
+        "lakes_base:1159110705",
+        "lakes_base:1159112991",
+        "lakes_base:1159113039",
+        "lakes_base:1159113071",
+        "lakes_base:1159113081",
+        "lakes_base:1159123719",
+        "lakes_base:1159123781",
+        "lakes_base:1159123795",
+        "lakes_base:1159123805",
+        "lakes_base:1159123829",
+        "lakes_base:1159123839",
+        "lakes_base:1159123857",
+        "lakes_base:1159123871",
+        "lakes_base:1159123939",
+        "lakes_base:1159123951",
+        "lakes_base:1159124077",
+        "lakes_base:1159124119",
+        "lakes_base:1159124167",
+        "lakes_base:1159124219",
+        "lakes_base:1159124231",
+        "lakes_base:1159124249",
+        "lakes_base:1159124413",
+        "lakes_base:1159127385",
+        "lakes_base:1159123999",
+        "lakes_base:1159106757",
+        "lakes_base:1159106765",
+        "lakes_base:1159106775",
+        "lakes_base:1159106781",
+        "lakes_base:1159106791",
+        "lakes_base:1159106881",
+        "lakes_base:1159106917",
+        "lakes_base:1159106953",
+        "lakes_base:1159106979",
+        "lakes_base:1159106989",
+        "lakes_base:1159106997",
+        "lakes_base:1159107241",
+        "lakes_base:1159107259",
+        "lakes_base:1159107347",
+        "lakes_base:1159107357",
+        "lakes_base:1159107371",
+        "lakes_base:1159107465",
+        "lakes_base:1159107675",
+        "lakes_base:1159107689",
+        "lakes_base:1159108003",
+        "lakes_base:1159109043",
+        "lakes_base:1159109065",
+        "lakes_base:1159110717",
+        "lakes_base:1159110735",
+        "lakes_base:1159113005",
+        "lakes_base:1159113021",
+        "lakes_base:1159113055",
+        "lakes_base:1159124267",
+        "lakes_base:1159124279",
+        "lakes_base:1159124317",
+        "lakes_base:1159124493",
+        "lakes_base:1159124599",
+        "lakes_base:1159124611",
+        "lakes_base:1159124623",
+        "lakes_base:1159124649",
+        "lakes_base:1159124659",
+        "lakes_base:1159124837",
+        "lakes_base:1159124851",
+        "lakes_base:1159124863",
+        "lakes_base:1159124883",
+        "lakes_base:1159124897",
+        "lakes_base:1159125121",
+        "lakes_base:1159125735",
+        "lakes_base:1159125821",
+        "lakes_base:1159125835",
+        "lakes_base:1159126465",
+        "lakes_base:1159126541",
+        "lakes_base:1159123579",
+        "lakes_base:1159113279",
+        "lakes_base:1159113343",
+        "lakes_base:1159114631",
+        "lakes_base:1159115447",
+        "lakes_base:1159116293",
+        "lakes_base:1159116611",
+        "lakes_base:1159116859",
+        "lakes_base:1159116917",
+        "lakes_base:1159117099",
+        "lakes_base:1159117117",
+        "lakes_base:1159117129",
+        "lakes_base:1159117467",
+        "lakes_base:1159125135",
+        "lakes_base:1159125177",
+        "lakes_base:1159125193",
+        "lakes_base:1159125243",
+        "lakes_base:1159125673",
+        "lakes_base:1159125767",
+        "lakes_base:1159125781",
+        "lakes_base:1159125807",
+        "lakes_base:1159125855",
+        "lakes_base:1159125955",
+        "lakes_base:1159125969",
+        "lakes_base:1159125983",
+        "lakes_base:1159125997",
+        "lakes_base:1159126619",
+        "lakes_base:1159126805",
+        "lakes_base:1159126951",
+        "lakes_base:1159113323",
+        "lakes_base:1159113621",
+        "lakes_base:1159114641",
+        "lakes_base:1159115469",
+        "lakes_base:1159116627",
+        "lakes_base:1159114155",
+        "lakes_base:1159115833",
+        "lakes_base:1159117343",
+        "lakes_base:1159117387",
+        "lakes_base:1159117405",
+        "lakes_base:1159117421",
+        "lakes_base:1159117847",
+        "lakes_base:1159115939",
+        "lakes_base:1159115993",
+        "lakes_base:1159117485",
+        "lakes_base:1159125149",
+        "lakes_base:1159125457",
+        "lakes_base:1159125571",
+        "lakes_base:1159125611",
+        "lakes_base:1159125665",
+        "lakes_base:1159125721",
+        "lakes_base:1159116775",
+        "lakes_base:1159125027",
+        "lakes_base:1159106693",
+        "lakes_base:1159106703",
+        "lakes_base:1159113095",
+        "lakes_base:1159113235",
+        "lakes_base:1159113251",
+        "lakes_base:1159113295",
+        "lakes_base:1159113395",
+        "lakes_base:1159113451",
+        "lakes_base:1159113481",
+        "lakes_base:1159113545",
+        "lakes_base:1159113563",
+        "lakes_base:1159113653",
+        "lakes_base:1159113669",
+        "lakes_base:1159113819",
+        "lakes_base:1159113851",
+        "lakes_base:1159113873",
+        "lakes_base:1159113889",
+        "lakes_base:1159113979",
+        "lakes_base:1159114143",
+        "lakes_base:1159114173",
+        "lakes_base:1159114237",
+        "lakes_base:1159114259",
+        "lakes_base:1159114377",
+        "lakes_base:1159114391",
+        "lakes_base:1159114413",
+        "lakes_base:1159114429",
+        "lakes_base:1159114461",
+        "lakes_base:1159114495",
+        "lakes_base:1159114511",
+        "lakes_base:1159114573",
+        "lakes_base:1159114609",
+        "lakes_base:1159114683",
+        "lakes_base:1159114823",
+        "lakes_base:1159114841",
+        "lakes_base:1159114951",
+        "lakes_base:1159115043",
+        "lakes_base:1159115089",
+        "lakes_base:1159115335",
+        "lakes_base:1159115361",
+        "lakes_base:1159115381",
+        "lakes_base:1159115407",
+        "lakes_base:1159115487",
+        "lakes_base:1159115515",
+        "lakes_base:1159115537",
+        "lakes_base:1159115563",
+        "lakes_base:1159115575",
+        "lakes_base:1159115821",
+        "lakes_base:1159116019",
+        "lakes_base:1159116083",
+        "lakes_base:1159116117",
+        "lakes_base:1159116135",
+        "lakes_base:1159116153",
+        "lakes_base:1159116173",
+        "lakes_base:1159116249",
+        "lakes_base:1159116271",
+        "lakes_base:1159116371",
+        "lakes_base:1159116393",
+        "lakes_base:1159116411",
+        "lakes_base:1159116429",
+        "lakes_base:1159116539",
+        "lakes_base:1159116693",
+        "lakes_base:1159116699",
+        "lakes_base:1159116717",
+        "lakes_base:1159116791",
+        "lakes_base:1159116829",
+        "lakes_base:1159116845",
+        "lakes_base:1159116879",
+        "lakes_base:1159117051",
+        "lakes_base:1159117079",
+        "lakes_base:1159117291",
+        "lakes_base:1159117761",
+        "lakes_base:1159117777",
+        "lakes_base:1159117793",
+        "lakes_base:1159117807",
+        "lakes_base:1159117823",
+        "lakes_base:1159117837",
+        "lakes_base:1159122891",
+        "lakes_base:1159123163",
+        "lakes_base:1159123175",
+        "lakes_base:1159123191",
+        "lakes_base:1159123217",
+        "lakes_base:1159123247",
+        "lakes_base:1159123265",
+        "lakes_base:1159123281",
+        "lakes_base:1159123301",
+        "lakes_base:1159123319",
+        "lakes_base:1159123333",
+        "lakes_base:1159123351",
+        "lakes_base:1159123363",
+        "lakes_base:1159123381",
+        "lakes_base:1159123397",
+        "lakes_base:1159123415",
+        "lakes_base:1159123435",
+        "lakes_base:1159123919",
+        "lakes_base:1159124965",
+        "lakes_base:1159124989",
+        "lakes_base:1159125001",
+        "lakes_base:1159125041",
+        "lakes_base:1159125269",
+        "lakes_base:1159125283",
+        "lakes_base:1159125297",
+        "lakes_base:1159125415",
+        "lakes_base:1159125793",
+        "lakes_base:1159126631",
+        "lakes_base:1159126643",
+        "lakes_base:1159126681",
+        "lakes_base:1159126693",
+        "lakes_base:1159106685",
+        "lakes_base:1159113145",
+        "lakes_base:1159113219",
+        "lakes_base:1159113265",
+        "lakes_base:1159114279",
+        "lakes_base:1159114879",
+        "lakes_base:1159115429",
+        "lakes_base:1159116645",
+        "lakes_base:1159116675",
+        "lakes_base:1159116959",
+        "lakes_base:1159116985",
+        "lakes_base:1159116997",
+        "lakes_base:1159117503",
+        "lakes_base:1159122923",
+        "lakes_base:1159123107",
+        "lakes_base:1159123125",
+        "lakes_base:1159123145",
+        "lakes_base:1159123453",
+        "lakes_base:1159123929",
+        "lakes_base:1159124975",
+        "lakes_base:1159125095",
+        "lakes_base:1159125337",
+        "lakes_base:1159125377",
+        "lakes_base:1159125393",
+        "lakes_base:1159126669",
+        "lakes_base:1159126735",
+        "lakes_base:1159126747",
+        "lakes_base:1159126815",
+        "lakes_base:1159126829",
+        "lakes_base:1159126845",
+        "lakes_base:1159126865",
+        "lakes_base:1159126901",
+        "lakes_base:1159126967",
+        "lakes_base:1159126977",
+        "lakes_base:1159126991",
+        "lakes_base:1159127045",
+        "reviewed-water:hrv-prukljan-krka-estuary",
+        "lakes_base:1159113163",
+        "lakes_base:1159113185",
+        "lakes_base:1159113191",
+        "lakes_base:1159113307",
+        "lakes_base:1159113405",
+        "lakes_base:1159113531",
+        "lakes_base:1159113577",
+        "lakes_base:1159113595",
+        "lakes_base:1159114299",
+        "lakes_base:1159114585",
+        "lakes_base:1159114657",
+        "lakes_base:1159116213",
+        "lakes_base:1159116923",
+        "lakes_base:1159117015",
+        "lakes_base:1159117237",
+        "lakes_base:1159117255",
+        "lakes_base:1159117273",
+        "lakes_base:1159117535",
+        "lakes_base:1159117553",
+        "lakes_base:1159125055",
+        "lakes_base:1159125323",
+        "lakes_base:1159125533",
+        "lakes_base:1159125549",
+        "lakes_base:1159125877",
+        "lakes_base:1159125893",
+        "lakes_base:1159127005",
+        "lakes_base:1159127021",
+        "lakes_base:1159113111",
+        "lakes_base:1159113467",
+        "lakes_base:1159113497",
+        "lakes_base:1159113749",
+        "lakes_base:1159113765",
+        "lakes_base:1159113781",
+        "lakes_base:1159113799",
+        "lakes_base:1159114343",
+        "lakes_base:1159114777",
+        "lakes_base:1159114787",
+        "lakes_base:1159114805",
+        "lakes_base:1159114903",
+        "lakes_base:1159114929",
+        "lakes_base:1159115883",
+        "lakes_base:1159115957",
+        "lakes_base:1159116449",
+        "lakes_base:1159116577",
+        "lakes_base:1159123075",
+        "lakes_base:1159123091",
+        "lakes_base:1159123291",
+        "lakes_base:1159123883",
+        "lakes_base:1159123899",
+        "lakes_base:1159125013",
+        "lakes_base:1159125351",
+        "lakes_base:1159125365",
+        "lakes_base:1159125405",
+        "lakes_base:1159126789",
+        "lakes_base:1159126917",
+        "lakes_base:1159126933",
+        "lakes_base:1159126555",
+        "lakes_base:1729983019",
+        "lakes_base:1729982865",
+        "lakes_base:1159113927",
+        "lakes_base:1159114083",
+        "lakes_base:1159114215",
+        "lakes_base:1159114537",
+        "lakes_base:1159114553",
+        "lakes_base:1159114735",
+        "lakes_base:1159114759",
+        "lakes_base:1159115109",
+        "lakes_base:1159115267",
+        "lakes_base:1159115701",
+        "lakes_base:1159115721",
+        "lakes_base:1159115757",
+        "lakes_base:1159115773",
+        "lakes_base:1159116763",
+        "lakes_base:1159117157",
+        "lakes_base:1159117219",
+        "lakes_base:1159117431",
+        "lakes_base:1159117449",
+        "lakes_base:1159117563",
+        "lakes_base:1159122939",
+        "lakes_base:1159123047",
+        "lakes_base:1159123057",
+        "lakes_base:1159125107",
+        "lakes_base:1159125247",
+        "lakes_base:1159125311",
+        "lakes_base:1159125443",
+        "lakes_base:1159125469",
+        "lakes_base:1159125483",
+        "lakes_base:1159125497",
+        "lakes_base:1159125523",
+        "lakes_base:1159125909",
+        "lakes_base:1159125923",
+        "lakes_base:1159126655",
+        "lakes_base:1159126761",
+        "lakes_base:1159126775",
+        "lakes_base:1159126873",
+        "lakes_base:1159127033",
+        "lakes_base:1159113127",
+        "lakes_base:1159113373",
+        "lakes_base:1159113513",
+        "lakes_base:1159114107",
+        "lakes_base:1159114189",
+        "lakes_base:1159114715",
+        "lakes_base:1159115275",
+        "lakes_base:1159115303",
+        "lakes_base:1159115317",
+        "lakes_base:1159115657",
+        "lakes_base:1159115863",
+        "lakes_base:1159117165",
+        "lakes_base:1159117583",
+        "lakes_base:1159117601",
+        "lakes_base:1159125163",
+        "lakes_base:1159125251",
+        "lakes_base:1159125261",
+        "lakes_base:1159125431",
+        "lakes_base:1159125585",
+        "lakes_base:1159126709",
+        "lakes_base:1159126887",
+        "lakes_base:1159126941",
+        "lakes_base:1159113359",
+        "lakes_base:1159113423",
+        "lakes_base:1159113439",
+        "lakes_base:1159113611",
+        "lakes_base:1159113637",
+        "lakes_base:1159114015",
+        "lakes_base:1159114031",
+        "lakes_base:1159114049",
+        "lakes_base:1159114069",
+        "lakes_base:1159114305",
+        "lakes_base:1159114321",
+        "lakes_base:1159114361",
+        "lakes_base:1159114475",
+        "lakes_base:1159114699",
+        "lakes_base:1159114885",
+        "lakes_base:1159115009",
+        "lakes_base:1159115027",
+        "lakes_base:1159115069",
+        "lakes_base:1159115135",
+        "lakes_base:1159115153",
+        "lakes_base:1159115165",
+        "lakes_base:1159115185",
+        "lakes_base:1159115205",
+        "lakes_base:1159115225",
+        "lakes_base:1159115243",
+        "lakes_base:1159115681",
+        "lakes_base:1159115741",
+        "lakes_base:1159116233",
+        "lakes_base:1159116335",
+        "lakes_base:1159116351",
+        "lakes_base:1159116473",
+        "lakes_base:1159116495",
+        "lakes_base:1159116521",
+        "lakes_base:1159116893",
+        "lakes_base:1159117069",
+        "lakes_base:1159117201",
+        "lakes_base:1159117625",
+        "lakes_base:1159117639",
+        "lakes_base:1159117663",
+        "lakes_base:1159117685",
+        "lakes_base:1159117701",
+        "lakes_base:1159117719",
+        "lakes_base:1159117733",
+        "lakes_base:1159117745",
+        "lakes_base:1159122887",
+        "lakes_base:1159123003",
+        "lakes_base:1159125069",
+        "lakes_base:1159125505",
+        "lakes_base:1159125625",
+        "lakes_base:1159125639",
+        "lakes_base:1159125653",
+        "lakes_base:1159125711",
+        "lakes_base:1159125929",
+        "lakes_base:1159125943",
+        "lakes_base:1159126725",
+        "lakes_base:1159125081",
+        "lakes_base:1159126103",
+        "lakes_base:1159126115",
+        "lakes_base:1159126175",
+        "lakes_base:1159126231",
+        "lakes_base:1159126243",
+        "lakes_base:1159126255",
+        "lakes_base:1159126269",
+        "lakes_base:1159126309",
+        "lakes_base:1159126323",
+        "lakes_base:1159126347",
+        "lakes_base:1159126349",
+        "lakes_base:1159126363",
+        "lakes_base:1159126377",
+        "lakes_base:1159126391",
+        "lakes_base:1159126403",
+        "lakes_base:1159113701",
+        "lakes_base:1159114197",
+        "lakes_base:1159114859",
+        "lakes_base:1159114973",
+        "lakes_base:1159114993",
+        "lakes_base:1159115599",
+        "lakes_base:1159115617",
+        "lakes_base:1159115903",
+        "lakes_base:1159115919",
+        "lakes_base:1159116737",
+        "lakes_base:1159115641",
+        "lakes_base:1159117181",
+        "lakes_base:1159125685",
+        "lakes_base:1159125699",
+        "lakes_base:1159125863",
+        "lakes_base:1159126091",
+        "lakes_base:1159126129",
+        "lakes_base:1159126147",
+        "lakes_base:1159126159",
+        "lakes_base:1159126189",
+        "lakes_base:1159126203",
+        "lakes_base:1159126217",
+        "lakes_base:1159126283",
+        "lakes_base:1159126295",
+        "lakes_base:1159127099",
+        "lakes_base:1159127119",
+        "lakes_base:1159127131",
+        "lakes_base:1159127169",
+        "lakes_base:1159127213",
+        "lakes_base:1159127227",
+        "lakes_base:1159127233",
+        "lakes_base:1159127249",
+        "lakes_base:1159127261",
+        "lakes_base:1159127275",
+        "lakes_base:1159127287",
+        "lakes_base:1159122955",
+        "lakes_base:1159122971",
+        "lakes_base:1159127155",
+        "lakes_base:1159127183",
+        "lakes_base:1159127195",
+        "lakes_base:1159127301",
+        "lakes_base:1159111173",
+        "lakes_base:1159111187",
+        "lakes_base:1159111245",
+        "lakes_base:1159111263",
+        "lakes_base:1159111331",
+        "lakes_base:1159111345",
+        "lakes_base:1159111357",
+        "lakes_base:1159111371",
+        "lakes_base:1159111397",
+        "lakes_base:1159111385",
+        "lakes_base:1159111427",
+        "lakes_base:1159111541",
+        "lakes_base:1159111553",
+        "lakes_base:1159111613",
+        "lakes_base:1159111627",
+        "lakes_base:1159111563",
+        "lakes_base:1159111587",
+        "lakes_base:1159111597",
+        "lakes_base:1159111025",
+        "lakes_base:1159111411",
+        "lakes_base:1159111783",
+        "lakes_base:1159111799",
+        "lakes_base:1159111817",
+        "lakes_base:1159111831",
+        "lakes_base:1159111847",
+        "lakes_base:1159111861",
+        "lakes_base:1159111871",
+        "lakes_base:1159111889",
+        "lakes_base:1159110979",
+        "lakes_base:1159110995",
+        "lakes_base:1159111011",
+        "lakes_base:1159111039",
+        "lakes_base:1159111051",
+        "lakes_base:1159111065",
+        "lakes_base:1159111079",
+        "lakes_base:1159111093",
+        "lakes_base:1159111105",
+        "lakes_base:1159111119",
+        "lakes_base:1159111133",
+        "lakes_base:1159111149",
+        "lakes_base:1159111159",
+        "lakes_base:1159111643",
+        "lakes_base:1159111657",
+        "lakes_base:1159111721",
+        "lakes_base:1159111735",
+        "lakes_base:1159111751",
+        "lakes_base:1159111767",
+        "lakes_base:1159111821",
+        "lakes_base:1159111825",
+        "lakes_base:1159112147",
+        "lakes_base:1159112221",
+        "lakes_base:1159112235",
+        "lakes_base:1159112237",
+        "lakes_base:1159112251",
+        "lakes_base:1159112207",
+        "lakes_base:1159112821",
+        "lakes_base:1159112839",
+        "lakes_base:1159110923",
+        "lakes_base:1159110931",
+        "lakes_base:1159110957",
+        "lakes_base:1159110965",
+        "lakes_base:1159110809",
+        "lakes_base:1159111903",
+        "lakes_base:1159111919",
+        "lakes_base:1159111933",
+        "lakes_base:1159112015",
+        "lakes_base:1159112023",
+        "lakes_base:1159112037",
+        "lakes_base:1159112053",
+        "lakes_base:1159112067",
+        "lakes_base:1159112083",
+        "lakes_base:1159112095",
+        "lakes_base:1159112107",
+        "lakes_base:1159112121",
+        "lakes_base:1159112135",
+        "lakes_base:1159112161",
+        "lakes_base:1159112175",
+        "lakes_base:1159112189",
+        "lakes_base:1159112265",
+        "lakes_base:1159112279",
+        "lakes_base:1159112291",
+        "lakes_base:1159112305",
+        "lakes_base:1159112351",
+        "lakes_base:1159110823",
+        "lakes_base:1159110829",
+        "lakes_base:1159110843",
+        "lakes_base:1159110865",
+        "lakes_base:1159110881",
+        "lakes_base:1159110907",
+        "lakes_base:1159111955",
+        "lakes_base:1159111983",
+        "lakes_base:1159111997",
+        "lakes_base:1159112319",
+        "lakes_base:1159112329",
+        "lakes_base:1159112345",
+        "lakes_base:1159112899",
+        "lakes_base:1159112915",
+        "lakes_base:1159124947",
+        "lakes_base:1159110779",
+        "lakes_base:1159110795",
+        "lakes_base:1159124925",
+        "lakes_base:1159110857",
+        "lakes_base:1159112777",
+        "lakes_base:1159112789",
+        "lakes_base:1159112801",
+        "lakes_base:1159112363",
+        "lakes_base:1159112377",
+        "lakes_base:1159112391",
+        "lakes_base:1159112405",
+        "lakes_base:1159112417",
+        "lakes_base:1159112431",
+        "lakes_base:1159112445",
+        "lakes_base:1159112459",
+        "lakes_base:1159112523",
+        "lakes_base:1159112539",
+        "lakes_base:1159112553",
+        "lakes_base:1159112581",
+        "lakes_base:1159112597",
+        "lakes_base:1159112603",
+        "lakes_base:1159112623",
+        "lakes_base:1159112633",
+        "lakes_base:1159112651",
+        "lakes_base:1159112669",
+        "lakes_base:1159112683",
+        "lakes_base:1159112697",
+        "lakes_base:1159112717",
+        "lakes_base:1159112747",
+        "lakes_base:1159112761",
+        "lakes_base:1159112861",
+        "lakes_base:1159112953",
+        "lakes_base:1159123639",
+        "lakes_base:1159124911",
+        "lakes_base:1159112939",
+        "lakes_base:1159117899",
+        "lakes_base:1159118013",
+        "lakes_base:1159118031",
+        "lakes_base:1159117977",
+        "lakes_base:1159117995",
+        "lakes_base:1159112485",
+        "lakes_base:1159112499",
+        "lakes_base:1159112513",
+        "lakes_base:1159112731",
+        "lakes_base:1159112875",
+        "lakes_base:1159112969",
+        "lakes_base:1159117941",
+        "lakes_base:1159117959",
+        "lakes_base:1159117913",
+        "lakes_base:1159117923",
+        "lakes_base:1159112471",
+        "lakes_base:1159123517",
+        "lakes_base:1159123531",
+        "lakes_base:1159123547",
+        "lakes_base:1159123567",
+        "lakes_base:1159122863",
+        "lakes_base:1159123481",
+        "lakes_base:1159123497",
+        "lakes_base:1159123465",
+        "lakes_base:1159126023",
+        "lakes_base:1159122235",
+        "lakes_base:1159122265",
+        "lakes_base:1159122349",
+        "lakes_base:1159121605",
+        "lakes_base:1159122117",
+        "lakes_base:1159122133",
+        "lakes_base:1159122149",
+        "lakes_base:1159122169",
+        "lakes_base:1159122187",
+        "lakes_base:1159122201",
+        "lakes_base:1159122215",
+        "lakes_base:1159122279",
+        "lakes_base:1159122287",
+        "lakes_base:1159122299",
+        "lakes_base:1159122329",
+        "lakes_base:1159122363",
+        "lakes_base:1159122373",
+        "lakes_base:1159122389",
+        "lakes_base:1159122403",
+        "lakes_base:1159122419",
+        "lakes_base:1159118421",
+        "lakes_base:1159122467",
+        "lakes_base:1159122477",
+        "lakes_base:1159122499",
+        "lakes_base:1159122527",
+        "lakes_base:1159118119",
+        "lakes_base:1159118183",
+        "lakes_base:1159118201",
+        "lakes_base:1159121833",
+        "lakes_base:1159121555",
+        "lakes_base:1159121575",
+        "lakes_base:1159121585",
+        "lakes_base:1159121617",
+        "lakes_base:1159121699",
+        "lakes_base:1159121715",
+        "lakes_base:1159121775",
+        "lakes_base:1159121791",
+        "lakes_base:1159121807",
+        "lakes_base:1159121819",
+        "lakes_base:1159121901",
+        "lakes_base:1159121917",
+        "lakes_base:1159121933",
+        "lakes_base:1159121965",
+        "lakes_base:1159121981",
+        "lakes_base:1159121995",
+        "lakes_base:1159122043",
+        "lakes_base:1159122099",
+        "lakes_base:1159122711",
+        "lakes_base:1159122725",
+        "lakes_base:1159122763",
+        "lakes_base:1159122787",
+        "lakes_base:1159122801",
+        "lakes_base:1159123229",
+        "lakes_base:1159122673",
+        "lakes_base:1159122773",
+        "lakes_base:1159126063",
+        "lakes_base:1159106675",
+        "lakes_base:1159118083",
+        "lakes_base:1159118255",
+        "lakes_base:1159121849",
+        "lakes_base:1159121731",
+        "lakes_base:1159121743",
+        "lakes_base:1159121759",
+        "lakes_base:1159121865",
+        "lakes_base:1159121881",
+        "lakes_base:1159121891",
+        "lakes_base:1159122011",
+        "lakes_base:1159122027",
+        "lakes_base:1159122543",
+        "lakes_base:1159122559",
+        "lakes_base:1159122575",
+        "lakes_base:1159122589",
+        "lakes_base:1159122605",
+        "lakes_base:1159122621",
+        "lakes_base:1159117863",
+        "lakes_base:1159106711",
+        "lakes_base:1159120617",
+        "lakes_base:1159120933",
+        "lakes_base:1159120955",
+        "lakes_base:1159120973",
+        "lakes_base:1159120983",
+        "lakes_base:1159121005",
+        "lakes_base:1159121015",
+        "lakes_base:1159121087",
+        "lakes_base:1159121101",
+        "lakes_base:1159121111",
+        "lakes_base:1159121123",
+        "lakes_base:1159121387",
+        "lakes_base:1159121399",
+        "lakes_base:1159121415",
+        "lakes_base:1159121447",
+        "lakes_base:1159121463",
+        "lakes_base:1159121479",
+        "lakes_base:1159121491",
+        "lakes_base:1159122637",
+        "lakes_base:1159122653",
+        "lakes_base:1159122669",
+        "lakes_base:1729983021",
+        "lakes_base:1159121139",
+        "lakes_base:1159121155",
+        "lakes_base:1159121171",
+        "lakes_base:1159120507",
+        "lakes_base:1159120585",
+        "lakes_base:1159120601",
+        "lakes_base:1159120911",
+        "lakes_base:1159120921",
+        "lakes_base:1159121033",
+        "lakes_base:1159121045",
+        "lakes_base:1159121059",
+        "lakes_base:1159120733",
+        "lakes_base:1159120753",
+        "lakes_base:1159120805",
+        "lakes_base:1159120841",
+        "lakes_base:1159120857",
+        "lakes_base:1159120873",
+        "lakes_base:1159121185",
+        "lakes_base:1159121201",
+        "lakes_base:1159121215",
+        "lakes_base:1159121231",
+        "lakes_base:1159121247",
+        "lakes_base:1159121263",
+        "lakes_base:1159121279",
+        "lakes_base:1159121307",
+        "lakes_base:1159121323",
+        "lakes_base:1159121337",
+        "lakes_base:1159121363",
+        "lakes_base:1159121371",
+        "lakes_base:1159121431",
+        "lakes_base:1159121507",
+        "lakes_base:1159121523",
+        "lakes_base:1159121537",
+        "lakes_base:1159127071",
+        "lakes_base:1159127087",
+        "lakes_base:1159118237",
+        "lakes_base:1159120699",
+        "lakes_base:1159126045",
+        "lakes_base:1159120531",
+        "lakes_base:1159120545",
+        "lakes_base:1159120563",
+        "lakes_base:1159120635",
+        "lakes_base:1159118445",
+        "lakes_base:1159118459",
+        "lakes_base:1159118473",
+        "lakes_base:1159120771",
+        "lakes_base:1159120829",
+        "lakes_base:1159118103",
+        "lakes_base:1159119895",
+        "lakes_base:1159120061",
+        "lakes_base:1159120079",
+        "lakes_base:1159120097",
+        "lakes_base:1159120165",
+        "lakes_base:1159120185",
+        "lakes_base:1159120203",
+        "lakes_base:1159120483",
+        "lakes_base:1159120139",
+        "lakes_base:1159120155",
+        "lakes_base:1159120239",
+        "lakes_base:1159120275",
+        "lakes_base:1159120293",
+        "lakes_base:1159120311",
+        "lakes_base:1159120329",
+        "lakes_base:1159120347",
+        "lakes_base:1159120365",
+        "lakes_base:1159120383",
+        "lakes_base:1159120393",
+        "lakes_base:1159120415",
+        "lakes_base:1159120429",
+        "lakes_base:1159120465",
+        "lakes_base:1159123029",
+        "lakes_base:1159126009",
+        "lakes_base:1159119709",
+        "lakes_base:1159119725",
+        "lakes_base:1159119779",
+        "lakes_base:1159119797",
+        "lakes_base:1159120653",
+        "lakes_base:1159120675",
+        "lakes_base:1159120681",
+        "lakes_base:1159120717",
+        "lakes_base:1159119623",
+        "lakes_base:1159119645",
+        "lakes_base:1159119651",
+        "lakes_base:1159119667",
+        "lakes_base:1159119697",
+        "lakes_base:1159118491",
+        "lakes_base:1159119433",
+        "lakes_base:1159119451",
+        "lakes_base:1159127061",
+        "lakes_base:1159119911",
+        "lakes_base:1159119929",
+        "lakes_base:1159119947",
+        "lakes_base:1159119961",
+        "lakes_base:1159119979",
+        "lakes_base:1159119997",
+        "lakes_base:1159120019",
+        "lakes_base:1159120221",
+        "lakes_base:1159120117",
+        "lakes_base:1159120257",
+        "lakes_base:1159119093",
+        "lakes_base:1159119815",
+        "lakes_base:1159119835",
+        "lakes_base:1159119853",
+        "lakes_base:1159119871",
+        "lakes_base:1159119111",
+        "lakes_base:1159119217",
+        "lakes_base:1159119231",
+        "lakes_base:1159119273",
+        "lakes_base:1159119295",
+        "lakes_base:1159122989",
+        "lakes_base:1159119161",
+        "lakes_base:1159119183",
+        "lakes_base:1159119371",
+        "lakes_base:1159119481",
+        "lakes_base:1159119607",
+        "lakes_base:1159118773",
+        "lakes_base:1159119011",
+        "lakes_base:1159126037",
+        "lakes_base:1159118791",
+        "lakes_base:1159118809",
+        "lakes_base:1159118831",
+        "lakes_base:1159118849",
+        "lakes_base:1159118887",
+        "lakes_base:1159118911",
+        "lakes_base:1159118965",
+        "lakes_base:1159118983",
+        "lakes_base:1159119001",
+        "lakes_base:1159119059",
+        "lakes_base:1159119025",
+        "lakes_base:1159119043",
+        "lakes_base:1159122829",
+        "lakes_base:1159122817",
+        "lakes_base:1159126073",
+        "lakes_base:1159118579",
+        "lakes_base:1159118741",
+        "lakes_base:1159118755",
+        "lakes_base:1159118527",
+        "lakes_base:1159118543",
+        "lakes_base:1159118561",
+        "lakes_base:1159118597",
+        "lakes_base:1159118609",
+        "lakes_base:1159118617",
+        "lakes_base:1159118635",
+        "lakes_base:1159118645",
+        "lakes_base:1159118665",
+        "lakes_base:1159118681",
+        "lakes_base:1159118717",
+        "lakes_base:1159118699",
+        "lakes_nls_finland:uusikaupunki-freshwater-basin",
+        "lakes_nls_finland:larsmo-oja",
+        "lakes_local:kroku-lanka",
+        "lakes_local:curonian-lagoon",
+        "lakes_local:kitaura",
+        "lakes_local:kasumigaura",
+        "lakes_local:berezan-liman",
+        "lakes_local:dnipro-bug-liman",
+        "lakes_local:timsah",
+        "lakes_local:bardawil",
+        "lakes_local:gshhs-f-182600",
+        "lakes_local:sabine"
+      ],
+      "retained": [
+        "lakes_base:1159109963",
+        "lakes_base:1159110667",
+        "lakes_base:1159107185",
+        "lakes_base:1159108267",
+        "lakes_base:1159109347",
+        "lakes_base:1159110033",
+        "lakes_base:1159110041",
+        "lakes_base:1159110147",
+        "lakes_base:1159110357",
+        "lakes_base:1159110767",
+        "lakes_base:1159107123",
+        "lakes_base:1159109075",
+        "lakes_base:1159110447",
+        "lakes_base:1159110523",
+        "lakes_base:1159110565",
+        "lakes_base:1159110583",
+        "lakes_base:1159110749",
+        "lakes_base:1159122907",
+        "lakes_base:1159124147",
+        "lakes_base:1159107173",
+        "lakes_base:1159108791",
+        "lakes_base:1159108805",
+        "lakes_base:1159108939",
+        "lakes_base:1159108967",
+        "lakes_base:1159110055",
+        "lakes_base:1159110723",
+        "lakes_base:1159117033",
+        "lakes_base:1159113907",
+        "lakes_base:1159117359",
+        "lakes_base:1159125599",
+        "lakes_base:1159113685",
+        "lakes_base:1159113837",
+        "lakes_base:1159113999",
+        "lakes_base:1159115801",
+        "lakes_base:1159115973",
+        "lakes_base:1159116041",
+        "lakes_base:1159116061",
+        "lakes_base:1159116097",
+        "lakes_base:1159116193",
+        "lakes_base:1159116809",
+        "lakes_base:1159117309",
+        "lakes_base:1159117327",
+        "lakes_base:1159113957",
+        "lakes_base:1159116941",
+        "lakes_base:1159117521",
+        "lakes_base:1159113813",
+        "lakes_base:1159113939",
+        "lakes_base:1159116559",
+        "lakes_base:1159123019",
+        "lakes_base:1159113715",
+        "lakes_base:1159113731",
+        "lakes_base:1159116317",
+        "lakes_base:1159125559",
+        "lakes_base:1159127335",
+        "lakes_base:1159127353",
+        "lakes_base:1159127143",
+        "lakes_base:1159127315",
+        "lakes_base:1159127329",
+        "lakes_base:1159127371",
+        "lakes_base:1159111199",
+        "lakes_base:1159111213",
+        "lakes_base:1159111227",
+        "lakes_base:1159111289",
+        "lakes_base:1159111295",
+        "lakes_base:1159111315",
+        "lakes_base:1159111973",
+        "lakes_base:1159124935",
+        "lakes_base:1159112569",
+        "lakes_base:1159122253",
+        "lakes_base:1159118273",
+        "lakes_base:1159122453",
+        "lakes_base:1159117881",
+        "lakes_base:1159122311",
+        "lakes_base:1159122435",
+        "lakes_base:1159118219",
+        "lakes_base:1159118291",
+        "lakes_base:1159118311",
+        "lakes_base:1159118331",
+        "lakes_base:1159118349",
+        "lakes_base:1159118367",
+        "lakes_base:1159118383",
+        "lakes_base:1159118401",
+        "lakes_base:1159122489",
+        "lakes_base:1159122511",
+        "lakes_base:1159118129",
+        "lakes_base:1159118147",
+        "lakes_base:1159118165",
+        "lakes_base:1159121635",
+        "lakes_base:1159121949",
+        "lakes_base:1159122055",
+        "lakes_base:1159122075",
+        "lakes_base:1159122093",
+        "lakes_base:1159122691",
+        "lakes_base:1159122741",
+        "lakes_base:1159121653",
+        "lakes_base:1159121671",
+        "lakes_base:1159121683",
+        "lakes_base:1159120893",
+        "lakes_base:1159121293",
+        "lakes_base:1159118507",
+        "lakes_base:1159120789",
+        "lakes_base:1159120447",
+        "lakes_base:1159119741",
+        "lakes_base:1159119759",
+        "lakes_base:1159120043",
+        "lakes_base:1159119127",
+        "lakes_base:1159119137",
+        "lakes_base:1159119195",
+        "lakes_base:1159119255",
+        "lakes_base:1159119309",
+        "lakes_base:1159119329",
+        "lakes_base:1159119347",
+        "lakes_base:1159119381",
+        "lakes_base:1159119403",
+        "lakes_base:1159119419",
+        "lakes_base:1159119499",
+        "lakes_base:1159119519",
+        "lakes_base:1159119525",
+        "lakes_base:1159119551",
+        "lakes_base:1159118857",
+        "lakes_base:1159118893",
+        "lakes_base:1159118929",
+        "lakes_base:1159118947",
+        "lakes_base:1159119079",
+        "lakes_base:1159119569",
+        "lakes_base:1159119591"
+      ],
+      "repairs": [
+        {
+          "id": "lakes_base:1159127385",
+          "areaDeltaM2": 2989.3145,
+          "maxOffsetM": 230.0274,
+          "beforeVertices": 1299,
+          "afterVertices": 1264
+        },
+        {
+          "id": "lakes_base:1159106757",
+          "areaDeltaM2": 26554.2977,
+          "maxOffsetM": 241.0394,
+          "beforeVertices": 1130,
+          "afterVertices": 1098
+        },
+        {
+          "id": "lakes_base:1159106765",
+          "areaDeltaM2": 26518.9377,
+          "maxOffsetM": 123.1492,
+          "beforeVertices": 944,
+          "afterVertices": 925
+        },
+        {
+          "id": "lakes_base:1159113021",
+          "areaDeltaM2": 48488.3687,
+          "maxOffsetM": 234.5562,
+          "beforeVertices": 2157,
+          "afterVertices": 2142
+        }
+      ],
+      "encoderRevision": "becc83ce1d3a9ec5f985af7eb4a8d4d7154e2842"
+    },
+    "seaConnectedEstuaries": {
+      "removed": [
+        "lakes_local:berezan-liman",
+        "lakes_local:dnipro-bug-liman"
+      ],
+      "method": "Promoted to source coastline. Unrelated encoded features unchanged."
+    },
+    "lakeNameCorrections": {
+      "file": "hydro-cijara-name-review.json",
+      "sha256": "ee842710c55194ad6d8b01c58d6f0286809c91e0fe358089da4ecc710a7943f5",
+      "names": {
+        "lakes_base:1159125665": {
+          "fid": 16416,
+          "logicalFid": 5041,
+          "awId": "lakes_base:1159125665",
+          "previousNameKo": "엠발스드칼라호",
+          "nameKo": "시하라 저수지",
+          "previousNameEs": "Embalse de Cala",
+          "nameEs": "Embalse de Cíjara",
+          "shortNameEs": "Cíjara",
+          "nameKoStatus": "rule-derived NIKL Spanish transcription, not established official exonym",
+          "independentSources": [
+            {
+              "type": "basin authority official data",
+              "url": "https://www.chguadiana.es/cuenca-hidrografica/infraestructuras/infraestructuras-de-regulacion/presas-de-embalse-de-la-cuenca-media",
+              "note": "Identifies Cíjara, then García de Sola and Orellana upstream–downstream along the Guadiana."
+            },
+            {
+              "type": "official station coordinates",
+              "url": "https://www.chguadiana.es/node/3284",
+              "note": "Guadiana immediately below Cíjara dam at 39.36N −5.02E, at the upper edge of García de Sola downstream."
+            },
+            {
+              "type": "reservoir owner",
+              "url": "https://www.chguadiana.es/node/10459",
+              "note": "Embalse de Cíjara orthography; extent in Badajoz, Toledo and Ciudad Real; 6,565 ha / 1,505 hm³."
+            },
+            {
+              "type": "distinct Cala primary inventory negative check",
+              "url": "https://www.juntadeandalucia.es/medioambiente/web/Bloques_Tematicos/agencia_andaluza_agua/gestion/patrimonio_hidraulico_publico/inventario_balsas/cala.pdf#page=1",
+              "note": "The real Cala belongs to the Andalusian Guadalquivir and was put in service in 1927; cannot name this Guadiana asset."
+            },
+            {
+              "type": "transliteration rules, not a separately attested exonym",
+              "url": "https://www.korean.go.kr/common/download.do%3Bfront%3DA54B71D9B047F3EFD85D7BE616BEB425?c_file_name=5eba0e3c-5d9e-4899-ae73-ea8163e2e6de.pdf&file_path=etcData&o_file_name=%ED%95%9C%EA%B5%AD%EC%96%B4%EB%AC%B8%EA%B7%9C%EC%A0%95%EC%A7%91%282011%29.pdf#page=129",
+              "note": "Cíjara → 시하라 by Spanish transliteration; 저수지 is translation of Embalse and not an asserted official Korean exonym."
+            }
+          ],
+          "sourceId": "1159125665",
+          "scope": {
+            "coreNameOnly": true,
+            "geometryChanged": false,
+            "datesChanged": false,
+            "identityChanged": false,
+            "detailChanged": false
+          },
+          "preimage": {
+            "rev": "2d97ebfdece94f82716d2693f71e360c07223e39",
+            "version": "0.14.7",
+            "container": {
+              "url": "hydro.bin",
+              "bytes": 1127905,
+              "sha256": "3736c3d404be9f4fe415aaecd555d085d223b711f625de72d95c3438f9288f25",
+              "format": "byte-concatenated-subresources-v1",
+              "roles": [
+                "index",
+                "metadata-core",
+                "metadata-detail",
+                "shard-0"
+              ]
+            },
+            "coreSha": "867f73f437ed86e6a2564525e2c7bd3998e15fc57317e9c734b211aae745b3f6",
+            "detailSha": "ea5eb685697b42f02a1b9fb6634344f11ed8f489bc9adb4c536c9da791d4ded3",
+            "indexSha": "c55e378ce1c13c04c6f7b54753342c3c9f2396fe4f252b300442dc16be0b11e3",
+            "row": {
+              "fid": 16416,
+              "logicalFid": 5041,
+              "awId": "lakes_base:1159125665",
+              "name": "엠발스드칼라호",
+              "layerId": "lakes_natural_earth",
+              "category": "lake",
+              "bounds": [
+                -5050254,
+                39250471,
+                -4773760,
+                39422738
+              ],
+              "stage": 0,
+              "flags": 0,
+              "fragmentIndex": 0,
+              "fragmentCount": 1,
+              "width": 1
+            },
+            "detail": {
+              "fid": 16416,
+              "sourceId": "1159125665",
+              "source": "Natural Earth 5.0.0 1:10m"
+            },
+            "out": [
+              {
+                "spec": {
+                  "id": 8,
+                  "shard": 0,
+                  "offset": 443397,
+                  "length": 21940,
+                  "stage": 0
+                },
+                "shardSha256": "9a156b648ac5099529d8bef6a13f96498ba4f2b5304975c6fbb94fd72b0fa4d5",
+                "rawPackSha256": "d1788a126a33dc0e8af30f9cb9f2362eea649df748fc6f6762712b37fd3d19d1",
+                "geometrySha256": "94a587d1bcec8e82cfea8548ce57be78c9103f21ddbdeab4163196dfcbc2d18b"
+              }
+            ]
+          }
+        }
+      },
+      "geometryChanged": false
+    },
+    "exactDuplicateRemoval": {
+      "baseVersion": "0.14.11",
+      "baseSha256": "c616c6c761bd3a75bd7075bbf8d8babf3b6a1e30035d72c71f09cc64d7764a32",
+      "dataBase": "1012a85a792d37e7f5692cc3cc91e6d889058a36",
+      "reason": "Four identical placeholder lake pairs, existing natural-earth scalars favor more prominent original record. No changed coordinates or timeline records.",
+      "pairs": [
+        {
+          "keep": "lakes_base:1159108519",
+          "remove": "lakes_base:1159110107",
+          "keptFid": 15344,
+          "removedFid": 15466,
+          "keptSourceRank": 6,
+          "removedSourceRank": 7,
+          "keptStage": 0,
+          "removedStage": 0,
+          "geometrySha256": "dffb4c6cecaea81ca66bb65ccd213a10cdd9aabc9cf74d728fc8dac05bef61af",
+          "areaKm2": null
+        },
+        {
+          "keep": "lakes_base:1159108539",
+          "remove": "lakes_base:1159110121",
+          "keptFid": 15345,
+          "removedFid": 15467,
+          "keptSourceRank": 6,
+          "removedSourceRank": 7,
+          "keptStage": 0,
+          "removedStage": 0,
+          "geometrySha256": "ba73acdff25712f016458fd74efd9eb2d054e233c7ecf3e6c9c67e08ff07ec7b",
+          "areaKm2": null
+        },
+        {
+          "keep": "lakes_base:1159108549",
+          "remove": "lakes_base:1159110133",
+          "keptFid": 15346,
+          "removedFid": 15468,
+          "keptSourceRank": 6,
+          "removedSourceRank": 7,
+          "keptStage": 0,
+          "removedStage": 0,
+          "geometrySha256": "e7e06d5d4c5b1bc29f5ac2f3f0da584fab168c36b5f3af296669daabfeee97e1",
+          "areaKm2": null
+        },
+        {
+          "keep": "lakes_base:1159116097",
+          "remove": "lakes_base:1159122435",
+          "keptFid": 15830,
+          "removedFid": 16199,
+          "keptSourceRank": 7,
+          "removedSourceRank": 9,
+          "keptStage": 0,
+          "removedStage": 2,
+          "geometrySha256": "251a485431e3926d406071906d6f152d35725064adf4a783aea9eda4cfdf4189",
+          "areaKm2": null
+        }
+      ]
+    },
+    "reviewedBolsenaName": {
+      "file": "hydro-bolsena-name-review.json",
+      "sha256": "c3dd1f253af997148014d452c11f036da1f77febb5f64c2e6c7c2978af05172a",
+      "awId": "lakes_base:1159118119",
+      "oldNameKo": "라고디브라치아노호",
+      "newNameKo": "볼세나호",
+      "geometryChanged": false
+    },
+    "reviewedIsterenKarakayaNames": {
+      "file": "hydro-isteren-karakaya-name-review.json",
+      "sha256": "ab4b923af412e578e1ef3034cc91c503438ba6cde312749d332e92fdb233c12e",
+      "names": [
+        {
+          "awId": "lakes_base:1159115801",
+          "oldNameKo": "페문호",
+          "newNameKo": "이스테렌호"
+        },
+        {
+          "awId": "lakes_base:1159123145",
+          "oldNameKo": "삭삭다기호",
+          "newNameKo": "카라카야 저수지"
+        }
+      ],
+      "geometryChanged": false
+    },
+    "reviewedWularName": {
+      "file": "hydro-wular-name-review.json",
+      "sha256": "f0e5b05c1879624bca7118d170f54bd8f1042f772f8d3de89a35276ba8afc7ce",
+      "awId": "lakes_base:1159117431",
+      "oldNameKo": "lake-710",
+      "newNameKo": "울라르호",
+      "geometryChanged": false
+    },
+    "reviewedShalkarName": {
+      "file": "hydro-shalkar-name-review.json",
+      "sha256": "50bd54f5dbdbea5aee5426604a163df9f5f0dd58a73c68a2071ae9c0bc612462",
+      "awId": "lakes_base:1159122605",
+      "oldNameKo": "lake-1019",
+      "newNameKo": "샬카르호",
+      "geometryChanged": false
+    },
+    "reviewedBhumibolName": {
+      "file": "hydro-bhumibol-name-review.json",
+      "sha256": "d812e66e1483bdca8a09370084936da4547d205977eaf11516c37d0c44731705",
+      "awId": "lakes_base:1159125929",
+      "oldNameKo": "범폴K.K.남호",
+      "newNameKo": "푸미폰댐호",
+      "geometryChanged": false
+    },
+    "reviewedChinaThreeNames": {
+      "file": "hydro-china-three-name-review.json",
+      "sha256": "853cdf291d67e47e845df3fdbd6a9100924a358e912c19045ef3ca3cc8b9a518",
+      "changes": [
+        {
+          "awId": "lakes_base:1159118983",
+          "oldNameKo": "lake-799",
+          "newNameKo": "쑤야호"
+        },
+        {
+          "awId": "lakes_base:1159116473",
+          "oldNameKo": "lake-657",
+          "newNameKo": "창당호"
+        },
+        {
+          "awId": "lakes_base:1159117663",
+          "oldNameKo": "lake-723",
+          "newNameKo": "쥔산호"
+        }
+      ],
+      "geometryChanged": false
+    },
+    "reviewedBrazilTwoNames": {
+      "file": "hydro-brazil-two-name-review.json",
+      "sha256": "eff8691074a7b54ab0a0ebf7cf938de7d22799a445f249d0d6f7f6acfad265de",
+      "changes": [
+        {
+          "awId": "lakes_base:1159123497",
+          "oldNameKo": "바라보니타호",
+          "newNameKo": "주루미림호"
+        },
+        {
+          "awId": "lakes_base:1159123481",
+          "oldNameKo": "티에테호",
+          "newNameKo": "바라보니타호"
+        }
+      ],
+      "geometryChanged": false
+    },
+    "reviewedNorthAmericaFiveNames": {
+      "file": "hydro-north-america-five-name-review.json",
+      "sha256": "339bbf3d923543e3318319732eca55900176fb64e6e200a04676e3cfd2bfe2bd",
+      "changes": [
+        {
+          "awId": "lakes_base:1159108091",
+          "oldNameKo": "lake-120",
+          "newNameKo": "낵넥호"
+        },
+        {
+          "awId": "lakes_base:1159108131",
+          "oldNameKo": "lake-123",
+          "newNameKo": "투스투메나호"
+        },
+        {
+          "awId": "lakes_base:1159108391",
+          "oldNameKo": "lake-142",
+          "newNameKo": "몬트리올호"
+        },
+        {
+          "awId": "lakes_base:1159110443",
+          "oldNameKo": "lake-295",
+          "newNameKo": "태기시호"
+        },
+        {
+          "awId": "lakes_base:1159110415",
+          "oldNameKo": "lake-294",
+          "newNameKo": "라베르주호"
+        }
+      ],
+      "geometryChanged": false
+    },
+    "reviewedChileTwoNames": {
+      "file": "hydro-chile-two-name-review.json",
+      "sha256": "6b8bb49b81742cd9a2b3272d0c6ef19f71d94fafb1050d151f4f1296463e91be",
+      "changes": [
+        {
+          "awId": "lakes_base:1159116611",
+          "oldNameKo": "lake-663",
+          "newNameKo": "비야리카호"
+        },
+        {
+          "awId": "lakes_base:1159115447",
+          "oldNameKo": "lake-606",
+          "newNameKo": "푸예우에호"
+        }
+      ],
+      "geometryChanged": false
+    },
+    "reviewedOhridName": {
+      "file": "hydro-ohrid-name-review.json",
+      "sha256": "33523501abd7e4c916b88aaf584636633853d6a2897151c60b979294fc94ecb9",
+      "changes": [
+        {
+          "awId": "lakes_base:1159116675",
+          "oldNameKo": "lake-666",
+          "newNameKo": "오흐리드호"
+        }
+      ],
+      "geometryChanged": false
+    },
+    "reviewedBeniTwoNames": {
+      "file": "hydro-beni-two-name-review.json",
+      "sha256": "c1a9fde547dda6f2f4da3b43deb33b29a63d4736542f967e53f814c390a0d538",
+      "changes": [
+        {
+          "awId": "lakes_base:1159117941",
+          "oldNameKo": "라구나와이투나스호",
+          "newNameKo": "라구나라가과도호"
+        },
+        {
+          "awId": "lakes_base:1159117959",
+          "oldNameKo": "라구나라가과도호",
+          "newNameKo": "라구나와이투나스호"
+        }
+      ],
+      "geometryChanged": false
+    }
+  },
+  "container": {
+    "url": "hydro.bin",
+    "bytes": 1126714,
+    "sha256": "961ea7ffdbb445aa855835b05de12de9153cf144c0b8b5161e4aed844fdcf84c",
+    "format": "byte-concatenated-subresources-v1",
+    "roles": [
+      "index",
+      "metadata-core",
+      "metadata-detail",
+      "shard-0"
+    ]
+  },
+  "lakeDisplayMinZoom": {
+    "3818": 4,
+    "3819": 4,
+    "3820": 5,
+    "3821": 4,
+    "3822": 5,
+    "3823": 2,
+    "3824": 3,
+    "3825": 4,
+    "3826": 2,
+    "3827": 2,
+    "3828": 2,
+    "3829": 4,
+    "3830": 3,
+    "3831": 3,
+    "3832": 4,
+    "3833": 4,
+    "3834": 4,
+    "3835": 4,
+    "3836": 4,
+    "3837": 3,
+    "3838": 4,
+    "3839": 3,
+    "3840": 5,
+    "3841": 5,
+    "3842": 3,
+    "3843": 4,
+    "3844": 4,
+    "3845": 4,
+    "3846": 3,
+    "3847": 3,
+    "3848": 4,
+    "3849": 5,
+    "3850": 4,
+    "3851": 4,
+    "3852": 5,
+    "3853": 5,
+    "3854": 5,
+    "3855": 4,
+    "3856": 4,
+    "3857": 4,
+    "3858": 5,
+    "3859": 4,
+    "3860": 4,
+    "3861": 4,
+    "3862": 5,
+    "3863": 5,
+    "3864": 4,
+    "3865": 5,
+    "3866": 5,
+    "3867": 5,
+    "3868": 5,
+    "3869": 5,
+    "3870": 5,
+    "3871": 5,
+    "3872": 5,
+    "3873": 4,
+    "3874": 4,
+    "3875": 4,
+    "3876": 4,
+    "3877": 4,
+    "3878": 4,
+    "3879": 5,
+    "3880": 5,
+    "3881": 5,
+    "3882": 3,
+    "3883": 5,
+    "3884": 4,
+    "3885": 5,
+    "3886": 5,
+    "3887": 5,
+    "3888": 5,
+    "3889": 5,
+    "3890": 5,
+    "3891": 5,
+    "3892": 5,
+    "3893": 5,
+    "3894": 5,
+    "3895": 4,
+    "3896": 5,
+    "3897": 5,
+    "3898": 4,
+    "3899": 5,
+    "3900": 5,
+    "3901": 5,
+    "3902": 5,
+    "3903": 4,
+    "3904": 5,
+    "3905": 4,
+    "3906": 4,
+    "3907": 4,
+    "3908": 5,
+    "3909": 4,
+    "3910": 4,
+    "3911": 4,
+    "3912": 4,
+    "3913": 5,
+    "3914": 4,
+    "3915": 4,
+    "3916": 4,
+    "3917": 5,
+    "3918": 5,
+    "3919": 5,
+    "3920": 5,
+    "3921": 5,
+    "3922": 5,
+    "3923": 5,
+    "3924": 5,
+    "3925": 5,
+    "3926": 4,
+    "3927": 4,
+    "3928": 5,
+    "3929": 5,
+    "3930": 5,
+    "3931": 5,
+    "3932": 5,
+    "3933": 5,
+    "3934": 5,
+    "3935": 5,
+    "3936": 5,
+    "3937": 5,
+    "3938": 5,
+    "3939": 5,
+    "3940": 5,
+    "3941": 5,
+    "3942": 5,
+    "3943": 5,
+    "3944": 5,
+    "3945": 5,
+    "3946": 5,
+    "3947": 5,
+    "3948": 5,
+    "3949": 5,
+    "3950": 5,
+    "3951": 5,
+    "3952": 5,
+    "3953": 5,
+    "3954": 5,
+    "3955": 5,
+    "3956": 5,
+    "3957": 5,
+    "3958": 4,
+    "3959": 4,
+    "3960": 5,
+    "3961": 5,
+    "3962": 5,
+    "3963": 5,
+    "3964": 5,
+    "3965": 5,
+    "3966": 5,
+    "3967": 5,
+    "3968": 5,
+    "3969": 5,
+    "3970": 5,
+    "3971": 5,
+    "3972": 5,
+    "3973": 5,
+    "3974": 5,
+    "3975": 5,
+    "3976": 5,
+    "3977": 5,
+    "3978": 5,
+    "3979": 5,
+    "3980": 5,
+    "3981": 5,
+    "3982": 5,
+    "3983": 5,
+    "3984": 5,
+    "3985": 5,
+    "3986": 5,
+    "3987": 5,
+    "3988": 5,
+    "3989": 5,
+    "3990": 5,
+    "3991": 5,
+    "3992": 4,
+    "3993": 5,
+    "3994": 5,
+    "3995": 5,
+    "3996": 5,
+    "3997": 5,
+    "3998": 5,
+    "3999": 5,
+    "4000": 5,
+    "4001": 5,
+    "4002": 5,
+    "4003": 5,
+    "4004": 5,
+    "4005": 5,
+    "4006": 5,
+    "4007": 4,
+    "4008": 5,
+    "4009": 5,
+    "4010": 5,
+    "4011": 5,
+    "4012": 5,
+    "4013": 5,
+    "4014": 5,
+    "4015": 5,
+    "4016": 5,
+    "4017": 5,
+    "4018": 5,
+    "4019": 5,
+    "4020": 4,
+    "4021": 5,
+    "4022": 5,
+    "4023": 5,
+    "4024": 5,
+    "4025": 5,
+    "4026": 5,
+    "4027": 5,
+    "4028": 5,
+    "4029": 4,
+    "4030": 5,
+    "4031": 5,
+    "4032": 5,
+    "4033": 5,
+    "4034": 5,
+    "4035": 5,
+    "4036": 5,
+    "4037": 5,
+    "4038": 5,
+    "4039": 5,
+    "4040": 5,
+    "4041": 5,
+    "4042": 5,
+    "4043": 5,
+    "4044": 5,
+    "4045": 4,
+    "4046": 4,
+    "4047": 4,
+    "4048": 4,
+    "4049": 5,
+    "4050": 4,
+    "4051": 5,
+    "4052": 5,
+    "4053": 5,
+    "4054": 5,
+    "4055": 5,
+    "4056": 5,
+    "4057": 5,
+    "4058": 5,
+    "4059": 5,
+    "4060": 5,
+    "4061": 5,
+    "4062": 5,
+    "4063": 5,
+    "4064": 5,
+    "4065": 5,
+    "4066": 4,
+    "4067": 5,
+    "4068": 4,
+    "4069": 5,
+    "4070": 5,
+    "4071": 5,
+    "4072": 5,
+    "4073": 5,
+    "4074": 4,
+    "4075": 5,
+    "4076": 5,
+    "4077": 5,
+    "4078": 5,
+    "4079": 5,
+    "4080": 5,
+    "4081": 5,
+    "4082": 5,
+    "4083": 5,
+    "4084": 5,
+    "4085": 5,
+    "4086": 5,
+    "4087": 5,
+    "4088": 5,
+    "4089": 5,
+    "4090": 5,
+    "4091": 5,
+    "4092": 5,
+    "4093": 5,
+    "4094": 5,
+    "4095": 5,
+    "4096": 5,
+    "4097": 5,
+    "4098": 5,
+    "4099": 5,
+    "4100": 5,
+    "4101": 5,
+    "4102": 5,
+    "4103": 4,
+    "4104": 5,
+    "4105": 5,
+    "4106": 5,
+    "4107": 5,
+    "4108": 5,
+    "4109": 5,
+    "4110": 5,
+    "4111": 5,
+    "4112": 5,
+    "4113": 5,
+    "4114": 5,
+    "4115": 5,
+    "4116": 4,
+    "4117": 5,
+    "4118": 5,
+    "4119": 5,
+    "4120": 5,
+    "4121": 5,
+    "4122": 5,
+    "4123": 5,
+    "4124": 5,
+    "4125": 5,
+    "4126": 5,
+    "4127": 5,
+    "4128": 5,
+    "4129": 5,
+    "4130": 5,
+    "4131": 5,
+    "4132": 5,
+    "4133": 5,
+    "4134": 5,
+    "4135": 5,
+    "4136": 5,
+    "4137": 5,
+    "4138": 5,
+    "4139": 5,
+    "4140": 5,
+    "4141": 5,
+    "4142": 5,
+    "4143": 5,
+    "4144": 5,
+    "4145": 5,
+    "4146": 5,
+    "4147": 5,
+    "4148": 5,
+    "4149": 5,
+    "4150": 5,
+    "4151": 5,
+    "4152": 5,
+    "4153": 5,
+    "4154": 5,
+    "4155": 5,
+    "4156": 5,
+    "4157": 5,
+    "4158": 5,
+    "4159": 5,
+    "4160": 5,
+    "4161": 5,
+    "4162": 5,
+    "4163": 5,
+    "4164": 5,
+    "4165": 5,
+    "4166": 5,
+    "4167": 5,
+    "4168": 5,
+    "4169": 5,
+    "4170": 5,
+    "4171": 5,
+    "4172": 5,
+    "4173": 5,
+    "4174": 5,
+    "4175": 5,
+    "4176": 5,
+    "4177": 5,
+    "4178": 5,
+    "4179": 5,
+    "4180": 5,
+    "4181": 5,
+    "4182": 5,
+    "4183": 5,
+    "4184": 5,
+    "4185": 5,
+    "4186": 5,
+    "4187": 5,
+    "4188": 5,
+    "4189": 5,
+    "4190": 5,
+    "4191": 5,
+    "4192": 5,
+    "4193": 5,
+    "4194": 5,
+    "4195": 5,
+    "4196": 5,
+    "4197": 5,
+    "4198": 5,
+    "4199": 5,
+    "4200": 5,
+    "4201": 4,
+    "4202": 5,
+    "4203": 5,
+    "4204": 5,
+    "4205": 4,
+    "4206": 5,
+    "4207": 5,
+    "4208": 5,
+    "4209": 5,
+    "4210": 5,
+    "4211": 5,
+    "4212": 5,
+    "4213": 5,
+    "4214": 5,
+    "4215": 5,
+    "4216": 5,
+    "4217": 5,
+    "4218": 5,
+    "4219": 5,
+    "4220": 5,
+    "4221": 5,
+    "4222": 5,
+    "4223": 5,
+    "4224": 5,
+    "4225": 5,
+    "4226": 5,
+    "4227": 5,
+    "4228": 4,
+    "4229": 5,
+    "4230": 5,
+    "4231": 5,
+    "4232": 5,
+    "4233": 5,
+    "4234": 5,
+    "4235": 5,
+    "4236": 4,
+    "4237": 5,
+    "4238": 5,
+    "4239": 5,
+    "4240": 5,
+    "4241": 5,
+    "4242": 5,
+    "4243": 5,
+    "4244": 5,
+    "4245": 5,
+    "4246": 5,
+    "4247": 5,
+    "4248": 5,
+    "4249": 5,
+    "4250": 5,
+    "4251": 5,
+    "4252": 5,
+    "4253": 5,
+    "4254": 5,
+    "4255": 5,
+    "4256": 5,
+    "4257": 5,
+    "4258": 5,
+    "4259": 5,
+    "4260": 5,
+    "4261": 5,
+    "4262": 5,
+    "4263": 5,
+    "4264": 5,
+    "4265": 5,
+    "4266": 5,
+    "4267": 5,
+    "4268": 5,
+    "4269": 5,
+    "4270": 5,
+    "4271": 5,
+    "4272": 5,
+    "4273": 5,
+    "4274": 5,
+    "4275": 5,
+    "4276": 5,
+    "4277": 5,
+    "4278": 5,
+    "4279": 5,
+    "4280": 5,
+    "4281": 5,
+    "4282": 5,
+    "4283": 2,
+    "4284": 2,
+    "4285": 2,
+    "4286": 3,
+    "4287": 3,
+    "4288": 3,
+    "4289": 2,
+    "4290": 2,
+    "4291": 3,
+    "4292": 2,
+    "4293": 3,
+    "4294": 2,
+    "4295": 2,
+    "4296": 2,
+    "4297": 4,
+    "4298": 3,
+    "4299": 3,
+    "4300": 3,
+    "4301": 3,
+    "4302": 5,
+    "4303": 5,
+    "4304": 4,
+    "4305": 4,
+    "4306": 4,
+    "4307": 3,
+    "4308": 5,
+    "4309": 3,
+    "4310": 3,
+    "4311": 3,
+    "4312": 4,
+    "4313": 5,
+    "4314": 5,
+    "4315": 4,
+    "4316": 3,
+    "4317": 4,
+    "4318": 5,
+    "4319": 3,
+    "4320": 4,
+    "4321": 3,
+    "4322": 3,
+    "4323": 5,
+    "4324": 3,
+    "4325": 5,
+    "4326": 5,
+    "4327": 5,
+    "4328": 5,
+    "4329": 5,
+    "4330": 5,
+    "4331": 5,
+    "4332": 5,
+    "4333": 5,
+    "4334": 5,
+    "4335": 5,
+    "4336": 5,
+    "4337": 5,
+    "4338": 4,
+    "4339": 5,
+    "4340": 4,
+    "4341": 5,
+    "4342": 4,
+    "4343": 5,
+    "4344": 5,
+    "4345": 5,
+    "4346": 5,
+    "4347": 5,
+    "4348": 5,
+    "4349": 5,
+    "4350": 5,
+    "4351": 3,
+    "4352": 4,
+    "4353": 4,
+    "4354": 4,
+    "4355": 3,
+    "4356": 4,
+    "4357": 5,
+    "4358": 4,
+    "4359": 5,
+    "4360": 4,
+    "4361": 5,
+    "4362": 3,
+    "4363": 4,
+    "4364": 5,
+    "4365": 4,
+    "4366": 4,
+    "4367": 5,
+    "4368": 5,
+    "4369": 5,
+    "4370": 5,
+    "4371": 5,
+    "4372": 4,
+    "4373": 5,
+    "4374": 5,
+    "4375": 5,
+    "4376": 4,
+    "4377": 4,
+    "4378": 4,
+    "4379": 5,
+    "4380": 4,
+    "4381": 4,
+    "4382": 4,
+    "4383": 5,
+    "4384": 5,
+    "4385": 4,
+    "4386": 4,
+    "4387": 4,
+    "4388": 4,
+    "4389": 4,
+    "4390": 4,
+    "4391": 5,
+    "4392": 5,
+    "4393": 5,
+    "4394": 5,
+    "4395": 5,
+    "4396": 5,
+    "4397": 5,
+    "4398": 5,
+    "4399": 5,
+    "4400": 5,
+    "4401": 5,
+    "4402": 5,
+    "4403": 5,
+    "4404": 4,
+    "4405": 5,
+    "4406": 4,
+    "4407": 5,
+    "4408": 5,
+    "4409": 5,
+    "4410": 5,
+    "4411": 5,
+    "4412": 5,
+    "4413": 5,
+    "4414": 4,
+    "4415": 5,
+    "4416": 5,
+    "4417": 5,
+    "4418": 5,
+    "4419": 5,
+    "4420": 5,
+    "4421": 5,
+    "4422": 5,
+    "4423": 5,
+    "4424": 4,
+    "4425": 5,
+    "4426": 5,
+    "4427": 4,
+    "4428": 5,
+    "4429": 5,
+    "4430": 5,
+    "4431": 4,
+    "4432": 4,
+    "4433": 5,
+    "4434": 5,
+    "4435": 5,
+    "4436": 4,
+    "4437": 5,
+    "4438": 5,
+    "4439": 5,
+    "4440": 5,
+    "4441": 5,
+    "4442": 5,
+    "4443": 5,
+    "4444": 5,
+    "4445": 5,
+    "4446": 5,
+    "4447": 5,
+    "4448": 5,
+    "4449": 5,
+    "4450": 5,
+    "4451": 5,
+    "4452": 5,
+    "4453": 5,
+    "4454": 5,
+    "4455": 5,
+    "4456": 5,
+    "4457": 5,
+    "4458": 5,
+    "4459": 5,
+    "4460": 5,
+    "4461": 5,
+    "4462": 5,
+    "4463": 5,
+    "4464": 5,
+    "4465": 5,
+    "4466": 5,
+    "4467": 5,
+    "4468": 5,
+    "4469": 5,
+    "4470": 5,
+    "4471": 5,
+    "4472": 5,
+    "4473": 5,
+    "4474": 5,
+    "4475": 5,
+    "4476": 5,
+    "4477": 5,
+    "4478": 5,
+    "4479": 4,
+    "4480": 5,
+    "4481": 5,
+    "4482": 5,
+    "4483": 5,
+    "4484": 5,
+    "4485": 5,
+    "4486": 5,
+    "4487": 5,
+    "4488": 5,
+    "4489": 5,
+    "4490": 5,
+    "4491": 5,
+    "4492": 5,
+    "4493": 5,
+    "4494": 5,
+    "4495": 5,
+    "4496": 5,
+    "4497": 5,
+    "4498": 5,
+    "4499": 5,
+    "4500": 5,
+    "4501": 5,
+    "4502": 5,
+    "4503": 5,
+    "4504": 5,
+    "4505": 5,
+    "4506": 4,
+    "4507": 5,
+    "4508": 5,
+    "4509": 5,
+    "4510": 5,
+    "4511": 5,
+    "4512": 5,
+    "4513": 5,
+    "4514": 5,
+    "4515": 5,
+    "4516": 5,
+    "4517": 4,
+    "4518": 5,
+    "4519": 5,
+    "4520": 5,
+    "4521": 5,
+    "4522": 5,
+    "4523": 5,
+    "4524": 5,
+    "4525": 5,
+    "4526": 5,
+    "4527": 5,
+    "4528": 5,
+    "4529": 5,
+    "4530": 5,
+    "4531": 5,
+    "4532": 5,
+    "4533": 5,
+    "4534": 5,
+    "4535": 5,
+    "4536": 5,
+    "4537": 4,
+    "4538": 5,
+    "4539": 5,
+    "4540": 5,
+    "4541": 5,
+    "4542": 5,
+    "4543": 5,
+    "4544": 5,
+    "4545": 5,
+    "4546": 5,
+    "4547": 5,
+    "4548": 5,
+    "4549": 5,
+    "4550": 5,
+    "4551": 5,
+    "4552": 5,
+    "4553": 5,
+    "4554": 5,
+    "4555": 5,
+    "4556": 5,
+    "4557": 5,
+    "4558": 5,
+    "4559": 5,
+    "4560": 5,
+    "4561": 5,
+    "4562": 5,
+    "4563": 5,
+    "4564": 5,
+    "4565": 4,
+    "4566": 5,
+    "4567": 5,
+    "4568": 5,
+    "4569": 5,
+    "4570": 5,
+    "4571": 5,
+    "4572": 5,
+    "4573": 5,
+    "4574": 4,
+    "4575": 5,
+    "4576": 5,
+    "4577": 5,
+    "4578": 5,
+    "4579": 5,
+    "4580": 5,
+    "4581": 5,
+    "4582": 5,
+    "4583": 5,
+    "4584": 4,
+    "4585": 5,
+    "4586": 5,
+    "4587": 5,
+    "4588": 5,
+    "4589": 5,
+    "4590": 5,
+    "4591": 5,
+    "4592": 5,
+    "4593": 5,
+    "4594": 5,
+    "4595": 5,
+    "4596": 5,
+    "4597": 5,
+    "4598": 5,
+    "4599": 5,
+    "4600": 5,
+    "4601": 5,
+    "4602": 5,
+    "4603": 5,
+    "4604": 5,
+    "4605": 5,
+    "4606": 5,
+    "4607": 5,
+    "4608": 5,
+    "4609": 5,
+    "4610": 5,
+    "4611": 5,
+    "4612": 5,
+    "4613": 5,
+    "4614": 5,
+    "4615": 5,
+    "4616": 5,
+    "4617": 5,
+    "4618": 5,
+    "4619": 5,
+    "4620": 5,
+    "4621": 5,
+    "4622": 5,
+    "4623": 5,
+    "4624": 5,
+    "4625": 5,
+    "4626": 5,
+    "4627": 5,
+    "4628": 5,
+    "4629": 5,
+    "4630": 5,
+    "4631": 5,
+    "4632": 5,
+    "4633": 5,
+    "4634": 5,
+    "4635": 5,
+    "4636": 5,
+    "4637": 5,
+    "4638": 5,
+    "4639": 5,
+    "4640": 5,
+    "4641": 5,
+    "4642": 5,
+    "4643": 5,
+    "4644": 5,
+    "4645": 5,
+    "4646": 5,
+    "4647": 5,
+    "4648": 5,
+    "4649": 5,
+    "4650": 5,
+    "4651": 5,
+    "4652": 5,
+    "4653": 5,
+    "4654": 5,
+    "4655": 5,
+    "4656": 5,
+    "4657": 5,
+    "4658": 5,
+    "4659": 5,
+    "4660": 5,
+    "4661": 5,
+    "4662": 5,
+    "4663": 5,
+    "4664": 5,
+    "4665": 5,
+    "4666": 5,
+    "4667": 5,
+    "4668": 5,
+    "4669": 5,
+    "4670": 5,
+    "4671": 5,
+    "4672": 5,
+    "4673": 5,
+    "4674": 5,
+    "4675": 5,
+    "4676": 5,
+    "4677": 5,
+    "4678": 5,
+    "4679": 5,
+    "4680": 5,
+    "4681": 5,
+    "4682": 5,
+    "4683": 5,
+    "4684": 5,
+    "4685": 5,
+    "4686": 5,
+    "4687": 5,
+    "4688": 5,
+    "4689": 4,
+    "4690": 4,
+    "4691": 5,
+    "4692": 5,
+    "4693": 5,
+    "4694": 4,
+    "4695": 5,
+    "4696": 5,
+    "4697": 5,
+    "4698": 5,
+    "4699": 5,
+    "4700": 5,
+    "4701": 5,
+    "4702": 5,
+    "4703": 5,
+    "4704": 5,
+    "4705": 5,
+    "4706": 5,
+    "4707": 5,
+    "4708": 5,
+    "4709": 5,
+    "4710": 5,
+    "4711": 5,
+    "4712": 5,
+    "4713": 5,
+    "4714": 5,
+    "4715": 5,
+    "4716": 5,
+    "4717": 5,
+    "4718": 5,
+    "4719": 5,
+    "4720": 5,
+    "4721": 5,
+    "4722": 5,
+    "4723": 5,
+    "4724": 5,
+    "4725": 5,
+    "4726": 5,
+    "4727": 5,
+    "4728": 5,
+    "4729": 5,
+    "4730": 5,
+    "4731": 5,
+    "4732": 5,
+    "4733": 5,
+    "4734": 5,
+    "4735": 5,
+    "4736": 5,
+    "4737": 5,
+    "4738": 5,
+    "4739": 5,
+    "4740": 5,
+    "4741": 5,
+    "4742": 5,
+    "4743": 5,
+    "4744": 5,
+    "4745": 5,
+    "4746": 5,
+    "4747": 5,
+    "4748": 5,
+    "4749": 5,
+    "4750": 5,
+    "4751": 5,
+    "4752": 5,
+    "4753": 5,
+    "4754": 5,
+    "4755": 5,
+    "4756": 5,
+    "4757": 5,
+    "4758": 5,
+    "4759": 5,
+    "4760": 5,
+    "4761": 5,
+    "4762": 5,
+    "4763": 5,
+    "4764": 5,
+    "4765": 5,
+    "4766": 5,
+    "4767": 5,
+    "4768": 5,
+    "4769": 5,
+    "4770": 5,
+    "4771": 5,
+    "4772": 5,
+    "4773": 5,
+    "4774": 5,
+    "4775": 5,
+    "4776": 5,
+    "4777": 5,
+    "4778": 5,
+    "4779": 5,
+    "4780": 5,
+    "4781": 5,
+    "4782": 5,
+    "4783": 5,
+    "4784": 5,
+    "4785": 5,
+    "4786": 5,
+    "4787": 5,
+    "4788": 5,
+    "4789": 5,
+    "4790": 5,
+    "4791": 5,
+    "4792": 5,
+    "4793": 5,
+    "4794": 5,
+    "4795": 5,
+    "4796": 5,
+    "4797": 5,
+    "4798": 5,
+    "4799": 5,
+    "4800": 5,
+    "4801": 5,
+    "4802": 5,
+    "4803": 5,
+    "4804": 5,
+    "4805": 5,
+    "4806": 5,
+    "4807": 5,
+    "4808": 5,
+    "4809": 5,
+    "4810": 5,
+    "4811": 5,
+    "4812": 5,
+    "4813": 5,
+    "4814": 5,
+    "4815": 5,
+    "4816": 5,
+    "4817": 5,
+    "4818": 5,
+    "4819": 5,
+    "4820": 5,
+    "4821": 5,
+    "4822": 5,
+    "4823": 5,
+    "4824": 5,
+    "4825": 5,
+    "4826": 5,
+    "4827": 5,
+    "4828": 5,
+    "4829": 5,
+    "4830": 5,
+    "4831": 5,
+    "4832": 5,
+    "4833": 5,
+    "4834": 5,
+    "4835": 5,
+    "4836": 5,
+    "4837": 5,
+    "4838": 5,
+    "4839": 5,
+    "4840": 5,
+    "4841": 5,
+    "4842": 5,
+    "4843": 5,
+    "4844": 5,
+    "4845": 5,
+    "4846": 5,
+    "4847": 5,
+    "4848": 5,
+    "4849": 5,
+    "4850": 5,
+    "4851": 5,
+    "4852": 5,
+    "4853": 5,
+    "4854": 5,
+    "4855": 5,
+    "4856": 5,
+    "4857": 4,
+    "4858": 5,
+    "4859": 5,
+    "4860": 5,
+    "4861": 5,
+    "4862": 5,
+    "4863": 5,
+    "4864": 5,
+    "4865": 4,
+    "4866": 4,
+    "4867": 3,
+    "4868": 5,
+    "4869": 5,
+    "4870": 4,
+    "4871": 4,
+    "4872": 5,
+    "4873": 5,
+    "4874": 5,
+    "4875": 5,
+    "4876": 4,
+    "4877": 5,
+    "4878": 5,
+    "4879": 5,
+    "4880": 5,
+    "4881": 5,
+    "4882": 5,
+    "4883": 5,
+    "4884": 5,
+    "4885": 5,
+    "4886": 5,
+    "4887": 5,
+    "4888": 5,
+    "4889": 5,
+    "4890": 5,
+    "4891": 5,
+    "4892": 5,
+    "4893": 5,
+    "4894": 5,
+    "4895": 5,
+    "4896": 5,
+    "4897": 5,
+    "4898": 4,
+    "4899": 5,
+    "4900": 3,
+    "4901": 5,
+    "4902": 5,
+    "4903": 5,
+    "4904": 5,
+    "4905": 5,
+    "4906": 5,
+    "4907": 5,
+    "4908": 5,
+    "4909": 5,
+    "4910": 4,
+    "4911": 5,
+    "4912": 4,
+    "4913": 4,
+    "4914": 5,
+    "4915": 5,
+    "4916": 5,
+    "4917": 5,
+    "4918": 4,
+    "4919": 5,
+    "4920": 5,
+    "4921": 5,
+    "4922": 5,
+    "4923": 5,
+    "4924": 5,
+    "4925": 5,
+    "4926": 5,
+    "4927": 5,
+    "4928": 5,
+    "4929": 5,
+    "4930": 5,
+    "4931": 5,
+    "4932": 5,
+    "4933": 5,
+    "4934": 5,
+    "4935": 5,
+    "4936": 5,
+    "4937": 5,
+    "4938": 5,
+    "4939": 5,
+    "4940": 5,
+    "4941": 5,
+    "4942": 5,
+    "4943": 5,
+    "4944": 5,
+    "4945": 5,
+    "4946": 5,
+    "4947": 5,
+    "4948": 5,
+    "4949": 5,
+    "4950": 5,
+    "4951": 5,
+    "4952": 5,
+    "4953": 5,
+    "4954": 5,
+    "4955": 5,
+    "4956": 5,
+    "4957": 5,
+    "4958": 5,
+    "4959": 5,
+    "4960": 5,
+    "4961": 5,
+    "4962": 5,
+    "4963": 5,
+    "4964": 5,
+    "4965": 5,
+    "4966": 5,
+    "4967": 5,
+    "4968": 5,
+    "4969": 5,
+    "4970": 5,
+    "4971": 5,
+    "4972": 5,
+    "4973": 5,
+    "4974": 5,
+    "4975": 5,
+    "4976": 5,
+    "4977": 5,
+    "4978": 5,
+    "4979": 5,
+    "4980": 5,
+    "4981": 5,
+    "4982": 5,
+    "4983": 5,
+    "4984": 5,
+    "4985": 5,
+    "4986": 5,
+    "4987": 5,
+    "4988": 5,
+    "4989": 4,
+    "4990": 4,
+    "4991": 4,
+    "4992": 4,
+    "4993": 4,
+    "4994": 4,
+    "4995": 5,
+    "4996": 4,
+    "4997": 5,
+    "4998": 4,
+    "4999": 5,
+    "5000": 4,
+    "5001": 4,
+    "5002": 4,
+    "5003": 5,
+    "5004": 5,
+    "5005": 4,
+    "5006": 5,
+    "5007": 5,
+    "5008": 4,
+    "5009": 5,
+    "5010": 5,
+    "5011": 5,
+    "5012": 5,
+    "5013": 5,
+    "5014": 5,
+    "5015": 5,
+    "5016": 5,
+    "5017": 5,
+    "5018": 5,
+    "5019": 5,
+    "5020": 5,
+    "5021": 5,
+    "5022": 5,
+    "5023": 5,
+    "5024": 4,
+    "5025": 5,
+    "5026": 5,
+    "5027": 5,
+    "5028": 5,
+    "5029": 5,
+    "5030": 4,
+    "5031": 5,
+    "5032": 5,
+    "5033": 5,
+    "5034": 5,
+    "5035": 5,
+    "5036": 5,
+    "5037": 5,
+    "5038": 5,
+    "5039": 5,
+    "5040": 5,
+    "5041": 5,
+    "5042": 5,
+    "5043": 5,
+    "5044": 5,
+    "5045": 5,
+    "5046": 5,
+    "5047": 5,
+    "5048": 5,
+    "5049": 4,
+    "5050": 4,
+    "5051": 5,
+    "5052": 5,
+    "5053": 5,
+    "5054": 5,
+    "5055": 5,
+    "5056": 5,
+    "5057": 5,
+    "5058": 5,
+    "5059": 5,
+    "5060": 5,
+    "5061": 5,
+    "5062": 5,
+    "5063": 5,
+    "5064": 5,
+    "5065": 5,
+    "5066": 5,
+    "5067": 5,
+    "5068": 5,
+    "5069": 5,
+    "5070": 5,
+    "5071": 5,
+    "5072": 3,
+    "5073": 4,
+    "5074": 3,
+    "5075": 3,
+    "5076": 3,
+    "5077": 3,
+    "5078": 4,
+    "5079": 4,
+    "5080": 4,
+    "5081": 4,
+    "5082": 4,
+    "5083": 4,
+    "5084": 4,
+    "5085": 4,
+    "5086": 4,
+    "5087": 4,
+    "5088": 4,
+    "5089": 4,
+    "5090": 4,
+    "5091": 4,
+    "5092": 4,
+    "5093": 4,
+    "5094": 4,
+    "5095": 4,
+    "5096": 3,
+    "5097": 4,
+    "5098": 4,
+    "5099": 5,
+    "5100": 4,
+    "5101": 4,
+    "5102": 4,
+    "5103": 5,
+    "5104": 5,
+    "5105": 3,
+    "5106": 4,
+    "5107": 5,
+    "5108": 3,
+    "5109": 3,
+    "5110": 4,
+    "5111": 5,
+    "5112": 3,
+    "5113": 3,
+    "5114": 4,
+    "5115": 4,
+    "5116": 3,
+    "5117": 3,
+    "5118": 3,
+    "5119": 3,
+    "5120": 3,
+    "5121": 3,
+    "5122": 4,
+    "5123": 5,
+    "5124": 5,
+    "5125": 4,
+    "5126": 5,
+    "5127": 4,
+    "5128": 4,
+    "5129": 4,
+    "5130": 4,
+    "5131": 4,
+    "5132": 5,
+    "5133": 5,
+    "5134": 4,
+    "5135": 4,
+    "5136": 4,
+    "5137": 5,
+    "5138": 5,
+    "5139": 5,
+    "5140": 5,
+    "5141": 4,
+    "5142": 5,
+    "5143": 5,
+    "5144": 5,
+    "5145": 5,
+    "5146": 5,
+    "5147": 5,
+    "5148": 5,
+    "5149": 5,
+    "5150": 5,
+    "5151": 5,
+    "5152": 5,
+    "5153": 5,
+    "5154": 5,
+    "5155": 5,
+    "5156": 5,
+    "5157": 5,
+    "5158": 5,
+    "5159": 5,
+    "5160": 5,
+    "5161": 5,
+    "5162": 5,
+    "5163": 5,
+    "5164": 3,
+    "5165": 5,
+    "5166": 3,
+    "5167": 5,
+    "5168": 5,
+    "5169": 5,
+    "5170": 5,
+    "5171": 5,
+    "5172": 5
+  }
+}
