@@ -174,10 +174,14 @@ def related(db,owner,peer,day):
         db.execute('SELECT hash,geom,other,source,start,end,direction FROM uses_of_arc WHERE owner=? AND peer=? AND start<=? AND (end="" OR end>=?) ORDER BY source,start',(owner,peer,day,day))]
 
 
-def load_rules(r,db):
+def read_rules(r):
     path=r.HERE/'boundary-approvals.json'
     if not path.exists():return []
-    rules=json.loads(path.read_text(encoding='utf8'))
+    return json.loads(path.read_text(encoding='utf8'))
+
+
+def load_rules(r,db):
+    rules=read_rules(r)
     if rules:index_sources(db,r.head())
     for rule in rules:
         if 'line' not in rule:continue
@@ -186,7 +190,32 @@ def load_rules(r,db):
         arcs.register(db,seq,rule['owner'],rule['peer'],rule['start'],rule['end'],rule['geom'],rule['other'],rule['source'])
     return rules
 
-def query(r,compare,rev,rows,q,db):
+def saved_scope(db,focus,live):
+    # Membership belongs to the projected shape. Resolve its owner again
+    # for the requested day, including newly active and reassigned faces.
+    row=db.execute('SELECT membership FROM audit_scopes WHERE hash=?',(focus,)).fetchone()
+    if not row:return None
+    membership,extent=json.loads(zlib.decompress(row[0]))
+    left,bottom,right,top=extent
+    for content in set(live.values()).difference(membership):
+        entry=db.execute('SELECT boxes FROM footprints WHERE hash=?',(content,)).fetchone()
+        if not entry:return None
+        if any(a<=right and c>=left and b<=top and d>=bottom for a,b,c,d in json.loads(entry[0])):
+            return None
+    return {owner for owner,h in live.items() if membership.get(h)}
+
+
+def audit_result(db,signature,total):
+    cached=db.execute('SELECT result FROM audits WHERE hash=?',(signature,)).fetchone()
+    if not cached:return None
+    result=json.loads(zlib.decompress(cached[0]))
+    if result['total']!=total:
+        result['summary']=result['summary'].replace(f"/{result['total']}객체",f"/{total}객체",1)
+    result.update(cached=True,total=total)
+    return result
+
+
+def query(r,compare,rev,rows,q,db,*,lookup_only=False):
     day=q['date']
     date.fromisoformat(day)
     who=q['id']
@@ -207,25 +236,49 @@ def query(r,compare,rev,rows,q,db):
             terms=list(dict.fromkeys(t for t in terms if t and t not in ('state','022')))
         return dict(index=status,sources=search(db,terms,day,q.get('bbox'),q.get('format',''),q.get('limit',6),q.get('filters')))
     h=live[who]
-    view=r.shape(h)[0]
     before=q.get('before',day)
     date.fromisoformat(before)
     prior=q.get('referenceRevision') or rev
-    old=r.edition(prior,who,before) if (prior,before)!=(rev,day) else None
-    changed=None
-    if old is not None:
-        g=r.original(h)
-        diff,reversed_count=changed_edges(old,g)
-        if diff:
-            changed=projected(r,sh.multilinestrings(list(diff)))
-        elif q.get('changedOnly'):
-            changed=sh.GeometryCollection()
-    tree,ids=bounds_index(db,r,live)
-    # Query each changed segment separately so distant islands never produce a world-sized window.
-    extent=changed if changed is not None and not changed.is_empty else view
-    parts=sh.get_parts(extent)
-    boxes=sh.box(*(sh.bounds(parts)+[-3,-3,3,3]).T)
-    selected={ids[i] for i in np.unique(tree.query(boxes)[1])}|{who}
+    reference=None
+    if (prior,before)!=(rev,day):
+        row=allrows.get(who) if prior==rev else next((o for o in r.base_catalog(prior)[0]['rows'] if o['id']==who),None)
+        binding=active(row['geo'],before) if row else None
+        reference=binding[2] if binding else None
+    rules=[x for x in q.get('rules',[]) if who in (x['owner'],x['peer']) and x['start']<=day<=x['end']]
+    reusable=not (rules or q.get('draft') or q.get('fresh'))
+    if lookup_only and not reusable:return None
+    recipe=[sha(Path(x).read_bytes()) for x in (__file__,arcs.__file__,compare.__file__,precision.__file__,r.__file__)]
+    focus=key([h,reference,bool(q.get('changedOnly')),r.CACHE_FORMAT,recipe])
+    spatial=saved_scope(db,focus,live) if reusable else None
+    if spatial is None and lookup_only:return None
+    pending=None
+
+    def prepare_extent():
+        view=r.shape(h)[0]
+        old=r.edition(prior,who,before) if reference is not None else None
+        diff=set()
+        reversed_count=0
+        changed=None
+        if old is not None:
+            g=r.original(h)
+            diff,reversed_count=changed_edges(old,g)
+            if diff:
+                changed=projected(r,sh.multilinestrings(list(diff)))
+            elif q.get('changedOnly'):
+                changed=sh.GeometryCollection()
+        # Query each changed segment separately so distant islands never produce a world-sized window.
+        extent=changed if changed is not None and not changed.is_empty else view
+        parts=sh.get_parts(extent)
+        boxes=sh.box(*(sh.bounds(parts)+[-3,-3,3,3]).T)
+        return view,old,changed,diff,reversed_count,boxes
+
+    if spatial is None:
+        view,old,changed,diff,reversed_count,boxes=prepare_extent()
+        tree,ids=bounds_index(db,r,live)
+        spatial={ids[i] for i in np.unique(tree.query(boxes)[1])}
+        membership={content:owner in spatial for owner,content in live.items()}
+        pending=zlib.compress(json.dumps([membership,sh.total_bounds(boxes).tolist()]).encode())
+    selected=spatial|{who}
     def ancestors(i):
         found=set()
         while i in live and i not in found:
@@ -235,9 +288,8 @@ def query(r,compare,rev,rows,q,db):
     selected.update(set.union(*(ancestors(i) for i in list(selected))))
     context={i:[live[i],active(allrows[i]['parents'],day),allrows[i].get('occupation',[]),
                 active(allrows[i].get('sources',[]),day)] for i in sorted(selected)}
-    rules=[x for x in q.get('rules',[]) if who in (x['owner'],x['peer']) and x['start']<=day<=x['end']]
     approved=rev
-    modern_rows=r.base_catalog(approved)[0]['rows']
+    modern_rows=rows
     pinned={o['id']:a[2] for o in modern_rows for a in o['geo'] if not a[1] and o['id']!='ATA'}
     from boundary_migration import modern_reference, active_geometry
     modern={i:modern_reference(r,i,v) for i,v in pinned.items() if i in selected}
@@ -245,16 +297,28 @@ def query(r,compare,rev,rows,q,db):
         if modern[i]!=pinned[i]:
             return active_geometry(modern[i])
         return r.original(modern[i]) if modern[i] in r.assets else r.edition(approved,i,'2026-12-31')
-    epoch=tuple((x[0],x[1]<=day<=x[2]) for x in compare._zones)
+    epoch=[]
+    for category,start,end,entities,inputs,_,_ in compare._zones:
+        if who in entities and start<=day<=end:
+            masks=[active(allrows[i]['geo'],d) if i in allrows else None for i,d in inputs]
+            epoch.append((category,start,end,masks))
     dates={i:interval([active(allrows[i]['geo'],day),active(allrows[i]['life'],day)]) for i in selected}
-    signature=key(['repairable-geometry-issues-v7',who,context,dates,modern,epoch,r.digest,[(i,p['sourceId']) for i in sorted(selected) for p in allrows[i].get('occupation',[]) if p['validFrom']<=day<=p['validTo']],
-                   q.get('tol',.1),rules,sha(old.wkb) if old is not None else None,
-                   [sha(Path(x).read_bytes()) for x in (__file__,arcs.__file__,compare.__file__,precision.__file__,r.__file__)]])
-    cached=db.execute('SELECT result FROM audits WHERE hash=?',(signature,)).fetchone()
-    if cached and not rules and not q.get('draft') and not q.get('fresh'):
-        result=json.loads(zlib.decompress(cached[0]))
-        result.update(cached=True,total=len(live))
-        return result
+    origins={i:active(allrows[i].get('origins',[]),day) for i in selected}
+    signature=key(['repairable-geometry-issues-v8',focus,who,context,origins,dates,modern,epoch,r.digest,
+                   [(i,p['sourceId']) for i in sorted(selected) for p in allrows[i].get('occupation',[]) if p['validFrom']<=day<=p['validTo']],
+                   q.get('tol',.1),rules])
+    def store_scope():
+        if pending is not None:
+            db.execute('INSERT OR REPLACE INTO audit_scopes VALUES (?,?)',(focus,pending))
+    if reusable:
+        cached=audit_result(db,signature,len(live))
+        if cached is not None:
+            if pending is not None:
+                with db:store_scope()
+            return cached
+    if lookup_only:return None
+    if pending is None:
+        view,old,changed,diff,reversed_count,boxes=prepare_extent()
     g=r.original(h)
     roi=None if changed is None or changed.is_empty else sh.union_all(boxes)
     result=compare.check([allrows[i] for i in sorted(selected)],
@@ -372,6 +436,7 @@ def query(r,compare,rev,rows,q,db):
     if applied:
         result['draftPaths']=[list(projected(r,sh.LineString(arcs.lookup(db,k))).coords) for k in applied]
     if not rules:
+        store_scope()
         db.execute('INSERT OR REPLACE INTO audits VALUES (?,?)',(signature,zlib.compress(json.dumps(result).encode())))
     if q.get('draft'):
         result['draft']={i:sh.geometry.mapping(obj) for i,obj in out.items() if i==who or i in {n for rule in eligible if rule['arc'] in applied for n in (rule['owner'],rule['peer'])}}

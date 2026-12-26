@@ -297,7 +297,26 @@ def reshape(db,edition,q):
     i,j=q['start'],q['end']
     if not 0<=i<j<len(path) or path[i]==path[j]:
         raise ValueError('Select a section between two distinct points')
-    inside=[tuple(p) for p in q['insideWgs84']]
+    inside=[tuple(Fraction(v) if isinstance(v,str) else v for v in p) for p in q['insideWgs84']]
+    if 'sourceTokens' in q:
+        from workbench.source_cut import legacy_exact_points
+        # Revalidate the exact ordered original path, not a caller assertion.
+        from fractions import Fraction as F
+        expected=i+1
+        last=F(0)
+        for token in q['sourceTokens']:
+            if type(token) is int:
+                if token!=expected or token>=j:raise ValueError('Missing original source vertex')
+                expected+=1;last=F(0)
+            else:
+                cut=token['sourceCut'];t=F(cut['parameter'])
+                if cut['segmentIndex']!=expected-1 or not i<=expected-1<j or not last<t<1:
+                    raise ValueError('Invalid exact source subdivision')
+                last=t
+        if expected!=j or not any(type(v) is not int for v in q['sourceTokens']):
+            raise ValueError('Incomplete source subdivision')
+        if legacy_exact_points(path,q['sourceTokens'])!=inside:
+            raise ValueError('Source subdivision differs from authoritative path')
     if any(not (-180<=x<=180 and -90<=y<=90) for x,y in inside):
         raise ValueError('Invalid WGS84 line')
     before=path[i:j+1]
@@ -305,6 +324,9 @@ def reshape(db,edition,q):
     if before==after or any(a==b or abs(a[0]-b[0])>180 for a,b in zip(after,after[1:])):
         raise ValueError('Unchanged, duplicate or antimeridian edge')
     candidate=path[:i]+after+path[j+1:]
+    if 'sourceTokens' in q:
+        return dict(arc=arc,left=row[1],right=row[2],before=encode(before).hex(),after=encode(after).hex(),
+                    ranges=ranges,limited=bool(q.get('periodRange') or selected)),candidate
     moved=sh.LineString(after)
     if not sh.LineString(candidate).is_simple or not moved.is_simple:
         raise ValueError('Boundary self-intersection')
@@ -372,32 +394,51 @@ def check_approval(q,stamp):
             raise ValueError('Missing source, comparison or visual evidence')
 
 
+def change_stamp(change,boundary):
+    return sha(json.dumps([change,boundary],sort_keys=True).encode())
+
+
 def edit(db,edition,q,save=False):
     """Approval and optimistic concurrency cover both the mutation and provenance."""
     if not db.execute("SELECT 1 FROM sqlite_master WHERE name='face_variant'").fetchone():
         tables(db)
-    with db:
-        db.execute('BEGIN IMMEDIATE' if save else 'BEGIN')
-        version=db.execute('SELECT generation FROM face_scope WHERE edition=?',(edition,)).fetchone()
-        if not version or q.get('generation')!=version[0]:
-            raise ValueError('Refresh the face edition')
-        if 'face' in q:
-            delta=transfer(db,edition,q)
-        else:
-            delta,path=reshape(db,edition,q)
-        stamp=sha(json.dumps([edition,version[0],delta],sort_keys=True).encode())
+    for attempt in range(4):
+        with db:
+            db.execute('BEGIN')
+            version=db.execute('SELECT generation FROM face_scope WHERE edition=?',(edition,)).fetchone()
+            if not version:
+                raise ValueError('Unknown face edition')
+            if 'face' in q:
+                delta=transfer(db,edition,q)
+                boundary=[]
+                for arc,blob in db.execute(
+                        'SELECT arc,path FROM face_arc WHERE edition=? AND (lhs=? OR rhs=?) ORDER BY arc',
+                        (edition,q['face'],q['face'])):
+                    paths=[(max(a,q['start']),min(b,q['end']),sha(value)) for a,b,value in db.execute(
+                        'SELECT day,until,path FROM face_variant WHERE edition=? AND arc=? AND day<=? AND until>=? ORDER BY day',
+                        (edition,arc,q['end'],q['start']))]
+                    boundary.append((arc,sha(blob),paths))
+            else:
+                delta,path=reshape(db,edition,q)
+                boundary=None
+            stamp=change_stamp(delta,boundary)
         if not save:
             return dict(stamp=stamp,generation=version[0],change=delta)
         check_approval(q,stamp)
-        if 'face' in delta:
-            db.executemany('DELETE FROM face_owner WHERE edition=? AND face=? AND day=?',
-                           ((edition,q['face'],a) for a,_,_ in delta['before']))
-            db.executemany('INSERT INTO face_owner VALUES (?,?,?,?,?)',
-                           ((edition,q['face'],*row) for row in delta['after']))
-        else:
-            save_line(db,edition,delta,path)
-        new=version[0]+1
-        db.execute('INSERT INTO face_change VALUES (?,?,?)',
-                   (edition,new,json.dumps(dict(request=q,change=delta),ensure_ascii=False)))
-        db.execute('UPDATE face_scope SET generation=? WHERE edition=?',(new,edition))
-    return dict(localSaved=True,faceSaved=True,generation=new,queued=False)
+        with db:
+            db.execute('BEGIN IMMEDIATE')
+            if db.execute('SELECT generation FROM face_scope WHERE edition=?',(edition,)).fetchone()!=version:
+                continue
+            if 'face' in delta:
+                db.executemany('DELETE FROM face_owner WHERE edition=? AND face=? AND day=?',
+                               ((edition,q['face'],a) for a,_,_ in delta['before']))
+                db.executemany('INSERT INTO face_owner VALUES (?,?,?,?,?)',
+                               ((edition,q['face'],*row) for row in delta['after']))
+            else:
+                save_line(db,edition,delta,path)
+            new=version[0]+1
+            db.execute('INSERT INTO face_change VALUES (?,?,?)',
+                       (edition,new,json.dumps(dict(request=q,change=delta,boundary=boundary),ensure_ascii=False)))
+            db.execute('UPDATE face_scope SET generation=? WHERE edition=?',(new,edition))
+        return dict(localSaved=True,faceSaved=True,generation=new,queued=False)
+    raise ValueError('국경 저장이 진행 중입니다. 수정안을 유지한 채 다시 저장하세요.')

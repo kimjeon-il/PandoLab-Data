@@ -277,6 +277,8 @@ def toolkit_line_preview(client, payload):
     start, end = screen(coords[0]), screen(coords[-1])
     base = {"rev": revision, "revision": revision.split(":")[0],
             "id": owner, "date": day, "hash": binding[2]}
+    if catalog.get("worldFaces"):
+        base["faceGeneration"]=selection_generation(client,base,payload)
     a = client.call("vertices", {**base, "position": start})
     b = client.call("vertices", {**base, "position": end})
     if (a["ring"] != b["ring"] or a["index"] == b["index"]
@@ -290,6 +292,14 @@ def toolkit_line_preview(client, payload):
     return {**result, "sourceReceipt": exported["receipt"], "candidateId": payload["candidateId"]}
 
 
+def selection_generation(client,base,payload):
+    generation=client.call("faces",{**base,"ids":[]})["generation"]
+    start=payload.get("faceGeneration",generation)
+    if type(start) is not int or not 0<=start<=generation:
+        raise ValueError("Unknown face generation")
+    return start
+
+
 def source_plan(client, payload):
     """Resolve one immutable selection and discover reusable sources in one call."""
     catalog = client.catalog(payload.get("revision"))
@@ -299,10 +309,7 @@ def source_plan(client, payload):
     base["hash"] = client.binding(catalog, base["id"], base["date"])[2]
     selection = {**base, **{k: payload[k] for k in ("ring", "start", "end")}}
     if catalog.get("worldFaces"):
-        generation=client.call("faces",{**base,"ids":[]})["generation"]
-        if payload.get("faceGeneration",generation)!=generation:
-            raise ValueError("Selected face generation changed")
-        selection["faceGeneration"]=generation
+        selection["faceGeneration"]=selection_generation(client,base,payload)
     if "periodRange" in payload:
         selection["periodRange"] = payload["periodRange"]
     result = client.call("vertices", {**selection, "position": [0, 0],

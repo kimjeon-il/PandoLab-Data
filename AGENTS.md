@@ -16,6 +16,14 @@ or testing them does not authorize a real repository rewrite.
 Code lives in tools/, scripts/, config/, tests/ and .github/. Keep it materialized in the shared root. Existing linked data worktrees are transitional and must remain untouched while they have active writers, consumers or uncommitted work. Retire them only after references, pins and originals are preserved and consumers are moved. Do not compact source code or hydrate all archive blobs. Serialize source edits, commits and publication in this checkout; read-only inspection may run concurrently.
 Runtime data pins and report-owner revisions are independent of tool-code pins.
 
+Concurrent map reviews use the existing workbench journal. Keep the full
+revision for provenance, reproduction, publication and recovery. Bind editing
+approval to the affected coordinates, shared paths, junctions, dated owners
+and references. Carry independent edits forward onto the current work data,
+keep shared sides atomic and hold only conflicting changes for review. Keep
+write locks limited to recording a change or advancing refs. Source checkout
+edits and release operations still follow the serialization rules above.
+
 ## Tools and focused checks
 
 Use the existing map review workbench in

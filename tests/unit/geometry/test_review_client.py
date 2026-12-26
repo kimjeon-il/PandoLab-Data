@@ -63,16 +63,17 @@ class ReviewClientTests(unittest.TestCase):
         self.assertEqual([row["path"] for row in early],["danube/atlas.png","danube/survey.geojson"])
         self.assertEqual(search(db,["danube"],"1900-01-01")[0]["path"],"danube/later.geojson")
 
-    def test_world_source_plan_uses_current_generation(self):
+    def test_world_source_plan_retains_the_selected_snapshot(self):
         client=Workbench()
         client.catalog=Mock(return_value={"worldFaces":True,"rev":"abc:abc","rows":[{"id":"a",
             "life":[["1800-01-01",""]],"geo":[["1800-01-01","","hash"]]}]})
         client.call=Mock(side_effect=[{"generation":3},{"coordinates":[[1,2],[3,4]],
-            "fixedAnchors":[[1,2],[3,4]]},{"sources":[]},{"generation":4}])
+            "fixedAnchors":[[1,2],[3,4]]},{"sources":[]},{"generation":4},{"coordinates":[[1,2],[3,4]],"fixedAnchors":[[1,2],[3,4]]},{"sources":[]},{"generation":4}])
         q=dict(id="a",date="1820-10-01",ring=10,start=0,end=1)
         self.assertEqual(source_plan(client,q)["request"]["faceGeneration"],3)
+        self.assertEqual(source_plan(client,dict(q,faceGeneration=3))["request"]["faceGeneration"],3)
         with self.assertRaisesRegex(ValueError,"generation"):
-            source_plan(client,dict(q,faceGeneration=3))
+            source_plan(client,dict(q,faceGeneration=5))
 
     def test_grid_observations_are_reserved_before_fit(self):
         points=[{"id":str(i),"image":[x,y],"coordinate":[10+x,50-y]}
