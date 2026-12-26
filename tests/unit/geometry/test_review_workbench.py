@@ -34,19 +34,22 @@ class ReviewWorkbench(unittest.TestCase):
         thin=sh.box(1.99999999,1,2.00000001,2)
         self.assertTrue(compare.dry_panel(thin,water).equals(thin.difference(lake)))
 
-    def test_head_poll_preserves_in_progress_archive_reader(self):
+    def test_concurrent_reviews_keep_their_own_edition(self):
         import review
-        import world_faces
-        from unittest.mock import MagicMock
-        reader=SimpleNamespace(rev='active')
-        journal=MagicMock()
-        journal.execute.return_value.fetchone.return_value=None
-        with patch.object(review,'db',reader,create=True), patch.object(review,'heads',return_value=('next',{})), \
-             patch.object(review,'check_remote'), patch.object(world_faces,'journal',return_value=journal), \
-             patch.object(world_faces,'generation',return_value=2):
-            self.assertEqual(review.request('/head',{})['generation'],2)
-            self.assertIs(review.db,reader)
-            journal.close.assert_called_once()
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        barrier=Barrier(2,timeout=5)
+        def check(rev,rows,q):
+            with review.reading('other',{}):
+                barrier.wait()
+            return review.display.reader.assets['owner'],review.display.reader.rev
+        def load(rev):
+            return review.request('/review',dict(mode='changes',rev=f'{rev}:{rev}',revision=rev))
+        with patch.object(review,'heads',return_value=('head',{})), \
+             patch.object(review,'reference_revision',side_effect=lambda _,rev:rev), \
+             patch.object(review,'base_catalog',side_effect=lambda rev:({'rows':[]},{'owner':rev})), \
+             patch.object(review,'analysis_request',side_effect=check),ThreadPoolExecutor(2) as pool:
+            self.assertEqual(list(pool.map(load,['A','B'])),[('A','A'),('B','B')])
 
     def test_audit_lookup_proves_neighborhood_before_loading_geometry(self):
         import compare
@@ -94,6 +97,109 @@ class ReviewWorkbench(unittest.TestCase):
                 db.execute('INSERT INTO footprints VALUES (?,?)',('new','[[50,0,51,1]]'))
                 self.assertTrue(lookup()['cached'])
 
+    def test_projection_eviction_never_blocks_catalog_reads(self):
+        import review
+        from contextlib import ExitStack
+        from tempfile import TemporaryDirectory
+        from threading import Event
+        from concurrent.futures import ThreadPoolExecutor
+        entered,release,finished=Event(),Event(),Event()
+        trim=review._trim_prepared
+        def pause():
+            entered.set()
+            try:
+                if release.wait(4):trim()
+            finally:finished.set()
+        with TemporaryDirectory() as temp,ExitStack() as stack:
+            metadata,geometry=review.PreparedReader(),review.PreparedReader()
+            stack.enter_context(patch.multiple(review,LOCAL=Path(temp),CACHE_LIMIT=40,
+                _metadata=metadata,_projection=geometry,_trim_added=0,_trim_remaining=0,
+                _trim_running=False,_recent={},_trim_prepared=pause))
+            review.cache_put('projected','path',bytes(range(128)))
+            review.cache_put('territory-catalog','catalog',b'current')
+            stack.callback(metadata.db.close)
+            stack.callback(geometry.db.close)
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                task=pool.submit(review.trim_cache)
+                try:
+                    self.assertTrue(entered.wait(2))
+                    task.result(timeout=1)
+                    self.assertEqual(pool.submit(review.cache_get,'territory-catalog','catalog').result(timeout=1),b'current')
+                finally:
+                    release.set()
+                    self.assertTrue(finished.wait(3))
+            self.assertIsNone(review.cache_get('projected','path'))
+            self.assertEqual(review.cache_get('territory-catalog','catalog'),b'current')
+
+    def test_catalog_snapshot_is_incremental_during_a_write(self):
+        import json
+        import tempfile
+        import world_faces as faces
+        from contextlib import closing
+        from concurrent.futures import ThreadPoolExecutor
+        def edit(key,who):
+            return dict(stamp=key,request={'outlineRepairs':'X'*8192},
+                        ranges=[dict(owners=who,start='1900',end='1910')])
+        with tempfile.TemporaryDirectory() as temp, patch.object(faces,'JOURNAL',Path(temp)/'active.sqlite'):
+            with closing(faces.journal()) as db:
+                # A worker opened before the upgrade can still append without an index.
+                with db:
+                    db.execute('INSERT INTO edits VALUES (?,?,?)',('rev',1,json.dumps(edit('a',['A','B']))))
+                self.assertTrue(faces.append_record(db,'other',0,edit('c',['C'])))
+                before=faces.snapshot('rev',True)
+                self.assertEqual(before['waiting'],{'C':[['1900','1910','c']]})
+                self.assertEqual(before['stamps'],['a'])
+                def read():
+                    return faces.snapshot('rev',True)
+                with patch.object(faces,'current_records',side_effect=AssertionError('read moved edits')), \
+                     patch.object(faces,'records',side_effect=AssertionError('read decoded repairs')), \
+                     ThreadPoolExecutor(max_workers=6) as pool:
+                    self.assertEqual(faces.display(None,'rev','1905',['D'],latest=True)['paths'],{})
+                    db.execute('BEGIN IMMEDIATE')
+                    try:
+                        futures=[pool.submit(read) for _ in range(6)]
+                        for result in futures:self.assertEqual(result.result(timeout=4),before)
+                    finally:db.rollback()
+                    self.assertTrue(faces.append_record(db,'rev',1,edit('b',['B'])))
+                    delta=faces.snapshot('rev',True,after=1)
+                    self.assertEqual(delta['ranges'],{'B':[['1900','1910',2]]})
+                    self.assertEqual(delta['stamps'],['b'])
+                    self.assertEqual(delta['after'],1)
+                    self.assertEqual(faces.snapshot('rev',False)['stamps'],['a','b'])
+
+    def test_catalog_reuses_verified_content_and_sends_only_changed_rows(self):
+        import review
+        import world_faces
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        started=Event()
+        ready=Event()
+        def read(rev,oid):
+            started.set()
+            self.assertTrue(ready.wait(4))
+            return dict(rows=[dict(id='A'),dict(id='B',geo=[oid])]),{}
+        def objects(root,rev):
+            return 'root',('x' if rev in ('first','second') else 'y'),'tree'
+        review.base_catalog.cache_clear()
+        self.addCleanup(review.base_catalog.cache_clear)
+        with patch.object(review,'_catalog_versions',{}),patch.object(review,'cache_get',return_value=None), \
+             patch.object(review,'cache_put'),patch.object(review,'read_catalog',side_effect=read) as load, \
+             patch.object(world_faces,'catalog_objects',side_effect=objects),ThreadPoolExecutor(max_workers=6) as pool:
+            requests=[pool.submit(review.base_catalog,'first') for _ in range(6)]
+            self.assertTrue(started.wait(3))
+            ready.set()
+            versions=[f.result()[0] for f in requests]
+            same=review.base_catalog('second')[0]
+            self.assertEqual(load.call_count,1)
+            self.assertEqual(same['rev'],'second')
+            self.assertIs(same['rows'],versions[0]['rows'])
+            self.assertNotIn('rows',review.catalog_response(same,'x'))
+            changed=review.base_catalog('third')[0]
+            delta=review.catalog_response(changed,'x')
+            self.assertEqual(delta['changes'],[dict(id='B',geo=['y'])])
+            self.assertEqual(delta['order'],['A','B'])
+            self.assertEqual(review.catalog_response(changed,'missing'),changed)
+
     def test_workbench_generation_is_revision_scoped_and_append_only(self):
         import tempfile
         import world_faces as faces
@@ -111,6 +217,34 @@ class ReviewWorkbench(unittest.TestCase):
                 self.assertEqual(state['ranges']['B'],state['ranges']['A'])
                 self.assertEqual(state['ranges']['A'][-1],['1900-01-01','1910-01-01',2])
                 self.assertEqual(faces.display(None,'rev','2020-01-01',['B'])['paths'],{})
+
+    def test_publish_snapshot_keeps_later_edits_pending(self):
+        import world_faces as faces
+        from contextlib import closing
+        from tempfile import TemporaryDirectory
+        proof=dict(reference='fixture',sha256='b'*64)
+        def edit(owner):
+            return dict(reason=owner,stamp=owner,request=dict(id=owner),ranges=[],
+                        approval=dict(confirmed=True,stamp=owner,visual=proof,reference=proof,sources=[proof]))
+        def add(n,owner):
+            with closing(faces.journal()) as db:
+                self.assertTrue(faces.append_record(db,'base',n,edit(owner)))
+        def prepare(base,action,edits):
+            self.assertEqual((base,action,edits),('base','prepare',[edit('A')]))
+            add(2,'C')
+            return dict(revision='candidate')
+        with TemporaryDirectory() as root,patch.object(faces,'JOURNAL',Path(root)/'changes.sqlite'):
+            add(0,'A')
+            token=faces.publication_list('base')['token']
+            add(1,'B')
+            with patch.object(faces,'call',side_effect=prepare),patch.object(
+                    faces,'publish_candidate',return_value=dict(revision='published')) as publish:
+                with self.assertRaises(ValueError):faces.store('base',True,token+'x')
+                faces.store('base',True,token)
+                publish.assert_called_once_with('base','candidate')
+            with closing(faces.journal()) as db:
+                self.assertEqual(db.execute('SELECT stamp FROM pending_edits ORDER BY stamp').fetchall(),
+                                 [('B',),('C',)])
 
     def test_shared_path_replay_tracks_vertices_and_dated_owners(self):
         import world_faces as faces
