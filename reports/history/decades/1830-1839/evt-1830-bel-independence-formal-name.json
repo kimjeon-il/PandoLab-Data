@@ -1,0 +1,53 @@
+{
+  "schema": "pando-history-report-v1",
+  "id": "EVT-1830-BEL-INDEPENDENCE-FORMAL-NAME",
+  "type": "event",
+  "title": "벨기에 독립 선언 당시 정식 명칭 보완; 이후 왕국 정식 명칭 변경은 기존 데이터 유지.",
+  "status": {
+    "research": "verified",
+    "application": "applied",
+    "phase": "phase-1"
+  },
+  "date": {
+    "year": 1830,
+    "value": "1830-10-04",
+    "precision": "day"
+  },
+  "entityKeys": [
+    "state:BEL"
+  ],
+  "changes": [
+    {
+      "entityKey": "state:BEL",
+      "field": "name.formal",
+      "summary": "독립 선언 당시 정식 명칭 보완; 이후 왕국 정식 명칭 변경은 기존 데이터 유지.",
+      "assessment": "verified",
+      "proposedValue": "벨기에",
+      "application": {
+        "field": "name.formal",
+        "validFrom": "1830-10-04",
+        "validTo": "1831-06-04",
+        "proposedValue": "벨기에",
+        "runtimeStatus": "applied; source and runtime verified",
+        "runtimeCommit": "2e42e27a3d6b7b346930d5043d6a32f812b19c09",
+        "sourceIds": [
+          "SRC-VERIFIED-BEL-DECREE",
+          "SRC-VERIFIED-BEL-ARCHIVES",
+          "SRC-VERIFIED-BEL-PARLIAMENT"
+        ]
+      }
+    }
+  ],
+  "sourceIds": [
+    "SRC-VERIFIED-BEL-DECREE",
+    "SRC-VERIFIED-BEL-ARCHIVES",
+    "SRC-VERIFIED-BEL-PARLIAMENT"
+  ],
+  "unresolved": [],
+  "provenance": {
+    "legacyReportId": "none-new-structured-record",
+    "snapshotUrl": "https://github.com/kimjeon-il/PandoLab-Data/tree/2e42e27a3d6b7b346930d5043d6a32f812b19c09",
+    "createdInRun": "verified-attribute-application-2026-12-26",
+    "createdOn": "2026-12-26"
+  }
+}
