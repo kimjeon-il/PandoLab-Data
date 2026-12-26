@@ -85,18 +85,19 @@ def nearest(r,db,edition,q,state):
 
 
 def handle(r,route,q,revision,current):
+    # A generation (including zero) identifies the unified world journal.
+    # Never resolve these requests against a federation-only edition.
+    if 'faceGeneration' in q:
+        import world_faces
+        return world_faces.handle(r,route,q,revision,current)
     if not GRAPH.exists() or 'date' not in q or 'id' not in q:
         return None
     with closing(sqlite3.connect(GRAPH.as_uri()+'?mode=rw',uri=True,timeout=10)) as db:
-        edition=edition_for(revision,USSR,db)
+        edition=edition_for(current if route=='/save' else revision,USSR,db)
         state=selection(db,edition,q['date'])
         if not state or q['id'] not in [USSR,*state['members']]:
-            if 'faceGeneration' in q:
-                raise ValueError('영토 조각 판본을 다시 불러오세요.')
             return None
         if q.get('faceAction')=='ownership':
-            if state['generation']!=q['faceGeneration']:
-                raise ValueError('지도가 변경되었습니다. 다시 선택하세요.')
             if route=='/vertices':
                 x,y=q['position']
                 point=r.proj.transform(x*r.U,y*r.U,direction=TransformDirection.INVERSE,errcheck=True)
@@ -115,16 +116,12 @@ def handle(r,route,q,revision,current):
             if not request['start']<=q['date']<=request['end']:
                 raise ValueError('선택 날짜가 변경 기간에 포함되어야 합니다.')
             if route=='/save':
-                if current!=revision:
-                    raise ValueError('저장 판본이 달라졌습니다.')
                 return edit(db,edition,dict(request,stamp=q['stamp'],approval=q['approval'],reason=q['reason']),True)
             return edit(db,edition,request)
         if q.get('whole') or q.get('modernFit') or q.get('modern'):
             raise ValueError('공유선에서 수정할 구간을 선택하세요.')
         if route=='/vertices' and 'start' not in q:
             return nearest(r,db,edition,q,state)
-        if q.get('faceGeneration')!=state['generation']:
-            raise ValueError('지도 변경 후 다시 구간을 선택하세요.')
         arc=q['ring']
         data=db.execute('SELECT path,lhs,rhs FROM face_arc WHERE edition=? AND arc=?',(edition,arc)).fetchone()
         if not data:
@@ -156,8 +153,6 @@ def handle(r,route,q,revision,current):
                      date=q['date'],periodRange=q.get('periodRange'))
         if tokens is not None:request['sourceTokens']=tokens
         if route=='/save':
-            if current!=revision:
-                raise ValueError('저장 판본이 달라졌습니다.')
             return edit(db,edition,dict(request,stamp=q['stamp'],approval=q['approval'],reason=q['reason']),True)
         result=edit(db,edition,request)
         key=result['stamp']

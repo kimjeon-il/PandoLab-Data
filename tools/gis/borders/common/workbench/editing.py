@@ -1780,11 +1780,13 @@ def publish(r,rev,draft,reason,evidence):
 
 def preview_key(q,rev):
     return scoped.key([rev,{k:v for k,v in q.items()
-                           if k not in ('stamp','approval','evidence','reason','export','display','authored')}])
+                           if k not in ('stamp','approval','evidence','reason','export','display','compareConflict')}])
 
 
 def handle(r,path,q,rows,rev,current):
     import face_editing
+    if 'faceGeneration' in q and q.get('rev')!=f'{rev}:{rev}':
+        raise ValueError('영토 조각 판본을 다시 불러오세요.')
     face_result=face_editing.handle(r,path,q,rev,current)
     if face_result is not None:
         return face_result
@@ -1798,7 +1800,7 @@ def handle(r,path,q,rows,rev,current):
             draft=batch_repair_plan(r,rows,q,rev)
             draft['precisionScope']=sh.union_all([sh.geometry.shape(op['geometry']) for op in draft['repairs']])
             draft=prepare_precision(r,rows,draft)
-            stamp=scoped.key([rev,draft['targets'],draft['repairs'],draft['shapes']])
+            stamp=scoped.key([draft['targets'],draft['repairs'],draft['shapes']])
         if path=='/preview':
             r.last_edit_preview=dict(key=key,draft=draft,stamp=stamp)
             return dict(targets=draft['targets'],similar=[],stamp=stamp,line=[],anchors=[],pins=[],segments=[],precision=draft['precision'],
@@ -1806,7 +1808,7 @@ def handle(r,path,q,rows,rev,current):
                 repairAreas=[dict(kind=op['kind'],polygons=sh.geometry.mapping(scoped.projected(r,sh.geometry.shape(op['geometry'])))['coordinates']) for op in draft['repairs']],
                 **(dict(request=q,shapes=draft['shapes']) if q.get('export') else {}),
                 **(dict(display=[dict(hash=h,polygons=sh.geometry.mapping(scoped.projected(r,sh.geometry.shape(g)))['coordinates'],type=g['type']) for h,g in draft['shapes'].items()]) if q.get('display') else {}))
-        if (current!=rev and not q.get('authored')) or q.get('stamp')!=stamp or not q.get('reason','').strip():raise ValueError('변경 범위와 근거를 다시 확인하세요.')
+        if q.get('stamp')!=stamp or not q.get('reason','').strip():raise ValueError('변경 범위와 근거를 다시 확인하세요.')
         proof=approval(r,rev,rows,draft,[],stamp,q['approval']) if q.get('approval') else q.get('evidence',{})
         result=publish(r,rev,draft,q['reason'],proof)
         r.last_edit_preview=None
@@ -1839,7 +1841,7 @@ def handle(r,path,q,rows,rev,current):
             draft['arc']=dict(before=old,after=new)
         draft['precisionScope']=sh.LineString(old).union(sh.LineString(new))
         draft=prepare_precision(r,rows,draft)
-        stamp=scoped.key([rev,draft['targets'],draft['selected'],old,new,draft['shapes']])
+        stamp=scoped.key([draft['targets'],draft['selected'],old,new,draft['shapes'],q.get('modern')])
     if path=='/preview':
         r.last_edit_preview=dict(key=key,draft=draft,stamp=stamp,new=new)
         return dict(targets=draft['targets'],similar=draft['similar'],stamp=stamp,line=screen(r,new),groups=target_groups(draft,q['id'],binding),precision=draft['precision'],
@@ -1848,7 +1850,7 @@ def handle(r,path,q,rows,rev,current):
                     **(dict(display=[dict(hash=h,polygons=sh.geometry.mapping(
                         scoped.projected(r,sh.geometry.shape(g)))['coordinates'],
                         type=g['type']) for h,g in draft['shapes'].items()]) if q.get('display') else {}))
-    if (current!=rev and not q.get('authored')) or q.get('stamp')!=stamp or not q.get('reason','').strip():
+    if q.get('stamp')!=stamp or not q.get('reason','').strip():
         raise ValueError('변경 범위와 근거를 다시 확인하세요.')
     if q.get('approval'):
         proof=approval(r,rev,rows,draft,new,stamp,q['approval'],q.get('modern'))

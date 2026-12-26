@@ -8,7 +8,10 @@ from pyproj import Transformer, __version__ as pyproj_version
 CODE=Path(__file__).resolve().parent
 HERE=Path.home()/'Downloads/PandoLab-coastlines/history-review'
 LIB=str(CODE.parents[4])
-PREFIX='assets/data/builtin-world/generated/v1/'
+def catalog_root(rev):
+    from world_faces import catalog_root as locate
+    return locate(LIB,rev)
+
 REFERENCE=HERE/'reference-data'
 manifest=json.loads((REFERENCE/'manifest.json').read_text(encoding='utf8'))
 digest=manifest['sourceHtmlSha256']
@@ -71,9 +74,12 @@ def cached_operation(fallback):
 def cache_get(kind,h):
     kind=CACHE_FORMAT+':'+kind
     conn=prepared_db()
-    row=conn.execute('SELECT body FROM prepared WHERE kind=? AND hash=?',(kind,h)).fetchone()
+    row=conn.execute('SELECT body,used FROM prepared WHERE kind=? AND hash=?',(kind,h)).fetchone()
     if row:
-        conn.execute('UPDATE prepared SET used=? WHERE kind=? AND hash=?',(time.time_ns(),kind,h))
+        # Avoid one WAL transaction per country on every process restart.
+        now=time.time_ns()
+        if now-row[1]>3600_000_000_000:
+            conn.execute('UPDATE prepared SET used=? WHERE kind=? AND hash=?',(now,kind,h))
         try:return zlib.decompress(row[0])
         except zlib.error:conn.execute('DELETE FROM prepared WHERE kind=? AND hash=?',(kind,h))
     return None
@@ -105,13 +111,14 @@ def source_path(record):
 
 @functools.lru_cache(4)
 def stored_objects(rev):
-    out=subprocess.check_output(git+['ls-tree','-r','-z',rev,'--',PREFIX],creationflags=flags)
+    prefix=catalog_root(rev)
+    out=subprocess.check_output(git+['ls-tree','-r','-z',rev,'--',prefix],creationflags=flags)
     paths={}
     for row in out.split(b'\0'):
         if not row:continue
         stat,path=row.split(b'\t',1)
         mode,kind,oid=stat.split()
-        if kind==b'blob':paths[path.decode('utf8')[len(PREFIX):]]=oid.decode()
+        if kind==b'blob':paths[path.decode('utf8')[len(prefix):]]=oid.decode()
     return paths
 
 flags=subprocess.CREATE_NO_WINDOW
@@ -170,7 +177,7 @@ class Reader:
         self.p.stdout.close()
         self.p.wait()
     def blob(self,path):
-        self.p.stdin.write(f'{self.rev}:{PREFIX}{path}\n'.encode())
+        self.p.stdin.write(f'{self.rev}:{catalog_root(self.rev)}{path}\n'.encode())
         self.p.stdin.flush()
         line=self.p.stdout.readline()
         if b' blob ' not in line:raise ValueError(line[:180])
@@ -236,20 +243,36 @@ def catalog_row(country):
 @functools.lru_cache(8)
 def base_catalog(rev):
     with catalog_lock:
-        return read_catalog(rev)
+        cached=cache_get('world-catalog-v2',rev)
+        if cached is not None:
+            catalog,assets=json.loads(cached)
+            if catalog['rev']==rev:return catalog,assets
+        catalog,assets=read_catalog(rev)
+        cache_put('world-catalog-v2',rev,json.dumps([catalog,assets],ensure_ascii=False).encode())
+        return catalog,assets
 
+
+def territorial_assets(idx):
+    # Different refs can share bytes. Only a bound ref can be resolved by
+    # the face service, even when an unused asset has exactly the same hash.
+    bound={key(b['geometryRef']) for b in idx['readIndex']['records']['geometryBindings']
+           if b['objectRef']['domain']=='territorial'}
+    ids={}
+    assets={}
+    for a in idx['geometryAssets']:
+        if not a.get('topology'):raise ValueError('통합 영토 조각 판본이 필요합니다.')
+        ref=key(a)
+        if ref in bound:
+            ids[ref]=h=a['contentSha256']
+            assets.setdefault(h,a)
+    return ids,assets
 
 def read_catalog(rev):
     rows=[]
-    assets={}
     with Reader(rev) as db:
         db.prefetch([],paths=['index.json'])
         idx=json.loads(db.blob('index.json'))
-        ids={}
-        for a in idx['geometryAssets']:
-            if not a.get('topology'):raise ValueError('통합 영토 조각 판본이 필요합니다.')
-            ids[key(a)]=h=a['contentSha256']
-            assets[h]=a
+        ids,assets=territorial_assets(idx)
         saved=cache_keys('descriptor')
         db.prefetch([entry for entry in idx['entities'] if entry['sha256'] not in descriptors and entry['sha256'] not in saved])
         for entry in idx['entities']:
@@ -335,6 +358,25 @@ import publication
 import history_review as scoped
 import history_sources as sources
 
+def cached_review(rev,rows,q):
+    # This path must never depend on the mutable Git reader, active assets
+    # or the writer's lock. Approval registration stays on the full path.
+    import compare
+    module=sys.modules[__name__]
+    query=dict(q,referenceRevision=reference_revision(rev,q.get('referenceRevision')),
+               rules=scoped.read_rules(module))
+    try:
+        conn=sources.audit_reader()
+        if conn is None:return None
+        with closing(conn):
+            result=scoped.query(module,compare,rev,rows,query,conn,lookup_only=True)
+    except sqlite3.OperationalError as error:
+        if getattr(error,'sqlite_errorcode',0)&255 not in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED):raise
+        return None
+    if result is None:return None
+    return scoped.short(result) if q.get('compact') else result
+
+
 def analysis_request(rev,rows,q):
     import compare
     q=dict(q)
@@ -349,12 +391,18 @@ def analysis_request(rev,rows,q):
         result=scoped.query(module,compare,rev,rows,q,conn)
         return scoped.short(result) if q.get('compact') else result
 
+@functools.lru_cache(2)
+def background(index):
+    return gzip.decompress(payload[index])
+
+admitted=set()
+
 def request(path,q):
     global db,assets
     if path=='/':return 'text/html',(CODE/'index.html').read_bytes()
     if path=='/map.js':return 'text/javascript',(CODE/'map.js').read_bytes()
     if path=='/reference.js':return 'text/javascript',reference_script
-    if path in ['/0','/1']:return 'application/octet-stream',gzip.decompress(payload[int(path[1])])
+    if path in ['/0','/1']:return 'application/octet-stream',background(int(path[1]))
     if path=='/edit.js':return 'text/javascript',(CODE/'edit.js').read_bytes()
     if path=='/session':
         return dict(token=TOKEN)
@@ -362,52 +410,78 @@ def request(path,q):
     if path in ('/publications','/release'):
         import world_faces
         rev=head()
-        if q.get('revision')!=rev:raise ValueError('현재 판본에서 게시하세요.')
-        if path=='/publications':return world_faces.publication_list(rev)
-        if not q.get('token'):raise ValueError('게시 내역 확인이 필요합니다.')
-        return world_faces.store(rev,publish=True,token=q['token'])
+        if path=='/publications':
+            if q.get('revision')!=rev:raise ValueError('현재 판본에서 게시하세요.')
+            return world_faces.publication_list(rev)
+        if not q.get('token') or not q.get('revision'):raise ValueError('게시 내역 확인이 필요합니다.')
+        approved=reference_revision(rev,q['revision'])
+        return world_faces.store(approved,publish=True,token=q['token'])
+    # A shape request is already bound to the authorized catalog that
+    # supplied its hashes. No Git subprocess per immutable batch.
+    if path=='/shapes':
+        rev=q['revision']
+        if q.get('rev')!=f'{rev}:{rev}':raise ValueError('review changed')
+        if not rev:raise ValueError('Missing shape revision')
+        if rev not in admitted:reference_revision(head(),rev)
+        records=base_catalog(rev)[1]
+        ids=list(dict.fromkeys(q['ids']))
+        if any(h not in records for h in ids):raise ValueError('unknown geometry')
+        out=bytearray()
+        reader=Reader(rev)
+        reader.assets=records
+        display.reader=reader
+        try:
+            for h in ids:
+                b=shape(h)[1]
+                out.extend(len(b).to_bytes(4,'little'))
+                out.extend(b)
+        finally:
+            del display.reader
+        trim_cache()
+        return 'application/octet-stream',out
+    if path=='/review' and not (q.get('mode') or q.get('draft') or q.get('fresh')):
+        # The catalog already authorized this explicit immutable edition.
+        # Unpinned requests still need to resolve the live head.
+        requested=q.get('revision')
+        rev=requested if requested in admitted else reference_revision(head(),requested)
+        if q['rev']!=f'{rev}:{rev}':raise ValueError('review changed')
+        hit=cached_review(rev,base_catalog(rev)[0]['rows'],q)
+        if hit is not None:return hit
     rev,sync=heads()
     current_rev=rev
     q={k:v for k,v in q.items() if k not in ('previous','authored')}
     if path in ('/preview','/save') and q.get('rev') and not q.get('revision'):
         q['revision']=q['rev'].split(':')[0]
-    if path=='/save' and q.get('stamp'):
-        # Preserve the exact approved input. The writer compares it to the
-        # latest working tree immediately before committing the change.
-        requested=reference_revision(rev,q.get('revision') or q['rev'].split(':')[0])
-        if requested!=rev:
-            if q['rev']!=requested+':'+requested:raise ValueError('판본 불일치')
-            rev=requested
-            q=dict(q,authored=True)
-    elif path!='/head':rev=reference_revision(rev,q.get('revision'))
+    if path!='/head':rev=reference_revision(rev,q.get('revision'))
     wire_revision=f'{rev}:{rev}'
     if path=='/head':
         check_remote()
-        return dict(workbench=21,rev=wire_revision,syncWarning=sync_error,sync=sync)
+        import world_faces
+        # Head polling can run while a review is reading immutable geometry.
+        # Keep its SQLite handle separate from the active archive Reader.
+        with closing(world_faces.journal()) as journal:
+            generation=world_faces.generation(journal,rev)
+            pending=journal.execute('SELECT 1 FROM pending_edits WHERE rev<>? AND error IS NULL LIMIT 1',(rev,)).fetchone()
+        result=dict(workbench=22,rev=wire_revision,generation=generation,carry=bool(pending),syncWarning=sync_error,sync=sync)
+        if not pending and q.get('rev')==wire_revision and q.get('generation')!=generation:
+            result['faceState']=world_faces.snapshot(rev,False)
+        return result
     if path=='/catalog':
         check_remote()
-        return {**base_catalog(rev)[0],'rev':wire_revision,'sync':sync}
+        import world_faces
+        catalog=base_catalog(rev)[0]
+        state=world_faces.snapshot(rev,rev==current_rev)
+        with catalog_lock:
+            if len(admitted)>=32:admitted.clear()
+            admitted.add(rev)
+        return {**catalog,'rev':wire_revision,'sync':sync,'faceState':state,'projection':CACHE_FORMAT,'prepared':list(cache_keys('projected').intersection(base_catalog(rev)[1]))}
     if q['rev']!=wire_revision:raise ValueError('review changed')
     if path=='/faces':
         import world_faces
-        return world_faces.display(sys.modules[__name__],rev,q['date'],q.get('ids',[]))
-    if path=='/shapes':
-        records=base_catalog(rev)[1]
-        ids=list(dict.fromkeys(q['ids']))
-        if any(h not in records for h in ids):raise ValueError('unknown geometry')
-        out=bytearray()
-        with Reader(rev) as reader:
-            reader.assets=records
-            display.reader=reader
-            try:
-                for h in ids:
-                    b=shape(h)[1]
-                    out.extend(len(b).to_bytes(4,'little'))
-                    out.extend(b)
-            finally:
-                del display.reader
-        trim_cache()
-        return 'application/octet-stream',out
+        return world_faces.display(sys.modules[__name__],rev,q['date'],q.get('ids',[]),latest=rev==current_rev)
+    if path in ('/vertices','/preview','/save'):
+        if 'faceGeneration' not in q:raise ValueError('편집 세대를 확인하세요.')
+        return editing.handle(sys.modules[__name__],path,q,None,rev,current_rev)
     with lock:
         rows,assets=base_catalog(rev)
         old_geometry=None
@@ -419,14 +493,15 @@ def request(path,q):
                 old_geometry=compare.geometry_at(old_rows['rows'],q['id'],q['before'],shape)
             rows,assets=base_catalog(rev)
         with Reader(rev) as db:
-            if path in ('/vertices','/preview','/save'):
-                import world_faces
-                return world_faces.handle(sys.modules[__name__],path,q,rev,current_rev)
             if path=='/review':
                 return analysis_request(rev,rows['rows'],q)
             if path=='/check':
                 import compare
-                return compare.check(rows['rows'],{**q,'revision':rev},shape,payload,lakejs,original,edition)
+                import world_faces
+                def comparison_vertices(ids,box):
+                    return world_faces.call(rev,'comparisonVertices',edits=[],ids=ids,date=q['date'],box=box)
+                return compare.check(rows['rows'],{**q,'revision':rev},shape,payload,lakejs,original,edition,
+                                     comparison_vertices=comparison_vertices)
             if path=='/difference':
                 import compare
                 return compare.difference(rows['rows'],q,shape,old_geometry)
