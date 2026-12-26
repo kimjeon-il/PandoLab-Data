@@ -50,13 +50,20 @@ function childColor(id){let value=0;for(const c of id)value=(value*31+c.charCode
 function paintArea(areas,colors){
  for(const [k,path] of areas){ctx.fillStyle=colors[k];ctx.fill(path,'evenodd')}
 }
-function paint(rows){
- const width=W;ctx.save();
- ctx.translate(width/2,H/2);ctx.scale(z,-z);ctx.translate(-x,-y);ctx.lineJoin='round';
- const parts=[],dashes=[],visible=({a,b,c,d})=>a<=x+width/2/z&&c>=x-width/2/z&&b<=y+H/2/z&&d>=y-H/2/z;
+function mapTransform(){
+ ctx.translate(W/2,H/2);ctx.scale(z,-z);ctx.translate(-x,-y);ctx.lineJoin='round'
+}
+function paint(rows,selection,neighbors,region){
+ const width=W;
+ ctx.save();
+ ctx.fillStyle='#bfdde8';ctx.fillRect(0,0,W,H);
+ mapTransform();
+ const parts=[],dashes=[];
+ const visible=({a,b,c,d})=>a<=x+width/2/z&&c>=x-width/2/z&&b<=y+H/2/z&&d>=y-H/2/z&&
+   (!region||region.intersects(a,b,c,d));
  const childMode=on('hierarchy'),liveIds=new Set(rows.map(o=>o.id)),parents=new Set(rows.map(o=>o.parent).filter(p=>liveIds.has(p)));
  for(const o of shown(rows)){
-   ctx.fillStyle=o.id===picked?'#ffdf99':report?.neighbors.includes(o.id)?'#c3dfce':childMode&&parents.has(o.id)?'#e4c989':childMode&&liveIds.has(o.parent)?childColor(o.id):'#f4f1e4';
+   ctx.fillStyle=o.id===selection?'#ffdf99':neighbors?.includes(o.id)?'#c3dfce':childMode&&parents.has(o.id)?'#e4c989':childMode&&liveIds.has(o.parent)?childColor(o.id):'#f4f1e4';
    if(o.admin)ctx.fillStyle=o.admin.owner.color;
    const replacement=edit?.q.repairs&&edit.stage>=3&&edit.previewView!=='before'&&edit.displayOwners?.has(o.id+'|'+o.h)?edit.display?.get(o.h):null;
    for(const p of replacement?[{a:-Infinity,b:-Infinity,c:Infinity,d:Infinity,path:replacement}]:o.parts)if(visible(p)){
@@ -78,12 +85,16 @@ function paint(rows){
   if(on('overlay')){ctx.strokeStyle='#1964cf';ctx.lineWidth=1.3/z;ctx.setLineDash([5/z,3/z]);for(const p of modernParts)if(visible(p))ctx.stroke(p.outline??p.path);ctx.setLineDash([])}
   if(comparing()){
    ctx.strokeStyle='#8c4eb1';ctx.lineWidth=1.25/z;ctx.setLineDash([5/z,3/z]);
-   const same=new Set(shown(rows).map(o=>o.h));
-   for(const o of shown(referenceActive))if(!same.has(o.h)&&!(deltaReport&&o.id===picked))for(const p of o.parts)if(visible(p))ctx.stroke(p.outline??p.path);
+   const same=new Set(shown(rows).map(o=>o.parts));
+   for(const o of shown(referenceActive))if(!same.has(o.parts)&&!(deltaReport&&o.id===picked))for(const p of o.parts)if(visible(p))ctx.stroke(p.outline??p.path);
    if(deltaReport)ctx.stroke(deltaReport.outline);
    ctx.setLineDash([]);
   }
-  if(deltaReport&&comparing())paintArea(deltaReport.areas,['#239e60a0','#e05256a0']);
+ ctx.restore()
+}
+function paintDetails(){
+ ctx.save();mapTransform();
+ if(deltaReport&&comparing())paintArea(deltaReport.areas,['#239e60a0','#e05256a0']);
   if(selectedIssue?.bounds&&!selectedIssue.polygons&&!edit){const [a,b,c,d]=selectedIssue.focusBounds||selectedIssue.bounds;ctx.save();ctx.strokeStyle='#c24b25';ctx.lineWidth=2/z;ctx.setLineDash([5/z,3/z]);ctx.strokeRect(a,b,c-a,d-b);ctx.restore()}
   drawEdit();
   if(scopedResult?.draftPaths){
@@ -108,12 +119,90 @@ function paint(rows){
  }
  ctx.restore();
 }
+// The neutral map never includes a selection, review marks or an edit.
+// Opening the side panel can narrow the viewport without changing its centre.
+let baseMap,lastPaint;
+function selectionRegion(rows,neighbors,dp){
+ if(!picked&&!neighbors?.length)return null;
+ const ids=new Set(neighbors);
+ if(picked)ids.add(picked);
+ const clip=new Path2D(),bands=[];
+ // Merge island bounds in horizontal strips. Snap clips to device pixels so
+ // adjacent pieces and antialiased outlines are repainted together.
+ const strip=32,scale=z*dp,cx=(W/2-x*z)*dp,cy=(H/2+y*z)*dp;
+ for(const o of rows)if(ids.has(o.id)&&!o.admin)for(const p of o.parts){
+   const left=Math.max(0,Math.floor(cx+p.a*scale)-2),right=Math.min(cv.width,Math.ceil(cx+p.c*scale)+2);
+   const top=Math.max(0,Math.floor(cy-p.d*scale)-2),bottom=Math.min(cv.height,Math.ceil(cy-p.b*scale)+2);
+   if(left>=right||top>=bottom)continue;
+   for(let i=Math.floor(top/strip);i*strip<bottom;i++){
+     const band=bands[i]??={left,right};
+     band.left=Math.min(band.left,left);band.right=Math.max(band.right,right)
+   }
+ }
+ if(!bands.length)return null;
+ const bounds=[];
+ bands.forEach(({left,right},i)=>{
+   clip.rect(left,i*strip,right-left,strip);
+   bounds.push([(left-cx-2*dp)/scale,(cy-(i+1)*strip-2*dp)/scale,
+                (right-cx+2*dp)/scale,(cy-i*strip+2*dp)/scale])
+ });
+ // Clip the cached image, not the vector strokes. Rasterizing a complex
+ // clipped path changes antialiasing along the very borders being reviewed.
+ clip.rect(0,0,cv.width,cv.height);
+ return {clip,intersects:(a,b,c,d)=>bounds.some(([l,s,r,n])=>a<=r&&b<=n&&c>=l&&d>=s)}
+}
+function sameTerritories(previous,rows){
+ // A catalog refresh replaces the rows even when their dated paths and
+ // paint order stay the same. Draft paths can change under the same hash.
+ return previous===rows||previous.length===rows.length&&rows.every((o,i)=>{
+   const old=previous[i];
+   return old.id===o.id&&old.parent===o.parent&&old.h===o.h&&
+     old.draft===o.draft&&(!o.draft||old.parts===o.parts)&&
+     old.admin?.owner.color===o.admin?.owner.color&&old.admin?.occupier.color===o.admin?.occupier.color
+ })
+}
+function paintSelection(rows,dp,resized){
+ const lakes=on('lakes'),overlay=on('overlay'),children=on('hierarchy');
+ const key=[x,y,z,H,dp,lakes,overlay&&modernParts,children];
+ const offset=baseMap&&(baseMap.width-W)*dp/2;
+ const reusable=baseMap&&key.every((v,i)=>v===baseMap.key[i])&&sameTerritories(baseMap.rows,rows)&&
+   (offset===0||(offset>0&&Number.isInteger(offset)&&baseMap.croppable));
+ const marks=[W,cat?.rev,picked,report,selectedIssue,scopedResult?.issueAreaPaths?.length?scopedResult.issueAreaPaths:null,
+              scopedResult?.changedPaths,scopedResult?.draftPaths];
+ if(reusable&&!resized&&lastPaint&&marks.every((v,i)=>v===lastPaint[i]))return false;
+ lastPaint=null;
+ if(!reusable){
+   paint(rows,'',null);
+   const image=baseMap?.image??document.createElement('canvas');
+   if(image.width!==cv.width)image.width=cv.width;
+   if(image.height!==cv.height)image.height=cv.height;
+   image.getContext('2d').drawImage(cv,0,0);
+   baseMap={key,rows,width:W,image,croppable:!lakes&&!rows.some(o=>o.admin)};
+ }
+ const region=selectionRegion(rows,report?.neighbors,dp);
+ if(region)paint(rows,picked,report?.neighbors,region);
+ if(region||reusable){
+   ctx.save();ctx.resetTransform();
+   if(region)ctx.clip(region.clip,'evenodd');
+   ctx.drawImage(baseMap.image,reusable?-offset:0,0);
+   ctx.restore()
+ }
+ lastPaint=marks;
+ return true
+}
 function draw(){
  if(!boxes.length)return;
  W=cv.clientWidth;H=cv.clientHeight;const dp=devicePixelRatio;
- if(cv.width!==Math.round(W*dp)||cv.height!==Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
- ctx.setTransform(dp,0,0,dp,0,0);ctx.fillStyle='#bfdde8';ctx.fillRect(0,0,W,H);
- paint(comparing()&&(comparisonActive.length||referenceActive.length)?comparisonActive:active);
+ if(!W||!H)return;
+ const resized=cv.width!==Math.round(W*dp)||cv.height!==Math.round(H*dp);
+ if(resized){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
+ ctx.setTransform(dp,0,0,dp,0,0);
+ const multi=comparing(),rows=multi&&(comparisonActive.length||referenceActive.length)?comparisonActive:active;
+ if(edit||multi||loading||drag||pinch){
+   lastPaint=null;
+   paint(rows,picked,report?.neighbors);
+ }else if(!paintSelection(rows,dp,resized))return;
+ paintDetails();
  txt('scale','1 : '+Math.round(1e7/z).toLocaleString('ko-KR'));
  txt('state',cat?(comparing()?'형상 비교':shown(active).length+'개')+' · '+cat.rev.slice(0,8):'')
 }
@@ -174,67 +263,219 @@ function dateRows(c,d){
  function depth(o,seen=new Set()){if(!o||seen.has(o.id))return 0;seen.add(o.id);return 1+depth(byId.get(o.parent),seen)}
  return rows.sort((a,b)=>depth(a)-depth(b));
 }
-async function refresh(d,update=false,compareDate=referenceDate,targetDate=comparisonDate){
- if(!d||d.length!==10)return;
- if(edit)return; ++analysis;const token=++seq;loading=true;el('copy').disabled=true;txt('msg','등록 형상 불러오는 중…');
- try{
- const c=update||!cat?await api('catalog',{revision:pinned}):cat;
- const selectedRev=comparisonRevision,multi=comparing();
- const ref=multi?compareDate:'';
- const target=multi?(targetDate||d):'';
- let rc=c;
- if(multi&&selectedRev){
-  rc=referenceCatalog?.rev.startsWith(selectedRev+':')?referenceCatalog:await api('catalog',{revision:selectedRev});
+// Only immutable projected paths cross a page reload. Drafts, permissions,
+// dates, and generation numbers belong to this live review.
+const inflight=new Map(),requests=new Map();
+const pathDB=new Promise((resolve,reject)=>{
+ const open=indexedDB.open('review-paths',1);
+ open.onupgradeneeded=()=>{
+  open.result.createObjectStore('shapes');
+  open.result.createObjectStore('sizes');
+ };
+ open.onsuccess=()=>resolve(open.result);
+ open.onerror=()=>reject(open.error);
+}).catch(error=>{console.warn('Projection cache unavailable',error);return null});
+function dbResult(req){
+ return new Promise((resolve,reject)=>{
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+async function checksum(bytes){
+ const digest=await crypto.subtle.digest('SHA-256',bytes);
+ return Array.from(new Uint8Array(digest)).join('.');
+}
+async function persist(projection,entries){
+ const db=await pathDB;
+ if(!db||!projection)return;
+ const prepared=await Promise.all(entries.map(async ([id,data])=>[projection+id,{data,hash:await checksum(data)}]));
+ const tx=db.transaction(['shapes','sizes'],'readwrite');
+ const finished=new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)});
+ const sizes=tx.objectStore('sizes'),shapes=tx.objectStore('shapes');
+ for(const [key,row]of prepared){
+  shapes.put(row,key);
+  sizes.put({key,bytes:row.data.byteLength,time:Date.now()},key);
  }
- const modernRows=c.rows.flatMap(f=>f.geo.filter(v=>!v[1]).map(v=>({h:v[2]})));
- const next=dateRows(c,d);
- const before=multi?dateRows({rows:rc.rows.filter(o=>o.id===picked)},ref):[];
- const after=multi?(target===d?next:dateRows(c,target)):[];
- async function loadFaces(rows,source,day){
-  if(!source.worldFaces)return;
-  const packet=await api('faces',{rev:source.rev,date:day,revision:source.rev.split(':')[0],ids:rows.map(o=>o.id)});
-  if(!packet)return;
-  for(const row of rows)row.faceGeneration=packet.generation;
-  for(const row of rows)if(Object.hasOwn(packet.paths,row.id)){
+ const all=sizes.getAll();
+ all.onsuccess=()=>{
+  let total=0;
+  for(const row of all.result.sort((a,b)=>b.time-a.time)){
+   total+=row.bytes;
+   if(total>64*1024*1024){sizes.delete(row.key);shapes.delete(row.key)}
+  }
+ };
+ await finished;
+}
+async function restorePaths(ids,projection){
+ const db=await pathDB;
+ if(!db||!projection)return;
+ const store=db.transaction('shapes').objectStore('shapes');
+ await Promise.all(ids.map(async id=>{
+  const row=await dbResult(store.get(projection+id));
+  if(row&&row.hash===await checksum(row.data))cache.set(id,parse(new Float32Array(row.data)));
+ }));
+}
+async function fetchPaths(ids,source,ready){
+ try{await restorePaths(ids,source.projection)}catch(error){console.warn('Projection cache read failed',error)}
+ const missing=ids.filter(id=>!cache.has(id));
+ if(!missing.length)return;
+ if(missing.length<ids.length)ready();
+ const prepared=new Set(source.prepared);
+ async function batch(group){
+  if(!group.length)return;
+  const buf=await api('shapes',{ids:group,rev:source.rev},true),rows=[];
+  let i=0;
+  for(const id of group){
+   const n=new DataView(buf,i,4).getUint32(0,true);i+=4;
+   if(!n||n%4||i+n>buf.byteLength)throw Error('Invalid projection length');
+   cache.set(id,parse(new Float32Array(buf,i,n/4)));
+   rows.push([id,buf.slice(i,i+n)]);i+=n;
+  }
+  if(i!==buf.byteLength)throw Error('Unexpected projection bytes');
+  persist(source.projection,rows).catch(error=>console.warn('Projection cache write failed',error));
+ }
+ const fast=source.prepared?missing.filter(h=>prepared.has(h)):missing;
+ const slow=source.prepared?missing.filter(h=>!prepared.has(h)):[];
+ if(fast.length){await batch(fast);if(slow.length)ready()}
+ for(let i=0;i<slow.length;i+=16){
+  await batch(slow.slice(i,i+16));
+  if(i+16<slow.length)ready();
+ }
+}
+async function loadShapes(rows,source,ready){
+ const ids=[],wait=new Set();
+ for(const id of new Set(rows.filter(o=>!o.draft).map(o=>o.h))){
+  if(cache.has(id)){const parts=cache.get(id);cache.delete(id);cache.set(id,parts)}
+  else if(inflight.has(id))wait.add(inflight.get(id));
+  else ids.push(id);
+ }
+ if(ids.length){
+  const task=fetchPaths(ids,source,ready).finally(()=>{for(const id of ids)inflight.delete(id)});
+  for(const id of ids)inflight.set(id,task);
+  wait.add(task);
+ }
+ await Promise.all(wait);
+}
+const draftPaths=new Map();
+function draftRows(rows,source,day){
+ const state=source.faceState;
+ for(const row of rows){
+  row.faceGeneration=state?.generation;
+  const stamps=state?.ranges[row.id]?.filter(([a,b])=>a<=day&&day<=b).map(r=>r[2]);
+  row.draft=!state||!!stamps?.length;
+  if(row.draft&&state){
+   row.draftKey=JSON.stringify([source.rev,row.id,row.h,stamps]);
+   const saved=draftPaths.get(row.draftKey);
+   if(saved&&saved.start<=day&&day<=saved.end)row.parts=saved.parts;
+  }
+ }
+}
+async function loadDrafts(rows,source,day){
+ const ids=rows.filter(o=>o.draft&&!o.parts).map(o=>o.id);
+ if(!ids.length)return;
+ const q={rev:source.rev,date:day,ids},key=JSON.stringify([q,source.faceState?.generation]);
+ if(!requests.has(key))requests.set(key,api('faces',q).finally(()=>requests.delete(key)));
+ const packet=await requests.get(key);
+ if(source.faceState&&packet.generation!==source.faceState.generation)throw Error('편집 세대 변경 · 다시 확인 중');
+ for(const row of rows)if(row.draft&&!row.parts){
+  row.faceGeneration=packet.generation;
+  if(Object.hasOwn(packet.paths,row.id)){
    const bytes=Uint8Array.from(atob(packet.paths[row.id]),ch=>ch.charCodeAt(0));
    row.parts=parse(new Float32Array(bytes.buffer));
-   row.faceGeneration=packet.generation;
-  }
+   if(row.draftKey){
+    const [start,end]=packet.intervals[row.id];
+    if(start>day||end<day)throw Error('편집 기간 불일치');
+    draftPaths.set(row.draftKey,{start,end,parts:row.parts});
+    if(draftPaths.size>32)draftPaths.delete(draftPaths.keys().next().value);
+   }
+  }else if(!source.faceState)row.draft=false;
+  else throw Error('미게시 형상이 누락되었습니다.');
  }
- await loadFaces(next,c,d);
- if(multi&&after!==next)await loadFaces(after,c,target);
- if(multi&&before.length)await loadFaces(before,rc,ref);
- if(token!==seq)return;
- async function loadShapes(rows,source,revision=source.rev.split(':')[0]){
-  const ids=[];
-  for(const h of new Set(rows.filter(o=>!o.parts).map(o=>o.h))){
-   if(cache.has(h)){const parts=cache.get(h);cache.delete(h);cache.set(h,parts)}
-   else ids.push(h)
-  }
-  if(!ids.length)return;
-  const buf=await api('shapes',{ids,rev:source.rev,revision},true);let i=0;
-  // Immutable shapes remain reusable even if this display request was superseded.
-  for(const id of ids){let n=new DataView(buf,i,4).getUint32(0,true);i+=4;cache.set(id,parse(new Float32Array(buf,i,n/4)));i+=n}
-  if(i!==buf.byteLength)throw Error('형상 응답 길이 불일치');
- }
+}
+let currentRequest,displayToken=0;
+function editable(row){
+ return !!row&&displayToken===seq&&Number.isInteger(row.faceGeneration)&&
+  row.faceGeneration===(cat.faceState?.generation??row.faceGeneration)&&!pinned&&!comparing()&&!repairQueue.length;
+}
+function refresh(d,update=false,compareDate=referenceDate,targetDate=comparisonDate){
+ if(!d||d.length!==10||edit)return Promise.resolve();
+ const key=JSON.stringify([d,update,compareDate,targetDate,pinned,comparisonRevision,comparing(),picked,on('overlay')]);
+ if(currentRequest?.key===key)return currentRequest.task;
+ const task=displayDate(d,update,compareDate,targetDate).finally(()=>{
+  if(currentRequest?.task===task)currentRequest=null;
+ });
+ currentRequest={key,task};
+ return task;
+}
+async function displayDate(d,update,compareDate,targetDate){
+ ++analysis;const token=++seq;loading=true;el('copy').disabled=true;
+ el('begin').disabled=true;el('face-begin').hidden=true;
+ txt('msg','등록 형상 불러오는 중…');
+ const selectedRev=comparisonRevision,multi=comparing(),selected=picked;
+ const ref=multi?compareDate:'',target=multi?(targetDate||d):'';
  const needModern=on('overlay');
- await loadShapes(needModern?[...next,...after,...modernRows]:[...next,...after],c);
+ try{
+ const c=update?.faceState?{...cat,faceState:update.faceState,sync:update.sync}:
+  update||!cat?await api('catalog',{revision:pinned}):cat;
  if(token!==seq)return;
- if(multi)await loadShapes(before,rc,selectedRev||rc.rev.split(':')[0]);
+ const next=dateRows(c,d);
+ const after=multi?(target===d?next:dateRows(c,target)):[];
+ const modernRows=needModern?c.rows.flatMap(f=>f.geo.filter(v=>!v[1]).map(v=>({h:v[2]}))):[];
+ draftRows(next,c,d);
+ if(multi&&after!==next)draftRows(after,c,target);
+ const groups=[[next,c,d]];
+ if(multi&&after!==next)groups.push([after,c,target]);
+ const rc=multi&&selectedRev&&selectedRev!==c.rev.split(':')[0]?
+  (referenceCatalog?.rev.startsWith(selectedRev+':')&&!update?referenceCatalog:await api('catalog',{revision:selectedRev})):c;
  if(token!==seq)return;
- for(const o of [...next,...before,...after])o.parts??=cache.get(o.h);
- if(needModern)modernParts=modernRows.flatMap(o=>cache.get(o.h));
- if(c!==cat)syncLabel(c.sync);
- active=next;comparisonActive=after;referenceActive=before;referenceDate=ref;comparisonDate=target;referenceCatalog=rc;
-
- cat=c;date=d;
- updateComparisonRevision();
- const used=new Set([...active,...comparisonActive,...referenceActive,...(needModern?modernRows:[])].map(o=>o.h));
+ const before=multi?dateRows({rows:rc.rows.filter(o=>o.id===selected)},ref):[];
+ if(before.length){draftRows(before,rc,ref);groups.push([before,rc,ref])}
+ const all=[...next,...after,...before];
+ function publish(final=false){
+  if(token!==seq||edit||!loading)return;
+  for(const row of all)if(!row.draft)row.parts=cache.get(row.h);
+  const pending=all.filter(o=>!o.parts);
+  if(final&&pending.length)throw Error('표시 형상이 누락되었습니다.');
+  if(!final&&!pending.length)return;
+  if(!final&&!all.some(o=>o.parts)&&!cat)return;
+  if(c!==cat)syncLabel(c.sync);
+  const ready=rows=>rows.filter(o=>o.parts);
+  active=ready(next);comparisonActive=ready(after);referenceActive=ready(before);
+  referenceDate=ref;comparisonDate=target;referenceCatalog=rc;
+  cat=c;date=d;displayToken=token;
+  modernParts=modernRows.flatMap(o=>cache.get(o.h)??[]);
+  updateComparisonRevision();
+  if(!final){
+   report=deltaReport=scopedResult=null;
+   const names=[...new Set(pending.map(o=>o.name))];
+   txt('msg','준비 중 · '+names.slice(0,3).join(', ')+(names.length>3?' 외 '+(names.length-3)+'곳':''));
+   const row=active.find(o=>o.id===picked);
+   el('begin').disabled=!editable(row);el('face-begin').hidden=!editable(row);
+   draw();
+  }
+ }
+ const partial=()=>publish(false);
+ if(c.faceState)partial();
+ const jobs=groups.map(async ([rows,source,day])=>{
+  await loadDrafts(rows,source,day);
+  if(!source.faceState)await loadShapes(rows,source,partial);
+  else if(rows.some(o=>o.draft))partial();
+ });
+ jobs.push(loadShapes([...next,...after,...modernRows],c,partial).then(partial));
+ if(before.length)jobs.push(loadShapes(before,rc,partial).then(partial));
+ await Promise.all(jobs);
+ if(token!==seq)return;
+ if(edit){displayToken=0;return}
+ publish(true);
+ const used=new Set([...all,...modernRows].map(o=>o.h));
  const budget=Math.max(560,used.size+50);
  for(const k of cache.keys()){if(cache.size<=budget)break;if(!used.has(k))cache.delete(k)}
  txt('msg','');select(picked);
- }catch(e){if(token===seq){txt('msg','갱신 실패 · '+e.message)}}
- finally{if(token===seq){loading=false;el('copy').disabled=!cat}}
+ }catch(e){if(token===seq){
+  displayToken=0;el('begin').disabled=true;el('face-begin').hidden=true;
+  txt('msg','갱신 실패 · '+e.message);
+ }}
+ finally{if(token===seq){loading=false;el('copy').disabled=!cat||displayToken!==seq}}
 }
 function syncLabel(s){
  const short=v=>v.slice(0,8);
@@ -470,7 +711,7 @@ function renderResults(){
  if(previous){const focus=selectedIssue.focusBounds;locate(previous,false);if(focus)selectedIssue={...previous,focusBounds:focus}}
  else{selectedIssue=null;box.hidden=false;el('finding-detail').hidden=true;el('step').hidden=true;txt('segment','')}
  if(!findings.length)addText(box,'small','표시할 문제 후보가 없습니다.');
- draw()
+ repaint()
 }
 el('issues-only').onclick=()=>{showAllResults=false;selectedIssue=null;renderResults()};
 el('all-results').onclick=()=>{showAllResults=true;selectedIssue=null;renderResults()};
@@ -504,8 +745,8 @@ function select(id,move=false){
  if(!id&&comparing()){picked='';el('detail').hidden=true;document.querySelector('article').hidden=true;return compareMode('')}  if(id!==picked){selectedIssue=null;showAllResults=false;el('panel-body').scrollTop=0} findings=[];el('step').hidden=true;scopedResult=null;el('bulk-actions').hidden=true;el('result-filters').hidden=true;el('finding-detail').hidden=true;el('finding').hidden=false;el('finding').replaceChildren();el('summary-stats').hidden=true;txt('review-status','');
  picked=id;report=null;deltaReport=null;const token=++analysis;txt('compare-summary','');el('regions').hidden=true;txt('which','');
  const f=cat?.rows.find(o=>o.id===id)||referenceCatalog?.rows.find(o=>o.id===id),o=active.find(o=>o.id===id);
- el('face-begin').hidden=o?.faceGeneration===undefined||!!pinned||comparing();
- el('begin').disabled=!!pinned||!o||comparing()||repairQueue.length>0;
+ el('face-begin').hidden=!editable(o);
+ el('begin').disabled=!editable(o);
  document.querySelector('article').hidden=!f;el('detail').hidden=!f;txt('segment','');
  if(f){
   txt('name',describe(f,date)+(o?'':' · 이 날짜에 형상 없음'));
@@ -524,14 +765,14 @@ function select(id,move=false){
   if(move&&(o||comparisonActive.some(v=>v.id===id)||referenceActive.some(v=>v.id===id)))focus();
  const faceRows=[...active,...comparisonActive,...referenceActive].filter(row=>row.id===id&&row.faceGeneration!==undefined);
  if(faceRows.length){
-  const changed=faceRows.some(row=>row.faceGeneration>0);
+  const changed=faceRows.some(row=>row.draft);
   txt(comparing()?'compare-summary':'review-status',changed?'로컬 영토 조각 편집판 · 원본 판본의 검수 결과와 분리됨':'공유 경계와 날짜별 조각 귀속으로 표시 중');
   if(!changed&&comparing())inspectDifference(id,token)
   else if(!changed&&o)inspect(id,token)
  }else if(comparing())inspectDifference(id,token);
  else if(o)inspect(id,token);
  }
- draw()
+ repaint()
 }
 
 async function inspect(id,token){
@@ -729,15 +970,31 @@ function addText(root,tag,value){
  const e=document.createElement(tag);e.textContent=value;root.append(e);return e;
 }
 new ResizeObserver(repaint).observe(cv);
-async function start(){
- const arrays=[new ArrayBuffer(0),await api(1,null,true)];
+async function prepareBackground(background){
+ const arrays=[new ArrayBuffer(0),await background];
  layers.push(...arrays.map(a=>new Float32Array(a)));
  boxes.push(parse(layers[0]),[]);
  const A=layers[1],B=boxes[1];
  for(let i=0;i<A.length;){let n=A[i++],p=i,a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;while(n--){let t=A[i++];while(t--){let u=A[i++],v=A[i++];a=Math.min(a,u);b=Math.min(b,v);c=Math.max(c,u);d=Math.max(d,v)}}B.push([a,b,c,d,p,i])}
- home();await openReview();
+ if(!pinned)home();else draw();
+}
+async function start(){
+ const background=api(1,null,true);
+ const opening=openReview();
+ await Promise.all([opening,prepareBackground(background)]);
  async function poll(){
-  try{if(!loading&&!edit&&!pinned){const h=await api('head');syncLabel(h.sync);status(h);if(!loading&&!edit&&!pinned&&!pendingBatch&&!repairQueue.length&&h.rev!==cat?.rev){await refresh(date||localDay(),true);status(h);}else if(!locallyQueued&&!pending&&!loading&&(h.syncWarning||/^(연결|원격)/.test(el('msg').textContent)))txt('msg',h.syncWarning||'')}}
+  try{
+   if(loading||edit||pinned)return;
+   const token=seq;
+   const h=await api('head',{rev:cat?.rev,generation:cat?.faceState?.generation});
+   if(token!==seq||loading||edit||pinned)return;
+   syncLabel(h.sync);status(h);
+   const changed=h.rev!==cat?.rev||h.carry||h.generation!==cat?.faceState?.generation||!displayToken;
+   if(!pendingBatch&&!repairQueue.length&&changed){
+    await refresh(date||localDay(),h.rev===cat?.rev&&h.faceState?h:true);
+    if(!edit)status(h);
+   }else if(!locallyQueued&&!pending&&(h.syncWarning||/^(연결|원격)/.test(el('msg').textContent)))txt('msg',h.syncWarning||'');
+  }
   catch(e){txt('msg','연결 끊김 · 재시도 중 '+e.message)}
   finally{setTimeout(poll,1800)}
  }setTimeout(poll,1800)

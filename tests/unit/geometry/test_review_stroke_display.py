@@ -34,6 +34,47 @@ class ReviewStrokeDisplay(unittest.TestCase):
                                  capture_output=True, encoding='utf-8')
         self.assertEqual(receipt.returncode,0,receipt.stderr)
 
+    def test_selection_reuses_map_and_replaces_changed_territories(self):
+        script = r'''
+        const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
+        const file=fs.readFileSync(process.argv[1],'utf8');
+        const fills=[],strokes=[];
+        const ctx=new Proxy({
+            fill(path){fills.push([path,this.fillStyle])},
+            stroke(path){strokes.push(path)}
+        },{get:(target,key)=>target[key]??(()=>{})});
+        const cv={clientWidth:600,clientHeight:300,getContext:()=>ctx};
+        const view={
+          ctx,cv,assert,fills,strokes,boxes:[[]],x:0,y:0,z:1,W:0,H:0,devicePixelRatio:1,
+          document:{createElement:()=>({...cv})},Path2D:class{rect(){}},
+          el:()=>({hidden:true,checked:false}),edit:null,pinch:null,scopedResult:null,
+          drawPhoto(){},drawEdit(){}
+        };
+        const render=file.slice(0,file.indexOf('function repaint('));
+        vm.runInNewContext(render+`
+          const row=(id,a,h)=>({id,h,parts:[{a,b:0,c:a+8,d:8,path:h}]});
+          active=[row('A',-150,'west'),row('B',150,'east')];
+          draw();
+          assert.equal(strokes.join(','),'west,east');
+          fills.length=strokes.length=0;
+          picked='B';draw();
+          assert.equal(fills.length,1);
+          assert.equal(fills[0][0],'east');
+          assert.equal(fills[0][1],'#ffdf99');
+          assert.equal(strokes.join(','),'east');
+          scopedResult={issueAreaPaths:[]};draw();
+          assert.equal(strokes.length,1);
+          active=active.map(o=>({...o}));
+          picked='A';draw();
+          assert.equal(strokes.join(','),'east,west');
+          active=[active[0],row('B',150,'edited')];draw();
+          assert.ok(strokes.includes('edited'));
+        `,view);
+        '''
+        receipt = subprocess.run(['node','-e',script,str(common / 'workbench/map.js')],
+                                 capture_output=True,encoding='utf-8')
+        self.assertEqual(receipt.returncode,0,receipt.stderr)
+
     def test_wgs84_numerical_return_is_found_but_a_real_wedge_is_not(self):
         start=(4,1)
         tip=(5,1)

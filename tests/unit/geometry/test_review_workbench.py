@@ -13,6 +13,126 @@ import editing
 
 
 class ReviewWorkbench(unittest.TestCase):
+    def test_shared_content_resolves_only_through_bound_territory(self):
+        import review
+        bound=dict(id='registered',version=1,contentSha256='same',topology=True)
+        orphan=dict(bound,id='unused')
+        binding=dict(objectRef=dict(domain='territorial'),geometryRef=dict(id='registered',version=1))
+        for assets in ([orphan,bound],[bound,orphan]):
+            _,by_hash=review.territorial_assets(dict(geometryAssets=assets,
+                readIndex=dict(records=dict(geometryBindings=[binding]))))
+            self.assertEqual(by_hash['same'],bound)
+
+    def test_shoreline_round_trip_preserves_real_dry_gap(self):
+        import compare
+        import shapely as sh
+        lake=sh.box(1,1,2,2)
+        water=sh.STRtree([lake])
+        self.assertTrue(compare.dry_panel(sh.box(1,1,2.00000001,2),water).is_empty)
+        panel=sh.box(1,1,2.000001,2)
+        self.assertTrue(compare.dry_panel(panel,water).equals(panel.difference(lake)))
+        thin=sh.box(1.99999999,1,2.00000001,2)
+        self.assertTrue(compare.dry_panel(thin,water).equals(thin.difference(lake)))
+
+    def test_head_poll_preserves_in_progress_archive_reader(self):
+        import review
+        import world_faces
+        from unittest.mock import MagicMock
+        reader=SimpleNamespace(rev='active')
+        journal=MagicMock()
+        journal.execute.return_value.fetchone.return_value=None
+        with patch.object(review,'db',reader,create=True), patch.object(review,'heads',return_value=('next',{})), \
+             patch.object(review,'check_remote'), patch.object(world_faces,'journal',return_value=journal), \
+             patch.object(world_faces,'generation',return_value=2):
+            self.assertEqual(review.request('/head',{})['generation'],2)
+            self.assertIs(review.db,reader)
+            journal.close.assert_called_once()
+
+    def test_audit_lookup_proves_neighborhood_before_loading_geometry(self):
+        import compare
+        import history_review as scoped
+        import shapely as sh
+        from history_sources import database
+        from contextlib import closing
+        raw={'a':sh.box(0,0,1,1),'b':sh.box(1,0,2,1),'far':sh.box(40,0,41,1)}
+        def row(owner,h):
+            return dict(id=owner,life=[['1900','']],geo=[['1900','',h]],parents=[],sources=[])
+        rows=[row('A','a'),row('B','b'),row('C','far')]
+        reader=SimpleNamespace(__file__=__file__,CACHE_FORMAT='projection',digest='reference',U=1,
+            proj=Transformer.from_crs(4326,4326,always_xy=True),shape=lambda h:(raw[h],None),
+            original=raw.get,assets=raw,payload=[],lakejs='',edition=lambda *args:None)
+        q=dict(id='A',date='1910-01-01',tol=.25)
+        with closing(database(':memory:')) as db,patch.object(compare,'water',sh.STRtree([])):
+            first=scoped.query(reader,compare,'one',rows,q,db)
+            self.assertFalse(first['cached'])
+            self.assertEqual(first['neighbors'],['B'])
+            def lookup(**kwargs):
+                return scoped.query(reader,compare,'two',rows,dict(q,**kwargs),db,lookup_only=True)
+            with patch.object(reader,'shape',side_effect=AssertionError('unnecessary projected shape')), \
+                 patch.object(reader,'original',side_effect=AssertionError('unnecessary raw shape')), \
+                 patch.object(scoped,'bounds_index',side_effect=AssertionError('unnecessary spatial index')):
+                self.assertTrue(lookup(date='1910-01-02')['cached'])
+                self.assertIsNone(lookup(tol=.3))
+                self.assertIsNone(lookup(fresh=True))
+                self.assertIsNone(lookup(draft=True))
+                self.assertIsNone(lookup(rules=[dict(owner='A',peer='B',start='1900',end='2000')]))
+                rows.pop()
+                self.assertEqual(lookup()['total'],2)
+                rows.append(row('D','far'))
+                self.assertTrue(lookup()['cached'])
+                rows[-1]=row('D','b')
+                self.assertIsNone(lookup())
+                rows.pop()
+                rows[1]['parents']=[['1900','','A']]
+                self.assertIsNone(lookup())
+                rows[1]=row('B','moved')
+                db.execute('INSERT INTO footprints VALUES (?,?)',('moved','[[1,0,2,2]]'))
+                self.assertIsNone(lookup())
+                rows[1]=row('B','b')
+                rows.append(row('E','new'))
+                self.assertIsNone(lookup())
+                db.execute('INSERT INTO footprints VALUES (?,?)',('new','[[50,0,51,1]]'))
+                self.assertTrue(lookup()['cached'])
+
+    def test_workbench_generation_is_revision_scoped_and_append_only(self):
+        import tempfile
+        import world_faces as faces
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as temp, patch.object(faces,'JOURNAL',Path(temp)/'journal.sqlite'):
+            with closing(faces.journal()) as a, closing(faces.journal()) as b:
+                item=dict(stamp='one',ranges=[dict(owners=['A','B'],start='1900-01-01',end='1910-01-01')])
+                self.assertEqual(faces.snapshot('rev',False),dict(generation=0,ranges={}))
+                self.assertTrue(faces.append_record(a,'rev',0,item))
+                self.assertFalse(faces.append_record(b,'rev',0,dict(item,stamp='two')))
+                self.assertTrue(faces.append_record(b,'rev',1,dict(item,stamp='two')))
+                self.assertEqual(faces.generation(a,'rev'),2)
+                self.assertEqual(faces.snapshot('other',False),dict(generation=0,ranges={}))
+                state=faces.snapshot('rev',False)
+                self.assertEqual(state['ranges']['B'],state['ranges']['A'])
+                self.assertEqual(state['ranges']['A'][-1],['1900-01-01','1910-01-01',2])
+                self.assertEqual(faces.display(None,'rev','2020-01-01',['B'])['paths'],{})
+
+    def test_shared_path_replay_tracks_vertices_and_dated_owners(self):
+        import world_faces as faces
+        before=[[0,0],[1,0],[2,0]]
+        request=dict(id='A',date='1910-01-01',run=3,start=0,end=2,inside=[1,[1.5,.1]])
+        scope=[dict(start='1900',end='1920',owners=[owner]) for owner in ('A','B')]
+        result=dict(source='forward',reversedSource='backward',ranges=scope,
+                    line=[[0,0],[1,0],[1.5,.1],[2,0]])
+        record=dict(request=request,before=before,stamp=faces.approval_key(request,result))
+        shifted=[[3,3],*before[::-1]]
+        current=dict(result,source='backward',reversedSource='forward',line=result['line'][::-1],
+                     ranges=scope[::-1],before=before[::-1])
+        with patch.object(faces,'call',return_value=[[97,shifted]]) as near, patch.object(
+                faces,'preview',side_effect=lambda rev,edits,q:(current,faces.approval_key(q,current))):
+            moved=faces.replay('latest',[],record)
+            self.assertEqual(moved['request'],dict(request,run=97,start=1,end=3,inside=[[1.5,.1],2]))
+            current['ranges']=scope[:1]
+            with self.assertRaises(ValueError):faces.replay('latest',[],record)
+            for paths in ([],[[97,shifted],[98,before]]):
+                near.return_value=paths
+                with self.assertRaises(ValueError):faces.relocate('latest',[],request,before)
+
     def test_explicit_historical_period_filters_out_unrelated_shapes(self):
         rows=[dict(id='A',geo=[['1800','1918-03','old'],['1918-04','1940-06','historic'],['1940-07','','modern']]),
               dict(id='B',geo=[['1950','','later']])]
@@ -351,6 +471,21 @@ class ReviewWorkbench(unittest.TestCase):
             self.assertEqual(lookup.call_count,1)
             self.assertEqual(editing.modern_path(reader,rows,old,ref)[0],path)
             self.assertEqual(lookup.call_count,2)
+
+    def test_exact_subdivision_does_not_create_a_territorial_sliver(self):
+        import compare
+        import shapely as sh
+        a,b,c=(0,0),(1,1/3),(3,1)
+        upper=sh.Polygon([a,b,c,(0,2)])
+        lower=sh.Polygon([a,c,(3,0)])
+        self.assertGreater(upper.intersection(lower).area,0)
+        vertices=[(a,a),(b,(1,'1/3')),(c,c)]
+        aligned=compare.comparison_outline(upper,vertices)
+        self.assertEqual(aligned.intersection(lower).area,0)
+        self.assertTrue(aligned.boundary.covers(sh.LineString([a,c])))
+        # Same displayed vertex, but a different exact source must survive.
+        self.assertTrue(compare.comparison_outline(upper,[(a,a),(b,b),(c,c)]).equals_exact(upper,0))
+        self.assertTrue(compare.comparison_outline(upper,vertices+[(b,b)]).equals_exact(upper,0))
 
     def test_overlap_is_measured_per_original_polygon_not_display(self):
         import compare

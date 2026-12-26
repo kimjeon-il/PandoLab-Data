@@ -17,7 +17,9 @@ last_error=None
 def same_area(a,b):
     if isinstance(a,str):a=dict(hash=a)
     if isinstance(b,str):b=dict(hash=b)
-    if a['hash']!=b['hash']:return False
+    if a.get('run') is not None and b.get('run') is not None:
+        if a['run']!=b['run']:return False
+    elif a['hash']!=b['hash']:return False
     if a.get('ring') is not None and b.get('ring') is not None:
         if a['ring']!=b['ring']:return False
         if all(isinstance(v,int) for v in (a.get('start'),a.get('end'),b.get('start'),b.get('end'))):

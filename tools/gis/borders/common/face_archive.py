@@ -3,7 +3,7 @@ from base64 import b64encode, b64decode
 import json
 import re
 
-from face_ownership import tables, decode, bounds, refresh_bounds, check_approval
+from face_ownership import tables, decode, bounds, refresh_bounds, check_approval, change_stamp
 from federation_boundary import USSR, edition_for
 from history_sources import sha
 
@@ -40,7 +40,9 @@ def snapshot(db, revision):
             raise ValueError('Incomplete face journal')
         for n, receipt in receipts:
             entry=json.loads(receipt)
-            stamp=sha(json.dumps([edition,n-1,entry['change']],sort_keys=True).encode())
+            # Historical receipts remain bound to the edition that issued them.
+            stamp=(change_stamp(entry['change'],entry['boundary']) if 'boundary' in entry else
+                   sha(json.dumps([edition,n-1,entry['change']],sort_keys=True).encode()))
             check_approval(entry['request'],stamp)
         files = {}
         chunks = {}
