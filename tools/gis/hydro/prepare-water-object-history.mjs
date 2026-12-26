@@ -71,14 +71,14 @@ export async function prepareWaterObjectHistory({root,approvedManifest}) {
   const modernWater=encodedAsset('assets/data/physical-land/v1/caspian-modern-water.json.gz',modern);
   const manifest={schema:'pando-physical-land-v2',sourceSha256:approved.sourceSha256,asset:approved.asset,
     waterObjects:waterObjectCatalog(entity,{modernWater:modernWater.spec,modernLand:approved.asset,restoredWater:reviewed.water,restoredLand:reviewed.land})};
-  const source=json(entity),stored=gzipSync(source,{level:9}),indexPath=path.join(territorial,'generated/v2/index.json'),index=JSON.parse(fs.readFileSync(indexPath));
+  const source=json(entity),stored=gzipSync(source,{level:9}),indexPath=path.resolve(territorial,'../territories/index.json'),catalog=JSON.parse(fs.readFileSync(indexPath)),index=catalog.sourceCatalog;
   const entry=territorialIndexEntry(entity,{sha256:sha(stored),compressedBytes:stored.length,decodedBytes:source.length});
   index.entities=index.entities.filter(row=>row.entityId!==id).concat(entry);
   const lineage={schemaVersion:2,lineageId:'caspian',names:entity.names,entityRefs:[id],relations:[]};
   index.lineages=index.lineages.filter(row=>row.lineageId!=='caspian').concat(lineage);
   const outputs=[[path.join(physical,'caspian-modern-water.json.gz'),modernWater.bytes],[path.join(physical,'manifest.json'),json(manifest)],
     [path.join(territorial,'source/lineages/caspian.json'),json(lineage)],
-    [path.join(territorial,'generated/v2/waterbody-caspian.json.gz'),stored],[indexPath,json(index)]];
+    [path.resolve(territorial,'../territories/observations/waterbody-caspian.json.gz'),stored],[indexPath,json(catalog)]];
   writeTerritorialSource(entity,path.join(territorial,'source'));
   await withLibraryWrite({root,prefixes:outputs.map(([file])=>path.relative(root,file).replaceAll('\\','/'))},()=>{
     for(const [file,bytes] of outputs)fs.writeFileSync(file,bytes);

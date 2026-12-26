@@ -26,7 +26,7 @@ const { selectBuiltinCountries, assembleBuiltinWorld } = __dep14;
 const { temporalContains, temporalMonthEnd } = __dep15;
 
 const sha=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const world=pathToFileURL(resolve(process.env.PANDO_CONSUMER_ROOT,'assets/data/builtin-world/generated/v1')+'/');
+const world=pathToFileURL(resolve(process.env.PANDO_CONSUMER_ROOT,'assets/data/territories')+'/');
 test('source reference 2026-10-06 never becomes a political geometry transition',()=>{
  const entries=SOURCE_CUTS.map(rule=>readTerritorialSource(rule.id)),byId=new Map(entries.map(e=>[e.entityId,e]));
  const view=JSON.parse(fs.readFileSync(territorialSourceRoot+'/views/world.json','utf8'));

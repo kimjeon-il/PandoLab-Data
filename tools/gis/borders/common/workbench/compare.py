@@ -1,4 +1,5 @@
 import calendar, functools, gzip, json, hashlib
+from fractions import Fraction
 import numpy as np
 import shapely as s
 from history_review import visible_stroke_changes
@@ -15,6 +16,21 @@ def rings(blob):
             poly.append(data[i:i+2*count].reshape(-1,2))
             i+=2*count
         yield poly
+
+def dry_panel(panel,water):
+    lakes=water.geometries[water.query(panel)]
+    dry=panel
+    for lake in lakes:dry=dry.difference(lake)
+    if dry.is_empty or dry.equals(panel):return dry
+    # The lake stream stores projected Float32 vertices. Check complete
+    # coverage at that precision only for a matching shoreline. Keep the
+    # original double-precision difference for any partly dry opening.
+    screen=s.transform(panel,lambda xy:xy.astype('<f4').astype(float))
+    if screen.is_valid and not screen.is_empty and screen.area>0:
+        for lake in lakes:
+            if lake.covers(screen) and lake.boundary.intersection(screen.boundary).length>0:
+                return s.Polygon()
+    return dry
 
 def fixed_water(data,html):
     def read(start):
@@ -104,7 +120,39 @@ def classify_area(who,day,kind,poly,owner,revision,edition):
         if poly.is_empty:return
     yield kind,poly,''
 
-def check(rows,q,shape,payload,html,original,edition):
+def comparison_outline(geometry, vertices):
+    """Drop only proven straight subdivisions in the overlay operand.
+
+    Rounding an exact intersection independently can bow a single straight
+    edge in GEOS. Keep the stored ring, unknown points and ambiguous XYs intact.
+    """
+    if not vertices or geometry.is_empty or not geometry.is_valid:
+        return geometry
+    exact={}
+    for xy,source in vertices:
+        key=tuple(xy)
+        point=tuple(map(Fraction,source))
+        exact[key]=point if exact.get(key,point)==point else None
+
+    def ring(line):
+        coords=list(line.coords)[:-1]
+        points=[exact.get(p) for p in coords]
+        kept=[]
+        for i,b in enumerate(points):
+            a,c=points[i-1],points[(i+1)%len(points)]
+            if a and b and c and min(a,c)<b<max(a,c):
+                if (b[0]-a[0])*(c[1]-a[1])==(b[1]-a[1])*(c[0]-a[0]):
+                    continue
+            kept.append(coords[i])
+        return kept if len(kept)>=3 else coords
+
+    parts=[s.Polygon(ring(p.exterior),[ring(h) for h in p.interiors])
+           for p in s.get_parts(geometry)]
+    result=parts[0] if geometry.geom_type=='Polygon' else s.MultiPolygon(parts)
+    return result if result.is_valid else geometry
+
+
+def check(rows,q,shape,payload,html,original,edition,*,comparison_vertices=None):
     global water
     d=q['date'];who=q['id'];revision=q.get('revision')
     live={r['id']:r for r in rows if active(r['life'],d) and active(r['geo'],d)}
@@ -162,11 +210,14 @@ def check(rows,q,shape,payload,html,original,edition):
             for p in polygons(geom):
                 if p.area<=1e-9:continue
                 result['areas'].append([k,s.geometry.mapping(p)['coordinates']])
-        source=original(active(live[who]['geo'],d)[2])
+        raw_neighbors={i:original(active(live[i]['geo'],d)[2]) for i in result['neighbors']}
+        if comparison_vertices and source.is_valid and not source.is_empty:
+            vertices=dict(comparison_vertices([who,*raw_neighbors],source.bounds))
+            source=comparison_outline(source,vertices[who])
+            raw_neighbors={i:comparison_outline(g,vertices[i]) for i,g in raw_neighbors.items()}
         geodesic=Geod(ellps='WGS84')
         if source.is_valid:
-            for name in result['neighbors']:
-                raw=original(active(live[name]['geo'],d)[2])
+            for name,raw in raw_neighbors.items():
                 if not raw.is_valid:continue
                 reason=occupation_reason(name)
                 kind=5 if reason else 0
@@ -186,7 +237,6 @@ def check(rows,q,shape,payload,html,original,edition):
         # polygons enclose an actual uncovered area. Exclude existing water and
         # all other owners in the selected date.
         if source.is_valid:
-            raw_neighbors={i:original(active(live[i]['geo'],d)[2]) for i in result['neighbors']}
             adjacent=[obj for obj in raw_neighbors.values() if obj.is_valid]
             if adjacent:
                 union=s.union_all([source,*adjacent])
@@ -211,8 +261,7 @@ def check(rows,q,shape,payload,html,original,edition):
                         for piece in polygons(hole):
                             panel=s.transform(piece,lambda xy:np.column_stack(_projection.transform(*xy.T))/U)
                             if not panel.is_valid:continue
-                            dry=panel
-                            for lake in water.geometries[water.query(panel)]:dry=dry.difference(lake)
+                            dry=dry_panel(panel,water)
                             first_area=len(result['areas'])
                             add(1,dry)
                             if not panel.equals(dry) or len(result['areas'])!=first_area+1 or result['areas'][first_area][0]!=1:continue

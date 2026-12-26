@@ -165,11 +165,11 @@ el('begin').onclick=()=>{
  el('face-limit').checked=false;el('face-span').hidden=true;
  el('arc-from').value=date;el('arc-to').value=date;
  const o=active.find(o=>o.id===picked);
- if(!loading&&o&&!pinned&&!repairQueue.length)editing({q:{rev:cat.rev,date,id:picked,hash:o.h,faceGeneration:o.faceGeneration},undo:[],redo:[],change:0})
+ if(editable(o))editing({q:{rev:cat.rev,date,id:picked,hash:o.h,faceGeneration:o.faceGeneration},undo:[],redo:[],change:0})
 };
 el('face-begin').onclick=()=>{
  const o=active.find(o=>o.id===picked);
- if(!loading&&o?.faceGeneration!==undefined&&!pinned&&!repairQueue.length&&!comparing()){
+ if(editable(o)){
   editing({q:{rev:cat.rev,date,id:picked,hash:o.h,faceGeneration:o.faceGeneration,faceAction:'ownership'},undo:[],redo:[],change:0})
  }
 };
@@ -267,7 +267,7 @@ function editHover(p){
    current.hoverBusy=true;
    try{
      const q=current.q;
-     const result=await api('vertices',{rev:q.rev,date:q.date,id:q.id,hash:q.hash,position:p,scope:true,radius:80/z});
+     const result=await api('vertices',{rev:q.rev,date:q.date,id:q.id,hash:q.hash,faceGeneration:q.faceGeneration,position:p,scope:true,radius:80/z});
      if(edit!==current||current.stage!==1||current.old||current.busy||current.hoverKey!==key||result.distance*z>16)return;
      const {points,start,end}=result;
      current.hoverScope=result;current.hover=start<end?points.slice(start,end+1):points.slice(start).concat(points.slice(0,end+1));
@@ -422,7 +422,7 @@ async function editClick(p){
        setRange(edit.q.start,hit.index,false);return
      }
      const suggested=edit.hoverScope&&nearestSegment(p,edit.hover).distance<16?edit.hoverScope:null;clearHover();edit.busy=true;updateRangeButtons();
-     const r=suggested&&edit.mode==='auto'?suggested:await api('vertices',{rev:edit.q.rev,date:edit.q.date,id:edit.q.id,hash:edit.q.hash,position:p,scope:true,direct:edit.mode==='direct',radius:80/z});
+     const r=suggested&&edit.mode==='auto'?suggested:await api('vertices',{rev:edit.q.rev,date:edit.q.date,id:edit.q.id,hash:edit.q.hash,faceGeneration:edit.q.faceGeneration,position:p,scope:true,direct:edit.mode==='direct',radius:80/z});
      if(edit!==current)return;
      if(r.distance*z>16)throw Error('강조된 국경선 가까이 클릭하세요.');
    edit.ring=r.points;edit.q.ring=r.ring;edit.hover=null;edit.old=null;
@@ -492,6 +492,7 @@ function drawEdit(){
    }
  }
  if(edit.old&&view!=='after')strokePath(edit.old,'#8d5b6c',true);
+ if(view==='both')for(const path of edit.conflictPaths||[])strokePath(path,'#116ed0');
  if(view!=='before')strokePath(line,'#007c6d');
  if(edit.redraw)strokePath([edit.old[0],...edit.redraw,edit.old.at(-1)],'#116ed0');
  if(edit.stage<=2){
@@ -563,7 +564,7 @@ el('preview').onclick=async()=>{
  try{
    const r=await api('preview',{...edit.q,display:true});
    if(current!==edit||token!==edit.change)return;
-   announceEdit(r.targets).catch(fail);
+   announceEdit(r.faceEdit?[edit.q]:r.targets).catch(fail);
    edit.preview=r.line;edit.stops=r.pins;edit.display=new Map();edit.precisionIssues=r.precision?.issues||[];
    edit.displayOwners=new Set(r.targets.map(t=>t.id+'|'+t.hash));
    edit.repairAreas=(r.repairAreas||[]).map(g=>{const path=new Path2D();for(const ring of g.polygons){path.moveTo(...ring[0]);for(const p of ring.slice(1))path.lineTo(...p);path.closePath()}return {kind:g.kind,path}});
@@ -704,12 +705,22 @@ el('save').onclick=async()=>{
  try{
    const reason=el('reason').value.trim();
    if(!reason)throw Error('변경 근거를 입력하세요.');
-   const payload={...edit.q,...await approvalInput(),reason};
+   const payload={...edit.q,...await approvalInput(),reason,compareConflict:true};
    const r=await api('save',payload);
+   if(r.conflict){
+     edit.conflictPaths=r.paths;
+     edit.previewView='both';
+     setStage(3);
+     repaint();
+     return note(r.conflict+' · 파랑은 최신 국경, 점선은 수정 전 국경입니다.');
+   }
    if(!r.localSaved)throw Error('로컬 수정안 저장을 확인하지 못했습니다.');
    if(edit.q.repairs){repairQueue.length=0;repairRevision='';renderRepairQueue()}
    editing(null);status(r);
-   if(r.faceSaved){await refresh(date);txt('msg','영토 조각 변경을 로컬에 저장했습니다. 공개 지도에는 아직 반영되지 않았습니다.')}
+   if(r.faceSaved){
+     await refresh(date,true);
+     txt('msg',r.queued?'로컬 저장 완료 · 적용 대기 중':r.duplicate?'이미 적용된 수정입니다.':'로컬에 저장했습니다.');
+   }
  }catch(e){if(edit)note(e.message);else fail(e)}
  finally{if(edit){edit.saving=false;updateReady()}el('tools').inert=false}
 };
@@ -718,7 +729,7 @@ let presenceTimer,presenceSeq=0;
 async function announceEdit(targets=[]){
  clearInterval(presenceTimer);
  const version=++presenceSeq;
- const scope=targets.map(({id,hash,ring,start,end})=>({id,hash,ring,start,end}));
+ const scope=targets.map(({id,hash,ring,start,end,faceGeneration})=>({id,hash,ring,start,end,run:faceGeneration===undefined?undefined:ring}));
  const send=async()=>{
    const result=await api('presence',{actor:editorId,targets:scope});
    if(version!==presenceSeq)return;
@@ -738,7 +749,12 @@ el('open-publish').onclick=async()=>{
  txt('publication-state','조각 변경 내역 확인 중…');
  box.showModal();
  try{
-   const {items,token}=await api('publications',{revision});
+   const {items,token,conflicts}=await api('publications',{revision});
+   for(const conflict of conflicts){
+     const row=document.createElement('div');
+     row.textContent='보류 · '+conflict.message;
+     list.append(row);
+   }
    for(const {reason,ranges} of items){
      const row=document.createElement('div');
      row.textContent=[reason,...ranges.map(r=>r.start+' – '+r.end+' · '+r.owners.join(', '))].join(' / ');
@@ -752,7 +768,7 @@ el('open-publish').onclick=async()=>{
      txt('publication-state','통합 판본 준비 및 원격 검증 중…');
      try{
        const result=await api('release',{revision,token});
-       txt('publication-state','게시 완료 · '+result.revision);
+       txt('publication-state','게시 완료 · '+result.revision+(result.retries?' · 자동 재시도 '+result.retries+'회':''));
        await refresh(date,true);
      }catch(error){txt('publication-state',error.message)}
      finally{publishing=false}

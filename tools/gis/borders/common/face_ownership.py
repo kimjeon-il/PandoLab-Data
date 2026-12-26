@@ -394,32 +394,51 @@ def check_approval(q,stamp):
             raise ValueError('Missing source, comparison or visual evidence')
 
 
+def change_stamp(change,boundary):
+    return sha(json.dumps([change,boundary],sort_keys=True).encode())
+
+
 def edit(db,edition,q,save=False):
     """Approval and optimistic concurrency cover both the mutation and provenance."""
     if not db.execute("SELECT 1 FROM sqlite_master WHERE name='face_variant'").fetchone():
         tables(db)
-    with db:
-        db.execute('BEGIN IMMEDIATE' if save else 'BEGIN')
-        version=db.execute('SELECT generation FROM face_scope WHERE edition=?',(edition,)).fetchone()
-        if not version or q.get('generation')!=version[0]:
-            raise ValueError('Refresh the face edition')
-        if 'face' in q:
-            delta=transfer(db,edition,q)
-        else:
-            delta,path=reshape(db,edition,q)
-        stamp=sha(json.dumps([edition,version[0],delta],sort_keys=True).encode())
+    for attempt in range(4):
+        with db:
+            db.execute('BEGIN')
+            version=db.execute('SELECT generation FROM face_scope WHERE edition=?',(edition,)).fetchone()
+            if not version:
+                raise ValueError('Unknown face edition')
+            if 'face' in q:
+                delta=transfer(db,edition,q)
+                boundary=[]
+                for arc,blob in db.execute(
+                        'SELECT arc,path FROM face_arc WHERE edition=? AND (lhs=? OR rhs=?) ORDER BY arc',
+                        (edition,q['face'],q['face'])):
+                    paths=[(max(a,q['start']),min(b,q['end']),sha(value)) for a,b,value in db.execute(
+                        'SELECT day,until,path FROM face_variant WHERE edition=? AND arc=? AND day<=? AND until>=? ORDER BY day',
+                        (edition,arc,q['end'],q['start']))]
+                    boundary.append((arc,sha(blob),paths))
+            else:
+                delta,path=reshape(db,edition,q)
+                boundary=None
+            stamp=change_stamp(delta,boundary)
         if not save:
             return dict(stamp=stamp,generation=version[0],change=delta)
         check_approval(q,stamp)
-        if 'face' in delta:
-            db.executemany('DELETE FROM face_owner WHERE edition=? AND face=? AND day=?',
-                           ((edition,q['face'],a) for a,_,_ in delta['before']))
-            db.executemany('INSERT INTO face_owner VALUES (?,?,?,?,?)',
-                           ((edition,q['face'],*row) for row in delta['after']))
-        else:
-            save_line(db,edition,delta,path)
-        new=version[0]+1
-        db.execute('INSERT INTO face_change VALUES (?,?,?)',
-                   (edition,new,json.dumps(dict(request=q,change=delta),ensure_ascii=False)))
-        db.execute('UPDATE face_scope SET generation=? WHERE edition=?',(new,edition))
-    return dict(localSaved=True,faceSaved=True,generation=new,queued=False)
+        with db:
+            db.execute('BEGIN IMMEDIATE')
+            if db.execute('SELECT generation FROM face_scope WHERE edition=?',(edition,)).fetchone()!=version:
+                continue
+            if 'face' in delta:
+                db.executemany('DELETE FROM face_owner WHERE edition=? AND face=? AND day=?',
+                               ((edition,q['face'],a) for a,_,_ in delta['before']))
+                db.executemany('INSERT INTO face_owner VALUES (?,?,?,?,?)',
+                               ((edition,q['face'],*row) for row in delta['after']))
+            else:
+                save_line(db,edition,delta,path)
+            new=version[0]+1
+            db.execute('INSERT INTO face_change VALUES (?,?,?)',
+                       (edition,new,json.dumps(dict(request=q,change=delta,boundary=boundary),ensure_ascii=False)))
+            db.execute('UPDATE face_scope SET generation=? WHERE edition=?',(new,edition))
+        return dict(localSaved=True,faceSaved=True,generation=new,queued=False)
+    raise ValueError('국경 저장이 진행 중입니다. 수정안을 유지한 채 다시 저장하세요.')
