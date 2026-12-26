@@ -7,7 +7,7 @@ import os
 import sqlite3
 import subprocess
 import threading
-import time
+from queue import LifoQueue
 from contextlib import closing
 from pathlib import Path
 
@@ -30,12 +30,51 @@ def check_approval(q,stamp):
             raise ValueError('Missing source, comparison or visual evidence')
 
 JOURNAL=Path(__file__).resolve().parents[5]/'.pando-store'/'world-face-edits.sqlite'
-_lock=threading.RLock()
-_worker=None
-_sent={}
+class FaceWorker:
+    def __init__(self):
+        self.process=None
+        self.sent={}
+
+    def request(self,rev,action,params):
+        if self.process is None or self.process.poll() is not None:
+            self.process=subprocess.Popen(['node','--max-old-space-size=7000','tools/data/face-service.mjs'],
+                cwd=APP,stdin=subprocess.PIPE,stdout=subprocess.PIPE,creationflags=subprocess.CREATE_NO_WINDOW)
+            self.sent.clear()
+        packet=dict(revision=rev,action=action,**params)
+        if 'edits' in params:
+            stamps=tuple(e['stamp'] for e in params['edits'])
+            prior=self.sent.get(rev,())
+            offset=0
+            for a,b in zip(prior,stamps):
+                if a!=b:break
+                offset+=1
+            if offset:
+                packet.update(offset=offset,previous=stamps[offset-1],edits=params['edits'][offset:])
+        for attempt in range(2):
+            self.process.stdin.write(json.dumps(packet,allow_nan=False).encode()+b'\n')
+            self.process.stdin.flush()
+            data=self.process.stdout.readline()
+            if not data:raise RuntimeError('Territorial projection stopped')
+            response=json.loads(data)
+            if 'error' not in response:
+                if 'edits' in params:
+                    self.sent.pop(rev,None)
+                    self.sent[rev]=stamps
+                    if len(self.sent)>3:self.sent.pop(next(iter(self.sent)))
+                return response['result']
+            self.sent.pop(rev,None)
+            if attempt or response['error']!='Missing edit prefix':raise ValueError(response['error'])
+            packet=dict(revision=rev,action=action,**params)
+
+
+# A pipe and its incremental edit prefix belong to the same worker. Reuse
+# the warm worker first, starting the second only on concurrent requests.
+_workers=LifoQueue(maxsize=2)
+for _ in range(_workers.maxsize):
+    _workers.put(FaceWorker())
+
 
 def call(rev,action,**params):
-    global _worker
     if action=='prepare':
         # Publication builds an immutable snapshot and must not occupy the
         # interactive worker while other operators are editing.
@@ -45,43 +84,43 @@ def call(rev,action,**params):
         response=json.loads(result.stdout)
         if 'error' in response:raise ValueError(response['error'])
         return response['result']
-    with _lock:
-        if _worker is None or _worker.poll() is not None:
-            _worker=subprocess.Popen(['node','--max-old-space-size=7000','tools/data/face-service.mjs'],
-                cwd=APP,stdin=subprocess.PIPE,stdout=subprocess.PIPE,creationflags=subprocess.CREATE_NO_WINDOW)
-            _sent.clear()
-        packet=dict(revision=rev,action=action,**params)
-        if 'edits' in params:
-            stamps=tuple(e['stamp'] for e in params['edits'])
-            prior=_sent.get(rev,())
-            offset=0
-            for a,b in zip(prior,stamps):
-                if a!=b:break
-                offset+=1
-            if offset:
-                packet.update(offset=offset,previous=stamps[offset-1],edits=params['edits'][offset:])
-        for attempt in range(2):
-            _worker.stdin.write(json.dumps(packet,allow_nan=False).encode()+b'\n')
-            _worker.stdin.flush()
-            data=_worker.stdout.readline()
-            if not data:raise RuntimeError('Territorial projection stopped')
-            response=json.loads(data)
-            if 'error' not in response:
-                if 'edits' in params:
-                    _sent.pop(rev,None)
-                    _sent[rev]=stamps
-                    if len(_sent)>3:_sent.pop(next(iter(_sent)))
-                return response['result']
-            _sent.pop(rev,None)
-            if attempt or response['error']!='Missing edit prefix':raise ValueError(response['error'])
-            packet=dict(revision=rev,action=action,**params)
+    worker=_workers.get()
+    try:
+        return worker.request(rev,action,params)
+    finally:
+        _workers.put(worker)
+
+
+_initialized=set()
+_schema_lock=threading.Lock()
+
 
 def journal():
     JOURNAL.parent.mkdir(exist_ok=True,parents=True)
     db=sqlite3.connect(JOURNAL,timeout=15)
-    db.execute('CREATE TABLE IF NOT EXISTS edits(rev TEXT, generation INTEGER, body TEXT, PRIMARY KEY(rev,generation))')
-    db.execute("CREATE TABLE IF NOT EXISTS pending_edits(stamp TEXT PRIMARY KEY, rev TEXT, body TEXT, error TEXT)")
-    return db
+    try:
+        identity=(str(JOURNAL),JOURNAL.stat().st_ino)
+        with _schema_lock:
+            if identity not in _initialized:
+                # Do not hold up readers while a different editor appends a large repair.
+                # A busy live journal can switch modes on the next open.
+                try:
+                    db.execute('PRAGMA busy_timeout=250')
+                    mode=db.execute('PRAGMA journal_mode=WAL').fetchone()[0]
+                except sqlite3.OperationalError as exc:
+                    if exc.sqlite_errorcode not in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED):raise
+                    mode=None
+                finally:
+                    db.execute('PRAGMA busy_timeout=15000')
+                db.execute('CREATE TABLE IF NOT EXISTS edits(rev TEXT, generation INTEGER, body TEXT, PRIMARY KEY(rev,generation))')
+                db.execute("CREATE TABLE IF NOT EXISTS pending_edits(stamp TEXT PRIMARY KEY, rev TEXT, body TEXT, error TEXT)")
+                db.execute('CREATE TABLE IF NOT EXISTS edit_ranges(rev TEXT,generation INTEGER,stamp TEXT,ranges TEXT,PRIMARY KEY(rev,generation)) WITHOUT ROWID')
+                db.execute('CREATE INDEX IF NOT EXISTS pending_ready ON pending_edits(stamp,rev) WHERE error IS NULL')
+                if mode=='wal':_initialized.add(identity)
+        return db
+    except BaseException:
+        db.close()
+        raise
 
 # Edits are append-only by (revision, generation). Never share a mutable
 # list with rebase/approval code, which appends to its local snapshot.
@@ -92,35 +131,106 @@ def generation(db,rev):
     return db.execute('SELECT coalesce(max(generation),0) FROM edits WHERE rev=?',(rev,)).fetchone()[0]
 
 def records(db,rev):
+    end=generation(db,rev)
+    key=(str(JOURNAL),rev)
     with _record_lock:
-        end=generation(db,rev)
-        key=(str(JOURNAL),rev)
         existing=_record_cache.get(key,())
-        if end<len(existing):existing=()
-        tail=db.execute('SELECT body FROM edits WHERE rev=? AND generation>? AND generation<=? ORDER BY generation',
-                        (rev,len(existing),end))
-        rows=existing+tuple(json.loads(body) for body, in tail)
-        if len(rows)!=end:raise ValueError('Incomplete edit sequence')
-        if key not in _record_cache and len(_record_cache)>=4:_record_cache.pop(next(iter(_record_cache)))
-        _record_cache[key]=rows
-        return list(rows)
+    if end<=len(existing):return list(existing[:end])
+    tail=db.execute('SELECT body FROM edits WHERE rev=? AND generation>? AND generation<=? ORDER BY generation',
+                    (rev,len(existing),end))
+    rows=existing+tuple(json.loads(body) for body, in tail)
+    if len(rows)!=end:raise ValueError('Incomplete edit sequence')
+    _remember_records(key,rows)
+    return list(rows)
 
-def snapshot(rev,latest):
+
+def _remember_records(key,rows):
+    with _record_lock:
+        if key not in _record_cache and len(_record_cache)>=4:_record_cache.pop(next(iter(_record_cache)))
+        if len(_record_cache.get(key,()))<len(rows):_record_cache[key]=rows
+
+
+def pending_keys(db,rev):
+    return db.execute('SELECT stamp,rev FROM pending_edits WHERE rev<>? AND error IS NULL ORDER BY rowid',(rev,)).fetchall()
+
+
+_range_lock=threading.Lock()
+
+
+def _range_rows(db,rev):
+    # Imports and running older workers may have appended without the projection.
+    # New saves write the projection atomically. Only read a missing record once.
+    end=generation(db,rev)
+    if not end or db.execute('SELECT count(*) FROM edit_ranges WHERE rev=?',(rev,)).fetchone()[0]==end:
+        return
+    with _range_lock:
+        known={n for n, in db.execute('SELECT generation FROM edit_ranges WHERE rev=?',(rev,))}
+        for n in range(1,end+1):
+            if n in known:continue
+            item=db.execute("SELECT json_extract(body,'$.stamp'),json_extract(body,'$.ranges') FROM edits WHERE rev=? AND generation=?",(rev,n)).fetchone()
+            if not item:raise ValueError('Incomplete edit sequence')
+            with db:
+                db.execute('INSERT OR IGNORE INTO edit_ranges VALUES (?,?,?,?)',(rev,n,*item))
+
+
+def snapshot(rev,latest,after=0):
+    # Reading the catalog never replays, publishes or moves pending edits.
+    # A consistent generation and pending set are required even during a carry.
     with closing(journal()) as db:
-        edits=current_records(db,rev) if latest else records(db,rev)
+        while True:
+            _range_rows(db,rev)
+            if latest:
+                for base in {base for _,base in pending_keys(db,rev) if base}:
+                    _range_rows(db,base)
+            with db:
+                db.execute('BEGIN')
+                end=generation(db,rev)
+                start=after if type(after) is int and 0<=after<=end else 0
+                rows=db.execute('SELECT generation,stamp,ranges FROM edit_ranges WHERE rev=? AND generation>? ORDER BY generation',(rev,start)).fetchall()
+                if len(rows)!=end-start:continue
+                pending=pending_keys(db,rev) if latest else []
+                waiting={}
+                for stamp,base in pending:
+                    row=db.execute('SELECT ranges FROM edit_ranges WHERE rev=? AND stamp=?',(base,stamp)).fetchone()
+                    if not row:
+                        row=db.execute("SELECT json_extract(body,'$.ranges') FROM pending_edits WHERE stamp=?",(stamp,)).fetchone()
+                    for span in json.loads(row[0]):
+                        for owner in span['owners']:
+                            waiting.setdefault(owner,[]).append([span['start'],span['end'],stamp])
+                break
     ranges={}
-    for index,e in enumerate(edits,1):
-        for row in e['ranges']:
-            for owner in row['owners']:
-                ranges.setdefault(owner,[]).append([row['start'],row['end'],index])
-    return dict(generation=len(edits),ranges=ranges)
+    for n,stamp,body in rows:
+        for span in json.loads(body):
+            for owner in span['owners']:
+                ranges.setdefault(owner,[]).append([span['start'],span['end'],n])
+    state=dict(generation=end,ranges=ranges)
+    if start:state['after']=start
+    if rows:state['stamps']=[row[1] for row in rows]
+    if pending:
+        state['waiting']=waiting
+        state['pendingKey']=digest(pending)
+    return state
+
 
 def original(rev,asset):
     return sh.from_geojson(call(rev,'geometry',ref=asset['id'],hash=asset['contentSha256']))
 
 def display(r,rev,day,requested,*,latest=False):
+    # An empty selection is the explicit edit-generation barrier. Ordinary
+    # display reads only need the journal if an owner is live on this date.
+    if requested:
+        state=snapshot(rev,latest)
+        def visible(by_owner):
+            return any(start<=day<=end for owner in requested for start,end,_ in by_owner.get(owner,()))
+        pending=visible(state.get('waiting',{}))
+        if not pending and not visible(state['ranges']):
+            return dict(generation=state['generation'],paths={},intervals={})
     with closing(journal()) as db:
-        edits=current_records(db,rev) if latest else records(db,rev)
+        if not requested:
+            pending=latest and pending_keys(db,rev)
+            if not pending:
+                return dict(generation=generation(db,rev),paths={},intervals={})
+        edits=current_records(db,rev) if pending else records(db,rev)
     paths={}
     intervals={}
     affected=set()
@@ -248,6 +358,7 @@ def replay(rev,edits,record):
 def append_record(db,rev,count,record,*,expected=None):
     # Compare and append under a short write transaction. No geometry work here.
     body=json.dumps(record,ensure_ascii=False)
+    ranges=json.dumps(record['ranges'])
     with db:
         db.execute('BEGIN IMMEDIATE')
         if expected is not None:
@@ -256,12 +367,34 @@ def append_record(db,rev,count,record,*,expected=None):
         if db.execute('SELECT count(*) FROM edits WHERE rev=?',(rev,)).fetchone()[0]!=count:
             return False
         db.execute('INSERT INTO edits VALUES (?,?,?)',(rev,count+1,body))
+        db.execute('INSERT INTO edit_ranges VALUES (?,?,?,?)',(rev,count+1,record['stamp'],ranges))
         db.execute('INSERT OR REPLACE INTO pending_edits VALUES (?,?,?,NULL)',(record['stamp'],rev,body))
     return True
 
 
 @lru_cache(maxsize=32)
+def catalog_objects(root,rev):
+    # One Git lookup for both identities. A report, place or flag change
+    # need not invalidate both the catalog and the world topology.
+    prefix='assets/data/territories/'
+    args=['git','-C',str(root),'cat-file','--batch-check=%(objectname)']
+    paths=[rev+':'+prefix+name for name in ('index.json','faces/world')]
+    result=subprocess.check_output(args,input=('\n'.join(paths)+'\n').encode(),
+        creationflags=subprocess.CREATE_NO_WINDOW,env={**os.environ,'GIT_NO_LAZY_FETCH':'1'}).decode().splitlines()
+    if len(result)==2 and all(len(oid)==40 and oid.isalnum() for oid in result):
+        return prefix,*result
+    prefix=_archived_root(root,rev)
+    ids=subprocess.check_output(['git','-C',str(root),'rev-parse',rev+':'+prefix+'index.json',
+        rev+':'+prefix+'faces/world'],creationflags=subprocess.CREATE_NO_WINDOW).decode().splitlines()
+    if len(ids)!=2:raise ValueError('Missing territory catalog or world tree')
+    return prefix,*ids
+
+
 def catalog_root(root,rev):
+    return catalog_objects(str(root),rev)[0]
+
+
+def _archived_root(root,rev):
     # Resolve historical snapshots without a second write layout.
     raw=subprocess.check_output(['git','-C',str(root),'show',rev+':archive/index.json'],
         creationflags=subprocess.CREATE_NO_WINDOW)
@@ -277,9 +410,7 @@ def topology_tree(rev):
     # A content tree match is a fast path only. A miss requires comparison
     # of the selected path and its owners, never blanket invalidation.
     root=os.environ.get('PANDOLAB_LIBRARY_DATA_ROOT',JOURNAL.parent.parent)
-    return subprocess.check_output(['git','-C',str(root),'rev-parse','--verify',
-        rev+':'+catalog_root(root,rev)+'faces/world'],
-        creationflags=subprocess.CREATE_NO_WINDOW).strip()
+    return catalog_objects(str(root),rev)[2]
 
 
 def same_inputs(base,rev,prior,active):
@@ -287,26 +418,41 @@ def same_inputs(base,rev,prior,active):
         len(prior)<=len(active) and all(a['stamp']==b['stamp'] for a,b in zip(prior,active)))
 
 
-def current_records(db,rev,attempt=0):
+_carry_lock=threading.Lock()
+
+
+def current_records(db,rev):
+    if not pending_keys(db,rev):
+        return records(db,rev)
+    # Single flight for concurrent /faces requests. Never gate catalog or head.
+    with _carry_lock:
+        return _carry_records(db,rev)
+
+
+def _carry_records(db,rev,attempt=0):
     """Carry unpublished approvals forward when a different chat advances the head."""
     edits=records(db,rev)
-    pending=db.execute('SELECT stamp,rev,body FROM pending_edits WHERE rev<>? AND error IS NULL ORDER BY rowid',(rev,)).fetchall()
+    pending=pending_keys(db,rev)
     if not pending:return edits
     published=None
     prior_by_revision={}
-    for key,base,body in pending:
-        record=json.loads(body)
+    for key,base in pending:
         if any(e['stamp']==key for e in edits):continue
         if base and base not in prior_by_revision:
-            prior_by_revision[base]=records(db,base)
+            _range_rows(db,base)
+            prior_by_revision[base]=db.execute('SELECT generation,stamp FROM edit_ranges WHERE rev=? ORDER BY generation',(base,)).fetchall()
         source=prior_by_revision.get(base,[])
-        identical=bool(base and len(source)>len(edits) and source[len(edits)]['stamp']==key
-                       and same_inputs(base,rev,source[:len(edits)],edits))
+        identical=bool(base and len(source)>len(edits) and source[len(edits)][1]==key
+                       and all(a[1]==b['stamp'] for a,b in zip(source,edits))
+                       and topology_tree(base)==topology_tree(rev))
         if not identical:
             if published is None:published=set(call(rev,'publishedStamps'))
             if key in published:
                 with db:db.execute('DELETE FROM pending_edits WHERE stamp=? AND rev=?',(key,base))
                 continue
+        row=db.execute('SELECT body FROM pending_edits WHERE stamp=? AND rev=? AND error IS NULL',(key,base)).fetchone()
+        if row is None:continue
+        record=json.loads(row[0])
         try:
             check_approval(record,key)
             moved=record if identical else replay(rev,edits,record)
@@ -317,8 +463,9 @@ def current_records(db,rev,attempt=0):
             continue
         if not append_record(db,rev,len(edits),moved,expected=base):
             if attempt>=3:raise ValueError('편집 내역이 변경 중입니다. 다시 시도하세요.')
-            return current_records(db,rev,attempt+1)
+            return _carry_records(db,rev,attempt+1)
         edits.append(moved)
+        _remember_records((str(JOURNAL),rev),tuple(edits))
     return edits
 
 
@@ -504,32 +651,31 @@ def publication_list(rev):
                 token=publication_token(rev,edits))
 
 def publication_token(rev,edits):
-    return hashlib.sha256(json.dumps([rev,edits],sort_keys=True).encode()).hexdigest()
+    return f'{len(edits)}.{digest([rev,edits])}'
 
 def publish_candidate(base,source):
     payload=json.dumps(dict(action='publish',base=base,source=source)).encode()
-    for pause in (0,1,2,4,8,15):
-        if pause:time.sleep(pause)
-        proc=subprocess.run(['node','tools/data/face-edition.mjs'],cwd=APP,input=payload,
-            stdout=subprocess.PIPE,check=True,creationflags=subprocess.CREATE_NO_WINDOW)
-        result=json.loads(proc.stdout.splitlines()[-1])
-        if not result.get('busy'):return result
-    raise ValueError('다른 게시 작업이 진행 중입니다. 저장한 변경은 유지됩니다.')
+    proc=subprocess.run(['node','tools/data/face-edition.mjs'],cwd=APP,input=payload,
+        stdout=subprocess.PIPE,check=True,creationflags=subprocess.CREATE_NO_WINDOW)
+    return json.loads(proc.stdout.splitlines()[-1])
 
 
 def store(rev,publish=False,token=None):
     with closing(journal()) as db:
         # Freeze the selection the operator saw. Never include edits arriving during a retry.
         selected=records(db,rev)
-        if token is not None and (not selected or token!=publication_token(rev,selected)):
-            raise ValueError('편집 내역이 바뀌었습니다. 다시 확인하세요.')
+        if token is not None:
+            count,_,_=str(token).partition('.')
+            if not count.isdecimal() or len(count)>10 or not 0<int(count)<=len(selected):
+                raise ValueError('게시 목록을 다시 확인하세요.')
+            selected=selected[:int(count)]
+            if token!=publication_token(rev,selected):
+                raise ValueError('편집 내역이 바뀌었습니다. 다시 확인하세요.')
         for e in selected:check_approval(e,e['stamp'])
         base,edits=rev,selected
         for attempt in range(4):
             candidate=call(base,'prepare',edits=edits)
             if not publish or not edits:return candidate
-            if token is not None and token!=publication_token(rev,records(db,rev)):
-                raise ValueError('게시 준비 중 수정이 추가되었습니다. 변경 목록을 확인하세요.')
             result=publish_candidate(base,candidate['revision'])
             if 'retryBase' not in result:break
             if attempt==3:

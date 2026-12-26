@@ -41,9 +41,39 @@ function parse(A){
 const comparing=()=>!el('comparison').hidden;
 const viewportWidth=()=>cv.clientWidth;
 let pinned='',selectedIssue=null,findings=[],previousCompare;
+// Keep editable paths separate. Consistent winding makes adjacent faces,
+// enclaves and overlapping parent/child fills a single nonzero silhouette.
+const groupedRows=new WeakMap();
+function silhouette(parts){
+ const path=new Path2D();
+ for(const p of parts)for(const [hole,r] of p.rings.entries()){
+   let area=0;
+   for(let i=0,j=r.length-2;i<r.length;j=i,i+=2)area+=r[j]*r[i+1]-r[i]*r[j+1];
+   const step=(area<0)===!!hole?2:-2,start=step>0?0:r.length-2;
+   path.moveTo(r[start],r[start+1]);
+   for(let i=start+step;i>=0&&i<r.length;i+=step)path.lineTo(r[i],r[i+1]);
+   path.closePath()
+ }
+ return path
+}
 function shown(rows){
- const ids=new Set(rows.map(o=>o.id));
- return rows.filter(o=>on('hierarchy')||(comparing()&&o.id===picked)||!ids.has(o.parent)).sort((a,b)=>Number(!!a.admin)-Number(!!b.admin));
+ const expand=on('hierarchy'),keep=comparing()?picked:'';
+ const cached=groupedRows.get(rows);
+ if(cached?.expand===expand&&cached.keep===keep)return cached.list;
+ const groups=new Map(),byId=new Map(rows.map(o=>[o.id,o]));
+ for(const row of rows){
+   let root=row;
+   if(!expand)for(let n=0;n<rows.length&&root.id!==keep&&byId.has(root.parent);n++)root=byId.get(root.parent);
+   if(!groups.has(root))groups.set(root,[]);
+   groups.get(root).push(row)
+ }
+ const list=Array.from(groups,([root,members])=>{
+   if(members.length===1)return root;
+   const parts=members.flatMap(o=>o.parts);
+   return {...root,parts,members,silhouette:silhouette(parts)}
+ }).sort((a,b)=>Number(!!a.admin)-Number(!!b.admin));
+ groupedRows.set(rows,{expand,keep,list});
+ return list
 }
 const territoryPalette=['#b5d8dc','#d9cbb1','#c6d9ae','#d8bdd0','#c8cce9','#e6c0a5','#c3d5c6','#dbcfa1','#bcd4eb','#d9c4bc','#c8d6a8','#dbc5e1'];
 function childColor(id){let value=0;for(const c of id)value=(value*31+c.charCodeAt(0))>>>0;return territoryPalette[value%territoryPalette.length]}
@@ -65,6 +95,14 @@ function paint(rows,selection,neighbors,region){
  for(const o of shown(rows)){
    ctx.fillStyle=o.id===selection?'#ffdf99':neighbors?.includes(o.id)?'#c3dfce':childMode&&parents.has(o.id)?'#e4c989':childMode&&liveIds.has(o.parent)?childColor(o.id):'#f4f1e4';
    if(o.admin)ctx.fillStyle=o.admin.owner.color;
+   if(o.members){
+     if(!o.parts.some(visible))continue;
+     // Cover internal strokes with one opaque fill, including shared seams.
+     ctx.save();ctx.strokeStyle='#14191e';ctx.lineWidth=1.44/z;
+     for(const p of o.parts)if(visible(p))ctx.stroke(p.outline??p.path);
+     ctx.fill(o.silhouette,'nonzero');ctx.restore();
+     continue
+   }
    const replacement=edit?.q.repairs&&edit.stage>=3&&edit.previewView!=='before'&&edit.displayOwners?.has(o.id+'|'+o.h)?edit.display?.get(o.h):null;
    for(const p of replacement?[{a:-Infinity,b:-Infinity,c:Infinity,d:Infinity,path:replacement}]:o.parts)if(visible(p)){
      ctx.fill(p.path,'evenodd');
@@ -130,7 +168,7 @@ function selectionRegion(rows,neighbors,dp){
  // Merge island bounds in horizontal strips. Snap clips to device pixels so
  // adjacent pieces and antialiased outlines are repainted together.
  const strip=32,scale=z*dp,cx=(W/2-x*z)*dp,cy=(H/2+y*z)*dp;
- for(const o of rows)if(ids.has(o.id)&&!o.admin)for(const p of o.parts){
+ for(const o of shown(rows))if(ids.has(o.id)&&!o.admin)for(const p of o.parts){
    const left=Math.max(0,Math.floor(cx+p.a*scale)-2),right=Math.min(cv.width,Math.ceil(cx+p.c*scale)+2);
    const top=Math.max(0,Math.floor(cy-p.d*scale)-2),bottom=Math.min(cv.height,Math.ceil(cy-p.b*scale)+2);
    if(left>=right||top>=bottom)continue;
@@ -214,7 +252,7 @@ function focus(){
   if(parts.length)fitBox(parts.reduce((b,p)=>[Math.min(b[0],p.a),Math.min(b[1],p.b),Math.max(b[2],p.c),Math.max(b[3],p.d)],[Infinity,Infinity,-Infinity,-Infinity]));
   return;
  }
- const f=active.find(o=>o.id===picked);if(!f)return;
+ const f=shown(active).find(o=>o.id===picked);if(!f)return;
  const p=f.parts.reduce((a,b)=>(a.c-a.a)*(a.d-a.b)>(b.c-b.a)*(b.d-b.b)?a:b);
  z=Math.min(1000,.78*Math.min(Math.max(160,viewportWidth()-Math.min(300,viewportWidth()/3))/(p.c-p.a),H/(p.d-p.b)));
  x=(p.a+p.c)/2;y=(p.b+p.d)/2;draw()
@@ -356,15 +394,41 @@ async function loadShapes(rows,source,ready){
  }
  await Promise.all(wait);
 }
+async function loadCatalog(revision,previous){
+ const data=await api('catalog',{revision,knownCatalogId:previous?.catalogId});
+ if(!data.baseCatalogId)return data;
+ if(data.baseCatalogId!==previous?.catalogId)throw Error('Catalog base changed');
+ const {baseCatalogId,changes,order,...next}=data;
+ if(!changes)return {...next,rows:previous.rows,prepared:previous.prepared};
+ const byId=new Map(previous.rows.map(row=>[row.id,row]));
+ for(const row of changes)byId.set(row.id,row);
+ const rows=order.map(id=>byId.get(id));
+ if(rows.some(row=>!row))throw Error('Incomplete catalog delta');
+ const prepared=new Set([...(previous.prepared||[]),...(next.prepared||[])]);
+ const bound=new Set(rows.flatMap(row=>row.geo.map(binding=>binding[2])));
+ return {...next,rows,prepared:[...prepared].filter(h=>bound.has(h))};
+}
+function mergeFaceState(previous,patch){
+ if(!patch.after)return patch;
+ if(previous.generation!==patch.after)throw Error('Edit generation changed');
+ const {after,...state}=patch;
+ state.ranges={...previous.ranges};
+ for(const [id,ranges] of Object.entries(patch.ranges)){
+  state.ranges[id]=[...(previous.ranges[id]||[]),...ranges];
+ }
+ state.stamps=[...previous.stamps,...(patch.stamps||[])];
+ return state;
+}
 const draftPaths=new Map();
 function draftRows(rows,source,day){
  const state=source.faceState;
  for(const row of rows){
   row.faceGeneration=state?.generation;
-  const stamps=state?.ranges[row.id]?.filter(([a,b])=>a<=day&&day<=b).map(r=>r[2]);
-  row.draft=!state||!!stamps?.length;
-  if(row.draft&&state){
-   row.draftKey=JSON.stringify([source.rev,row.id,row.h,stamps]);
+  const stamps=state?.ranges[row.id]?.filter(([a,b])=>a<=day&&day<=b).map(r=>state.stamps[r[2]-1]);
+  row.waiting=state?.waiting?.[row.id]?.some(([a,b])=>a<=day&&day<=b);
+  row.draft=!state||row.waiting||!!stamps?.length;
+  if(row.draft&&state&&!row.waiting){
+   row.draftKey=JSON.stringify([source.projection,row.id,row.h,stamps]);
    const saved=draftPaths.get(row.draftKey);
    if(saved&&saved.start<=day&&day<=saved.end)row.parts=saved.parts;
   }
@@ -407,7 +471,7 @@ function refresh(d,update=false,compareDate=referenceDate,targetDate=comparisonD
  currentRequest={key,task};
  return task;
 }
-async function displayDate(d,update,compareDate,targetDate){
+async function displayDate(d,update,compareDate,targetDate,carried){
  ++analysis;const token=++seq;loading=true;el('copy').disabled=true;
  el('begin').disabled=true;el('face-begin').hidden=true;
  txt('msg','등록 형상 불러오는 중…');
@@ -415,8 +479,8 @@ async function displayDate(d,update,compareDate,targetDate){
  const ref=multi?compareDate:'',target=multi?(targetDate||d):'';
  const needModern=on('overlay');
  try{
- const c=update?.faceState?{...cat,faceState:update.faceState,sync:update.sync}:
-  update||!cat?await api('catalog',{revision:pinned}):cat;
+ const c=update?.faceState?{...cat,faceState:mergeFaceState(cat.faceState,update.faceState),sync:update.sync}:
+  update||!cat?await loadCatalog(pinned,cat):cat;
  if(token!==seq)return;
  const next=dateRows(c,d);
  const after=multi?(target===d?next:dateRows(c,target)):[];
@@ -426,7 +490,7 @@ async function displayDate(d,update,compareDate,targetDate){
  const groups=[[next,c,d]];
  if(multi&&after!==next)groups.push([after,c,target]);
  const rc=multi&&selectedRev&&selectedRev!==c.rev.split(':')[0]?
-  (referenceCatalog?.rev.startsWith(selectedRev+':')&&!update?referenceCatalog:await api('catalog',{revision:selectedRev})):c;
+  (referenceCatalog?.rev.startsWith(selectedRev+':')&&!update?referenceCatalog:await loadCatalog(selectedRev,referenceCatalog)):c;
  if(token!==seq)return;
  const before=multi?dateRows({rows:rc.rows.filter(o=>o.id===selected)},ref):[];
  if(before.length){draftRows(before,rc,ref);groups.push([before,rc,ref])}
@@ -456,6 +520,22 @@ async function displayDate(d,update,compareDate,targetDate){
  }
  const partial=()=>publish(false);
  if(c.faceState)partial();
+ // Publish available paths immediately. Resolve carry only when a visible
+ // owner and date actually intersect a pending approval.
+ const waiting=groups.filter(([rows])=>rows.some(row=>row.waiting));
+ if(waiting.length){
+  const affected=new Set(waiting.map(([,source])=>source.rev));
+  const key=JSON.stringify(waiting.map(([,source])=>[source.rev,source.faceState.pendingKey]));
+  if(key===carried)throw Error('편집 반영 대기 중');
+  await Promise.all([
+   ...[...affected].map(rev=>api('faces',{rev,date:d,ids:[]})),
+   loadShapes([...next,...after,...modernRows],c,partial).then(partial),
+   ...(before.length?[loadShapes(before,rc,partial).then(partial)]:[])
+  ]);
+  if(token!==seq||edit)return;
+  // Re-evaluate the effective ranges, including edits committed in the meantime.
+  return displayDate(d,true,compareDate,targetDate,key);
+ }
  const jobs=groups.map(async ([rows,source,day])=>{
   await loadDrafts(rows,source,day);
   if(!source.faceState)await loadShapes(rows,source,partial);
@@ -986,10 +1066,10 @@ async function start(){
   try{
    if(loading||edit||pinned)return;
    const token=seq;
-   const h=await api('head',{rev:cat?.rev,generation:cat?.faceState?.generation});
+   const h=await api('head',{rev:cat?.rev,generation:cat?.faceState?.generation,pendingKey:cat?.faceState?.pendingKey,incremental:true});
    if(token!==seq||loading||edit||pinned)return;
    syncLabel(h.sync);status(h);
-   const changed=h.rev!==cat?.rev||h.carry||h.generation!==cat?.faceState?.generation||!displayToken;
+   const changed=h.rev!==cat?.rev||h.pendingKey!==(cat?.faceState?.pendingKey??null)||h.generation!==cat?.faceState?.generation||!displayToken;
    if(!pendingBatch&&!repairQueue.length&&changed){
     await refresh(date||localDay(),h.rev===cat?.rev&&h.faceState?h:true);
     if(!edit)status(h);
