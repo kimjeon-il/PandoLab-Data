@@ -1,0 +1,128 @@
+name: Transfer public library data
+on:
+  workflow_dispatch:
+    inputs:
+      revisions:
+        description: Published data revisions separated by spaces, primary first
+        required: true
+        type: string
+      release_id:
+        description: Library data draft release ID
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: library-transfer-${{ inputs.release_id }}
+  cancel-in-progress: false
+jobs:
+  transfer:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Transfer published trees and verify every asset
+        env:
+          EDITIONS: ${{ inputs.revisions }}
+          RELEASE_ID: ${{ inputs.release_id }}
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import hashlib, json, os, subprocess as sp, gzip, time, re, shutil
+          repo=os.environ['GITHUB_REPOSITORY']
+          revs=os.environ['EDITIONS'].split()
+          rid=os.environ['RELEASE_ID']
+          if not rid.isdecimal() or not 1<=len(revs)<=8 or not all(re.fullmatch('[0-9a-f]{40}',r) for r in revs):
+              raise ValueError('Invalid revision or release')
+          def git(*args):
+              return sp.check_output(['git',*args])
+          def api(path):
+              return json.loads(sp.check_output(['gh','api','repos/'+repo+'/releases/'+path]))
+          release=api(rid)
+          if not release['draft'] or release['tag_name']!='library-data-'+revs[0][:12] or release['target_commitish']!=revs[0]:
+              raise ValueError('Expected an edition-specific draft')
+          if shutil.disk_usage('.').free < 10*1024**3:
+              raise RuntimeError('Insufficient runner storage')
+          git('init','--bare','source')
+          os.chdir('source')
+          git('fetch','--no-tags','--depth=1','https://github.com/'+repo+'.git',*revs)
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def assets():
+              result={}
+              for page in range(1,11):
+                  rows=api(rid+'/assets?per_page=100&page='+str(page))
+                  result.update((item['name'],item) for item in rows)
+                  if len(rows)<100: break
+              return result
+          existing=assets()
+          auth=['-H','Authorization: Bearer '+os.environ['GH_TOKEN']]
+          def store(data,name=None):
+              digest=sha(data)
+              name=name or digest
+              for attempt in range(4):
+                  try:
+                      if name not in existing:
+                          if len(existing)>=1000: raise ValueError('Asset limit')
+                          url=f'https://uploads.github.com/repos/{repo}/releases/{rid}/assets?name={name}'
+                          result=sp.check_output(['curl','-fsS','--max-time','600',*auth,'-H','Content-Type: application/octet-stream','--data-binary','@-',url],input=data)
+                          existing[name]=json.loads(result)
+                      item=existing[name]
+                      if item['state']!='uploaded' or item['size']!=len(data): raise ValueError('Incomplete asset '+name)
+                      url=f"https://api.github.com/repos/{repo}/releases/assets/{item['id']}"
+                      remote=sp.check_output(['curl','-fsSL','--proto-redir','=https','--max-time','600',*auth,'-H','Accept: application/octet-stream',url])
+                      if len(remote)!=len(data) or sha(remote)!=digest: raise ValueError('Readback mismatch '+name)
+                      return digest
+                  except sp.CalledProcessError:
+                      if attempt==3: raise
+                      time.sleep(3*(attempt+1))
+                      existing.update(assets())
+          known={}
+          catalogs={}
+          for rev in revs:
+              files={}
+              batch=bytearray()
+              pending=[]
+              def flush():
+                  if not pending: return
+                  key=store(batch)
+                  for entry in pending: entry['object']=key
+                  print('Verified',rev[:12],len(files),len(batch),key,flush=True)
+                  pending.clear()
+                  batch.clear()
+              tree=git('ls-tree','-rz',rev,'--','archive','assets','objects','reports','library.json')
+              with sp.Popen(['git','cat-file','--batch'],stdin=sp.PIPE,stdout=sp.PIPE) as reader:
+                  for row in tree.split(b'\0'):
+                      if not row:continue
+                      header,path=row.split(b'\t',1)
+                      mode,kind,oid=header.split()
+                      if mode not in (b'100644',b'100755') or kind!=b'blob': raise ValueError('Invalid data type')
+                      path=path.decode()
+                      if oid not in known:
+                          reader.stdin.write(oid+b'\n')
+                          reader.stdin.flush()
+                          actual,kind,size=reader.stdout.readline().split()
+                          data=reader.stdout.read(int(size))
+                          if reader.stdout.read(1)!=b'\n' or actual!=oid or kind!=b'blob' or hashlib.sha1(b'blob '+size+b'\0'+data).hexdigest().encode()!=oid:
+                              raise ValueError('Invalid source object')
+                          packed=gzip.compress(data,compresslevel=1,mtime=0)
+                          encoding='gzip'
+                          if len(packed)>=len(data):packed,encoding=data,'identity'
+                          if len(batch)+len(packed)>64*1024**2:flush()
+                          entry=dict(sha256=sha(data),bytes=len(data),encoding=encoding,offset=len(batch),length=len(packed))
+                          if entry['sha256'] in existing and existing[entry['sha256']]['size']==len(data):
+                              entry.update(object=store(data),encoding='identity',offset=0,length=len(data))
+                          else:
+                              pending.append(entry)
+                              batch.extend(packed)
+                          known[oid]=entry
+                      files[path]=known[oid]
+                  reader.stdin.close()
+                  if reader.wait():raise ValueError('Git reader failed')
+              flush()
+              if not {'archive/index.json','library.json'}<=files.keys():raise ValueError('Missing index')
+              catalog={'schema':'pando-public-data-v1','revision':rev,'files':files}
+              payload=gzip.compress(json.dumps(catalog,separators=(',',':')).encode(),mtime=0)
+              catalogs[rev]={'object':store(payload),'files':len(files),'bytes':sum(e['bytes'] for e in files.values())}
+              print('Catalog',rev,catalogs[rev],flush=True)
+          manifest=json.dumps({'schema':'pando-data-release-v1','catalogs':catalogs},indent=2).encode()
+          print('Manifest digest',store(manifest,'library.json'))
