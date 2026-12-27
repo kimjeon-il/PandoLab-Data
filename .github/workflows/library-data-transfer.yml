@@ -2,6 +2,10 @@ name: Transfer public library data
 on:
   workflow_dispatch:
     inputs:
+      history:
+        description: Preserve all published data editions before removing Git data
+        type: boolean
+        default: false
       originals:
         description: Transfer the pinned State Department and NOAA originals only
         type: boolean
@@ -27,6 +31,7 @@ jobs:
     steps:
       - name: Transfer published trees and verify every asset
         env:
+          HISTORY: ${{ inputs.history }}
           ORIGINALS: ${{ inputs.originals }}
           EDITIONS: ${{ inputs.revisions }}
           RELEASE_ID: ${{ inputs.release_id }}
@@ -44,7 +49,9 @@ jobs:
           def api(path):
               return json.loads(sp.check_output(['gh','api','repos/'+repo+'/releases/'+path]))
           originals=os.environ['ORIGINALS']=='true'
-          prefix='library-data-sources-' if originals else 'library-data-'
+          history=os.environ['HISTORY']=='true'
+          if history and originals: raise ValueError('Choose one transfer mode')
+          prefix='library-data-history-' if history else 'library-data-sources-' if originals else 'library-data-'
           release=api(rid)
           if not release['draft'] or release['tag_name']!=prefix+revs[0][:12] or release['target_commitish']!=revs[0]:
               raise ValueError('Expected an edition-specific draft')
@@ -52,7 +59,9 @@ jobs:
               raise RuntimeError('Insufficient runner storage')
           git('init','--bare','source')
           os.chdir('source')
-          if not originals: git('fetch','--no-tags','--depth=1','https://github.com/'+repo+'.git',*revs)
+          if history:
+              git('fetch','--no-tags','https://github.com/'+repo+'.git','refs/heads/*:refs/remotes/source/*','refs/tags/*:refs/tags/*')
+          elif not originals: git('fetch','--no-tags','--depth=1','https://github.com/'+repo+'.git',*revs)
           def sha(b): return hashlib.sha256(b).hexdigest()
           def assets():
               result={}
@@ -83,6 +92,78 @@ jobs:
                       if attempt==3: raise
                       time.sleep(3*(attempt+1))
                       existing.update(assets())
+          if history:
+              import concurrent.futures as futures
+              refs={ref:oid for oid,ref in (line.split() for line in git('for-each-ref','--format=%(objectname) %(refname)','refs/remotes/source','refs/tags').decode().splitlines())}
+              refs={k.replace('refs/remotes/source/','refs/heads/'):v for k,v in refs.items()}
+              if not refs or revs[0] not in git('rev-list','--all').decode().splitlines(): raise ValueError('Missing source edition')
+              editions={}
+              folders={}
+              files={}
+              tasks=[]
+              batch=bytearray()
+              entries=[]
+              def finish(task):
+                  ids,future=task
+                  key=future.result()
+                  for oid in ids: files[oid]['object']=key
+                  print('Verified file batch',len(ids),key,flush=True)
+              def flush():
+                  if not entries:return
+                  tasks.append((list(entries),pool.submit(store,bytes(batch))))
+                  batch.clear()
+                  entries.clear()
+                  if len(tasks)>=5:finish(tasks.pop(0))
+              def read(oid,kind):
+                  reader.stdin.write(oid.encode()+b'\n')
+                  reader.stdin.flush()
+                  actual,t,size=reader.stdout.readline().split()
+                  body=reader.stdout.read(int(size))
+                  if reader.stdout.read(1)!=b'\n' or actual.decode()!=oid or t!=kind or hashlib.sha1(t+b' '+size+b'\0'+body).hexdigest()!=oid:
+                      raise ValueError('Invalid input '+oid)
+                  return body
+              def tree(oid):
+                  data=read(oid,b'tree')
+                  start=0
+                  while start<len(data):
+                      end=data.index(b'\0',start)
+                      mode,name=data[start:end].decode().split(' ',1)
+                      yield name,(mode,data[end+1:end+21].hex())
+                      start=end+21
+              def collect(mode,oid):
+                  if mode=='40000':
+                      if oid not in folders:
+                          folders[oid]=dict(tree(oid))
+                          for item in folders[oid].values():collect(*item)
+                  elif mode in ('100644','100755'):
+                      if oid in files:return
+                      data=read(oid,b'blob')
+                      packed=gzip.compress(data,compresslevel=1,mtime=0)
+                      enc='gzip'
+                      if len(packed)>=len(data):packed,enc=data,'identity'
+                      if len(batch)+len(packed)>96*1024**2:flush()
+                      files[oid]=dict(offset=len(batch),length=len(packed),encoding=enc,bytes=len(data),sha256=sha(data))
+                      entries.append(oid)
+                      batch.extend(packed)
+                  else: raise ValueError('Non-file archive entry')
+              with futures.ThreadPoolExecutor(max_workers=5) as pool, sp.Popen(['git','cat-file','--batch'],stdin=sp.PIPE,stdout=sp.PIPE) as reader:
+                  for row in git('log','--all','--format=%H %T').decode().splitlines():
+                      rev,root=row.split()
+                      info={k:v for k,v in tree(root) if k in ('archive','assets','objects','reports','library.json')}
+                      if 'archive' not in info:continue
+                      editions[rev]=info
+                      for e in info.values():collect(*e)
+                  reader.stdin.close()
+                  if reader.wait():raise ValueError('Reader failed')
+                  flush()
+                  for task in tasks:finish(task)
+              def index(data):
+                  packed=gzip.compress(json.dumps(data,separators=(',',':'),sort_keys=True).encode(),compresslevel=3,mtime=0)
+                  return [store(packed[k:k+32000000]) for k in range(0,len(packed),32000000)]
+              root={'schema':'pando-release-history-v1','refs':refs,'editions':index(editions),'folders':index(folders),'files':index(files)}
+              print('Verified editions, folders, files',len(editions),len(folders),len(files))
+              print('History digest',store(json.dumps(root,sort_keys=True,indent=2).encode(),'history.json'))
+              raise SystemExit(0)
           if originals:
               sources=[
                   ('WorldPolygons.zip','https://data.geodata.state.gov/WorldPolygons.zip',2438845406,'6b1bbad9d2c8ad4326db957756aa197d9bb0db907e1cdd36aa86a4bbf758e421'),
