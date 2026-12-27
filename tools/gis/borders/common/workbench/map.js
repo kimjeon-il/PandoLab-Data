@@ -613,11 +613,11 @@ function resultDetail(entry){
  }
  if(entry.reason)addText(root,'small',entry.reason);
  if(entry.explanation)addText(root,'small',entry.explanation);
- if(entry.kind==='collapsed-component'&&entry.pieceKey&&!pinned){
+ if(entry.kind==='collapsed-component'&&entry.issueNumber&&!pinned){
    const button=addText(root,'button','왕복 잔선 제거');
    button.onclick=()=>queueRepair(entry,picked,'collapsed-component');
  }
- if((entry.kind==='overlap'||entry.kind==='gap')&&entry.pieceKey&&!entry.reason&&!pinned){
+ if((entry.kind==='overlap'||entry.kind==='gap')&&entry.issueNumber&&!entry.reason&&!pinned){
    const fill=entry.kind==='gap',buttons=new Map();
    const hint=addText(root,'small','현대 국경 좌표 대조 중…');
    for(const target of fill?entry.owners:[picked,entry.peer]){
@@ -625,7 +625,7 @@ function resultDetail(entry){
      const button=addText(root,'button',entityName(target)+(fill?'에 틈 메우기':'에서 겹침 제거'));
      buttons.set(target,button);button.onclick=()=>queueRepair(entry,target,fill?'fill':'subtract');
    }
-   const query={rev:cat.rev,date,id:picked,mode:'repair-recommendation',kind:entry.kind,peer:entry.peer,pieceKey:entry.pieceKey};
+   const query={rev:cat.rev,date,id:picked,mode:'repair-recommendation',kind:entry.kind,peer:entry.peer,issueNumber:entry.issueNumber};
    repairRecommendation(query).then(result=>{
      if(!root.contains(hint)||date!==query.date||cat.rev!==query.rev)return;
      const target=result.recommended,button=buttons.get(target);
@@ -688,8 +688,8 @@ function bulkActions(result){
  const box=el('bulk-actions');box.replaceChildren();box.hidden=true;
  if(pinned||!result||result!==scopedResult)return;
  if(repairQueue.length&&repairRevision!==cat.rev)return;
- const queued=new Set(repairQueue.filter(op=>op.date===date).map(op=>op.pieceKey));
- const entries=result.issues.filter(e=>['gap','overlap'].includes(e.kind)&&e.pieceKey&&!e.reason&&!queued.has(e.pieceKey));
+ const queued=new Set(repairQueue.filter(op=>op.date===date).map(op=>op.issueNumber));
+ const entries=result.issues.filter(e=>['gap','overlap'].includes(e.kind)&&e.issueNumber&&!e.reason&&!queued.has(e.issueNumber));
  if(!entries.length)return;
  box.hidden=false;
  const add=(e,target)=>queueRepair(e,target,e.kind==='gap'?'fill':'subtract',true);
@@ -706,7 +706,7 @@ function bulkActions(result){
    progress();
    const timer=setInterval(progress,1000);
    try{
-     const items=entries.map(({kind,peer,pieceKey})=>({kind,peer,pieceKey}));
+     const items=entries.map(({kind,peer,issueNumber})=>({kind,peer,issueNumber}));
      const results=await api('review',{id,rev,date:day,mode:'repair-batch',items});
      if(result!==scopedResult||rev!==cat.rev||day!==date||id!==picked)return;
      if(!button.isConnected||edit||loading){txt('review-status','검수 화면이 바뀌어 추천을 중단했습니다. 다시 실행하세요.');return}
@@ -756,7 +756,7 @@ function renderResults(){
  for(const raw of [...q.issues,...q.exceptions.map(e=>({...e,label:'예외 · '+e.label}))]){
    if(!raw.bounds)continue;
    const entry={...raw,...describeDiagnostic(raw.label)};
-   const k=JSON.stringify([entry.kind||'issue',entry.peer,entry.bounds,entry.pieceKey]);
+   const k=JSON.stringify([entry.kind||'issue',entry.peer,entry.bounds,entry.issueNumber]);
    if(groups.has(k)){
      const group=groups.get(k);group.label+=' · '+entry.label;
      if(entry.explanation)group.explanation=[group.explanation,entry.explanation].filter(Boolean).join(' ');

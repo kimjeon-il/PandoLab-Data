@@ -479,7 +479,7 @@ def request(path,q):
     if path=='/edit.js':return 'text/javascript',(CODE/'edit.js').read_bytes()
     if path=='/session':
         return dict(token=TOKEN)
-    if path=='/presence':return publication.handle(git,path,q)
+    if path=='/presence':return publication.touch(git,q)
     if path in ('/publications','/release'):
         import world_faces
         rev=head()
@@ -566,6 +566,10 @@ def request(path,q):
         return world_faces.display(sys.modules[__name__],rev,q['date'],q.get('ids',[]),latest=rev==current_rev)
     if path in ('/vertices','/preview','/save'):
         if 'faceGeneration' not in q:raise ValueError('편집 세대를 확인하세요.')
+        if 'repairs' in q:
+            rows,assets=base_catalog(rev)
+            with reading(rev,assets):
+                return editing.handle(sys.modules[__name__],path,q,rows['rows'],rev,current_rev)
         return editing.handle(sys.modules[__name__],path,q,None,rev,current_rev)
     rows,assets=base_catalog(rev)
     old_geometry=None

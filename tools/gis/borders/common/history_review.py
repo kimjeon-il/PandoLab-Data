@@ -304,7 +304,7 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False):
             epoch.append((category,start,end,masks))
     dates={i:interval([active(allrows[i]['geo'],day),active(allrows[i]['life'],day)]) for i in selected}
     origins={i:active(allrows[i].get('origins',[]),day) for i in selected}
-    signature=key(['repairable-geometry-issues-v8',focus,who,context,origins,dates,modern,epoch,r.digest,
+    signature=key(['repairable-geometry-issues-v9',focus,who,context,origins,dates,modern,epoch,r.digest,
                    [(i,p['sourceId']) for i in sorted(selected) for p in allrows[i].get('occupation',[]) if p['validFrom']<=day<=p['validTo']],
                    q.get('tol',.1),rules])
     def store_scope():
@@ -351,13 +351,13 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False):
         if roi is not None and not poly.intersects(roi):continue
         if index in gap_repairs:
             gap=gap_repairs[index]
-            issues.append(dict(kind='gap',label=compare._issue_labels[k],peer='',**{name:gap[name] for name in ('pieceKey','owners','bounds','polygons','km2','focusPoint','focusRadius')}))
+            issues.append(dict(kind='gap',label=compare._issue_labels[k],peer='',**{name:gap[name] for name in ('issueNumber','owners','bounds','polygons','km2','focusPoint','focusRadius')}))
         else:note(compare._issue_labels[k],poly.bounds,area=poly.area*r.U*r.U/1e6,exception=k in (4,5,6))
     for entry in result['overlaps']:
         bounds=sh.box(*entry['bounds'])
         if roi is not None and not bounds.intersects(roi):continue
         detail=dict(kind='overlap',label=compare._issue_labels[entry['kind']],peer=entry['peer'],
-                    bounds=entry['bounds'],km2=entry['km2'],polygons=entry['polygons'],pieceKey=entry['pieceKey'],focusPoint=entry['focusPoint'],focusRadius=entry['focusRadius'])
+                    bounds=entry['bounds'],km2=entry['km2'],polygons=entry['polygons'],issueNumber=entry['issueNumber'],focusPoint=entry['focusPoint'],focusRadius=entry['focusRadius'])
         if entry['reason']:detail['reason']=entry['reason']
         (exceptions if entry['kind']==5 else issues).append(detail)
     for problem in checks(g,view):
@@ -366,7 +366,7 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False):
         screen=projected(r,part)
         if roi is not None and not screen.intersects(roi):continue
         issues.append(dict(kind='collapsed-component',label='숫자 오차로 붕괴한 왕복 잔선',peer=who,
-                           bounds=list(screen.bounds),pieceKey=compare.overlap_piece_key(part),
+                           bounds=list(screen.bounds),issueNumber=compare.issue_number(part),
                            km2=0,**compare.issue_focus(screen)))
     inventory=[]
     shared=set()

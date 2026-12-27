@@ -347,8 +347,6 @@ def update_review(command, revision, payload):
                 proof=proofs[key]
                 if proof.get('comparison',{}).get('arcSha256') and 'parameters' in proof:
                     compiler.graph.decision(binding,proof,revision)
-        from federation import refresh_after_save
-        refresh_after_save(db, revision, targets)
 
 
 def migrate(args):

@@ -20,8 +20,8 @@ class ReviewClientTests(unittest.TestCase):
             {"id": "b", "life": [["1900-01-01", ""]],
              "geo": [["1900-01-01", "", "k"]]},
         ]})
-        gap = {"kind": "gap", "peer": "b", "pieceKey": "g"}
-        overlap = {"kind": "overlap", "peer": "b", "pieceKey": "o"}
+        gap = {"kind": "gap", "peer": "b", "issueNumber": "g"}
+        overlap = {"kind": "overlap", "peer": "b", "issueNumber": "o"}
         client.call = Mock(side_effect=[
             {"issues": [gap, gap, overlap]}, [{"recommended": "a"}, {"blocked": "ambiguous"}],
         ])
@@ -29,7 +29,7 @@ class ReviewClientTests(unittest.TestCase):
         result = client.batch([target, target], recommend=True)
         self.assertEqual(client.call.call_count, 2)
         self.assertEqual(len(result["repairs"]), 1)
-        self.assertEqual(result["repairs"][0]["pieceKey"], "g")
+        self.assertEqual(result["repairs"][0]["issueNumber"], "g")
         self.assertEqual(result["results"][0]["unresolved"][0]["reason"], "ambiguous")
         self.assertEqual(result["revision"], "abc:abc")
 
@@ -40,7 +40,7 @@ class ReviewClientTests(unittest.TestCase):
         client.call=Mock(side_effect=[{"coordinates":[[10,50],[11,50],[12,50]],
                                       "fixedAnchors":[[10,50],[11,50],[12,50]]},
                                      {"sources":[{"path":"reports/source.png"}]}])
-        plan=source_plan(client,{"id":"a","date":"1956-01-01","ring":0,"start":1,"end":3})
+        plan=source_plan(client,{"id":"a","date":"1956-01-01","boundary":{"edge":"1"},"section":[[10,50],[11,50],[12,50]]})
         self.assertEqual(plan["fixedAnchors"][1],[11,50])
         self.assertEqual(client.call.call_count,2)
         self.assertEqual(client.call.call_args.args[1]["bbox"],[10,50,12,50])
@@ -69,7 +69,7 @@ class ReviewClientTests(unittest.TestCase):
             "life":[["1800-01-01",""]],"geo":[["1800-01-01","","hash"]]}]})
         client.call=Mock(side_effect=[{"generation":3},{"coordinates":[[1,2],[3,4]],
             "fixedAnchors":[[1,2],[3,4]]},{"sources":[]},{"generation":4},{"coordinates":[[1,2],[3,4]],"fixedAnchors":[[1,2],[3,4]]},{"sources":[]},{"generation":4}])
-        q=dict(id="a",date="1820-10-01",ring=10,start=0,end=1)
+        q=dict(id="a",date="1820-10-01",boundary={"edge":"10"},section=[[0,0],[1,1]])
         self.assertEqual(source_plan(client,q)["request"]["faceGeneration"],3)
         self.assertEqual(source_plan(client,dict(q,faceGeneration=3))["request"]["faceGeneration"],3)
         with self.assertRaisesRegex(ValueError,"generation"):

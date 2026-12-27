@@ -224,7 +224,7 @@ def snapshot(rev,latest,after=0):
 
 
 def original(rev,asset):
-    return sh.from_geojson(call(rev,'geometry',ref=asset['id'],hash=asset['contentSha256']))
+    return sh.from_geojson(call(rev,'geometry',ref=asset['id']))
 
 def display(r,rev,day,requested,*,latest=False):
     # An empty selection is the explicit edit-generation barrier. Ordinary
@@ -268,15 +268,15 @@ def nearest(r,q,rows):
         t=np.clip(np.sum((pos-xy[:-1])*v,axis=1)/np.maximum(np.sum(v*v,axis=1),1e-30),0,1)
         distances=np.sum((xy[:-1]+v*t[:,None]-pos)**2,axis=1)
         j=int(np.argmin(distances))
-        if best is None or distances[j]<best[0]:best=distances[j],run,j,xy
+        if best is None or distances[j]<best[0]:best=distances[j],run,j,xy,path
     if best is None:raise ValueError('No active shared boundary')
-    distance,run,j,xy=best
+    distance,run,j,xy,path=best
     a,b=j,j+1
     radius=q.get('radius',0)
     while a and np.linalg.norm(pos-xy[a-1])<=radius:a-=1
     while b+1<len(xy) and np.linalg.norm(pos-xy[b+1])<=radius:b+=1
     if np.array_equal(xy[a],xy[b]):a,b=j,j+1
-    return dict(ring=run,points=xy.tolist(),distance=float(distance**.5),start=a,end=b,
+    return dict(boundary=run,source=path,points=xy.tolist(),distance=float(distance**.5),start=a,end=b,
                 index=int(np.argmin(np.linalg.norm(xy-pos,axis=1))),faceGeneration=q['faceGeneration'])
 
 def pick(r,q,packet):
@@ -287,7 +287,7 @@ def pick(r,q,packet):
         if sum(poly.contains(p) for poly in sh.get_parts(sh.polygonize(lines)))%2:hits.append(row)
     if len(hits)!=1:raise ValueError('귀속이 명확한 조각 내부를 선택하세요.')
     row=hits[0]
-    return dict(face=row['face'],owner=row['owner'],start=row['from'],end=row['to'],
+    return dict(face=str(row['face']),owner=row['owner'],start=row['from'],end=row['to'],
         members=packet['members'],paths=[project(r,path).tolist() for path in row['paths']])
 
 def digest(value):
@@ -295,7 +295,7 @@ def digest(value):
 
 
 def approval_key(request,result):
-    if 'run' not in request:
+    if 'boundary' not in request:
         return digest([request,{k:v for k,v in result.items() if k!='counts'}])
     # Run numbers, offsets and the untouched ends of the run can change.
     # Bind the approval to the exact source vertices and both dated sides.
@@ -306,49 +306,38 @@ def approval_key(request,result):
                    min(line,line[::-1]),scope,request.get('sourceSubdivision',False)])
 
 
-def relocate(rev,edits,request,before):
-    """Find exactly one directed path, retaining original-vertex references."""
-    rows=call(rev,'near',edits=edits,id=request['id'],date=request['date'],
-              box=sh.LineString(before).bounds)
-    matches=[]
-    for run,path in rows:
-        for i,point in enumerate(path):
-            if point!=before[0] and point!=before[-1]:continue
-            section=path[i:i+len(before)]
-            if section==before or section==before[::-1]:
-                matches.append((run,i,section!=before))
-    if len(matches)!=1:
-        raise ValueError('선택한 국경이 바뀌었거나 일치하는 구간이 여러 곳입니다.')
-    run,start,reverse=matches[0]
-    end=start+len(before)-1
-    def index(n):
-        offset=n-request['start']
-        return end-offset if reverse else start+offset
-    inside=[]
-    for v in request['inside']:
-        if type(v) is int:
-            inside.append(index(v))
-        elif isinstance(v,dict):
-            from fractions import Fraction
-            cut=v['sourceCut']
-            n=index(cut['segmentIndex'])
-            ratio=Fraction(cut['parameter'])
-            if reverse:ratio=1-ratio
-            inside.append(dict(sourceCut=dict(segmentIndex=n-int(reverse),parameter=str(ratio))))
-        else:
-            inside.append(v)
-    if request.get('sourceSubdivision'):
-        src=call(rev,'runSource',edits=edits,id=request['id'],date=request['date'],run=run)
-        for v in inside:
-            if isinstance(v,dict):v['sourceCut']['sourceSha256']=src['sourceSha256']
-    return dict(request,run=run,start=start,end=end,inside=inside[::-1] if reverse else inside)
+def selected_range(q,line):
+    section=q.get('section')
+    if not isinstance(section,list) or len(section)<2 or 'start' in q or 'end' in q:
+        raise ValueError('원래 경계선 좌표를 선택하세요.')
+    hits=[i for i,p in enumerate(line) if p==section[0] and line[i:i+len(section)]==section]
+    if len(hits)!=1:raise ValueError('공유선이 변경되었거나 구간이 중복됩니다.')
+    return hits[0],hits[0]+len(section)-1
+
+
+def anchor(request,line):
+    start=request.pop('start')
+    end=request.pop('end')
+    if not 0<=start<end<len(line):raise ValueError('Invalid boundary range')
+    request['section']=line[start:end+1]
+    anchored=[]
+    for item in request['inside']:
+        if type(item) is int:
+            if not start<item<end:raise ValueError('Invalid retained vertex')
+            anchored.append(dict(vertex=line[item]))
+        elif isinstance(item,dict):
+            cut=item['sourceCut']
+            offset=cut['segmentIndex']
+            anchored.append(dict(cut=line[offset:offset+2],parameter=cut['parameter']))
+        else:anchored.append(item)
+    request['inside']=anchored
 
 
 def independent(record,others):
     if not others:return True
-    if 'run' not in record['request']:return False
+    if 'boundary' not in record['request']:return False
     for prior in others:
-        if not prior.get('bounds') or record['request']['run']==prior['request'].get('run'):
+        if not prior.get('bounds') or record['request']['boundary']==prior['request'].get('boundary'):
             return False
         west,south,east,north=prior['bounds']
         x,y,u,v=record['bounds']
@@ -358,8 +347,6 @@ def independent(record,others):
 
 def replay(rev,edits,record):
     request=record['request']
-    if 'run' in request:
-        request=relocate(rev,edits,request,record['before'])
     result,stamp=preview(rev,edits,request)
     if stamp!=record['stamp']:
         raise ValueError('공유 국경의 좌표·소속 또는 적용 기간이 달라졌습니다.')
@@ -501,13 +488,12 @@ def cached_preview(rev,sequence,request_json):
 
 def preview(rev,edits,request):
     box=None
-    if 'run' in request:
-        path=call(rev,'runPath',edits=edits,id=request['id'],date=request['date'],run=request['run'])
-        old=path[request['start']:request['end']+1]
+    if 'boundary' in request:
+        old=request['section']
         points=old+[p for p in request['inside'] if isinstance(p,list)]
         box=sh.MultiPoint(points).bounds
     result=call(rev,'preview',edits=edits,request=request,box=box)
-    if 'run' in request:
+    if 'boundary' in request:
         if result.get('sourceSubdivisionProof',{}).get('exactDirectedLineConserved') is True:
             if request.get('sourceSubdivision') is not True:
                 raise ValueError('Unexpected subdivision proof')
@@ -585,10 +571,7 @@ def handle(r,route,q,rev,current):
         args=dict(edits=edits,id=q['id'],date=q['date'])
         if q.get('faceAction')=='restore':
             import editing
-            with closing(editing.journal(r.git)) as archive:
-                payload=archive.execute('SELECT review_json(payload) FROM changesets WHERE record=? AND revision IS NOT NULL',(q['record'],)).fetchone()
-            if not payload:raise ValueError('Missing archived review')
-            change=json.loads(payload[0])
+            change=editing.archived_review(r.git,q['record'])
             periods=q['intervals']
             for row in periods:
                 if not any(c['id']==row['id'] and c['start']<=row['start']<=row['end']<=c['end'] for c in change['changes']):
@@ -603,36 +586,43 @@ def handle(r,route,q,rev,current):
             if route=='/vertices':
                 point=r.proj.transform(*(np.array(q['position'])*r.U),direction=TransformDirection.INVERSE)
                 return pick(r,q,call(rev,'faces',point=list(point),**args))
-            request=q['transfer']
+            request=dict(q['transfer'])
+            number=str(request['face'])
+            if not number.isascii() or not number.isdecimal() or not 0<int(number)<=9007199254740991:
+                raise ValueError('영토 조각 번호를 확인하세요.')
+            request['face']=int(number)
             if not request['start']<=q['date']<=request['end']:raise ValueError('선택 날짜를 확인하세요.')
         elif route=='/vertices':
-            if 'start' not in q:return nearest(r,q,call(rev,'near',**args))
-            line=call(rev,'runPath',**args,run=q['ring'])
-            if not 0<=q['start']<q['end']<len(line):raise ValueError('공유선 범위를 확인하세요.')
-            coords=line[q['start']:q['end']+1]
+            if 'boundary' not in q:return nearest(r,q,call(rev,'near',**args))
+            line=call(rev,'boundaryPath',**args,boundary=q['boundary'])
+            a,b=selected_range(q,line)
+            if q.get('restoreRange'):
+                return dict(ringPoints=project(r,line).tolist(),source=line,start=a,end=b,pins=[])
+            coords=line[a:b+1]
             return dict(pins=[],coordinates=coords,fixedAnchors=[coords[0],coords[-1]])
         else:
-            exact=source_tokens(q['inside'],q['start'],q['end'])
+            line=call(rev,'boundaryPath',**args,boundary=q['boundary'])
+            start,end=selected_range(q,line)
+            exact=source_tokens(q['inside'],start,end)
             if exact is not None:
-                source=call(rev,'runSource',**args,run=q['ring'])
-                if not 0<=q['start']<q['end']<source['count']:
-                    raise ValueError('Invalid source range')
-                inside=source_tokens(q['inside'],q['start'],q['end'],source['sourceSha256'])
+                inside=exact
             else:
-                inside=[q['start']+p if type(p) is int else list(r.proj.transform(
+                inside=[start+p if type(p) is int else list(r.proj.transform(
                     p[0]*r.U,p[1]*r.U,direction=TransformDirection.INVERSE,errcheck=True)) for p in q['inside']]
-            request=dict(id=q['id'],run=q['ring'],date=q['date'],inside=inside,start=q['start'],
-                         end=q['end'],periodRange=q.get('periodRange'))
+            request=dict(id=q['id'],boundary=q['boundary'],date=q['date'],inside=inside,start=start,
+                         end=end,periodRange=q.get('periodRange'))
             if exact is not None:
                 request.update(sourceSubdivision=True,generatedSourceCut=True)
+        if 'boundary' in request:
+            anchor(request,line)
         result,stamp=cached_preview(rev,count,json.dumps(request,sort_keys=True))
         if route=='/save':
             check_approval(q,stamp)
-            record=dict(request=request,stamp=stamp,approval=q['approval'],reason=q['reason'],
+            record=dict(request=request,stamp=stamp,operationId=f'{rev}:{count}:{stamp}',approval=q['approval'],reason=q['reason'],
                         ranges=result['ranges'],before=result.get('before'),origin=rev)
             if result.get('counts'):
-                record['allocation']=call(rev,'reserve',counts=result['counts'])
-            if 'run' in request:
+                record['allocation']=call(rev,'reserve',counts=result['counts'],operationId=record['operationId'])
+            if 'boundary' in request:
                 record['bounds']=sh.MultiPoint(result['before']+result['line']).bounds
             for attempt in range(4):
                 latest=r.head()
@@ -646,10 +636,10 @@ def handle(r,route,q,rev,current):
                     unchanged=same and independent(record,active[count:])
                     moved=record if unchanged else replay(latest,active,record)
                 except ValueError as error:
-                    place=f"{q['id']} · {q['date']} · {request.get('run','영토')} · {error}"
+                    place=f"{q['id']} · {q['date']} · {request.get('boundary','영토')} · {error}"
                     with db:
                         edit_payloads.queue(db,stamp,rev,json.dumps(record,ensure_ascii=False),place)
-                    if 'run' in request and q.get('compareConflict'):
+                    if 'boundary' in request and q.get('compareConflict'):
                         paths=call(latest,'near',edits=active,id=request['id'],date=request['date'],
                                    box=sh.LineString(record['before']).bounds)
                         return dict(localSaved=False,conflict=place,
@@ -662,7 +652,7 @@ def handle(r,route,q,rev,current):
             return dict(localSaved=True,faceSaved=True,revision=latest,queued=True)
         if 'face' in request or 'restore' in request or 'territories' in request or 'outlineRepairs' in request:return dict(stamp=stamp,change=result)
         return dict(stamp=stamp,faceEdit=True,affected=result['ranges'],line=project(r,result['line']).tolist(),
-                    targets=[dict(id=q['id'],hash=q['hash'],start=q['date'],end=q['date'],key=stamp)],
+                    targets=[dict(id=q['id'],boundary=request['boundary'],start=q['date'],end=q['date'],key=stamp)],
                     groups=[dict(keys=[stamp],required=True)],similar=[],pins=[],anchors=[],segments=[])
 
 def publication_list(rev):

@@ -1,4 +1,4 @@
-import calendar, functools, gzip, json, hashlib
+import calendar, functools, gzip, json
 from fractions import Fraction
 import numpy as np
 import shapely as s
@@ -51,8 +51,20 @@ def fixed_water(data,html):
 def valid(g):
     return g if g.is_valid else s.make_valid(g)
 
-def overlap_piece_key(piece):
-    return hashlib.sha256(s.to_wkb(s.normalize(piece),byte_order=1)).hexdigest()
+def issue_number(piece):
+    # Issues have no territorial face yet. Use a separate local number
+    # space, checking the exact normalized polygon, never a digest prefix.
+    from contextlib import closing
+    import world_faces
+    raw=s.to_wkb(s.normalize(piece),byte_order=1)
+    with closing(world_faces.journal()) as db, db:
+        db.execute('CREATE TABLE IF NOT EXISTS review_issue(number INTEGER PRIMARY KEY AUTOINCREMENT, polygon BLOB NOT NULL UNIQUE)')
+        query='SELECT number FROM review_issue WHERE polygon=?'
+        found=db.execute(query,(raw,)).fetchone()
+        if not found:
+            db.execute('INSERT OR IGNORE INTO review_issue(polygon) VALUES(?)',(raw,))
+            found=db.execute(query,(raw,)).fetchone()
+        return str(found[0])
 
 
 def issue_focus(panel):
@@ -229,7 +241,7 @@ def check(rows,q,shape,payload,html,original,edition,*,comparison_vertices=None)
                     panel=s.transform(piece,lambda xy:np.column_stack(_projection.transform(*xy.T))/U)
                     if panel.is_empty:continue
                     coords=[list(r.coords) for r in s.get_rings(panel)]
-                    result['overlaps'].append(dict(kind=kind,peer=name,pieceKey=overlap_piece_key(piece),bounds=list(panel.bounds),
+                    result['overlaps'].append(dict(kind=kind,peer=name,issueNumber=issue_number(piece),bounds=list(panel.bounds),
                                                    polygons=[coords],km2=area,reason=reason,**issue_focus(panel)))
                     result['areas'].append([kind,coords])
                     if reason:notes[kind]=reason
@@ -268,7 +280,7 @@ def check(rows,q,shape,payload,html,original,edition,*,comparison_vertices=None)
                             owners=[i for i,obj in {who:source,**raw_neighbors}.items() if obj.is_valid and piece.boundary.intersection(obj.boundary).length>0]
                             if len(owners)<2:continue
                             coords=result['areas'][first_area][1]
-                            result['gapRepairs'].append(dict(areaIndex=first_area,pieceKey=overlap_piece_key(piece),
+                            result['gapRepairs'].append(dict(areaIndex=first_area,issueNumber=issue_number(piece),
                                 owners=owners,geometry=s.geometry.mapping(piece),bounds=list(panel.bounds),polygons=[coords],
                                 km2=abs(geodesic.geometry_area_perimeter(s.orient_polygons(piece))[0])/1e6,**issue_focus(panel)))
         # A clipped neighbor may open a reviewed interior ring on one side.

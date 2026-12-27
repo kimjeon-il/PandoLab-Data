@@ -1,6 +1,5 @@
 """Review geographic coordinates. Screen coordinates are never written back as originals."""
 import json
-import sys
 import calendar
 from datetime import date as calendar_date
 from datetime import timedelta
@@ -8,8 +7,6 @@ import functools
 import os
 import subprocess
 import sqlite3
-import threading
-import time
 from contextlib import closing
 from pathlib import Path
 
@@ -26,23 +23,6 @@ import float32_geometry as precision
 from boundary_migration import project_shared_draft, require_reference
 
 APP = Path(os.environ.get('PANDO_CONSUMER_ROOT', 'D:/dev/PandoLab'))
-
-
-def pending(command):
-    if not queue_path(command).exists():return None
-    with closing(journal(command)) as db:
-        row=db.execute('SELECT record FROM changesets WHERE revision IS NULL LIMIT 1').fetchone()
-    return row[0] if row else None
-
-
-def recorded(record):
-    import world_faces
-    return world_faces.remote('record',revision=world_faces.remote('head'),record=record)
-
-
-def parent_edition(revision):
-    import world_faces
-    return world_faces.remote('parent',revision=revision)
 
 
 def screen(r, points):
@@ -835,7 +815,7 @@ def keeper_covers_period(r,target,owner,peer,reference,piece):
 
 def overlap_parts(cache,key,left,right):
     if key not in cache:
-        cache[key]={compare.overlap_piece_key(p):p for p in compare.polygons(left.intersection(right)) if p.area>0}
+        cache[key]={compare.issue_number(p):p for p in compare.polygons(left.intersection(right)) if p.area>0}
     return cache[key]
 
 
@@ -861,7 +841,7 @@ def subtraction_plan(r,rows,q,g,cache=None):
     recipient=r.original(other[2])
     if cache is None or (q['hash'],other[2]) not in cache:
         if not g.is_valid or not recipient.is_valid:raise ValueError('원본 형상 유효성을 먼저 확인하세요.')
-    piece=overlap_parts({} if cache is None else cache,(q['hash'],other[2]),g,recipient).get(spec['pieceKey'])
+    piece=overlap_parts({} if cache is None else cache,(q['hash'],other[2]),g,recipient).get(spec['issueNumber'])
     if piece is None:raise ValueError('선택한 겹침 영역이 달라졌습니다. 다시 검수하세요.')
     targets=[t for t in periods(rows) if t['id']==q['id'] and t['hash']==q['hash']]
     for t in targets:t['key']=scoped.key(t)
@@ -875,7 +855,7 @@ def subtraction_plan(r,rows,q,g,cache=None):
     for t in targets:
         t['coverageWarning']=not keeper_covers_period(r,t,owner,peer,other[2],piece)
     return dict(targets=targets,selected=targets,similar=[],shapes={q['hash']:sh.geometry.mapping(new)},
-                subtraction=dict(peer=peer['id'],peerHash=other[2],pieceKey=spec['pieceKey']),
+                subtraction=dict(peer=peer['id'],peerHash=other[2],issueNumber=spec['issueNumber']),
                 removed=sh.geometry.mapping(piece)),list(piece.exterior.coords)
 
 
@@ -913,7 +893,7 @@ def parent_expansion_mask(r,rows,operation):
 
 def restore_parent_plan(r,rows,operation,old):
     mask,prior,first,child_binding,relation=parent_expansion_mask(r,rows,operation)
-    if compare.overlap_piece_key(mask)!=operation['pieceKey'] or old.intersection(mask).area<=0:
+    if compare.issue_number(mask)!=operation['issueNumber'] or old.intersection(mask).area<=0:
         raise ValueError('검수한 상위 객체 추가 형상이 달라졌습니다.')
     targets=[t for t in periods(rows) if t['id']==operation['id'] and t['hash']==operation['hash']]
     lo,hi=span_ordinals(*relation[:2]);a,b=span_ordinals(*child_binding[:2])
@@ -1010,7 +990,7 @@ def recommend_batch(r,rows,q,rev):
                 validate(items[:mid]);validate(items[mid:])
             return
         for result,op in items:
-            reason=blocked.get(op['pieceKey'])
+            reason=blocked.get(op['issueNumber'])
             if reason:result.update(recommended=None,blocked=reason)
     validate(pending_ops)
     remaining=[op for result,op in pending_ops if result['recommended']]
@@ -1026,7 +1006,7 @@ def recommend_repair(r,rows,q,rev,cache=None):
     batch=cache is not None
     if not batch:cache={}
     by_id={row['id']:row for row in rows}
-    origin=q['id'];day=q['date'];kind=q['kind'];piece_key=q['pieceKey']
+    origin=q['id'];day=q['date'];kind=q['kind'];piece_key=q['issueNumber']
     def geometry(oid):
         row=by_id.get(oid)
         binding=compare.active(row['geo'],day) if row and compare.active(row['life'],day) else None
@@ -1036,7 +1016,7 @@ def recommend_repair(r,rows,q,rev,cache=None):
         binding=compare.active(by_id[origin]['geo'],day)
         if not binding or not compare.active(by_id[origin]['life'],day):
             raise ValueError('선택한 객체의 역사 형상이 달라졌습니다.')
-        op=dict(kind=kind,source=origin,id=origin,hash=binding[2],date=day,pieceKey=piece_key)
+        op=dict(kind=kind,source=origin,id=origin,hash=binding[2],date=day,issueNumber=piece_key)
         if batch:return dict(recommended=origin,operation=op)
         try:batch_repair_plan(r,rows,dict(repairs=[op]),rev)
         except ValueError as error:return dict(recommended=None,blocked=str(error))
@@ -1048,7 +1028,7 @@ def recommend_repair(r,rows,q,rev,cache=None):
         if piece is None:raise ValueError('겹침 영역이 달라졌습니다. 다시 검수하세요.')
     elif kind=='gap':
         if 'gaps' not in cache:cache['gaps']=gap_repairs(r,rows,rev,origin,day)
-        matches=[g for g in cache['gaps'] if g['pieceKey']==piece_key]
+        matches=[g for g in cache['gaps'] if g['issueNumber']==piece_key]
         if len(matches)!=1:raise ValueError('틈의 범위가 달라졌습니다. 다시 검수하세요.')
         piece=sh.geometry.shape(matches[0]['geometry']);owners={oid:geometry(oid) for oid in matches[0]['owners']}
     else:raise ValueError('지원하지 않는 문제 종류')
@@ -1059,7 +1039,7 @@ def recommend_repair(r,rows,q,rev,cache=None):
     recommended=target;blocked=None
     if target:
         binding=compare.active(by_id[target]['geo'],day)
-        operation=dict(kind='subtract' if kind=='overlap' else 'fill',source=origin,id=target,hash=binding[2],date=day,pieceKey=piece_key)
+        operation=dict(kind='subtract' if kind=='overlap' else 'fill',source=origin,id=target,hash=binding[2],date=day,issueNumber=piece_key)
         if kind=='overlap':operation['peer']=peer if target==origin else origin
         if batch:return dict(recommended=target,operation=operation)
         try:batch_repair_plan(r,rows,dict(repairs=[operation]),rev)
@@ -1078,7 +1058,7 @@ def batch_repair_plan(r,rows,q,rev,*,blocked=None):
     cuts_by_shape={} if all(op['kind']=='subtract' for op in operations) else None
     def conflict(op,reason):
         if blocked is None:raise ValueError(reason)
-        blocked.setdefault(op['pieceKey'],reason)
+        blocked.setdefault(op['issueNumber'],reason)
     for op in operations:
         oid=op['id'];h=op['hash'];day=op['date'];kind=op['kind'];origin=op['source']
         row=by_id[oid];binding=compare.active(row['geo'],day)
@@ -1089,18 +1069,18 @@ def batch_repair_plan(r,rows,q,rev,*,blocked=None):
         if h not in valid:
             if not old.is_valid:raise ValueError('원본 형상의 유효성부터 수정하세요.')
             valid.add(h)
-        identity=(day,op['pieceKey'])
+        identity=(day,op['issueNumber'])
         if identity in seen:raise ValueError('같은 문제 구역에 수정 대상이 중복됐습니다.')
         seen.add(identity)
         if kind=='subtract':
             peer=op['peer']
             if origin not in (oid,peer):raise ValueError('겹침 수정 대상 불일치')
-            piece,items,reference=subtraction_plan(r,rows,dict(id=oid,hash=h,date=day,subtract=dict(peer=peer,pieceKey=op['pieceKey'])),old,intersections)
+            piece,items,reference=subtraction_plan(r,rows,dict(id=oid,hash=h,date=day,subtract=dict(peer=peer,issueNumber=op['issueNumber'])),old,intersections)
         elif kind=='fill':
             scope=(origin,day)
             if scope not in gap_results:
                 gap_results[scope]=gap_repairs(r,rows,rev,origin,day)
-            matches=[g for g in gap_results[scope] if g['pieceKey']==op['pieceKey'] and oid in g['owners']]
+            matches=[g for g in gap_results[scope] if g['issueNumber']==op['issueNumber'] and oid in g['owners']]
             if len(matches)!=1:raise ValueError('틈의 범위 또는 인접 객체가 달라졌습니다. 다시 검수하세요.')
             piece=sh.geometry.shape(matches[0]['geometry'])
             reference,land=physical_coast(r.git[2],rev,day)
@@ -1111,7 +1091,7 @@ def batch_repair_plan(r,rows,q,rev,*,blocked=None):
             if origin!=oid:
                 raise ValueError('숫자 오차로 붕괴한 구성요소의 객체가 달라졌습니다.')
             matches=[p for p in precision.collapsed_components(r,old)
-                     if compare.overlap_piece_key(p)==op['pieceKey']]
+                     if compare.issue_number(p)==op['issueNumber']]
             if len(matches)!=1:
                 raise ValueError('붕괴한 구성요소가 달라졌습니다. 다시 검수하세요.')
             piece=matches[0]
@@ -1123,7 +1103,7 @@ def batch_repair_plan(r,rows,q,rev,*,blocked=None):
             piece,items,reference,transition_proof=restore_parent_plan(r,rows,op,old)
         else:raise ValueError('지원하지 않는 수정 종류')
         for item in items:targets[item['key']]=item
-        repairs.append(dict(kind=kind,id=oid,hash=h,date=day,source=origin,pieceKey=op['pieceKey'],
+        repairs.append(dict(kind=kind,id=oid,hash=h,date=day,source=origin,issueNumber=op['issueNumber'],
                            peer=op.get('peer'),reference=reference,geometry=sh.geometry.mapping(piece)))
         if kind=='restore-parent-extent':repairs[-1].update(transition_proof)
         if cuts_by_shape is not None:
@@ -1145,7 +1125,7 @@ def batch_repair_plan(r,rows,q,rev,*,blocked=None):
     removed={}
     for h,pieces in (cuts_by_shape or {}).items():
         removed[h]=area=sh.union_all(pieces)
-        if len({op['pieceKey'] for op in repairs if op['hash']==h})!=len(pieces):
+        if len({op['issueNumber'] for op in repairs if op['hash']==h})!=len(pieces):
             raise ValueError('이미 차감한 구역입니다.')
         updated=r.original(h).difference(area)
         if updated.is_empty or not updated.is_valid or updated.geom_type not in ('Polygon','MultiPolygon'):
@@ -1291,7 +1271,7 @@ def approval(r,rev,rows,draft,line,stamp,form,modern=None):
     sources_used=form.get('sources',[])
     repairs=draft.get('repairs')
     if repairs:
-        reference=dict(reference=f'{rev}/검수한 원본 겹침·틈',sha256=scoped.key([(op['pieceKey'],op['reference']) for op in repairs]))
+        reference=dict(reference=f'{rev}/검수한 원본 겹침·틈',sha256=scoped.key([(op['issueNumber'],op['reference']) for op in repairs]))
     elif modern:
         # The modern route was resolved from immutable stored geometry again
         # during this save. The historical binding remains the attribution input.
@@ -1351,406 +1331,62 @@ def approval(r,rev,rows,draft,line,stamp,form,modern=None):
             visual=form['visual'],method='reviewed-display-generalization',
             parameters=params,
             comparison=dict(reference=reference,projection=projection,extent=list(window.bounds),
-                            arcSha256=scoped.key([op['pieceKey'] for op in repairs]) if repairs else arcs.digest(line),scaleDenominator=10000000),
+                            arcSha256=scoped.key([op['issueNumber'] for op in repairs]) if repairs else arcs.digest(line),scaleDenominator=10000000),
             topology=dict(status='passed',checks=checks,evidence=record('WGS84 shared path review',[stamp,t,checks])),
             counterpartVersions=counterparts,fixedAnchors=[] if repairs else [line[0],*draft.get('anchors',[]),line[-1]],
             noSharedBoundaryReason=None if counterparts else ('표시 정밀도에서 붕괴한 수치 잔선 구성요소 제거' if repairs and collapsed else '동일한 하위 객체의 중복 편입 이전 상위 객체 직접 경계 복원' if repairs and restored else '검수에서 선택한 겹침·틈의 실제 형상만 변경' if repairs else '선택 기간에 같은 경로를 공유하는 다른 객체 없음'))
     return evidence
 
 
-# Approved edits are original user work, stored outside materialized caches.
-# SQLite commits the record atomically even while the runtime cache is locked.
-local_worker=threading.BoundedSemaphore(2)
-
-
-
-def queue_path(command):
-    return Path(command[2])/'.pando-store'/'review-save.sqlite'
-
-
-def journal(command):
-    path=queue_path(command)
-    path.parent.mkdir(parents=True,exist_ok=True)
-    db=sqlite3.connect(path,timeout=10)
-    db.execute("""CREATE TABLE IF NOT EXISTS changesets (
-        record TEXT PRIMARY KEY, payload BLOB NOT NULL, error TEXT, revision TEXT, created INTEGER NOT NULL)""")
-    db.execute("""CREATE TABLE IF NOT EXISTS review_claims(
-        record TEXT PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL)""")
-    # Preserve an outstanding save on first upgrade. An older server cannot
-    # consume records from this table. Stop it before switching versions.
-    if db.execute("SELECT 1 FROM sqlite_master WHERE name='pending_review'").fetchone():
-        with db:
-            db.execute('BEGIN IMMEDIATE')
-            if db.execute("SELECT 1 FROM sqlite_master WHERE name='pending_review'").fetchone():
-                db.execute('INSERT OR IGNORE INTO changesets SELECT record,payload,error,NULL,0 FROM pending_review')
-                db.execute('DROP TABLE pending_review')
-    edit_payloads.initialize(db,archive=True)
-    db.create_function('review_json',1,lambda key:edit_payloads.read(db,key).decode('utf-8'))
-    return db
-
-
-def queued(command, *, ready=False, owner=None, exists_only=False, record=None, retry=False):
-    if not queue_path(command).exists():return None
-    with closing(journal(command)) as db:
-        if owner:db.execute('BEGIN IMMEDIATE')
-        available='AND record NOT IN (SELECT record FROM review_claims WHERE expires>unixepoch()) ' if ready else ''
-        if ready and not retry:available+='AND error IS NULL '
-        if record:available+='AND record=? '
-        if retry and (not record or not owner or not ready):raise ValueError('Retry requires an exact record claim')
-        fields='1' if exists_only else 'record,review_json(payload),error'
-        row=db.execute('SELECT '+fields+' FROM changesets WHERE revision IS NULL '+
-                       available+'ORDER BY created,rowid LIMIT 1', (record,) if record else ()).fetchone()
-        if owner:
-            if row:
-                db.execute('INSERT OR REPLACE INTO review_claims VALUES(?,?,unixepoch()+90)',(row[0],owner))
-                if retry:db.execute('UPDATE changesets SET error=NULL WHERE record=?',(row[0],))
-            db.commit()
-    if exists_only:return bool(row)
-    return dict(record=row[0],payload=json.loads(row[1]),error=row[2]) if row else None
-
-
-def replay_arc(r, arc, current, approved):
-    """Replay only the exact old path, retaining other edits to the same ring."""
-    before,after=([tuple(p) for p in arc[k]] for k in ('before','after'))
-    if before[0]!=after[0] or before[-1]!=after[-1]:raise ValueError('공유 접점 변경')
-    def replace_path(g,src,dest):
-        g=with_anchors(g,[src[0],src[-1]])
-        paths=list(matching(g,src))
-        if len(paths)!=1:raise ValueError('이미 다른 경계로 수정된 구간입니다.')
-        path,sign=paths[0]
-        if path!=src:raise ValueError('구간의 꼭짓점이 달라졌습니다.')
-        return arcs.replace(g,dest[::sign],{arcs.digest(path)},set())
-    original=replace_path(approved,after,before)
-    if list(matching(current,after)):
-        if not replace_path(current,after,before).symmetric_difference(current).equals(original.symmetric_difference(approved)):
-            raise ValueError('공유 구간 영향 범위가 달라졌습니다.')
-        return current
-    merged=replace_path(current,before,after)
-    if (not original.difference(approved).equals(current.difference(merged)) or
-            not approved.difference(original).equals(merged.difference(current))):
-        raise ValueError('공유 구간 영향 범위가 달라졌습니다.')
-    error=precision.issue(r,merged)
-    if error:
-        window=scoped.projected(r,sh.LineString(before).union(sh.LineString(after))).envelope.buffer(1e-6)
-        prior=precision.issue(r,current)
-        if (not prior or error['position'] is None or window.covers(sh.Point(error['position'])) or
-                (prior!=error and not precision.same_display_boundary_at(r,current,merged,error['position'])) or
-                precision.display_issue(sh.clip_by_rect(precision.display(r,merged),*window.bounds))):
-            raise ValueError('공유 구간 영향 범위가 달라졌습니다.')
-    return merged
-
-
-def independent_changes(payload):
-    # One atomic group per connected component of the reviewed geometry graph.
-    if payload.get('connected'):
-        yield payload
-        return
-    groups=[]
-    for change in payload['changes']:
-        proof=payload['evidence'].get(change['key'],{})
-        links={change['hash']}
-        links.update(v['geometryKey'] for v in proof.get('counterpartVersions',[]) if v.get('geometryKey'))
-        links.update(v['pieceKey'] for v in proof.get('parameters',{}).get('repairs',[]) if v.get('pieceKey'))
-        rows=[change]
-        for group in groups[:]:
-            if not links.isdisjoint(group[0]):
-                links.update(group[0])
-                rows=group[1]+rows
-                groups.remove(group)
-        groups.append((links,rows))
-    if len(groups)<2:
-        yield payload
-        return
-    for _,rows in groups:
-        yield dict(payload,changes=rows,shapes={r['hash']:payload['shapes'][r['hash']] for r in rows},
-                   evidence={r['key']:payload['evidence'][r['key']] for r in rows})
-
-
-def save_locally(command,payload):
-    if (queue_path(command).parent/'modern-boundary-freeze.json').exists() and any(
-            not row['end'] for row in payload['changes']):
-        raise ValueError('현대 형상 전환 중입니다. 역사 기간만 선택해 저장하세요.')
-    records=[(scoped.key(part),json.dumps(part,ensure_ascii=False),time.time_ns()) for part in independent_changes(payload)]
-    with closing(journal(command)) as db,db:
-        db.execute('BEGIN IMMEDIATE')
-        for key,text,created in records:
-            if not db.execute('SELECT 1 FROM changesets WHERE record=?',(key,)).fetchone():
-                db.execute('INSERT INTO changesets(record,payload,created) VALUES (?,?,?)',
-                           (key,edit_payloads.store(db,text),created))
-    return [row[0] for row in records]
-
-
-def local_status(command):
-    count,error=0,None
-    if queue_path(command).exists():
-        with closing(journal(command)) as db:
-            count,error=db.execute('SELECT count(*),min(error) FROM changesets WHERE revision IS NULL').fetchone()
-    waiting=pending(command)
-    return dict(queued=bool(count),queueCount=count,queueError=error,
-                pending=waiting,syncError=error if waiting else None)
-
-
-def apply_queue(command, *, record=None, retry=False):
-    owner=os.urandom(16).hex()
-    saved=queued(command,ready=True,owner=owner,record=record,retry=retry)
-    if not saved:return 'empty'
-    record=saved['record']
-    stop=threading.Event()
-    def renew():
-        while not stop.wait(30):
-            with closing(journal(command)) as db,db:
-                db.execute('UPDATE review_claims SET expires=unixepoch()+90 WHERE record=? AND owner=?',(record,owner))
-    threading.Thread(target=renew,daemon=True).start()
-    try:
-        return apply_saved(command,saved)
-    finally:
-        stop.set()
-        with closing(journal(command)) as db,db:
-            db.execute('DELETE FROM review_claims WHERE record=? AND owner=?',(record,owner))
-
-
-def apply_arc_batch(command, records):
-    """Store compatible, individually approved arc records in one data edition.
-
-    Claims and durable refs remain per immutable approval. Only queued,
-    unclaimed records with the same arc and base can be combined.
-    """
-    owner=os.urandom(16).hex()
-    with closing(journal(command)) as db,db:
-        db.execute('BEGIN IMMEDIATE')
-        rows=[]
-        for record in records:
-            row=db.execute('SELECT record,review_json(payload) FROM changesets WHERE record=? AND revision IS NULL AND record NOT IN (SELECT record FROM review_claims WHERE expires>unixepoch())',(record,)).fetchone()
-            if row:rows.append((row[0],json.loads(row[1])))
-        if not rows:return []
-        first=rows[0][1]
-        if not first.get('arc'):raise ValueError('Batch requires an exact reviewed arc')
-        combined=dict(first,changes=[],shapes={},evidence={},connected=True)
-        keys=[];bindings=set()
-        for record,payload in rows:
-            if scoped.key(payload)!=record or any(payload.get(k)!=first.get(k) for k in ('base','arc','reason')):
-                raise ValueError('Incompatible arc review batch')
-            for change in payload['changes']:
-                binding=(change['id'],change['start'],change['end'])
-                if binding in bindings:raise ValueError('Overlapping arc review bindings')
-                bindings.add(binding)
-            for h,shape in payload['shapes'].items():
-                if h in combined['shapes'] and combined['shapes'][h]!=shape:raise ValueError('Conflicting arc review shape')
-            combined['changes'].extend(payload['changes']);combined['shapes'].update(payload['shapes']);combined['evidence'].update(payload['evidence']);keys.append(record)
-        for record in keys:
-            db.execute('INSERT OR REPLACE INTO review_claims VALUES(?,?,unixepoch()+90)',(record,owner))
-    stop=threading.Event()
-    def renew():
-        while not stop.wait(30):
-            with closing(journal(command)) as db,db:
-                db.execute('UPDATE review_claims SET expires=unixepoch()+90 WHERE owner=?',(owner,))
-    threading.Thread(target=renew,daemon=True).start()
-    try:
-        # Records recovered after a storage commit must use their own durable
-        # revision rather than being written a second time.
-        unsaved=[]
-        for record,payload in rows:
-            if recorded(record):
-                apply_saved(command,dict(record=record,payload=payload))
-            else:unsaved.append((record,payload))
-        if not unsaved:return [record for record,_ in rows]
-        if len(unsaved)!=len(rows):
-            keys=[key for key,_ in unsaved]
-            combined=dict(first,changes=[c for _,payload in unsaved for c in payload['changes']],
-                          shapes={h:g for _,payload in unsaved for h,g in payload['shapes'].items()},
-                          evidence={h:g for _,payload in unsaved for h,g in payload['evidence'].items()},connected=True)
-        deadline=time.monotonic()+180
-        while True:
-            proc=subprocess.run(['node','tools/data/save-review.mjs'],cwd=APP,
-                                input=json.dumps(dict(combined,reviewRecords=keys)).encode(),env=review_env(command),
-                                capture_output=True,creationflags=sources.CREATE)
-            if not proc.returncode:break
-            err=proc.stderr.decode('utf8','replace')
-            if any(msg in err for msg in ('Library preparation is already running','Library storage is already running','cannot lock ref','PANDO_RETRY_HEAD','A library writer overlaps')):
-                if time.monotonic()>=deadline:return []
-                time.sleep(2)
-                continue
-            raise ValueError(next((line for line in err.splitlines() if line.startswith(('fatal:','error:','Error:'))),err[:300]))
-        result=json.loads(proc.stdout);revision=result['revision']
-        if (queue_path(command).parent/'boundary-recipes.sqlite').exists():
-            from boundary_migration import update_review,catalog,review_reader
-            parent=parent_edition(revision)
-            if parent!=combined['base']:
-                from workbench import review
-                with review_reader(review,parent) as reader:
-                    bindings={(b.owner,b.start,b.end):b.content for b,_ in catalog(reader,bindings)}
-                combined=dict(combined,changes=[dict(t,hash=bindings[t['id'],t['start'],t['end']]) for t in combined['changes']])
-            update_review(command,revision,combined)
-        with closing(journal(command)) as db,db:
-            db.executemany('UPDATE changesets SET revision=?,error=NULL WHERE record=?',((revision,key) for key in keys))
-        return keys
-    except (ValueError,OSError,sqlite3.Error,subprocess.SubprocessError,KeyError) as error:
-        with closing(journal(command)) as db,db:
-            db.executemany('UPDATE changesets SET error=? WHERE record=? AND revision IS NULL',((str(error),key) for key in keys))
-        return []
-    finally:
-        stop.set()
-        with closing(journal(command)) as db,db:
-            db.execute('DELETE FROM review_claims WHERE owner=?',(owner,))
-
-
-def review_env(command):
-    return {**os.environ,'PANDOLAB_LIBRARY_DATA_ROOT':command[2],
-            'PANDO_REVIEW_PYTHON':sys.executable,'PANDO_REVIEW_MODULE':str(Path(__file__).resolve())}
-
-
-def apply_saved(command,saved):
-    record=saved['record']
-    changed=True
-    try:
-        # Recover a verified remote save after an interrupted response.
-        revision=recorded(record)
-        if not revision:
-            payload={**saved['payload'],'reviewRecord':record}
-            p=subprocess.run(['node','tools/data/save-review.mjs'],cwd=APP,input=json.dumps(payload).encode(),
-                             env=review_env(command),
-                             capture_output=True,creationflags=sources.CREATE)
-            if p.returncode:
-                err=p.stderr.decode('utf8','replace')
-                if any(msg in err for msg in ('Library preparation is already running','Library storage is already running','cannot lock ref','PANDO_RETRY_HEAD','A library writer overlaps')):
-                    return 'waiting'
-                raise ValueError(next((line for line in err.splitlines() if line.startswith(('fatal:','error:','Error:'))),err[:300]))
-            result=json.loads(p.stdout)
-            revision=result['revision']
-            changed=result.get('files')!=[]
-        if changed and (queue_path(command).parent/'boundary-recipes.sqlite').exists():
-            from boundary_migration import update_review,catalog,review_reader
-            payload=saved['payload']
-            if payload.get('arc'):
-                parent=parent_edition(revision)
-                if parent!=payload['base']:
-                    # The graph compares with the commit's true preimage after
-                    # replay. Keep the original approval in the immutable journal.
-                    from workbench import review
-                    with review_reader(review,parent) as reader:
-                        before={(b.owner,b.start,b.end):b.content for b,_ in catalog(reader)}
-                    payload=dict(payload,changes=[dict(t,hash=before[t['id'],t['start'],t['end']])
-                                                  for t in payload['changes']])
-            update_review(command,revision,payload)
-    except (ValueError,OSError,sqlite3.Error,subprocess.SubprocessError,KeyError) as err:
-        with closing(journal(command)) as db,db:
-            db.execute('UPDATE changesets SET error=? WHERE record=? AND revision IS NULL',(str(err),record))
-        return 'conflict'
-    with closing(journal(command)) as db,db:
-        db.execute('UPDATE changesets SET revision=?,error=NULL WHERE record=?',(revision,record))
-    return 'applied'
-
-
-def run_local(command,retry=False):
-    try:
-        if retry:
-            result=apply_queue(command,record=retry,retry=True)
-        while True:
-            result=apply_queue(command)
-            if result=='empty':break
-            if result=='waiting':time.sleep(2)
-    finally:
-        local_worker.release()
-    if queued(command,ready=True,exists_only=True):kick(command,local_only=True)
-
-
-def kick(command,retry=False,*,local_only=False):
-    if retry and queue_path(command).exists() and local_worker.acquire(blocking=False):
-        threading.Thread(target=run_local,args=(command,retry),daemon=True).start()
-    for _ in range(2):
-        if not queued(command,ready=True,exists_only=True) or not local_worker.acquire(blocking=False):break
-        threading.Thread(target=run_local,args=(command,),daemon=True).start()
-
-
-def publish(r,rev,draft,reason,evidence):
-    if draft.get('precision',{}).get('issues'):
-        raise ValueError('Float32 오류 위치를 확인하고 수정한 뒤 다시 미리보기를 실행하세요.')
-    payload=dict(base=rev,changes=draft['selected'],shapes=draft['shapes'],reason=reason,evidence=evidence)
-    if draft.get('whole') or draft.get('segments') or 'arc' in draft:payload['connected']=True
-    if 'arc' in draft:payload['arc']=draft['arc']
-    record=save_locally(r.git,payload)
-    kick(r.git,local_only=True)
-    return dict(localSaved=True,queued=True,record=record[0],records=record,pending=False)
-
-
-def preview_key(q,rev):
-    return scoped.key([rev,{k:v for k,v in q.items()
-                           if k not in ('stamp','approval','evidence','reason','export','display','compareConflict')}])
+def archived_review(command,record):
+    # The retired queue is immutable evidence. Never create or upgrade it.
+    path=Path(command[2])/'.pando-store'/'review-save.sqlite'
+    with closing(sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True)) as db:
+        row=db.execute('SELECT payload FROM changesets WHERE record=? AND revision IS NOT NULL',(record,)).fetchone()
+        if not row:raise ValueError('Missing archived review')
+        return json.loads(edit_payloads.read(db,row[0]))
 
 
 def handle(r,path,q,rows,rev,current):
-    import face_editing
-    if 'faceGeneration' in q and q.get('rev')!=f'{rev}:{rev}':
+    import world_faces
+    if 'faceGeneration' not in q or q.get('rev')!=f'{rev}:{rev}':
         raise ValueError('영토 조각 판본을 다시 불러오세요.')
-    face_result=face_editing.handle(r,path,q,rev,current)
-    if face_result is not None:
-        return face_result
-    key=preview_key(q,rev) if path in ('/preview','/save') else None
-    entry=getattr(r,'last_edit_preview',None)
-    cached=entry if path=='/save' and entry and entry['key']==key and entry['stamp']==q.get('stamp') else None
-    if path in ('/preview','/save') and 'repairs' in q:
-        if cached:
-            draft,stamp=cached['draft'],cached['stamp']
-        else:
-            draft=batch_repair_plan(r,rows,q,rev)
-            draft['precisionScope']=sh.union_all([sh.geometry.shape(op['geometry']) for op in draft['repairs']])
-            draft=prepare_precision(r,rows,draft)
-            stamp=scoped.key([draft['targets'],draft['repairs'],draft['shapes']])
-        if path=='/preview':
-            r.last_edit_preview=dict(key=key,draft=draft,stamp=stamp)
-            return dict(targets=draft['targets'],similar=[],stamp=stamp,line=[],anchors=[],pins=[],segments=[],precision=draft['precision'],
-                groups=[dict(keys=[t['key'] for t in draft['targets']],required=True)],
-                repairAreas=[dict(kind=op['kind'],polygons=sh.geometry.mapping(scoped.projected(r,sh.geometry.shape(op['geometry'])))['coordinates']) for op in draft['repairs']],
-                **(dict(request=q,shapes=draft['shapes']) if q.get('export') else {}),
-                **(dict(display=[dict(hash=h,polygons=sh.geometry.mapping(scoped.projected(r,sh.geometry.shape(g)))['coordinates'],type=g['type']) for h,g in draft['shapes'].items()]) if q.get('display') else {}))
-        if q.get('stamp')!=stamp or not q.get('reason','').strip():raise ValueError('변경 범위와 근거를 다시 확인하세요.')
-        proof=approval(r,rev,rows,draft,[],stamp,q['approval']) if q.get('approval') else q.get('evidence',{})
-        result=publish(r,rev,draft,q['reason'],proof)
-        r.last_edit_preview=None
-        return result
-    row=next(o for o in rows if o['id']==q['id'])
-    binding=compare.active(row['geo'],q['date'])
-    if not binding or binding[2]!=q['hash'] or not compare.active(row['life'],q['date']):
-        raise ValueError('해당 날짜의 형상이 달라졌습니다.')
-    g=r.original(q['hash'])
-    edit_rows=period_rows(rows,q)
-    if path=='/vertices':return scope(r,g,edit_rows,q,rows) if q.get('scope') else vertices(r,g,q['position'])
-    if cached:
-        draft,new,stamp=cached['draft'],cached['new'],cached['stamp']
-    elif (q.get('modern') or {}).get('whole'):
-        modern,reference=modern_outline(r,rows,g,q)
-        if reference!=q['modern']:raise ValueError('현대 형상이 변경됐습니다.')
-        old=list(g.exterior.coords);new=list(modern.exterior.coords)
-        draft=connected_outline_plan(r,edit_rows,q,g,modern)
-    else:
-        old,new=projected_edit(r,g,q,rows)
-        draft=plan(r,edit_rows,old,new,q.get('selected'))
-    if not cached:
-        if not any(t['id']==q['id'] and t['hash']==q['hash'] and t['start']==binding[0] for t in draft['selected']):
-            raise ValueError('편집을 시작한 구간은 선택해야 합니다.')
-        final=draft.get('line',new)
-        if q.get('modern') and not sh.LineString(final).equals(sh.LineString(new)):
-            raise ValueError('고정 접점 때문에 현대선과 완전히 일치하지 않습니다. 변경 확인에서 접점을 먼저 확인하세요.')
-        new=final
-        if not draft.get('whole') and not draft.get('segments') and old[0]==new[0] and old[-1]==new[-1]:
-            draft['arc']=dict(before=old,after=new)
-        draft['precisionScope']=sh.LineString(old).union(sh.LineString(new))
-        draft=prepare_precision(r,rows,draft)
-        stamp=scoped.key([draft['targets'],draft['selected'],old,new,draft['shapes'],q.get('modern')])
-    if path=='/preview':
-        r.last_edit_preview=dict(key=key,draft=draft,stamp=stamp,new=new)
-        return dict(targets=draft['targets'],similar=draft['similar'],stamp=stamp,line=screen(r,new),groups=target_groups(draft,q['id'],binding),precision=draft['precision'],
-                    pins=screen(r,draft["anchors"]) if draft.get("anchors") else [],anchors=draft.get("anchors",[]),segments=draft.get("segments",[]),
-                    **(dict(request=q,shapes=draft['shapes']) if q.get('export') else {}),
-                    **(dict(display=[dict(hash=h,polygons=sh.geometry.mapping(
-                        scoped.projected(r,sh.geometry.shape(g)))['coordinates'],
-                        type=g['type']) for h,g in draft['shapes'].items()]) if q.get('display') else {}))
-    if q.get('stamp')!=stamp or not q.get('reason','').strip():
-        raise ValueError('변경 범위와 근거를 다시 확인하세요.')
-    if q.get('approval'):
-        proof=approval(r,rev,rows,draft,new,stamp,q['approval'],q.get('modern'))
-    else:
-        proof=q.get('evidence',{})
-    result=publish(r,rev,draft,q['reason'],proof)
-    r.last_edit_preview=None
-    return result
+    if 'ring' in q or 'run' in q:
+        raise ValueError('영구 경계선 번호로 구간을 다시 선택하세요.')
+    if 'repairs' not in q:
+        return world_faces.handle(r,path,q,rev,current)
+    if path not in ('/preview','/save') or not q['repairs']:
+        raise ValueError('검수 항목을 선택하세요.')
+    by_id={row['id']:row for row in rows}
+    operations=[]
+    for op in q['repairs']:
+        if 'hash' in op or not str(op.get('issueNumber','')).isdecimal():
+            raise ValueError('검수 항목 번호를 확인하세요.')
+        binding=compare.active(by_id[op['id']]['geo'],op['date'])
+        if not binding:raise ValueError('검수 대상의 적용 기간이 변경되었습니다.')
+        operations.append(dict(op,hash=binding[2]))
+    draft=batch_repair_plan(r,rows,dict(q,repairs=operations),rev)
+    draft['precisionScope']=sh.union_all([sh.geometry.shape(op['geometry']) for op in draft['repairs']])
+    draft=prepare_precision(r,rows,draft)
+    territories=[]
+    for t in draft['targets']:
+        a,b=span_ordinals(t['start'],t['end'])
+        geo=sh.geometry.shape(draft['shapes'][t['hash']])
+        if geo.geom_type=='Polygon':geo=sh.MultiPolygon([geo])
+        territories.append(dict(id=t['id'],start=calendar_date.fromordinal(a).isoformat(),
+                                end=calendar_date.fromordinal(b).isoformat(),geometry=sh.geometry.mapping(geo)))
+    first=operations[0]
+    request=dict(q,id=first['id'],date=first['date'],faceAction='territories',territories=territories)
+    if path=='/save':
+        if draft['precision']['issues']:raise ValueError('표시 오류를 먼저 확인하세요.')
+        proof=dict(q['approval'])
+        proof['sources']=[dict(reference=rev+'/'+op['issueNumber'],sha256=scoped.key(op['reference'])) for op in draft['repairs']]
+        proof['reference']=dict(reference=rev,sha256=scoped.key(proof['sources']))
+        request['approval']=proof
+    result=world_faces.handle(r,path,request,rev,current)
+    if path=='/save':return result
+    return dict(targets=draft['targets'],similar=[],stamp=result['stamp'],line=[],anchors=[],pins=[],segments=[],precision=draft['precision'],
+        groups=[dict(keys=[t['key'] for t in draft['targets']],required=True)],
+        repairAreas=[dict(kind=op['kind'],polygons=sh.geometry.mapping(scoped.projected(r,sh.geometry.shape(op['geometry'])))['coordinates']) for op in draft['repairs']],
+        **(dict(request=q,shapes=draft['shapes']) if q.get('export') else {}),
+        **(dict(display=[dict(hash=h,polygons=sh.geometry.mapping(scoped.projected(r,sh.geometry.shape(g)))['coordinates'],type=g['type']) for h,g in draft['shapes'].items()]) if q.get('display') else {}))

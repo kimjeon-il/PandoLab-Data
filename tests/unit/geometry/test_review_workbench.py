@@ -13,6 +13,12 @@ import editing
 
 
 class ReviewWorkbench(unittest.TestCase):
+    def setUp(self):
+        import tempfile, world_faces
+        temp=tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.enterContext(patch.object(world_faces,'JOURNAL',Path(temp.name)/'edits.sqlite'))
+
     def test_shared_content_resolves_only_through_bound_territory(self):
         import review
         bound=dict(id='registered',version=1,contentSha256='same',topology=True)
@@ -270,9 +276,9 @@ class ReviewWorkbench(unittest.TestCase):
             with self.assertRaises(ValueError):work.preview(dict(q,territories=[dict(id='A',sourceFace=9)]))
             with patch.object(work,'catalog',return_value={}) as catalog, \
                  patch.object(work,'binding',return_value=['start','end','original']):
-                path=work.preview(dict(rev=wire,faceGeneration=7,id='A',date=q['date'],ring=8))
-                catalog.assert_called_once_with(wire)
-                self.assertEqual(path['request']['hash'],'original')
+                path=work.preview(dict(rev=wire,faceGeneration=7,id='A',date=q['date'],boundary={'edge':'8'}))
+                catalog.assert_not_called()
+                self.assertNotIn('hash',path['request'])
         self.assertEqual(calls,['head','faces','preview','save','preview'])
         self.assertNotIn('rev',q)
 
@@ -355,23 +361,22 @@ class ReviewWorkbench(unittest.TestCase):
     def test_shared_path_replay_tracks_vertices_and_dated_owners(self):
         import world_faces as faces
         before=[[0,0],[1,0],[2,0]]
-        request=dict(id='A',date='1910-01-01',run=3,start=0,end=2,inside=[1,[1.5,.1]])
+        request=dict(id='A',date='1910-01-01',boundary=dict(edge='3'),start=0,end=2,inside=[1,[1.5,.1]])
+        faces.anchor(request,before)
+        self.assertEqual(request['inside'][0],dict(vertex=[1,0]))
+        self.assertNotIn('start',request)
         scope=[dict(start='1900',end='1920',owners=[owner]) for owner in ('A','B')]
         result=dict(source='forward',reversedSource='backward',ranges=scope,
                     line=[[0,0],[1,0],[1.5,.1],[2,0]])
         record=dict(request=request,before=before,stamp=faces.approval_key(request,result))
-        shifted=[[3,3],*before[::-1]]
         current=dict(result,source='backward',reversedSource='forward',line=result['line'][::-1],
                      ranges=scope[::-1],before=before[::-1])
-        with patch.object(faces,'call',return_value=[[97,shifted]]) as near, patch.object(
+        with patch.object(
                 faces,'preview',side_effect=lambda rev,edits,q:(current,faces.approval_key(q,current))):
             moved=faces.replay('latest',[],record)
-            self.assertEqual(moved['request'],dict(request,run=97,start=1,end=3,inside=[[1.5,.1],2]))
+            self.assertEqual(moved['request'],request)
             current['ranges']=scope[:1]
             with self.assertRaises(ValueError):faces.replay('latest',[],record)
-            for paths in ([],[[97,shifted],[98,before]]):
-                near.return_value=paths
-                with self.assertRaises(ValueError):faces.relocate('latest',[],request,before)
 
     def test_explicit_historical_period_filters_out_unrelated_shapes(self):
         rows=[dict(id='A',geo=[['1800','1918-03','old'],['1918-04','1940-06','historic'],['1940-07','','modern']]),
@@ -452,7 +457,7 @@ class ReviewWorkbench(unittest.TestCase):
               dict(id='child',life=[['1939-03-14','1945-05-07']],geo=[['1939-03-14','1945-05-07','child']],parents=[['1939-03-16','1945-05-07','parent','explicit']])]
         reader=SimpleNamespace(original=raw.get,proj=Transformer.from_crs(4326,8857,always_xy=True),U=2645.8333333333335)
         operations=[dict(kind='restore-parent-extent',source='parent',id='parent',peer='child',hash=h,date=day,
-                         transitionDate='1939-03-16',pieceKey=compare.overlap_piece_key(child))
+                         transitionDate='1939-03-16',issueNumber=compare.issue_number(child))
                     for h,day in [('first','1939-03-16'),('later','1939-03-22')]]
         draft=editing.batch_repair_plan(reader,rows,dict(repairs=operations),'rev')
         self.assertEqual(set(draft['shapes']),{'first','later'})
@@ -554,147 +559,12 @@ class ReviewWorkbench(unittest.TestCase):
                 editing.approval(reader,'edition',rows,draft,result,'preview',dict(form,sameHistoricalRoute=False),ref)
 
 
-    def test_independent_saved_edits_survive_conflict_and_restart(self):
-        import tempfile
-        import publication
-        with tempfile.TemporaryDirectory() as directory:
-            reader=SimpleNamespace(git=['git','-C',directory])
-            draft=dict(selected=[],shapes={})
-            with patch.object(editing,'kick'):
-                first=editing.publish(reader,'base',draft,'fixture',{})['record']
-                second=editing.publish(reader,'base',draft,'other',{})['record']
-                self.assertNotEqual(first,second)
-                self.assertEqual(first,editing.publish(reader,'base',draft,'fixture',{})['record'])
-            blocked=SimpleNamespace(returncode=1,stderr=b'Error: Changed binding')
-            with patch.object(editing,'recorded',return_value=''),patch.object(editing.subprocess,'run',return_value=blocked):
-                self.assertEqual(editing.apply_queue(reader.git),'conflict')
-            self.assertEqual(editing.queued(reader.git,ready=True)['record'],second)
-            with patch.object(editing,'recorded',return_value='committed'),patch.object(editing.subprocess,'run') as node:
-                self.assertEqual(editing.apply_queue(reader.git),'applied')
-                node.assert_not_called()
-            items=publication.catalog(reader.git)['items']
-            self.assertEqual(len(items),2)
-            self.assertIn('Changed binding',items[0]['error'])
-            self.assertEqual(items[1]['revision'],'committed')
-
-    def test_remote_divergence_recovers_only_conflicting_record_after_restart(self):
-        import subprocess
-        import tempfile
-        from contextlib import closing
-        with tempfile.TemporaryDirectory() as directory, patch.object(editing,'queue_path',return_value=Path(directory)/'queue.sqlite'):
-            cmd=['git','-C',directory,'-c','user.name=fixture','-c','user.email=test@example.org']
-            def git(*args):return editing.git(cmd,*args)
-            git('init','--quiet')
-            tree=subprocess.check_output(cmd+['mktree'],input=b'').decode().strip()
-            root=git('commit-tree',tree,'-m','base')
-            remote=git('commit-tree',tree,'-p',root,'-m','other editor')
-            local=root
-            keys=[]
-            for name in ('A','B'):
-                item=dict(id=name,key=name,hash='a'*64,start='1910',end='1911')
-                key,=editing.save_locally(cmd,dict(base=root,changes=[item],reason=name,shapes={},evidence={}))
-                keys.append(key)
-                local=git('commit-tree',tree,'-p',local,'-m','Review record: '+key)
-                git('update-ref','refs/pando/review/records/'+key,local)
-                with closing(editing.journal(cmd)) as db,db:
-                    db.execute('UPDATE changesets SET revision=? WHERE record=?',(local,key))
-            for ref in (editing.BRANCH,editing.PENDING):git('update-ref',ref,local)
-            replayed=git('commit-tree',tree,'-p',remote,'-m','approved B')
-            with patch.object(editing,'replay_change',side_effect=[dict(conflict='changed arc'),dict(revision=replayed)]):
-                merged=editing.reconcile(cmd,local,remote)
-            self.assertEqual(git('rev-parse',merged+'^1'),remote)
-            self.assertEqual(git('rev-parse',merged+'^2'),local)
-            self.assertEqual(editing.pending(cmd),merged)
-            self.assertIn('Review record: '+keys[1],git('show','-s','--format=%B',merged))
-            editing.recover_conflicts(cmd)
-            editing.recover_conflicts(cmd)
-            self.assertEqual(editing.queued(cmd)['record'],keys[0])
-            self.assertIsNone(editing.queued(cmd,ready=True))
-            with closing(editing.journal(cmd)) as db:
-                self.assertEqual(db.execute('SELECT revision FROM changesets WHERE record=?',(keys[1],)).fetchone()[0],local)
-
-    def test_arc_batch_preserves_each_approved_record(self):
-        import json
-        import tempfile
-        from contextlib import closing
-        with tempfile.TemporaryDirectory() as directory:
-            command=['git','-C',directory]
-            records=[]
-            for start,end,h in [('1900','1909','a'),('1910','1919','b')]:
-                change=dict(id='A',start=start,end=end,hash=h,key=h)
-                records.extend(editing.save_locally(command,dict(base='base',changes=[change],shapes={h:{}},
-                    evidence={h:{}},reason='approved',arc={'before':[[0,0],[1,0]],'after':[[0,0],[.5,.1],[1,0]]})))
-            result=SimpleNamespace(returncode=0,stdout=b'{"revision":"saved"}',stderr=b'')
-            with patch.object(editing,'recorded',return_value=False),patch.object(editing.subprocess,'run',return_value=result) as run:
-                self.assertEqual(editing.apply_arc_batch(command,records),records)
-            body=json.loads(run.call_args.kwargs['input'])
-            self.assertEqual(body['reviewRecords'],records)
-            self.assertEqual(len(body['changes']),2)
-            with closing(editing.journal(command)) as db:
-                self.assertEqual(db.execute('SELECT revision FROM changesets ORDER BY created').fetchall(),[('saved',),('saved',)])
-
-    def test_single_shared_arc_publishes_as_one_review_record(self):
-        r=SimpleNamespace(git=['git','-C','dummy'])
-        draft=dict(selected=[],shapes={},arc={'before':[[0,0],[1,0]],'after':[[0,0],[.5,.1],[1,0]]},precision={'issues':[]})
-        with patch.object(editing,'save_locally',return_value=['record']) as save,patch.object(editing,'kick'):
-            result=editing.publish(r,'revision',draft,'approved',{})
-        self.assertEqual(result['records'],['record'])
-        self.assertTrue(save.call_args.args[1]['connected'])
-
-    def test_retry_claims_only_the_exact_failed_record(self):
-        import tempfile
-        from contextlib import closing
-        with tempfile.TemporaryDirectory() as directory:
-            cmd=['git','-C',directory]
-            one=editing.save_locally(cmd,dict(reason='one',changes=[],evidence={}))[0]
-            two=editing.save_locally(cmd,dict(reason='two',changes=[],evidence={}))[0]
-            with closing(editing.journal(cmd)) as db,db:
-                db.execute('UPDATE changesets SET error=? WHERE record=?',('old code',two))
-            claim=editing.queued(cmd,ready=True,owner='retry',record=two,retry=True)
-            self.assertEqual(claim['record'],two)
-            self.assertIsNone(editing.queued(cmd,ready=True,owner='other',record=two,retry=True))
-            self.assertEqual(editing.queued(cmd,ready=True,owner='other')['record'],one)
-
-    def test_review_claims_and_disjoint_edits(self):
-        import tempfile
-        with tempfile.TemporaryDirectory() as directory:
-            command=['git','-C',directory]
-            for name in ('Ottoman','Brazil'):
-                editing.save_locally(command,dict(reason=name,changes=[],evidence={}))
-            first=editing.queued(command,ready=True,owner='one')
-            second=editing.queued(command,ready=True,owner='two')
-            self.assertEqual(first['payload']['reason'],'Ottoman')
-            self.assertEqual(second['payload']['reason'],'Brazil')
-            self.assertIsNone(editing.queued(command,ready=True,owner='three'))
-        reader=SimpleNamespace(proj=Transformer.from_crs(4326,8857,always_xy=True),U=254000/96)
-        arc=dict(before=[[0,0],[2,0]],after=[[0,0],[1,-.1],[2,0]])
-        approved=Polygon([(0,0),(1,-.1),(2,0),(2,2),(0,2)])
-        latest=Polygon([(0,0),(2,0),(2,2),(1,2.1),(0,2)])
-        result=editing.replay_arc(reader,arc,latest,approved)
-        self.assertTrue(result.equals(approved.union(latest)))
-        self.assertIs(editing.replay_arc(reader,arc,result,approved),result)
-        conflict=Polygon([(0,0),(1,-.2),(2,0),(2,2),(0,2)])
-        with self.assertRaises(ValueError):
-            editing.replay_arc(reader,arc,conflict,approved)
-
-    def test_selective_publication_and_restore(self):
-        import publication
-        changes={k:dict(reason=k,changes=[dict(id=k[0],start='1900',end='1910')]) for k in ('a','b','a2','c')}
-        first=dict(records=['a','b'],event='1')
-        latest=dict(records=['a','b','c'],event='2')
-        self.assertEqual(publication.plan('publish',['c'],[first],changes)[0],latest['records'])
-        self.assertEqual(publication.plan('undo',['a'],[latest],changes)[0],['b','c'])
-        self.assertEqual(publication.plan('restore',[],[latest,first],changes,'1')[0],['a','b'])
-        with self.assertRaisesRegex(ValueError,'후속 수정'):
-            publication.plan('undo',['a'],[dict(records=['a','b','a2'])],changes)
-        changes['a']['arc']=dict(before=[[0,0],[1,0]],after=[[0,0],[.5,.1],[1,0]])
-        changes['a2']['arc']=dict(before=[[0,2],[1,2]],after=[[0,2],[.5,2.1],[1,2]])
-        self.assertEqual(publication.plan('undo',['a'],[dict(records=['a','b','a2'])],changes)[0],['b','a2'])
-        import tempfile
-        with tempfile.TemporaryDirectory() as directory:
-            command=['git','-C',directory]
-            self.assertFalse(publication.touch(command,dict(actor='A',targets=[dict(hash='x')]))['shared'])
-            self.assertTrue(publication.touch(command,dict(actor='B',targets=[dict(hash='x')]))['shared'])
+    def test_presence_follows_shared_edge_across_owners(self):
+        import publication,tempfile,world_faces
+        with tempfile.TemporaryDirectory() as directory, patch.object(world_faces,'JOURNAL',Path(directory)/'review.sqlite'):
+            self.assertFalse(publication.touch(None,dict(actor='A',targets=[dict(id='KAZ',edge='9738')]))['shared'])
+            self.assertTrue(publication.touch(None,dict(actor='B',targets=[dict(id='TKM',edge='9738')]))['shared'])
+            self.assertFalse(publication.touch(None,dict(actor='C',targets=[dict(id='KAZ',edge='9739')]))['shared'])
 
     def test_modern_path_combines_two_contiguous_reference_rings(self):
         shapes={
@@ -791,11 +661,11 @@ class ReviewWorkbench(unittest.TestCase):
               dict(id='B',base='B',life=[['1900','']],parents=[],geo=[['1900','1999','b'],['2000','','mb']])]
         reader=SimpleNamespace(original=raw.get)
         piece=raw['a'].intersection(raw['b'])
-        q=dict(id='A',peer='B',date='1901-01-01',kind='overlap',pieceKey=compare.overlap_piece_key(piece))
+        q=dict(id='A',peer='B',date='1901-01-01',kind='overlap',issueNumber=compare.issue_number(piece))
         with patch.object(editing,'nearby',return_value={'ma','mb'}),patch.object(editing,'batch_repair_plan'):
             result=editing.recommend_repair(reader,rows,q,'rev')
             self.assertEqual(result['recommended'],'A')
-            batch=editing.recommend_batch(reader,rows,dict(id='A',date=q['date'],items=[q,dict(q,pieceKey='stale')]),'rev')
+            batch=editing.recommend_batch(reader,rows,dict(id='A',date=q['date'],items=[q,dict(q,issueNumber='stale')]),'rev')
             self.assertEqual([v['recommended'] for v in batch],['A',None])
             self.assertGreater(result['scores'][0]['addedMetres'],0)
             self.assertGreater(result['scores'][1]['lostMetres'],0)
@@ -826,23 +696,23 @@ class ReviewWorkbench(unittest.TestCase):
         reader=SimpleNamespace(original=raw.get,shape=lambda h:(raw[h],None),payload=[],lakejs='',edition=lambda *args:None,
                                git=['git','-C','library'],proj=Transformer.from_crs(4326,4326,always_xy=True),U=1)
         day='1901-01-01';retained=raw['A'].intersection(raw['B']);gap=sh.box(1,1,2,2)
-        repairs=[dict(kind='subtract',id='A',hash='A',source='A',peer='B',date=day,pieceKey=compare.overlap_piece_key(retained)),
-                 dict(kind='fill',id='A',hash='A',source='A',date=day,pieceKey=compare.overlap_piece_key(gap))]
+        repairs=[dict(kind='subtract',id='A',hash='A',source='A',peer='B',date=day,issueNumber=compare.issue_number(retained)),
+                 dict(kind='fill',id='A',hash='A',source='A',date=day,issueNumber=compare.issue_number(gap))]
         q=dict(repairs=repairs,display=True)
         with patch.object(compare,'water',sh.STRtree([])),patch.object(editing,'nearby',return_value=set(raw)),patch.object(editing,'physical_coast',return_value=('c'*64,sh.box(-1,-1,4,4))):
             result=compare.check(rows,dict(id='A',date=day,issues=True),reader.shape,[],None,reader.original,reader.edition)
             self.assertEqual(len(result['gapRepairs']),1)
-            preview=editing.handle(reader,'/preview',q,rows,'rev','rev')
-            self.assertEqual(len(preview['targets']),2)
-            self.assertEqual(len(preview['repairAreas']),2)
             draft=editing.batch_repair_plan(reader,rows,q,'rev')
             self.assertTrue(shape(draft['shapes']['A']).equals(raw['A'].difference(retained).union(gap)))
-            with patch.object(editing,'publish',return_value={'localSaved':True}) as publish,patch.object(editing,'batch_repair_plan',side_effect=AssertionError('approved preview must be reused')):
-                save=dict(q,stamp=preview['stamp'],reason='review',approval=dict(confirmed=True,stamp=preview['stamp'],visual=dict(reference='frame',sha256='d'*64)))
-                self.assertTrue(editing.handle(reader,'/save',save,rows,'rev','rev')['localSaved'])
-                publish.assert_called_once()
-                self.assertEqual(len(publish.call_args.args[2]['selected']),2)
-                self.assertEqual(len(publish.call_args.args[4]),2)
+            request=dict(q,rev='rev:rev',faceGeneration=0,repairs=[{k:v for k,v in op.items() if k!='hash'} for op in repairs])
+            with patch('world_faces.handle',side_effect=[dict(stamp='approved'),dict(localSaved=True)]) as save:
+                preview=editing.handle(reader,'/preview',request,rows,'rev','rev')
+                self.assertEqual(len(preview['targets']),2)
+                self.assertEqual(len(preview['repairAreas']),2)
+                approved=dict(request,stamp=preview['stamp'],reason='review',approval=dict(confirmed=True,stamp=preview['stamp'],visual=dict(reference='frame',sha256='d'*64)))
+                self.assertTrue(editing.handle(reader,'/save',approved,rows,'rev','rev')['localSaved'])
+                self.assertEqual(save.call_args.args[2]['faceAction'],'territories')
+                self.assertEqual(len(save.call_args.args[2]['territories']),2)
 
     def test_coast_fit_reuses_dated_reference_coordinates(self):
         old = Polygon([(0,0),(1,0),(2,0),(2,1),(0,1)])
@@ -866,14 +736,14 @@ class ReviewWorkbench(unittest.TestCase):
         reader=SimpleNamespace(original={'a':g,'b':other}.get)
         rows=[dict(id='A',geo=[['1900','1909','a'],['1910','','a']],life=[['1900','']]),
               dict(id='B',geo=[['1900','','b']],life=[['1900','']])]
-        q=dict(id='A',date='1901-01-01',hash='a',subtract=dict(peer='B',pieceKey=compare.overlap_piece_key(piece)))
+        q=dict(id='A',date='1901-01-01',hash='a',subtract=dict(peer='B',issueNumber=compare.issue_number(piece)))
         draft,_=editing.subtraction_plan(reader,rows,q,g)
         self.assertEqual(len(draft['targets']),2)
         self.assertEqual(set(draft['shapes']),{'a'})
         changed=shape(draft['shapes']['a'])
         self.assertTrue(changed.equals(g.difference(piece)))
         self.assertEqual(changed.intersection(other).area,pieces[1].area)
-        reverse,_=editing.subtraction_plan(reader,rows,dict(q,id='B',hash='b',subtract=dict(peer='A',pieceKey=q['subtract']['pieceKey'])),other)
+        reverse,_=editing.subtraction_plan(reader,rows,dict(q,id='B',hash='b',subtract=dict(peer='A',issueNumber=q['subtract']['issueNumber'])),other)
         self.assertTrue(shape(reverse['shapes']['b']).equals(other.difference(piece)))
         with self.assertRaisesRegex(ValueError,'모든 사용 기간'):
             editing.subtraction_plan(reader,rows,dict(q,selected=[draft['targets'][0]['key']]),g)

@@ -94,7 +94,7 @@ article.editing #comparison{display:none!important}
 #edit-steps li{padding:7px 2px;border-bottom:2px solid var(--line)}
 #edit-steps li[aria-current=step]{font-weight:bold;border-color:var(--accent);color:var(--accent)}
 #range-tools,#line-tools,#confirm-tools,#save-tools{display:grid;gap:9px}
-#range-tools{grid-template-columns:1fr 1fr}#whole-modern,#accept-range{grid-column:1/-1}
+#range-tools{grid-template-columns:1fr 1fr}#accept-range{grid-column:1/-1}
 #edit input,#photo,#proof,#source-file,#reference-file{max-width:100%}
 #targets{display:grid;gap:6px}
 #targets label{display:block;padding:4px 0}
@@ -179,8 +179,8 @@ small{color:var(--muted)}#msg{color:#a14416}
 <input type="file" id="photo" multiple accept=".png,.jpg,.jpeg,.pgw,.jgw,.wld">
 <label><input type="checkbox" id="photo-on" checked>표시</label><input id="opacity" type="range" value="50" aria-label="참조 이미지 불투명도"></details>
 
-<section id="range-tools"><button id="whole-modern">전체를 현대 국경으로</button><button id="direct" aria-pressed="false">두 점 지정</button><button id="reverse-range">반대 경로</button><button id="reset-range">다시 선택</button><button id="restore-draft">수정안 불러오기</button><input type="file" id="draft-file" accept=".json" hidden><button id="accept-range" class="accent">선 수정 →</button></section>
-<div id="line-tools" hidden><nav><button id="pan-tool">지도 이동</button><button id="vertex-tool">꼭짓점 편집</button><button id="redraw-tool">다시 그리기</button><button id="modern-fit" class="accent">현대 국경선 적용</button><button id="coast-fit">해안선 적용</button><button id="delete-point">점 삭제</button></nav><nav><button id="undo">실행 취소</button><button id="redo">다시 실행</button><button id="finish-redraw" hidden>그린 선 적용</button></nav><button id="preview" class="accent">변경 확인 →</button></div>
+<section id="range-tools"><button id="direct" aria-pressed="false">두 점 지정</button><button id="reset-range">다시 선택</button><button id="restore-draft">수정안 불러오기</button><input type="file" id="draft-file" accept=".json" hidden><button id="accept-range" class="accent">선 수정 →</button></section>
+<div id="line-tools" hidden><nav><button id="pan-tool">지도 이동</button><button id="vertex-tool">꼭짓점 편집</button><button id="redraw-tool">다시 그리기</button><button id="delete-point">점 삭제</button></nav><nav><button id="undo">실행 취소</button><button id="redo">다시 실행</button><button id="finish-redraw" hidden>그린 선 적용</button></nav><button id="preview" class="accent">변경 확인 →</button></div>
 <div id="confirm-tools" hidden><nav><button data-preview="before">수정 전</button><button data-preview="after">수정 후</button><button data-preview="both">겹쳐보기</button></nav><div id="targets"></div><small id="review-confirmation"></small><button id="continue-save" class="accent">확인 완료 · 저장 단계 →</button></div>
 <div id="save-tools" hidden>
 <label>경계 위치<select id="boundary-certainty"><option value="source">원자료 기준</option><option value="estimated">추정 경계</option></select></label>

@@ -86,9 +86,9 @@ class Workbench:
                 results.append({"id": owner, "date": day, "hash": binding[2], **result})
                 continue
             entries = [e for e in result.get("issues", [])
-                       if e.get("kind") in ("gap", "overlap", "collapsed-component") and e.get("pieceKey")]
-            items = list({(e["kind"], e.get("peer", ""), e["pieceKey"]):
-                          {k: e[k] for k in ("kind", "peer", "pieceKey") if k in e}
+                       if e.get("kind") in ("gap", "overlap", "collapsed-component") and e.get("issueNumber")]
+            items = list({(e["kind"], e.get("peer", ""), e["issueNumber"]):
+                          {k: e[k] for k in ("kind", "peer", "issueNumber") if k in e}
                           for e in entries}.values())
             recommendations = self.call("review", {**request, "mode": "repair-batch", "items": items}) if items else []
             if len(recommendations) != len(items):
@@ -100,13 +100,13 @@ class Workbench:
                     unresolved.append({**issue, "reason": row.get("blocked") or "Evidence insufficient"})
                     continue
                 kind = {"gap": "fill", "overlap": "subtract", "collapsed-component": "collapsed-component"}[issue["kind"]]
-                op = {"date": day, "id": selected, "hash": self.binding(catalog, selected, day)[2],
-                      "source": owner, "kind": kind, "pieceKey": issue["pieceKey"]}
+                op = {"date": day, "id": selected,
+                      "source": owner, "kind": kind, "issueNumber": issue["issueNumber"]}
                 if kind == "subtract":
                     op["peer"] = issue["peer"] if selected == owner else owner
                 # Same shape and exact error can safely be submitted once;
                 # the canonical batch planner propagates to shared periods.
-                identity = (op["id"], op["hash"], kind, op["pieceKey"], op.get("peer"))
+                identity = (op["id"], day, kind, op["issueNumber"], op.get("peer"))
                 if identity not in operations:
                     operations.add(identity)
                     repairs.append(op)
@@ -114,7 +114,7 @@ class Workbench:
                             "summary": result.get("summary"), "issueCount": len(result.get("issues", [])),
                             "cached": result.get("cached", False), "unresolved": unresolved,
                             "otherIssues": [e for e in result.get("issues", [])
-                                            if e.get("kind") not in ("gap", "overlap", "collapsed-component") or not e.get("pieceKey")]})
+                                            if e.get("kind") not in ("gap", "overlap", "collapsed-component") or not e.get("issueNumber")]})
         return {"revision": rev, "results": results, "repairs": repairs}
 
     def preview(self, request):
@@ -132,15 +132,15 @@ class Workbench:
                     raise ValueError("Use the original selection to preview a shared path or face")
                 revision = self.call("head")["rev"]
             request["rev"] = revision if ":" in revision else f"{revision}:{revision}"
+        if request.get("repairs") and "faceGeneration" not in request:
+            first=request["repairs"][0]
+            request["faceGeneration"]=selection_generation(self,dict(rev=request["rev"],date=first["date"],id=first["id"]),request)
         if "faceGeneration" not in request and request.get("faceAction") == "territories":
             if "seams" in request or any("sourceFace" in row or "selection" in row
                                          for row in request["territories"]):
                 raise ValueError("Use the face generation from the original selection")
             base = {"rev": request["rev"], "date": request["date"], "id": request["id"]}
             request["faceGeneration"] = selection_generation(self, base, request)
-        if "ring" in request and "faceGeneration" in request and not request.get("hash"):
-            catalog = self.catalog(request["rev"])
-            request["hash"] = self.binding(catalog, request["id"], request["date"])[2]
         # Keep the exact reviewed request with the stamp. Do not re-create
         # geometry or approval logic in this client.
         result = self.call("preview", request)
@@ -289,7 +289,7 @@ def toolkit_line_preview(client, payload):
     catalog = client.catalog(payload.get("revision"))
     revision = catalog["rev"]
     owner, day = payload["id"], payload["date"]
-    binding = client.binding(catalog, owner, day)
+    client.binding(catalog, owner, day)
     # Same screen coordinate contract as the existing workbench.
     from compare import U
     project = Transformer.from_crs(4326, 8857, always_xy=True)
@@ -297,18 +297,21 @@ def toolkit_line_preview(client, payload):
         return [v / U for v in project.transform(*point, errcheck=True)]
     start, end = screen(coords[0]), screen(coords[-1])
     base = {"rev": revision, "revision": revision.split(":")[0],
-            "id": owner, "date": day, "hash": binding[2]}
+            "id": owner, "date": day}
     if catalog.get("worldFaces"):
         base["faceGeneration"]=selection_generation(client,base,payload)
     a = client.call("vertices", {**base, "position": start})
     b = client.call("vertices", {**base, "position": end})
-    if (a["ring"] != b["ring"] or a["index"] == b["index"]
+    if (a["boundary"] != b["boundary"] or a["index"] == b["index"]
             # Match the workbench's inverse-projection round-trip tolerance.
             # The server itself uses the exact original endpoint coordinates.
             or math.dist(a["points"][a["index"]], start) > 1e-6
             or math.dist(b["points"][b["index"]], end) > 1e-6):
         raise ValueError("Display line endpoints must match exact existing ring vertices")
-    result = client.preview({**base, "ring": a["ring"], "start": a["index"], "end": b["index"],
+    if a["index"] > b["index"]:
+        a,b=b,a
+        coords=coords[::-1]
+    result = client.preview({**base, "boundary": a["boundary"], "section": a["source"][a["index"]:b["index"]+1],
                              "inside": [screen(p) for p in coords[1:-1]]})
     return {**result, "sourceReceipt": exported["receipt"], "candidateId": payload["candidateId"]}
 
@@ -327,8 +330,7 @@ def source_plan(client, payload):
     revision = catalog["rev"]
     base = {"rev": revision, "revision": revision.split(":")[0],
             "id": payload["id"], "date": payload["date"]}
-    base["hash"] = client.binding(catalog, base["id"], base["date"])[2]
-    selection = {**base, **{k: payload[k] for k in ("ring", "start", "end")}}
+    selection = {**base, **{k: payload[k] for k in ("boundary", "section")}}
     if catalog.get("worldFaces"):
         selection["faceGeneration"]=selection_generation(client,base,payload)
     if "periodRange" in payload:
