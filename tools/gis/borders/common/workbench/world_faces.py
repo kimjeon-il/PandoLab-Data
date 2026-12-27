@@ -115,6 +115,8 @@ def journal():
                 db.execute('CREATE TABLE IF NOT EXISTS edits(rev TEXT, generation INTEGER, body TEXT, PRIMARY KEY(rev,generation))')
                 db.execute("CREATE TABLE IF NOT EXISTS pending_edits(stamp TEXT PRIMARY KEY, rev TEXT, body TEXT, error TEXT)")
                 db.execute('CREATE TABLE IF NOT EXISTS edit_ranges(rev TEXT,generation INTEGER,stamp TEXT,ranges TEXT,PRIMARY KEY(rev,generation)) WITHOUT ROWID')
+                db.execute("CREATE INDEX IF NOT EXISTS edit_range_stamp ON edit_ranges(rev,stamp)")
+                db.execute("CREATE TABLE IF NOT EXISTS edition_catalog(root TEXT,rev TEXT,body TEXT NOT NULL,checksum TEXT NOT NULL,PRIMARY KEY(root,rev)) WITHOUT ROWID")
                 db.execute('CREATE INDEX IF NOT EXISTS pending_ready ON pending_edits(stamp,rev) WHERE error IS NULL')
                 if mode=='wal':_initialized.add(identity)
         return db
@@ -285,7 +287,7 @@ def digest(value):
 
 def approval_key(request,result):
     if 'run' not in request:
-        return digest([request,result])
+        return digest([request,{k:v for k,v in result.items() if k!='counts'}])
     # Run numbers, offsets and the untouched ends of the run can change.
     # Bind the approval to the exact source vertices and both dated sides.
     source=min(result['source'],result['reversedSource'])
@@ -374,10 +376,38 @@ def append_record(db,rev,count,record,*,expected=None):
 
 @lru_cache(maxsize=32)
 def catalog_objects(root,rev):
-    return tuple(remote('catalog',revision=rev))
+    # Immutable receipts only. Never cache the moving head or approvals.
+    with closing(journal()) as db:
+        hit=db.execute('SELECT body,checksum FROM edition_catalog WHERE root=? AND rev=?',
+                       (root,rev)).fetchone()
+        if hit and digest([root,rev,hit[0]])==hit[1]:
+            return tuple(json.loads(hit[0]))
+    result=tuple(remote('catalog',revision=rev))
+    if len(result)!=3 or not all(isinstance(v,str) and v for v in result):
+        raise ValueError('Incomplete edition catalog')
+    body=json.dumps(result)
+    with closing(journal()) as db,db:
+        db.execute('PRAGMA busy_timeout=0')
+        try:
+            db.execute('INSERT OR REPLACE INTO edition_catalog VALUES(?,?,?,?)',
+                       (root,rev,body,digest([root,rev,body])))
+        except sqlite3.OperationalError as error:
+            if (error.sqlite_errorcode & 255) not in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED):raise
+    return result
 
 
 from history_sources import remote
+
+
+@lru_cache(maxsize=128)
+def edit_base(current,requested):
+    """Only verified ancestors may supply a prior preview or journal prefix."""
+    if not requested or requested==current:return current
+    import re
+    if (not isinstance(requested,str) or not re.fullmatch('[0-9a-f]{40}',requested)
+            or remote('ancestor',record=requested,revision=current) is not True):
+        raise ValueError('Unknown edit baseline')
+    return requested
 
 
 def catalog_root(root,rev):
@@ -586,6 +616,8 @@ def handle(r,route,q,rev,current):
             check_approval(q,stamp)
             record=dict(request=request,stamp=stamp,approval=q['approval'],reason=q['reason'],
                         ranges=result['ranges'],before=result.get('before'),origin=rev)
+            if result.get('counts'):
+                record['allocation']=call(rev,'reserve',counts=result['counts'])
             if 'run' in request:
                 record['bounds']=sh.MultiPoint(result['before']+result['line']).bounds
             for attempt in range(4):

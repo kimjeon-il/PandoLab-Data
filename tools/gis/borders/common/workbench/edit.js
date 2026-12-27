@@ -749,7 +749,7 @@ el('open-publish').onclick=async()=>{
  txt('publication-state','조각 변경 내역 확인 중…');
  box.showModal();
  try{
-   const {items,token,conflicts}=await api('publications',{revision});
+   const {items,token,conflicts,revision:listedRevision}=await api('publications',{revision});
    for(const conflict of conflicts){
      const row=document.createElement('div');
      row.textContent='보류 · '+conflict.message;
@@ -767,7 +767,7 @@ el('open-publish').onclick=async()=>{
      button.disabled=true;publishing=true;
      txt('publication-state','통합 판본 준비 및 원격 검증 중…');
      try{
-       const result=await api('release',{revision,token});
+       const result=await api('release',{revision:listedRevision,token});
        txt('publication-state','게시 완료 · '+result.revision+(result.retries?' · 자동 재시도 '+result.retries+'회':''));
        await refresh(date,true);
      }catch(error){txt('publication-state',error.message)}

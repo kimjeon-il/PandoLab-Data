@@ -118,8 +118,29 @@ class Workbench:
         return {"revision": rev, "results": results, "repairs": repairs}
 
     def preview(self, request):
+        request = dict(request)
         if not request.get("rev"):
-            raise ValueError("A pinned revision is required")
+            # New complete outlines can be bound here. Never reinterpret an
+            # earlier selection's numeric face/run IDs against a newer head.
+            revision = request.get("revision")
+            if not revision:
+                fresh = (request.get("faceAction") == "territories" and request.get("territories")
+                         and "faceGeneration" not in request and "seams" not in request
+                         and all("sourceFace" not in row and "selection" not in row
+                                 for row in request["territories"]))
+                if not fresh:
+                    raise ValueError("Use the original selection to preview a shared path or face")
+                revision = self.call("head")["rev"]
+            request["rev"] = revision if ":" in revision else f"{revision}:{revision}"
+        if "faceGeneration" not in request and request.get("faceAction") == "territories":
+            if "seams" in request or any("sourceFace" in row or "selection" in row
+                                         for row in request["territories"]):
+                raise ValueError("Use the face generation from the original selection")
+            base = {"rev": request["rev"], "date": request["date"], "id": request["id"]}
+            request["faceGeneration"] = selection_generation(self, base, request)
+        if "ring" in request and "faceGeneration" in request and not request.get("hash"):
+            catalog = self.catalog(request["rev"])
+            request["hash"] = self.binding(catalog, request["id"], request["date"])[2]
         # Keep the exact reviewed request with the stamp. Do not re-create
         # geometry or approval logic in this client.
         result = self.call("preview", request)

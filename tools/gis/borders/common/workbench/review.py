@@ -484,10 +484,10 @@ def request(path,q):
         import world_faces
         rev=head()
         if path=='/publications':
-            if q.get('revision')!=rev:raise ValueError('현재 판본에서 게시하세요.')
+            # Refresh the list, never the selection already confirmed by /release.
             return world_faces.publication_list(rev)
         if not q.get('token') or not q.get('revision'):raise ValueError('게시 내역 확인이 필요합니다.')
-        approved=reference_revision(rev,q['revision'])
+        approved=world_faces.edit_base(rev,q['revision'])
         return world_faces.store(approved,publish=True,token=q['token'])
     # A shape request is already bound to the authorized catalog that
     # supplied its hashes. No Git subprocess per immutable batch.
@@ -518,9 +518,14 @@ def request(path,q):
     rev,sync=heads()
     current_rev=rev
     q={k:v for k,v in q.items() if k not in ('previous','authored')}
-    if path in ('/preview','/save') and q.get('rev') and not q.get('revision'):
-        q['revision']=q['rev'].split(':')[0]
-    if path!='/head':rev=reference_revision(rev,q.get('revision'))
+    # Keep the reviewed generation bound to its original edition. The face
+    # journal checks the approval there, then replays against the live head.
+    if path in ('/vertices','/preview','/save','/faces','/catalog'):
+        import world_faces
+        requested=q.get('revision') or (q.get('rev') or '').split(':')[0]
+        rev=world_faces.edit_base(current_rev,requested)
+        if q.get('rev') and q['rev']!=f'{rev}:{rev}':raise ValueError('review changed')
+    elif path!='/head':rev=reference_revision(rev,q.get('revision'))
     wire_revision=f'{rev}:{rev}'
     if path=='/head':
         import world_faces

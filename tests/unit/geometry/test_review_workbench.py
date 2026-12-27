@@ -218,6 +218,81 @@ class ReviewWorkbench(unittest.TestCase):
                 self.assertEqual(state['ranges']['A'][-1],['1900-01-01','1910-01-01',2])
                 self.assertEqual(faces.display(None,'rev','2020-01-01',['B'])['paths'],{})
 
+    def test_new_outline_preview_pins_generation_without_manual_hash(self):
+        import client
+        work=client.Workbench()
+        wire='a'*40+':'+'a'*40
+        calls=[]
+        def endpoint(route,q=None):
+            calls.append(route)
+            if route=='head':return dict(rev=wire)
+            self.assertEqual(q['rev'],wire)
+            if route=='faces':
+                self.assertEqual((q['date'],q['ids']),('1910-01-01',[]))
+                return dict(generation=7)
+            self.assertEqual(q['faceGeneration'],7)
+            return dict(stamp='approved')
+        q=dict(id='A',date='1910-01-01',faceAction='territories',territories=[dict(id='A')])
+        with patch.object(work,'call',side_effect=endpoint):
+            draft=work.preview(q)
+            work.save(draft,dict(stamp='approved',confirmed=True),'fixture')
+            with self.assertRaises(ValueError):work.preview(dict(q,territories=[dict(id='A',sourceFace=9)]))
+            with patch.object(work,'catalog',return_value={}) as catalog, \
+                 patch.object(work,'binding',return_value=['start','end','original']):
+                path=work.preview(dict(rev=wire,faceGeneration=7,id='A',date=q['date'],ring=8))
+                catalog.assert_called_once_with(wire)
+                self.assertEqual(path['request']['hash'],'original')
+        self.assertEqual(calls,['head','faces','preview','save','preview'])
+        self.assertNotIn('rev',q)
+
+    def test_approved_face_save_replays_only_on_verified_descendants(self):
+        import review, world_faces as faces
+        from contextlib import closing
+        from tempfile import TemporaryDirectory
+        first,second='a'*40,'b'*40
+        current=[first]
+        q=dict(rev=f'{first}:{first}',faceGeneration=0,faceAction='ownership',
+               id='A',date='1910-01-01',transfer=dict(face=1,start='1900-01-01',end='1920-01-01',
+                                                      owner='B',**{'from':'A'}))
+        boundary=['unchanged']
+        def service(rev,action,**params):
+            if action=='publishedStamps':return []
+            self.assertEqual(action,'preview')
+            return dict(ids=['B'],previous=['A'],boundary=boundary[0] if rev==second else 'unchanged')
+        def source(op,**fields):
+            if op=='ancestor':return fields==dict(record=first,revision=second)
+            self.assertEqual(op,'catalog')
+            return ['source/','same',fields['revision']]
+        proof=dict(reference='fixture',sha256='c'*64)
+        faces.edit_base.cache_clear()
+        faces.cached_preview.cache_clear()
+        faces.topology_tree.cache_clear()
+        self.addCleanup(faces.edit_base.cache_clear)
+        self.addCleanup(faces.cached_preview.cache_clear)
+        self.addCleanup(faces.topology_tree.cache_clear)
+        self.addCleanup(faces.catalog_objects.cache_clear)
+        with TemporaryDirectory() as root,patch.object(faces,'JOURNAL',Path(root)/'edits.sqlite'), \
+             patch.object(review,'heads',side_effect=lambda:(current[0],None)), \
+             patch.object(faces,'remote',side_effect=source),patch.object(faces,'call',side_effect=service):
+            stamp=review.request('/preview',q)['stamp']
+            approval=dict(confirmed=True,stamp=stamp,sources=[proof],reference=proof,visual=proof)
+            save=dict(q,reason='fixture',stamp=stamp,approval=approval)
+            current[0]=second
+            with self.assertRaises(ValueError):review.request('/save',dict(save,rev='d'*40+':'+'d'*40))
+            with self.assertRaises(ValueError):review.request('/save',dict(save,revision=second))
+            boundary[0]='changed'
+            with self.assertRaises(ValueError):review.request('/save',save)
+            with closing(faces.journal()) as db:self.assertEqual(faces.generation(db,second),0)
+            boundary[0]='unchanged'
+            result=review.request('/save',save)
+            self.assertEqual((result['revision'],result['generation']),(second,1))
+            self.assertTrue(review.request('/save',save)['duplicate'])
+            with closing(faces.journal()) as db:
+                self.assertEqual([e['origin'] for e in faces.records(db,second)],[first])
+            faces.catalog_objects.cache_clear()
+            with patch.object(faces,'remote',side_effect=AssertionError('catalog reread')):
+                self.assertEqual(faces.catalog_objects(str(faces.JOURNAL.parent.parent),first)[2],first)
+
     def test_publish_snapshot_keeps_later_edits_pending(self):
         import world_faces as faces
         from contextlib import closing
@@ -460,10 +535,10 @@ class ReviewWorkbench(unittest.TestCase):
                 self.assertNotEqual(first,second)
                 self.assertEqual(first,editing.publish(reader,'base',draft,'fixture',{})['record'])
             blocked=SimpleNamespace(returncode=1,stderr=b'Error: Changed binding')
-            with patch.object(editing,'git',return_value=''),patch.object(editing.subprocess,'run',return_value=blocked):
+            with patch.object(editing,'recorded',return_value=''),patch.object(editing.subprocess,'run',return_value=blocked):
                 self.assertEqual(editing.apply_queue(reader.git),'conflict')
             self.assertEqual(editing.queued(reader.git,ready=True)['record'],second)
-            with patch.object(editing,'git',return_value='committed'),patch.object(editing.subprocess,'run') as node:
+            with patch.object(editing,'recorded',return_value='committed'),patch.object(editing.subprocess,'run') as node:
                 self.assertEqual(editing.apply_queue(reader.git),'applied')
                 node.assert_not_called()
             items=publication.catalog(reader.git)['items']
