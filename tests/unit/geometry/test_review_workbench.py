@@ -103,6 +103,15 @@ class ReviewWorkbench(unittest.TestCase):
                 db.execute('INSERT INTO footprints VALUES (?,?)',('new','[[50,0,51,1]]'))
                 self.assertTrue(lookup()['cached'])
 
+    def test_journal_reopens_shared_range_projection(self):
+        import sqlite3,world_faces as faces
+        from contextlib import closing
+        with closing(sqlite3.connect(faces.JOURNAL)) as db:
+            db.execute("""CREATE VIEW edit_ranges AS
+                SELECT 'edition' AS rev,1 AS generation,'approved' AS stamp,'[]' AS ranges""")
+        with closing(faces.journal()) as db:
+            self.assertEqual(db.execute('SELECT stamp FROM edit_ranges').fetchone(),('approved',))
+
     def test_prepared_cache_only_refreshes_dependent_outputs(self):
         import review
         from contextlib import ExitStack

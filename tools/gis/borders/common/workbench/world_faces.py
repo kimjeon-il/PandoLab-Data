@@ -118,7 +118,9 @@ def journal():
                 db.execute('CREATE TABLE IF NOT EXISTS edits(rev TEXT, generation INTEGER, body BLOB, PRIMARY KEY(rev,generation))')
                 db.execute("CREATE TABLE IF NOT EXISTS pending_edits(stamp TEXT PRIMARY KEY, rev TEXT, body BLOB, error TEXT)")
                 db.execute('CREATE TABLE IF NOT EXISTS edit_ranges(rev TEXT,generation INTEGER,stamp TEXT,ranges TEXT,PRIMARY KEY(rev,generation)) WITHOUT ROWID')
-                db.execute("CREATE INDEX IF NOT EXISTS edit_range_stamp ON edit_ranges(rev,stamp)")
+                # Shared stores can own the index on the backing rows of this projection.
+                if db.execute("SELECT 1 FROM sqlite_schema WHERE name='edit_ranges' AND type='table'").fetchone():
+                    db.execute("CREATE INDEX IF NOT EXISTS edit_range_stamp ON edit_ranges(rev,stamp)")
                 db.execute("CREATE TABLE IF NOT EXISTS edition_catalog(root TEXT,rev TEXT,body TEXT NOT NULL,checksum TEXT NOT NULL,PRIMARY KEY(root,rev)) WITHOUT ROWID")
                 db.execute('CREATE INDEX IF NOT EXISTS pending_ready ON pending_edits(stamp,rev) WHERE error IS NULL')
                 db.execute('CREATE TABLE IF NOT EXISTS edit_dependencies(body BLOB PRIMARY KEY, scope TEXT NOT NULL) WITHOUT ROWID')
