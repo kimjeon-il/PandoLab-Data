@@ -30,15 +30,23 @@ jobs:
             tests
             scripts
             config
-      - uses: actions/checkout@v4
-        with:
-          repository: kimjeon-il/PandoLab
-          ref: 9d3758075bc8d6a7c679a5ae7056cef5149123b7
-          path: .dependencies/pando
-          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - name: Read the reviewed Pando source revision
+        id: pando
+        run: |
+          node -e '
+            const pin = require("./config/pando-code.json");
+            if (pin.repository !== "kimjeon-il/PandoLab" || !/^[0-9a-f]{40}$/.test(pin.revision)) throw Error("Invalid Pando source pin");
+            console.log("revision=" + pin.revision);
+          ' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: kimjeon-il/PandoLab
+          ref: ${{ steps.pando.outputs.revision }}
+          path: .dependencies/pando
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Focused synthetic contracts
