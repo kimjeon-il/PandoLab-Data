@@ -481,9 +481,11 @@ def _carry_records(db,rev,attempt=0):
 
 @lru_cache(maxsize=16)
 def cached_preview(rev,sequence,request_json):
+    request=json.loads(request_json)
+    interval=request.get('periodRange') if 'boundary' in request else None
     with closing(journal()) as db:
-        prior=records(db,rev)[:sequence]
-    return preview(rev,prior,json.loads(request_json))
+        prior=scoped_records(db,rev,sequence,interval)
+    return preview(rev,prior,request)
 
 
 def preview(rev,edits,request):
@@ -561,13 +563,32 @@ def preview(rev,edits,request):
     stamp=approval_key(request,result)
     return result,stamp
 
+def scoped_records(db,rev,count,interval):
+    # Never skip just one entry in a replay chain. An empty intersection
+    # proves the published baseline is sufficient for this entire request.
+    if interval and count:
+        start,end=interval
+        rows=db.execute('SELECT ranges FROM edit_ranges WHERE rev=? AND generation<=?',(rev,count)).fetchall()
+        if len(rows)==count:
+            for raw, in rows:
+                spans=json.loads(raw)
+                if not spans or any(s['start']<=end and start<=s['end'] for s in spans):
+                    break
+            else:return []
+    return records(db,rev)[:count]
+
+
 def handle(r,route,q,rev,current):
     with closing(journal()) as db,db:
-        edits=records(db,rev)
         count=q.get('faceGeneration')
-        if type(count) is not int or not 0<=count<=len(edits):
+        if type(count) is not int or not 0<=count<=generation(db,rev):
             raise ValueError('수정 시작 당시의 국경을 찾을 수 없습니다.')
-        edits=edits[:count]
+        interval=None
+        if route=='/vertices':
+            interval=(q['date'],q['date'])
+        elif route=='/preview' and q.get('boundary') and not q.get('continuous'):
+            interval=q.get('periodRange')
+        edits=scoped_records(db,rev,count,interval)
         args=dict(edits=edits,id=q['id'],date=q['date'])
         if q.get('faceAction')=='restore':
             import editing
@@ -578,7 +599,9 @@ def handle(r,route,q,rev,current):
                     raise ValueError('Outside archived edit dates')
             request=dict(restore=dict(current=change['arc']['after'],original=change['arc']['before'],intervals=periods))
         elif q.get('faceAction')=='outlineRepairs':
-            request=dict(outlineRepairs=q['outlineRepairs'],bindings=q['bindings'])
+            if 'bindings' in q or not isinstance(q.get('outlineRepairs'),list):
+                raise ValueError('영구 조각 번호와 원래 폴리곤 좌표로 선택하세요.')
+            request=call(rev,'bindOutlineRepairs',edits=edits,plans=q['outlineRepairs'])
         elif q.get('faceAction')=='territories':
             request=dict(territories=q['territories'],definitions=q.get('definitions',[]))
             if 'seams' in q:request['seams']=q['seams']

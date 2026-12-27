@@ -358,6 +358,17 @@ class ReviewWorkbench(unittest.TestCase):
                 self.assertEqual(db.execute('SELECT stamp FROM pending_edits ORDER BY stamp').fetchall(),
                                  [('B',),('C',)])
 
+    def test_boundary_selection_skips_only_a_disjoint_complete_journal(self):
+        import world_faces as faces
+        from contextlib import closing
+        with closing(faces.journal()) as db:
+            item=dict(request={},ranges=[dict(start='1900-01-01',end='1980-12-31',owners=['A'])],stamp='reviewed')
+            self.assertTrue(faces.append_record(db,'published',0,item))
+            with patch.object(faces,'records',side_effect=AssertionError('unnecessary replay')):
+                self.assertEqual(faces.scoped_records(db,'published',1,['1981-01-01','1982-01-01']),[])
+            self.assertEqual(faces.scoped_records(db,'published',1,['1980-12-31','1981-01-01']),[item])
+            self.assertEqual(faces.scoped_records(db,'published',1,None),[item])
+
     def test_shared_path_replay_tracks_vertices_and_dated_owners(self):
         import world_faces as faces
         before=[[0,0],[1,0],[2,0]]
