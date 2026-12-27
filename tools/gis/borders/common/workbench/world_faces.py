@@ -249,7 +249,10 @@ def display(r,rev,day,requested,*,latest=False):
         count=generation(db,rev)
         if not requested:return dict(generation=count,paths={},intervals={})
         selected=selected_bodies(db,rev,count,(day,day),owners=requested)
-        key=(str(JOURNAL),rev,day,tuple(sorted(requested)),tuple(body for _,body in selected))
+        # Only verified, immutable editions can share decoded paths.
+        receipt=cached_catalog(db,str(os.environ.get('PANDOLAB_LIBRARY_DATA_ROOT',JOURNAL.parent.parent)),rev)
+        topology=receipt[2] if receipt else rev
+        key=(str(JOURNAL),topology,day,tuple(sorted(requested)),tuple(body for _,body in selected))
         with _record_lock:hit=_draft_cache.get(key)
         if hit is not None:
             return dict(generation=count,paths=hit[0],intervals=hit[1])
@@ -404,14 +407,17 @@ def append_record(db,rev,count,record,*,expected=None):
     return True
 
 
+def cached_catalog(db,root,rev):
+    hit=db.execute('SELECT body,checksum FROM edition_catalog WHERE root=? AND rev=?',(root,rev)).fetchone()
+    if hit and digest([root,rev,hit[0]])==hit[1]:return tuple(json.loads(hit[0]))
+
+
 @lru_cache(maxsize=32)
 def catalog_objects(root,rev):
     # Immutable receipts only. Never cache the moving head or approvals.
     with closing(journal()) as db:
-        hit=db.execute('SELECT body,checksum FROM edition_catalog WHERE root=? AND rev=?',
-                       (root,rev)).fetchone()
-        if hit and digest([root,rev,hit[0]])==hit[1]:
-            return tuple(json.loads(hit[0]))
+        hit=cached_catalog(db,root,rev)
+        if hit:return hit
     result=tuple(remote('catalog',revision=rev))
     if len(result)!=3 or not all(isinstance(v,str) and v for v in result):
         raise ValueError('Incomplete edition catalog')
@@ -484,10 +490,21 @@ def _carry_records(db,rev,attempt=0,*,target=None,interval=None):
         if base and base not in prior_by_revision:
             _range_rows(db,base)
             prior_by_revision[base]=db.execute('SELECT generation,stamp FROM edit_ranges WHERE rev=? ORDER BY generation',(base,)).fetchall()
+        row=db.execute('SELECT body FROM pending_edits WHERE stamp=? AND rev=? AND error IS NULL',(key,base)).fetchone()
+        if row is None:continue
+        record=json.loads(edit_payloads.read(db,row[0]))
         source=prior_by_revision.get(base,[])
-        identical=bool(base and len(source)>len(edits) and source[len(edits)][1]==key
-                       and all(a[1]==b['stamp'] for a,b in zip(source,edits))
-                       and topology_tree(base)==topology_tree(rev))
+        original=next((n for n,stamp in source if stamp==key),None)
+        identical=False
+        if original and topology_tree(base)==topology_tree(rev):
+            # A selective carry may renumber generations. Compare immutable
+            # inputs in dependency order, never just the cursor or the count.
+            request=record['request']
+            span=request.get('periodRange')
+            scope=query_scope(db,base,request,record,interval=span)
+            def inputs(edition,count):
+                return [body for _,body in selected_bodies(db,edition,count,span,target=scope)]
+            identical=inputs(base,original-1)==inputs(rev,len(edits))
         if not identical:
             if published is None:published=set(call(rev,'publishedStamps'))
             if key in published:
@@ -495,9 +512,6 @@ def _carry_records(db,rev,attempt=0,*,target=None,interval=None):
                     removed=db.execute('DELETE FROM pending_edits WHERE stamp=? AND rev=? RETURNING body',(key,base)).fetchone()
                     if removed:edit_payloads.release(db,removed[0])
                 continue
-        row=db.execute('SELECT body FROM pending_edits WHERE stamp=? AND rev=? AND error IS NULL',(key,base)).fetchone()
-        if row is None:continue
-        record=json.loads(edit_payloads.read(db,row[0]))
         try:
             check_approval(record,key)
             moved=record if identical else replay(rev,edits,record,db=db)

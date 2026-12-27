@@ -358,6 +358,27 @@ class ReviewWorkbench(unittest.TestCase):
                 self.assertEqual(db.execute('SELECT stamp FROM pending_edits ORDER BY stamp').fetchall(),
                                  [('B',),('C',)])
 
+    def test_sparse_carry_reuses_only_identical_dependencies(self):
+        import world_faces as faces
+        from contextlib import closing
+        day='1982-01-01'
+        proof=dict(reference='fixture',sha256='c'*64)
+        def row(owner,stamp):
+            approval=dict(confirmed=True,stamp=stamp,reference=proof,visual=proof,sources=[proof])
+            return dict(stamp=stamp,approval=approval,reason='fixture',request=dict(id=owner),
+                        ranges=[dict(start=day,end=day,owners=[owner])])
+        with closing(faces.journal()) as db,patch.object(faces,'topology_tree',return_value='identical'):
+            for i,owner in enumerate(['B','A','C']):
+                self.assertTrue(faces.append_record(db,'old',i,row(owner,owner)))
+            with patch.object(faces,'call',side_effect=AssertionError('unnecessary replay')):
+                carried=faces.current_records(db,'new',target=faces.dependency_scope(dict(id='A')))
+                self.assertEqual([item['stamp'] for item in carried],['A'])
+                self.assertEqual([k for k,_ in faces.pending_keys(db,'new')],['B','C'])
+            self.assertTrue(faces.append_record(db,'new',1,row('C','changed')))
+            with patch.object(faces,'call',return_value=[]),patch.object(faces,'replay',return_value=row('C','C')) as replay:
+                faces.current_records(db,'new',target=faces.dependency_scope(dict(id='C')))
+                replay.assert_called_once()
+
     def test_unrelated_append_reuses_drafts_with_latest_generation(self):
         import world_faces as faces
         from contextlib import closing
