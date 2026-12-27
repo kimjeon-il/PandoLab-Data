@@ -20,7 +20,7 @@ import {review} from "../lib/geonames-review.mjs";
 export {BASE_URL,LICENSE,POLICY,parseRow,candidate,scanPrimary,scanSupplement,
   validateCandidates,summarize,auditKept,largest,review};
 const ROOT=process.env.PANDO_CONSUMER_ROOT;
-const CACHE=fileURLToPath(new URL('../../reports/places/.cache',import.meta.url));
+const CACHE=fileURLToPath(new URL('../../.pando-cache/places',import.meta.url));
 const readJson=path=>JSON.parse(readFileSync(path,'utf8'));
 export function writeJson(path,contents){
   mkdirSync(dirname(path),{recursive:true});
@@ -190,7 +190,7 @@ export async function fetchSources(cache=CACHE,options={}){
     throw Error('Both official sources failed; see fetch-attempts.json before selecting a verified mirror');
   return attempts;
 }
-export async function build(cache=CACHE,statsPath=join(ROOT,'reports/places/geonames-statistics.json')){
+export async function build(cache=CACHE,statsPath=join(ROOT,'geography/global/places/records/geonames-statistics.json')){
   const primaryName=existsSync(join(cache,'cities500.source.json'))?'cities500':'allCountries';
   const [rows,primary]=await scanPrimary(primaryName,cache);
   validateCandidates(rows);rows.sort((a,b)=>a.geonameId-b.geonameId);
@@ -250,15 +250,15 @@ export async function main(argv=process.argv.slice(2)){
   const cache=options.cache||CACHE;
   if(command==='fetch')return fetchSources(cache);
   if(command==='build')return build(cache,
-    options.stats||join(ROOT,'reports/places/geonames-statistics.json'));
-  const reviews=options.reviews||join(ROOT,'reports/places/candidate-reviews.json');
+    options.stats||join(ROOT,'geography/global/places/records/geonames-statistics.json'));
+  const reviews=options.reviews||join(ROOT,'geography/global/places/records/candidate-reviews.json');
   let overrides=options['review-overrides']||null;
-  const defaultReviews=join(ROOT,'reports/places/candidate-reviews.json');
-  const defaultOverride=join(ROOT,'reports/places/candidate-review-overrides.json');
+  const defaultReviews=join(ROOT,'geography/global/places/records/candidate-reviews.json');
+  const defaultOverride=join(ROOT,'geography/global/places/records/candidate-review-overrides.json');
   if(!overrides&&resolve(reviews)===resolve(defaultReviews)&&existsSync(defaultOverride))
     overrides=defaultOverride;
   return review(cache,reviews,
-    options.stats||join(ROOT,'reports/places/candidate-review-summary.json'),overrides);
+    options.stats||join(ROOT,'geography/global/places/records/candidate-review-summary.json'),overrides);
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   main().catch(error=>{console.error('place-candidates: '+error.message);process.exitCode=1;});

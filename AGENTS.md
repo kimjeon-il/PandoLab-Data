@@ -124,9 +124,11 @@ never a substitute for replacing the underlying licensed data.
 
 ## Data, reports and cleanup
 
-Use `reports/POLICY.md` as the authoritative report tree, extension and
-retention policy. Structured historical research belongs in `reports/history/`;
-source-bound evidence retains its documented subject folder.
+Use `geography/POLICY.md` for regional navigation, source identity, extensions and retention.
+Group research by region and subject, keep one original for shared features and link related entities.
+The reports channel and reports/ keys identify immutable release records. Never derive a local path
+by concatenating a checkout with a release key. Use the existing source reader and owner-aware writer.
+Keep geography indexes, private work and local originals out of Git and Viewer distribution.
 
 Read library editions through the paired application's release reader.
 Only source and policy files belong in Git. Store data in remote release
@@ -164,23 +166,17 @@ Retire `archive/index.json` identity-stored entries atomically with report-file 
 
 ## Historical research records (1801+)
 
-Read `reports/POLICY.md` for directory layout, file extensions and retention.
-The canonical research types use `reports/history/countries/` (one JSON per
+Read `geography/POLICY.md` for directory layout, file extensions and retention.
+Historical release identifiers use `reports/history/countries/` (one JSON per
 country or polity), `reports/history/decades/{YYYY-YYYY}/` (one JSON per real
 effective event), and `reports/history/geography/` (spatial evidence, not
 automatically an effective event). Read `reports/history/policy.json` and
 `reports/history/schema.json` before writing. Do not invent dates, treat
 pre-existing states as created in 1801, or copy an event into country reports.
 
-The regional and yearly rotations share these records and retain cursors in
-`reports/history/progress.json` and sources in
-`reports/history/sources/references.json`. Rebuild the derived
-`reports/history/catalog.json` using the dependency-free existing
-`node tools/reports/build-history-index.mjs` when Node is available. Do not
-make new GEO-LIFE/GEO-TIME Markdown batch reports, continental/50-year report
-trees, or re-add retired reports. Keep source-pinned
-`reports/places/tier1-major-cities-batch*.json` in place. Git provenance
-snapshot URLs are immutable historical versions, not live report paths.
+Use the regional catalog in geography/ to discover published research. Keep references to pinned
+place batches and original publication dates intact. Do not create work diaries, batch reports,
+or dated folders for repeated attempts. Use .working for temporary extraction and retire it after use.
 Research record edits do not approve or modify Pando runtime data.
 
 ## Canonical documentation

@@ -8,6 +8,26 @@ from history_sources import database, search
 from history_arcs import register,draft,edges,digest,runs
 
 
+class RegionalSources(unittest.TestCase):
+    def test_shared_sources_and_conflicting_editions(self):
+        from geography import region,write_catalog
+        from tempfile import TemporaryDirectory
+        import json
+        coast='reports/borders/history/caspian-aral-shorelines/caspian-historical-shorelines.json'
+        soviet='reports/borders/reconstruction/ussr-1922/summary.json'
+        self.assertEqual(region(coast),'transregional/caspian-sea')
+        self.assertEqual(region(soviet),'transregional/soviet-union')
+        with TemporaryDirectory() as d:
+            entry={'sha256':'a'*64,'bytes':123}
+            write_catalog(d,'b'*40,{coast:entry,soviet:entry})
+            data=json.loads((Path(d)/'geography/transregional/soviet-union/index.json').read_bytes())
+            self.assertEqual(list(data['files']),[soviet])
+            with self.assertRaises(ValueError):
+                write_catalog(d,'b'*40,{'reports/../escape':entry})
+            with self.assertRaises(ValueError):
+                write_catalog(d,'b'*40,{soviet:entry,soviet.replace('1922/','1922-20261227/'):entry})
+
+
 class BoundaryReview(unittest.TestCase):
     def setUp(self):
         self.db=database(':memory:')

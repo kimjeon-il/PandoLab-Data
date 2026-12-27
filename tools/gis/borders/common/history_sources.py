@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import sqlite3
+from geography import region, write_catalog, regional_path, checked
 import subprocess
 from pathlib import Path
 
@@ -116,7 +117,7 @@ def describe(data):
 
 def index_sources(db,rev):
     # Different report owners may keep different bytes at the same path.
-    owners=json.loads((ROOT/'reports/.owners.json').read_text(encoding='utf8'))['owners']
+    owners=json.loads((ROOT/'geography/.owners.json').read_text(encoding='utf8'))['owners']
     editions={'working':rev,'published':remote('reports'),
               **{k:v['revision'] for k,v in owners.items() if v.get('revision')}}
     result={'updated':0,'metadata':0,'unavailable':[]}
@@ -124,7 +125,8 @@ def index_sources(db,rev):
         key='archive-v3:'+edition
         overrides=owners.get(edition,{}).get('overrides',{})
         identity=sha(json.dumps([r,overrides],sort_keys=True).encode())
-        if db.execute('SELECT 1 FROM state WHERE k=? AND v=?',(key,identity)).fetchone():continue
+        indexed=db.execute('SELECT 1 FROM state WHERE k=? AND v=?',(key,identity)).fetchone()
+        if indexed:continue
         entries=remote('index',revision=r)
         for variant in set(overrides.values()):
             table=remote('index',revision=variant)
@@ -133,6 +135,8 @@ def index_sources(db,rev):
                 if name in table:entries[name]=table[name]
                 else:entries.pop(name,None)
         entries={k:v for k,v in entries.items() if k.startswith(('reports/','tools/historical-library/','assets/data/territorial-entities/source/'))}
+        if edition=='published':
+            write_catalog(ROOT,r,entries)
         db.execute('DELETE FROM locations WHERE edition=?',(edition,))
         db.executemany('INSERT INTO locations VALUES (?,?,?,?,?)',
             ((edition,k,v['sha256'],overrides.get(k,r),v.get('bytes',0)) for k,v in entries.items()))
@@ -204,7 +208,7 @@ def search(db,words,day='',bbox=None,kind='',limit=6,filters=None):
                 (data.get('validFrom') or data.get('validTo')) and not in_period):score-=24
         if data.get('status') in ('provisional','rejected'):score-=3
         seen.add(h)
-        results.append((score,dict(path=path,sha256=h,edition=edition,revision=revision,format=ext,
+        results.append((score,dict(path=path,region=region(path),sha256=h,edition=edition,revision=revision,format=ext,
             restricted=risk,reconstruction=reconstruction,metadata=data,extentVerified=bool(known_box))))
     ranked=[v for _,v in sorted(results,key=lambda r:-r[0])]
     families=set()
@@ -214,3 +218,76 @@ def search(db,words,day='',bbox=None,kind='',limit=6,filters=None):
         (related if family and family in families or item['restricted'] or item['metadata'].get('status')=='rejected' else first).append(item)
         if family:families.add(family)
     return (first+related)[:min(limit,40)]
+
+def refresh_geography():
+    revision=remote('reports')
+    files=remote('index',revision=revision)
+    if revision!=remote('reports'):
+        raise ValueError('Source channel advanced during regional indexing')
+    return write_catalog(ROOT,revision,files)
+
+
+def source_file(key):
+    """Resolve one published source, never an owner's unpublished edits."""
+    area=region(key)
+    folder=checked(ROOT,area)
+    index=folder/'index.json'
+    if index.is_symlink():
+        raise ValueError('Linked regional index')
+    catalog=json.loads(index.read_bytes())
+    record=catalog['files'][key]
+    location=regional_path(key)
+    if location!=record['location']:
+        raise ValueError('Regional catalog is stale')
+    revision=catalog['revision']
+    entry=remote('index',revision=revision)[key]
+    if entry['sha256']!=record['sha256'] or entry['bytes']!=record['bytes']:
+        raise ValueError('Source identity changed')
+    if entry['bytes']>=1024**3:
+        raise ValueError('Use the scoped large-source reader for this file')
+    root=ROOT/'geography'
+    target=root/location
+    for part in (target,*target.parents):
+        if part==root:break
+        if part.is_symlink() or part.is_junction():
+            raise ValueError('Linked source path')
+    if target.exists():
+        if sha(target.read_bytes())!=entry['sha256']:
+            raise ValueError('Preserve local changes at '+str(target))
+        return target
+    data=remote('read',revision=revision,path=key)
+    if len(data)!=entry['bytes'] or sha(data)!=entry['sha256']:
+        raise ValueError('Source readback failed')
+    target.parent.mkdir(parents=True,exist_ok=True)
+    import tempfile
+    with tempfile.NamedTemporaryFile(dir=target.parent,delete=False) as stream:
+        tmp=Path(stream.name)
+        try:
+            stream.write(data)
+            stream.close()
+            os.link(tmp,target)
+        finally:
+            tmp.unlink(missing_ok=True)
+    return target
+
+
+if __name__ == '__main__':
+    import argparse
+    parser=argparse.ArgumentParser()
+    mode=parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--refresh-geography',action='store_true')
+    mode.add_argument('--open-source')
+    mode.add_argument('--find',nargs='+')
+    args=parser.parse_args()
+    if args.open_source:
+        print(source_file(args.open_source))
+    elif args.find:
+        for index in sorted((ROOT/'geography').glob('*/*/index.json')):
+            if index.parent!=checked(ROOT,index.parent.relative_to(ROOT/'geography').as_posix()) or index.is_symlink():
+                raise ValueError('Invalid regional index')
+            for key,entry in json.loads(index.read_bytes())['files'].items():
+                text=(entry['location']+' '+key).casefold()
+                if all(term.casefold() in text for term in args.find):
+                    print(entry['location'],key,sep='\t')
+    else:
+        print(json.dumps(refresh_geography(),indent=2))

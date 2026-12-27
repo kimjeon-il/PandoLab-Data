@@ -6,7 +6,7 @@ import {basename,dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const ROOT=process.env.PANDO_CONSUMER_ROOT;
-const PLACES=join(ROOT,'reports/places');
+const PLACES=join(ROOT,'geography/global/places/records');
 export const SCHEMA='pando-places-tier1-review-v6';
 export const STAGING_STATUS='verified-source-staging-not-runtime';
 const SLOTS=['nameKo','nameEn','nameNative'];

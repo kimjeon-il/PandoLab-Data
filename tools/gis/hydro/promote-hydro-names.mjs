@@ -22,7 +22,7 @@ if (archiveRoot === root || archiveRoot.startsWith(root + path.sep))
   throw new Error('Legacy hydro output must remain outside the checked-out repository');
 const sourceDirectory = path.join(archiveRoot, 'v0.13.0');
 const targetDirectory = path.join(archiveRoot, 'v0.13.1');
-const review = readJson(path.join(root, 'reports', 'hydro-names', 'europe-major-rivers.json'));
+const review = readJson(path.join(archiveRoot, 'europe-major-rivers.json'));
 const overridePath = path.join(archiveRoot, 'hydronym-ko-overrides.json');
 const overrideDocument = readJson(path.join(hydroRoot, 'hydronym-ko-overrides.json'));
 // Keep explicit system corrections from the source override document in
