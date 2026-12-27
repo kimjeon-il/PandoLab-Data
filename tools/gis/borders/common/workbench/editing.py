@@ -18,6 +18,7 @@ import shapely as sh
 from pyproj.enums import TransformDirection
 
 import compare
+from workbench import edit_payloads
 import history_arcs as arcs
 import history_review as scoped
 import history_sources as sources
@@ -1372,7 +1373,7 @@ def journal(command):
     path.parent.mkdir(parents=True,exist_ok=True)
     db=sqlite3.connect(path,timeout=10)
     db.execute("""CREATE TABLE IF NOT EXISTS changesets (
-        record TEXT PRIMARY KEY, payload TEXT NOT NULL, error TEXT, revision TEXT, created INTEGER NOT NULL)""")
+        record TEXT PRIMARY KEY, payload BLOB NOT NULL, error TEXT, revision TEXT, created INTEGER NOT NULL)""")
     db.execute("""CREATE TABLE IF NOT EXISTS review_claims(
         record TEXT PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL)""")
     # Preserve an outstanding save on first upgrade. An older server cannot
@@ -1383,6 +1384,8 @@ def journal(command):
             if db.execute("SELECT 1 FROM sqlite_master WHERE name='pending_review'").fetchone():
                 db.execute('INSERT OR IGNORE INTO changesets SELECT record,payload,error,NULL,0 FROM pending_review')
                 db.execute('DROP TABLE pending_review')
+    edit_payloads.initialize(db,archive=True)
+    db.create_function('review_json',1,lambda key:edit_payloads.read(db,key).decode('utf-8'))
     return db
 
 
@@ -1394,7 +1397,7 @@ def queued(command, *, ready=False, owner=None, exists_only=False, record=None, 
         if ready and not retry:available+='AND error IS NULL '
         if record:available+='AND record=? '
         if retry and (not record or not owner or not ready):raise ValueError('Retry requires an exact record claim')
-        fields='1' if exists_only else 'record,payload,error'
+        fields='1' if exists_only else 'record,review_json(payload),error'
         row=db.execute('SELECT '+fields+' FROM changesets WHERE revision IS NULL '+
                        available+'ORDER BY created,rowid LIMIT 1', (record,) if record else ()).fetchone()
         if owner:
@@ -1469,7 +1472,11 @@ def save_locally(command,payload):
         raise ValueError('현대 형상 전환 중입니다. 역사 기간만 선택해 저장하세요.')
     records=[(scoped.key(part),json.dumps(part,ensure_ascii=False),time.time_ns()) for part in independent_changes(payload)]
     with closing(journal(command)) as db,db:
-        db.executemany('INSERT OR IGNORE INTO changesets(record,payload,created) VALUES (?,?,?)',records)
+        db.execute('BEGIN IMMEDIATE')
+        for key,text,created in records:
+            if not db.execute('SELECT 1 FROM changesets WHERE record=?',(key,)).fetchone():
+                db.execute('INSERT INTO changesets(record,payload,created) VALUES (?,?,?)',
+                           (key,edit_payloads.store(db,text),created))
     return [row[0] for row in records]
 
 
@@ -1513,7 +1520,7 @@ def apply_arc_batch(command, records):
         db.execute('BEGIN IMMEDIATE')
         rows=[]
         for record in records:
-            row=db.execute('SELECT record,payload FROM changesets WHERE record=? AND revision IS NULL AND record NOT IN (SELECT record FROM review_claims WHERE expires>unixepoch())',(record,)).fetchone()
+            row=db.execute('SELECT record,review_json(payload) FROM changesets WHERE record=? AND revision IS NULL AND record NOT IN (SELECT record FROM review_claims WHERE expires>unixepoch())',(record,)).fetchone()
             if row:rows.append((row[0],json.loads(row[1])))
         if not rows:return []
         first=rows[0][1]

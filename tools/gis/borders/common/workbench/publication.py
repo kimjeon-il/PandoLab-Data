@@ -114,11 +114,12 @@ def describe(payload):
 
 def list_records(db,*,with_paths=False):
     # Keep coordinate arrays and approval evidence out of the picker.
-    for key,reason,targets,arc,err,revision,created in db.execute("""
-            SELECT record,json_extract(payload,'$.reason'),json_extract(payload,'$.changes'),
-                   CASE WHEN ? THEN json_extract(payload,'$.arc') END,error,revision,created
-            FROM changesets ORDER BY created,rowid""",(with_paths,)):
-        yield key,dict(reason=reason,changes=json.loads(targets),arc=arc and json.loads(arc)),err,revision,created
+    paths="'$.reason','$.changes','$.arc'" if with_paths else "'$.reason','$.changes'"
+    for key,summary,err,revision,created in db.execute(f"""
+            SELECT record,json_extract(review_json(payload),{paths}),error,revision,created
+            FROM changesets ORDER BY created,rowid"""):
+        reason,targets,*arc=json.loads(summary)
+        yield key,dict(reason=reason,changes=targets,arc=arc[0] if arc else None),err,revision,created
 
 
 def settings():
@@ -156,7 +157,7 @@ def prepare(command,q):
     summary={'publish':'게시','restore':'전체 복구','undo':'개별 복구'}[q['action']]
     replay=[] if target else (added if not removed else records)
     with closing(open_db(command)) as db:
-        payloads=[json.loads(db.execute('SELECT payload FROM changesets WHERE record=?',(k,)).fetchone()[0]) for k in replay]
+        payloads=[json.loads(db.execute('SELECT review_json(payload) FROM changesets WHERE record=?',(k,)).fetchone()[0]) for k in replay]
     return dict(token=token,summary=summary,added=added,removed=removed),dict(
         request=token,previous=current,restore=target,records=records,action=q['action'],
         changes=payloads)

@@ -17,6 +17,7 @@ from pyproj.enums import TransformDirection
 
 from editing import APP
 from workbench.source_cut import source_tokens
+from workbench import edit_payloads
 
 
 def check_approval(q,stamp):
@@ -99,6 +100,7 @@ def journal():
     JOURNAL.parent.mkdir(exist_ok=True,parents=True)
     db=sqlite3.connect(JOURNAL,timeout=15)
     try:
+        db.execute('PRAGMA journal_size_limit=8388608')
         identity=(str(JOURNAL),JOURNAL.stat().st_ino)
         with _schema_lock:
             if identity not in _initialized:
@@ -112,12 +114,13 @@ def journal():
                     mode=None
                 finally:
                     db.execute('PRAGMA busy_timeout=15000')
-                db.execute('CREATE TABLE IF NOT EXISTS edits(rev TEXT, generation INTEGER, body TEXT, PRIMARY KEY(rev,generation))')
-                db.execute("CREATE TABLE IF NOT EXISTS pending_edits(stamp TEXT PRIMARY KEY, rev TEXT, body TEXT, error TEXT)")
+                db.execute('CREATE TABLE IF NOT EXISTS edits(rev TEXT, generation INTEGER, body BLOB, PRIMARY KEY(rev,generation))')
+                db.execute("CREATE TABLE IF NOT EXISTS pending_edits(stamp TEXT PRIMARY KEY, rev TEXT, body BLOB, error TEXT)")
                 db.execute('CREATE TABLE IF NOT EXISTS edit_ranges(rev TEXT,generation INTEGER,stamp TEXT,ranges TEXT,PRIMARY KEY(rev,generation)) WITHOUT ROWID')
                 db.execute("CREATE INDEX IF NOT EXISTS edit_range_stamp ON edit_ranges(rev,stamp)")
                 db.execute("CREATE TABLE IF NOT EXISTS edition_catalog(root TEXT,rev TEXT,body TEXT NOT NULL,checksum TEXT NOT NULL,PRIMARY KEY(root,rev)) WITHOUT ROWID")
                 db.execute('CREATE INDEX IF NOT EXISTS pending_ready ON pending_edits(stamp,rev) WHERE error IS NULL')
+                edit_payloads.initialize(db)
                 if mode=='wal':_initialized.add(identity)
         return db
     except BaseException:
@@ -140,7 +143,7 @@ def records(db,rev):
     if end<=len(existing):return list(existing[:end])
     tail=db.execute('SELECT body FROM edits WHERE rev=? AND generation>? AND generation<=? ORDER BY generation',
                     (rev,len(existing),end))
-    rows=existing+tuple(json.loads(body) for body, in tail)
+    rows=existing+tuple(json.loads(edit_payloads.read(db,body)) for body, in tail)
     if len(rows)!=end:raise ValueError('Incomplete edit sequence')
     _remember_records(key,rows)
     return list(rows)
@@ -169,8 +172,10 @@ def _range_rows(db,rev):
         known={n for n, in db.execute('SELECT generation FROM edit_ranges WHERE rev=?',(rev,))}
         for n in range(1,end+1):
             if n in known:continue
-            item=db.execute("SELECT json_extract(body,'$.stamp'),json_extract(body,'$.ranges') FROM edits WHERE rev=? AND generation=?",(rev,n)).fetchone()
+            item=db.execute("SELECT body FROM edits WHERE rev=? AND generation=?",(rev,n)).fetchone()
             if not item:raise ValueError('Incomplete edit sequence')
+            record=json.loads(edit_payloads.read(db,item[0]))
+            item=(record['stamp'],json.dumps(record['ranges']))
             with db:
                 db.execute('INSERT OR IGNORE INTO edit_ranges VALUES (?,?,?,?)',(rev,n,*item))
 
@@ -195,8 +200,12 @@ def snapshot(rev,latest,after=0):
                 for stamp,base in pending:
                     row=db.execute('SELECT ranges FROM edit_ranges WHERE rev=? AND stamp=?',(base,stamp)).fetchone()
                     if not row:
-                        row=db.execute("SELECT json_extract(body,'$.ranges') FROM pending_edits WHERE stamp=?",(stamp,)).fetchone()
-                    for span in json.loads(row[0]):
+                        key=db.execute("SELECT body FROM pending_edits WHERE stamp=?",(stamp,)).fetchone()
+                        if not key:continue
+                        spans=json.loads(edit_payloads.read(db,key[0]))['ranges']
+                    else:
+                        spans=json.loads(row[0])
+                    for span in spans:
                         for owner in span['owners']:
                             waiting.setdefault(owner,[]).append([span['start'],span['end'],stamp])
                 break
@@ -368,9 +377,12 @@ def append_record(db,rev,count,record,*,expected=None):
             if row!=(expected,):return False
         if db.execute('SELECT count(*) FROM edits WHERE rev=?',(rev,)).fetchone()[0]!=count:
             return False
+        body=edit_payloads.store(db,body)
+        prior=db.execute('SELECT body FROM pending_edits WHERE stamp=?',(record['stamp'],)).fetchone()
         db.execute('INSERT INTO edits VALUES (?,?,?)',(rev,count+1,body))
         db.execute('INSERT INTO edit_ranges VALUES (?,?,?,?)',(rev,count+1,record['stamp'],ranges))
         db.execute('INSERT OR REPLACE INTO pending_edits VALUES (?,?,?,NULL)',(record['stamp'],rev,body))
+        if prior and prior[0]!=body:edit_payloads.release(db,prior[0])
     return True
 
 
@@ -457,11 +469,13 @@ def _carry_records(db,rev,attempt=0):
         if not identical:
             if published is None:published=set(call(rev,'publishedStamps'))
             if key in published:
-                with db:db.execute('DELETE FROM pending_edits WHERE stamp=? AND rev=?',(key,base))
+                with db:
+                    removed=db.execute('DELETE FROM pending_edits WHERE stamp=? AND rev=? RETURNING body',(key,base)).fetchone()
+                    if removed:edit_payloads.release(db,removed[0])
                 continue
         row=db.execute('SELECT body FROM pending_edits WHERE stamp=? AND rev=? AND error IS NULL',(key,base)).fetchone()
         if row is None:continue
-        record=json.loads(row[0])
+        record=json.loads(edit_payloads.read(db,row[0]))
         try:
             check_approval(record,key)
             moved=record if identical else replay(rev,edits,record)
@@ -572,7 +586,7 @@ def handle(r,route,q,rev,current):
         if q.get('faceAction')=='restore':
             import editing
             with closing(editing.journal(r.git)) as archive:
-                payload=archive.execute('SELECT payload FROM changesets WHERE record=? AND revision IS NOT NULL',(q['record'],)).fetchone()
+                payload=archive.execute('SELECT review_json(payload) FROM changesets WHERE record=? AND revision IS NOT NULL',(q['record'],)).fetchone()
             if not payload:raise ValueError('Missing archived review')
             change=json.loads(payload[0])
             periods=q['intervals']
@@ -634,8 +648,7 @@ def handle(r,route,q,rev,current):
                 except ValueError as error:
                     place=f"{q['id']} · {q['date']} · {request.get('run','영토')} · {error}"
                     with db:
-                        db.execute('INSERT OR IGNORE INTO pending_edits VALUES (?,?,?,?)',
-                                   (stamp,rev,json.dumps(record),place))
+                        edit_payloads.queue(db,stamp,rev,json.dumps(record,ensure_ascii=False),place)
                     if 'run' in request and q.get('compareConflict'):
                         paths=call(latest,'near',edits=active,id=request['id'],date=request['date'],
                                    box=sh.LineString(record['before']).bounds)
@@ -645,8 +658,7 @@ def handle(r,route,q,rev,current):
                 if append_record(db,latest,len(active),moved):
                     return dict(localSaved=True,faceSaved=True,revision=latest,generation=len(active)+1,queued=False)
             with db:
-                db.execute('INSERT OR IGNORE INTO pending_edits VALUES (?,?,?,NULL)',
-                           (stamp,'',json.dumps(record)))
+                edit_payloads.queue(db,stamp,'',json.dumps(record,ensure_ascii=False))
             return dict(localSaved=True,faceSaved=True,revision=latest,queued=True)
         if 'face' in request or 'restore' in request or 'territories' in request or 'outlineRepairs' in request:return dict(stamp=stamp,change=result)
         return dict(stamp=stamp,faceEdit=True,affected=result['ranges'],line=project(r,result['line']).tolist(),

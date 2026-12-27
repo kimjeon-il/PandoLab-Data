@@ -362,6 +362,7 @@ def migrate(args):
         db = database(GRAPH)
         schema(db)
         db.execute('PRAGMA journal_mode=WAL')
+        db.execute('PRAGMA journal_size_limit=8388608')
         previous = db.execute("SELECT v FROM state WHERE k='active'").fetchone()
         previous = previous[0] if previous else None
         if args.scope=='sync':

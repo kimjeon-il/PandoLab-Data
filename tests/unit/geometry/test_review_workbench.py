@@ -131,6 +131,35 @@ class ReviewWorkbench(unittest.TestCase):
             self.assertIsNone(review.cache_get('projected','path'))
             self.assertEqual(review.cache_get('territory-catalog','catalog'),b'current')
 
+    def test_shared_edit_payload_preserves_revisions_and_pending_on_restart(self):
+        import json
+        import sqlite3
+        import tempfile
+        import world_faces as faces
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as temp, patch.object(faces,'JOURNAL',Path(temp)/'active.sqlite'):
+            record=dict(stamp='one',request={'outlineRepairs':'X'*72000},ranges=[])
+            with closing(sqlite3.connect(faces.JOURNAL)) as db,db:
+                db.execute('CREATE TABLE edits(rev TEXT,generation INTEGER,body TEXT,PRIMARY KEY(rev,generation))')
+                db.execute('INSERT INTO edits VALUES (?,?,?)',('old',1,json.dumps(record)))
+            with closing(faces.journal()) as db:
+                self.assertTrue(faces.append_record(db,'new',0,record))
+                self.assertEqual(db.execute('SELECT count(*) FROM edit_blocks').fetchone(),(2,))
+                self.assertEqual(db.execute('SELECT body FROM edits UNION SELECT body FROM pending_edits').fetchall(),
+                                 [(db.execute('SELECT body FROM edits LIMIT 1').fetchone()[0],)])
+                with self.assertRaises(RuntimeError),db:
+                    db.execute('BEGIN IMMEDIATE')
+                    faces.edit_payloads.store(db,'interrupted')
+                    raise RuntimeError('abort')
+            with closing(faces.journal()) as db:
+                self.assertEqual(faces.records(db,'old'),[record])
+                self.assertEqual(faces.records(db,'new'),[record])
+                self.assertEqual(db.execute('SELECT count(*) FROM edit_blocks').fetchone(),(2,))
+                key,=db.execute('SELECT body FROM pending_edits').fetchone()
+                db.execute('DELETE FROM edit_blocks')
+                with self.assertRaises(ValueError):
+                    faces.edit_payloads.read(db,key)
+
     def test_catalog_snapshot_is_incremental_during_a_write(self):
         import json
         import tempfile
@@ -142,9 +171,11 @@ class ReviewWorkbench(unittest.TestCase):
                         ranges=[dict(owners=who,start='1900',end='1910')])
         with tempfile.TemporaryDirectory() as temp, patch.object(faces,'JOURNAL',Path(temp)/'active.sqlite'):
             with closing(faces.journal()) as db:
-                # A worker opened before the upgrade can still append without an index.
+                # A missing range entry must be reconstructed from the stored edit.
                 with db:
-                    db.execute('INSERT INTO edits VALUES (?,?,?)',('rev',1,json.dumps(edit('a',['A','B']))))
+                    db.execute('BEGIN IMMEDIATE')
+                    key=faces.edit_payloads.store(db,json.dumps(edit('a',['A','B'])))
+                    db.execute('INSERT INTO edits VALUES (?,?,?)',('rev',1,key))
                 self.assertTrue(faces.append_record(db,'other',0,edit('c',['C'])))
                 before=faces.snapshot('rev',True)
                 self.assertEqual(before['waiting'],{'C':[['1900','1910','c']]})
@@ -594,7 +625,7 @@ class ReviewWorkbench(unittest.TestCase):
                 records.extend(editing.save_locally(command,dict(base='base',changes=[change],shapes={h:{}},
                     evidence={h:{}},reason='approved',arc={'before':[[0,0],[1,0]],'after':[[0,0],[.5,.1],[1,0]]})))
             result=SimpleNamespace(returncode=0,stdout=b'{"revision":"saved"}',stderr=b'')
-            with patch.object(editing,'git',return_value=''),patch.object(editing.subprocess,'run',return_value=result) as run:
+            with patch.object(editing,'recorded',return_value=False),patch.object(editing.subprocess,'run',return_value=result) as run:
                 self.assertEqual(editing.apply_arc_batch(command,records),records)
             body=json.loads(run.call_args.kwargs['input'])
             self.assertEqual(body['reviewRecords'],records)

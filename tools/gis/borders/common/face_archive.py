@@ -153,6 +153,7 @@ def check_publishable(revision):
     from workbench import review
     from federation import REPUBLICS
     from workbench.editing import pending, queue_path
+    from workbench import edit_payloads
     head,state=review.heads()
     if head!=revision or state['remote']!=revision or pending(review.git):
         raise ValueError('작업판 또는 원격 판이 달라졌습니다. 동기화 상태를 확인하세요.')
@@ -160,7 +161,7 @@ def check_publishable(revision):
     if path.exists():
         with closing(sqlite3.connect(path.as_uri()+'?mode=ro', uri=True)) as journal:
             for record,payload in journal.execute('SELECT record,payload FROM changesets WHERE revision IS NULL'):
-                if any(c['id'] in REPUBLICS or c['id']==USSR for c in json.loads(payload)['changes']):
+                if any(c['id'] in REPUBLICS or c['id']==USSR for c in json.loads(edit_payloads.read(journal,payload))['changes']):
                     raise ValueError('소련 관련 검수 변경이 대기 중입니다. '+record)
 
 
