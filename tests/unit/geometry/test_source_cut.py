@@ -7,6 +7,15 @@ from workbench.source_cut import source_tokens,legacy_exact_points,raw_pairs
 
 
 class SourceCutTests(unittest.TestCase):
+    def test_distinct_source_parameters_with_the_same_display_value(self):
+        params = ["1/3", "1000000000000000001/3000000000000000000"]
+        self.assertEqual(*[float(Fraction(v)) for v in params])
+        cuts = [{"sourceCut":{"segmentIndex":0,"parameter":s},"preview":[0,0]} for s in params]
+        self.assertEqual([Fraction(x["sourceCut"]["parameter"]) for x in source_tokens(cuts,0,1)],
+                         list(map(Fraction, params)))
+        with self.assertRaises(ValueError):
+            source_tokens(cuts[::-1],0,1)
+
     def test_exact_original_segment(self):
         a=(43.990602450467534,42.56913733519396)
         b=(44.000158103508184,42.580132758009384)

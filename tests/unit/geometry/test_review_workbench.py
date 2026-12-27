@@ -428,6 +428,70 @@ class ReviewWorkbench(unittest.TestCase):
                 self.assertEqual(db.execute('SELECT stamp FROM pending_edits ORDER BY stamp').fetchall(),
                                  [('B',),('C',)])
 
+    def test_viewer_pin_failure_keeps_the_published_edit_until_verified_retry(self):
+        import world_faces as faces
+        from contextlib import closing
+        old,head='a'*40,'b'*40
+        proof=dict(reference='fixture',sha256='c'*64)
+        record=dict(reason='test',request=dict(id='A'),stamp='one',ranges=[],
+                    approval=dict(confirmed=True,stamp='one',visual=proof,reference=proof,sources=[proof]))
+        with closing(faces.journal()) as db:
+            self.assertTrue(faces.append_record(db,old,0,record))
+        with patch.object(faces,'topology_tree',side_effect=lambda rev:rev),patch.object(
+                faces,'call',return_value=['one']) as service:
+            listing=faces.publication_list(head)
+            self.assertTrue(listing['resumeViewer'])
+            self.assertEqual([e['stamp'] for e in listing['items']],['one'])
+            token=listing['token']
+            with patch.object(faces,'publish_candidate',side_effect=ValueError('pin failed')):
+                with self.assertRaisesRegex(ValueError,'pin failed'):faces.store(head,True,token)
+            self.assertEqual(faces.publication_list(head)['token'],token)
+            with patch.object(faces,'publish_candidate',return_value=dict(revision=head,viewerRevision='v')) as resume:
+                with self.assertRaises(ValueError):faces.store(head,True,token+'x')
+                self.assertTrue(faces.store(head,True,token)['resumed'])
+                resume.assert_called_once_with(None,head)
+                with self.assertRaises(ValueError):faces.store(head,True,token)
+            self.assertTrue(all(args[1]=='publishedStamps' for args,kwargs in service.call_args_list))
+            self.assertFalse(faces.publication_list(head)['items'])
+        with closing(faces.journal()) as db:
+            self.assertFalse(db.execute('SELECT 1 FROM pending_edits').fetchone())
+            self.assertFalse(db.execute('SELECT 1 FROM pending_viewer').fetchone())
+            self.assertEqual(faces.generation(db,old),1)
+
+    def test_publication_requires_selected_dependencies_without_publishing_unrelated_edits(self):
+        import review,world_faces as faces
+        from contextlib import closing
+        rev='a'*40
+        proof=dict(reference='fixture',sha256='b'*64)
+        def edit(stamp,owner,edge,year):
+            return dict(reason=stamp,stamp=stamp,request=dict(id=owner,boundary=dict(edge=edge)),
+                        ranges=[dict(start=year+'-01-01',end=year+'-12-31',owners=[owner])],
+                        approval=dict(confirmed=True,stamp=stamp,visual=proof,reference=proof,sources=[proof]))
+        rows=[edit('old','A',7,'1900'),edit('parent','A',7,'1917'),
+              edit('other','C',8,'1917'),edit('child','B',7,'1917'),
+              edit('issued','D',9,'1920'),edit('uses-issued','E',100,'1930')]
+        rows[4]['allocation']=dict(edge=dict(start=99,count=2))
+        with closing(faces.journal()) as db:
+            for i,row in enumerate(rows):self.assertTrue(faces.append_record(db,rev,i,row))
+        with patch.object(review,'head',return_value=rev),patch.object(faces,'call',return_value=dict(revision='new')) as call, \
+             patch.object(faces,'publish_candidate',return_value=dict(revision='new')):
+            with self.assertRaisesRegex(ValueError,'parent'):
+                faces.store(rev,True,stamps=['child'])
+            with self.assertRaisesRegex(ValueError,'issued'):
+                faces.store(rev,True,stamps=['uses-issued'])
+            with self.assertRaises(ValueError):faces.store(rev,True)
+            for bad in ([],['unknown'],['child','child']):
+                with self.assertRaises(ValueError):faces.store(rev,True,stamps=bad)
+            listed=review.request('/publications',dict(revision=rev,stamps=['child','parent']))
+            self.assertEqual([e['stamp'] for e in listed['items']],['parent','child'])
+            release=dict(revision=rev,token=listed['token'])
+            with self.assertRaises(ValueError):review.request('/release',dict(release,stamps=['parent']))
+            call.assert_not_called()
+            review.request('/release',release)
+            call.assert_called_once_with(rev,'prepare',edits=[rows[1],rows[3]])
+            with self.assertRaises(ValueError):review.request('/release',release)
+            self.assertEqual([e['stamp'] for e in faces.publication_list(rev)['items']],['old','other','issued','uses-issued'])
+
     def test_sparse_carry_reuses_only_identical_dependencies(self):
         import world_faces as faces
         from contextlib import closing
@@ -448,6 +512,35 @@ class ReviewWorkbench(unittest.TestCase):
             with patch.object(faces,'call',return_value=[]),patch.object(faces,'replay',return_value=row('C','C')) as replay:
                 faces.current_records(db,'new',target=faces.dependency_scope(dict(id='C')))
                 replay.assert_called_once()
+
+    def test_save_uses_scoped_dependencies_and_only_reserves_once(self):
+        import review, world_faces as faces
+        from contextlib import closing
+        rev='c'*40
+        day='1917-11-24'
+        proof=dict(reference='fixture',sha256='c'*64)
+        q=dict(rev=f'{rev}:{rev}',faceGeneration=0,faceAction='ownership',
+               id='A',date=day,transfer=dict(face=11,start=day,end=day,owner='B',**{'from':'A'}))
+        calls=[]
+        def service(revision,action,**params):
+            calls.append(action)
+            if action=='reserve':return dict(face=dict(start=101,count=1),edge=dict(start=201,count=1))
+            self.assertEqual(action,'preview')
+            return dict(ids=['B'],previous=['A'],boundary='source',counts=dict(face=1,edge=1))
+        faces.cached_preview.cache_clear()
+        self.addCleanup(faces.cached_preview.cache_clear)
+        with patch.object(review,'heads',return_value=(rev,None)),patch.object(faces,'call',side_effect=service), \
+             patch.object(faces,'records',side_effect=AssertionError('unrelated body decompression')):
+            stamp=review.request('/preview',q)['stamp']
+            with closing(faces.journal()) as db:
+                other=dict(stamp='other',request=dict(id='C'),ranges=[dict(start=day,end=day,owners=['C'])])
+                self.assertTrue(faces.append_record(db,rev,0,other))
+            self.assertEqual(review.request('/preview',dict(q,faceGeneration=1))['stamp'],stamp)
+            approval=dict(confirmed=True,stamp=stamp,sources=[proof],reference=proof,visual=proof)
+            saved=dict(q,reason='fixture',stamp=stamp,approval=approval)
+            self.assertEqual(review.request('/save',saved)['generation'],2)
+            self.assertTrue(review.request('/save',saved)['duplicate'])
+            self.assertEqual(calls,['preview','reserve'])
 
     def test_unrelated_append_reuses_drafts_with_latest_generation(self):
         import world_faces as faces
@@ -499,6 +592,17 @@ class ReviewWorkbench(unittest.TestCase):
                     self.assertEqual(reply['generation'],4)
                     self.assertEqual([e['stamp'] for e in call.call_args.kwargs['edits']],['ancestor','shared'])
 
+    def test_frontier_dependencies_include_both_owners_anchors_and_donor_edges(self):
+        import world_faces as faces
+        plan=dict(transfer=dict(face=10,anchorFace=21),retire=[dict(face=30)],
+                  align=[dict(sources=[70],edges=[dict(edge=71)])],
+                  reviews=[dict(id='A'),dict(id='B')])
+        scope=faces.dependency_scope(dict(frontier=plan))
+        self.assertEqual(scope['names'],['A','B'])
+        self.assertEqual(scope['refs'],dict(face=[[10,10],[21,21],[30,30]],edge=[[70,70],[71,71]]))
+        peer=faces.dependency_scope(dict(territories=[dict(id='B',peerArcs=[-70,72])]))
+        self.assertEqual(peer['refs']['edge'],[[70,70],[72,72]])
+
     def test_boundary_selection_skips_only_a_disjoint_complete_journal(self):
         import world_faces as faces
         from contextlib import closing
@@ -509,6 +613,42 @@ class ReviewWorkbench(unittest.TestCase):
                 self.assertEqual(faces.scoped_records(db,'published',1,['1981-01-01','1982-01-01']),[])
             self.assertEqual(faces.scoped_records(db,'published',1,['1980-12-31','1981-01-01']),[item])
             self.assertEqual(faces.scoped_records(db,'published',1,None),[item])
+
+    def test_boundary_preview_and_delta_bind_raw_sections_for_shared_edges(self):
+        import boundary_restore,world_faces as faces
+        line=[[-1,0],['1/3',0],['2/3',0],[1,0],[2,0]]
+        screen=[[1/3,0],[2/3,0],[1,0]]
+        q=dict(faceGeneration=0,id='A',date='1917-11-24',boundary=dict(edge='7'),section=screen,
+               inside=[dict(sourceCut=dict(segmentIndex=0,parameter='1/3'),preview=[99,99]),1])
+        ranges=[dict(start='1917-01-01',end='1918-01-01',owners=['A','B'])]
+        calls=[]
+        def service(rev,action,**params):
+            if action=='boundaryPath':
+                self.assertIs(params['exact'],True)
+                return line
+            if action=='boundaryRanges':return ranges
+            self.assertEqual(action,'preview')
+            request=params['request']
+            self.assertEqual(request['section'],line[1:4])
+            calls.append(request['inside'])
+            result=dict(source='a',reversedSource='b',ranges=ranges,line=screen)
+            if request.get('sourceSubdivision'):
+                result['sourceSubdivisionProof']=dict(exactDirectedLineConserved=True)
+            else:
+                result['line']=result['candidate']=[screen[0],[7/9,0.1],screen[-1]]
+                result.update(before=screen,neighbours=[])
+            return result
+        r=SimpleNamespace(proj=SimpleNamespace(transform=lambda x,y:(x,y)),U=1)
+        delta=dict(id='A',date=q['date'],boundary=q['boundary'],start=1,end=3,inside=[['7/9',0.1]])
+        faces.cached_preview.cache_clear()
+        self.addCleanup(faces.cached_preview.cache_clear)
+        with patch.object(faces,'call',side_effect=service),patch.object(boundary_restore,'resolve',return_value=delta):
+            faces.handle(r,'/preview',q,'rev','rev')
+            faces.handle(r,'/preview',dict(q,faceAction='delta'),'rev','rev')
+            self.assertEqual(calls,[[dict(cut=line[1:3],parameter='1/3'),dict(vertex=line[2])],[['7/9',0.1]]])
+            line.extend([['1/3',0],['2000000000000000001/3000000000000000000',0],[1,0]])
+            with self.assertRaisesRegex(ValueError,'중복'):
+                faces.handle(r,'/preview',q,'rev','rev')
 
     def test_shared_path_replay_tracks_vertices_and_dated_owners(self):
         import world_faces as faces
@@ -521,6 +661,10 @@ class ReviewWorkbench(unittest.TestCase):
         result=dict(source='forward',reversedSource='backward',ranges=scope,
                     line=[[0,0],[1,0],[1.5,.1],[2,0]])
         record=dict(request=request,before=before,stamp=faces.approval_key(request,result))
+        exact=dict(result,exactLine=[[0,0],[1,0],[1.5,'1/10'],[2,0]])
+        self.assertNotEqual(faces.approval_key(request,exact),record['stamp'])
+        self.assertEqual(faces.approval_key(request,exact),
+                         faces.approval_key(request,dict(exact,exactLine=exact['exactLine'][::-1])))
         current=dict(result,source='backward',reversedSource='forward',line=result['line'][::-1],
                      ranges=scope[::-1],before=before[::-1])
         with patch.object(

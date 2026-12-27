@@ -1398,6 +1398,21 @@ async function prepareBackground(background){
  for(let i=0;i<A.length;){let n=A[i++],p=i,a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;while(n--){let t=A[i++];while(t--){let u=A[i++],v=A[i++];a=Math.min(a,u);b=Math.min(b,v);c=Math.max(c,u);d=Math.max(d,v)}}B.push([a,b,c,d,p,i])}
  if(!pinned&&!picked)home();else draw();
 }
+function readHead(){
+ return api('head',{rev:cat?.rev,generation:cat?.faceState?.generation,pendingKey:cat?.faceState?.pendingKey,incremental:true});
+}
+function headUpdate(h){
+ if(h.displayFormat!==cat?.displayFormat||h.rev!==cat?.rev)return true;
+ if(h.faceState)return h;
+ return h.generation!==cat?.faceState?.generation||h.pendingKey!==(cat?.faceState?.pendingKey??null)||!displayToken;
+}
+async function refreshEdits(){
+ const token=seq;
+ const h=await readHead();
+ if(token!==seq||edit||pinned)return;
+ const update=headUpdate(h);
+ if(update)await refresh(date,update);
+}
 async function start(){
  const background=api(1,null,true);
  const opening=openReview();
@@ -1406,14 +1421,13 @@ async function start(){
   try{
    if(loading||currentRequest||edit||pinned||el('restore-dialog').open)return;
    const token=seq;
-   const h=await api('head',{rev:cat?.rev,generation:cat?.faceState?.generation,pendingKey:cat?.faceState?.pendingKey,incremental:true});
+   const h=await readHead();
    if(token!==seq||loading||edit||pinned)return;
    syncLabel(h.sync);status(h);
-   const formatChanged=h.displayFormat!==cat?.displayFormat;
-   const changed=formatChanged||h.rev!==cat?.rev||h.pendingKey!==(cat?.faceState?.pendingKey??null)||h.generation!==cat?.faceState?.generation||!displayToken;
+   const update=headUpdate(h);
    if(h.rev!==cat?.rev)repairRecommendations.clear();
-   if(!pendingBatch&&!repairQueue.length&&changed){
-    await refresh(date||localDay(),!formatChanged&&h.rev===cat?.rev&&h.faceState?h:true);
+   if(!pendingBatch&&!repairQueue.length&&update){
+    await refresh(date||localDay(),update);
     if(!edit)status(h);
    }else if(!locallyQueued&&!pending&&(h.syncWarning||/^(연결|원격)/.test(el('msg').textContent)))txt('msg',h.syncWarning||'');
   }

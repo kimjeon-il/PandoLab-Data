@@ -10,6 +10,7 @@ import subprocess
 import threading
 from queue import LifoQueue
 from contextlib import closing
+from datetime import date,timedelta
 from pathlib import Path
 
 import numpy as np
@@ -18,6 +19,7 @@ from pyproj.enums import TransformDirection
 
 from editing import APP
 from workbench.source_cut import source_tokens
+from workbench.boundary_restore import display_coordinates
 from workbench import edit_payloads
 
 
@@ -43,7 +45,7 @@ class FaceWorker:
                 cwd=APP,stdin=subprocess.PIPE,stdout=subprocess.PIPE,creationflags=subprocess.CREATE_NO_WINDOW)
             self.sent.clear()
         packet=dict(revision=rev,action=action,**params)
-        if 'edits' in params:
+        if 'edits' in params and action!='prepare':
             stamps=tuple(e.get('journalBody',e['stamp']) for e in params['edits'])
             prior=self.sent.get(rev,())
             offset=0
@@ -59,7 +61,7 @@ class FaceWorker:
             if not data:raise RuntimeError('Territorial projection stopped')
             response=json.loads(data)
             if 'error' not in response:
-                if 'edits' in params:
+                if 'edits' in params and action!='prepare':
                     self.sent.pop(rev,None)
                     self.sent[rev]=stamps
                     if len(self.sent)>3:self.sent.pop(next(iter(self.sent)))
@@ -74,18 +76,16 @@ class FaceWorker:
 _workers=LifoQueue(maxsize=2)
 for _ in range(_workers.maxsize):
     _workers.put(FaceWorker())
+_publisher=FaceWorker()
+_publisher_lock=threading.Lock()
 
 
 def call(rev,action,**params):
     if action=='prepare':
-        # Publication builds an immutable snapshot and must not occupy the
-        # interactive worker while other operators are editing.
-        result=subprocess.run(['node','--max-old-space-size=7000','tools/data/face-service.mjs',rev],
-            cwd=APP,input=json.dumps(dict(action=action,**params),allow_nan=False).encode()+b'\n',
-            stdout=subprocess.PIPE,creationflags=subprocess.CREATE_NO_WINDOW,check=True)
-        response=json.loads(result.stdout)
-        if 'error' in response:raise ValueError(response['error'])
-        return response['result']
+        # Keep the immutable reader warm. Always send a complete, explicit
+        # selection and build a fresh mutable overlay outside the UI pool.
+        with _publisher_lock:
+            return _publisher.request(rev,action,params)
     worker=_workers.get()
     try:
         return worker.request(rev,action,params)
@@ -102,6 +102,10 @@ def journal():
     db=sqlite3.connect(JOURNAL,timeout=15)
     try:
         db.execute('PRAGMA journal_size_limit=8388608')
+        # A concurrent candidate can exceed SQLite's default 1000-page
+        # trigger. Let its publisher checkpoint after the durable response
+        # instead of making the next small interactive save do that work.
+        db.execute('PRAGMA wal_autocheckpoint=8192')
         identity=(str(JOURNAL),JOURNAL.stat().st_ino)
         with _schema_lock:
             if identity not in _initialized:
@@ -117,6 +121,8 @@ def journal():
                     db.execute('PRAGMA busy_timeout=15000')
                 db.execute('CREATE TABLE IF NOT EXISTS edits(rev TEXT, generation INTEGER, body BLOB, PRIMARY KEY(rev,generation))')
                 db.execute("CREATE TABLE IF NOT EXISTS pending_edits(stamp TEXT PRIMARY KEY, rev TEXT, body BLOB, error TEXT)")
+                db.execute("""CREATE TABLE IF NOT EXISTS pending_viewer(
+                    stamp TEXT PRIMARY KEY,body BLOB NOT NULL,edition TEXT NOT NULL) WITHOUT ROWID""")
                 import review_storage
                 review_storage.payloads(db,'edit_ranges')
                 db.execute("CREATE TABLE IF NOT EXISTS edition_catalog(root TEXT,rev TEXT,body TEXT NOT NULL,checksum TEXT NOT NULL,PRIMARY KEY(root,rev)) WITHOUT ROWID")
@@ -281,12 +287,13 @@ def _draft_paths(r,db,rev,count,day,requested):
     receipt=cached_catalog(db,str(os.environ.get('PANDOLAB_LIBRARY_DATA_ROOT',JOURNAL.parent.parent)),rev)
     topology=receipt[2] if receipt else rev
     _range_rows(db,rev)
-    rows=db.execute("""SELECT e.body,t.stamp,t.ranges FROM edits e JOIN edit_ranges t USING(rev,generation)
+    rows=db.execute("""SELECT e.body,t.stamp,t.ranges,d.scope FROM edits e JOIN edit_ranges t USING(rev,generation)
+                       LEFT JOIN edit_dependencies d ON d.body=e.body
                        WHERE e.rev=? AND e.generation<=? ORDER BY e.generation""",(rev,count)).fetchall()
     if len(rows)!=count:raise ValueError('Incomplete draft sequence')
-    live={owner for _,_,raw in rows for span in json.loads(raw)
+    live={owner for _,_,raw,_ in rows for span in json.loads(raw)
           if span['start']<=day<=span['end'] for owner in span['owners']}
-    scopes=[indexed_scope(db,body) for body,_,_ in rows]
+    scopes=[indexed_scope(db,body,raw) for body,_,_,raw in rows]
     paths,intervals,groups,keys={},{},{},{}
     for owner in sorted(live.intersection(requested)):
         selected=tuple(required_indices(scopes,dependency_scope({},owners=[owner]),(day,day)))
@@ -334,7 +341,7 @@ def display(r,rev,day,requested,*,latest=False):
             pending=latest and pending_keys(db,rev)
             if not pending:
                 return dict(generation=generation(db,rev),paths={},intervals={})
-        if pending:current_records(db,rev,target=dependency_scope({},owners=requested),interval=(day,day))
+        if pending:current_generation(db,rev,target=dependency_scope({},owners=requested),interval=(day,day))
         count=generation(db,rev)
         if not requested:return dict(generation=count,paths={},intervals={})
         return _draft_paths(r,db,rev,count,day,requested)
@@ -386,6 +393,9 @@ def approval_key(request,result):
     source=min(result['source'],result['reversedSource'])
     line=result['line']
     scope=sorted(result['ranges'],key=digest)
+    if 'exactLine' in result:
+        raw=result['exactLine']
+        return digest([source,min(digest(raw),digest(raw[::-1])),scope,request.get('sourceSubdivision',False)])
     return digest([source,
                    min(line,line[::-1]),scope,request.get('sourceSubdivision',False)])
 
@@ -417,24 +427,12 @@ def anchor(request,line):
     request['inside']=anchored
 
 
-def independent(record,others):
-    if not others:return True
-    if 'boundary' not in record['request']:return False
-    for prior in others:
-        if not prior.get('bounds') or record['request']['boundary']==prior['request'].get('boundary'):
-            return False
-        west,south,east,north=prior['bounds']
-        x,y,u,v=record['bounds']
-        if west<=u and east>=x and south<=v and north>=y:return False
-    return True
-
-
 def replay(rev,edits,record,*,db=None):
     request=record['request']
     interval=request.get('periodRange')
     if db is not None:
         target=query_scope(db,rev,request,record,interval=interval)
-        prior=scoped_records(db,rev,len(edits),interval,target=target,worker=True)
+        prior=scoped_records(db,rev,edits,interval,target=target,worker=True)
     else:
         target=dependency_scope(request,record)
         scopes=[dependency_scope(e['request'],e) for e in edits]
@@ -455,8 +453,7 @@ def append_record(db,rev,count,record,*,expected=None):
         if expected is not None:
             row=db.execute('SELECT rev FROM pending_edits WHERE stamp=?',(record['stamp'],)).fetchone()
             if row!=(expected,):return False
-        if db.execute('SELECT count(*) FROM edits WHERE rev=?',(rev,)).fetchone()[0]!=count:
-            return False
+        if generation(db,rev)!=count:return False
         body=edit_payloads.store(db,body)
         db.execute('INSERT OR REPLACE INTO edit_dependencies VALUES (?,?)',(body,scope))
         prior=db.execute('SELECT body FROM pending_edits WHERE stamp=?',(record['stamp'],)).fetchone()
@@ -518,43 +515,48 @@ def topology_tree(rev):
     return catalog_objects(str(root),rev)[2]
 
 
-def same_inputs(base,rev,prior,active):
-    return (base==rev or topology_tree(base)==topology_tree(rev)) and (
-        len(prior)<=len(active) and all(a['stamp']==b['stamp'] for a,b in zip(prior,active)))
+def has_stamp(db,rev,key,end,after=0):
+    return db.execute('SELECT 1 FROM edit_ranges_rows WHERE rev=? AND stamp=? AND generation>? AND generation<=? LIMIT 1',
+                      (rev,key,after,end)).fetchone() is not None
 
 
 _carry_lock=threading.Lock()
 
 
-def current_records(db,rev,*,target=None,interval=None):
-    if not pending_keys(db,rev):
-        return records(db,rev)
-    # Single flight for concurrent /faces requests. Never gate catalog or head.
+def current_generation(db,rev,*,target=None,interval=None):
+    if not db.execute('SELECT 1 FROM pending_edits WHERE rev<>? AND error IS NULL LIMIT 1',(rev,)).fetchone():
+        return generation(db,rev)
+    # Serialize carries, never decompress unrelated bodies just to get the cursor.
     with _carry_lock:
         return _carry_records(db,rev,target=target,interval=interval)
 
 
+def current_records(db,rev,*,target=None,interval=None):
+    end=current_generation(db,rev,target=target,interval=interval)
+    return records(db,rev)[:end]
+
+
 def _carry_records(db,rev,attempt=0,*,target=None,interval=None):
     """Carry unpublished approvals forward when a different chat advances the head."""
-    edits=records(db,rev)
+    end=generation(db,rev)
     if target:
         rows=db.execute('SELECT stamp,rev,body FROM pending_edits WHERE rev<>? AND error IS NULL ORDER BY rowid',(rev,)).fetchall()
         scopes=[indexed_scope(db,row[2]) for row in rows]
         pending=[rows[i][:2] for i in required_indices(scopes,target,interval)]
     else:pending=pending_keys(db,rev)
-    if not pending:return edits
+    if not pending:return end
     published=None
-    prior_by_revision={}
+    _range_rows(db,rev)
+    checked=set()
     for key,base in pending:
-        if any(e['stamp']==key for e in edits):continue
-        if base and base not in prior_by_revision:
+        if has_stamp(db,rev,key,end):continue
+        if base and base not in checked:
             _range_rows(db,base)
-            prior_by_revision[base]=db.execute('SELECT generation,stamp FROM edit_ranges WHERE rev=? ORDER BY generation',(base,)).fetchall()
+            checked.add(base)
         row=db.execute('SELECT body FROM pending_edits WHERE stamp=? AND rev=? AND error IS NULL',(key,base)).fetchone()
         if row is None:continue
         record=json.loads(edit_payloads.read(db,row[0]))
-        source=prior_by_revision.get(base,[])
-        original=next((n for n,stamp in source if stamp==key),None)
+        original=db.execute('SELECT generation FROM edit_ranges_rows WHERE rev=? AND stamp=? ORDER BY generation DESC LIMIT 1',(base,key)).fetchone()
         identical=False
         if original and topology_tree(base)==topology_tree(rev):
             # A selective carry may renumber generations. Compare immutable
@@ -564,37 +566,34 @@ def _carry_records(db,rev,attempt=0,*,target=None,interval=None):
             scope=query_scope(db,base,request,record,interval=span)
             def inputs(edition,count):
                 return [body for _,body in selected_bodies(db,edition,count,span,target=scope)]
-            identical=inputs(base,original-1)==inputs(rev,len(edits))
+            identical=inputs(base,original[0]-1)==inputs(rev,end)
         if not identical:
             if published is None:published=set(call(rev,'publishedStamps'))
             if key in published:
-                with db:
-                    removed=db.execute('DELETE FROM pending_edits WHERE stamp=? AND rev=? RETURNING body',(key,base)).fetchone()
-                    if removed:edit_payloads.release(db,removed[0])
+                # A channel move can succeed while the Viewer pin fails.
+                # Do not replay the geometry or acknowledge the approval.
+                await_viewer(db,rev,[(0,key,row[0])])
                 continue
         try:
             check_approval(record,key)
-            moved=record if identical else replay(rev,edits,record,db=db)
+            moved=record if identical else replay(rev,end,record,db=db)
         except ValueError as err:
             row=record['ranges'][0]
             place=', '.join(row['owners'])+' · '+row['start']+' – '+row['end']+' · '+str(err)
             with db:db.execute('UPDATE pending_edits SET error=? WHERE stamp=? AND rev=?',(place,key,base))
             continue
-        if not append_record(db,rev,len(edits),moved,expected=base):
+        if not append_record(db,rev,end,moved,expected=base):
             if attempt>=3:raise ValueError('편집 내역이 변경 중입니다. 다시 시도하세요.')
             return _carry_records(db,rev,attempt+1,target=target,interval=interval)
-        edits.append(moved)
-        _remember_records((str(JOURNAL),rev),tuple(edits))
-    return edits
+        end+=1
+    return end
 
 
 @lru_cache(maxsize=16)
-def cached_preview(rev,sequence,request_json):
-    request=json.loads(request_json)
-    interval=request.get('periodRange') if 'boundary' in request else None
-    with closing(journal()) as db:
-        prior=scoped_records(db,rev,sequence,interval,request,worker=True)
-    return preview(rev,prior,request)
+def cached_preview(rev,inputs,request_json):
+    # Only immutable journal bodies used by this preview participate in its key.
+    prior=[dict(stamp=stamp,journalBody=body) for stamp,body in inputs]
+    return preview(rev,prior,json.loads(request_json))
 
 
 def preview(rev,edits,request):
@@ -602,7 +601,7 @@ def preview(rev,edits,request):
     if 'boundary' in request:
         old=request['section']
         points=old+[p for p in request['inside'] if isinstance(p,list)]
-        box=sh.MultiPoint(points).bounds
+        box=sh.MultiPoint(display_coordinates(points)).bounds
     result=call(rev,'preview',edits=edits,request=request,box=box)
     if 'boundary' in request:
         if result.get('sourceSubdivisionProof',{}).get('exactDirectedLineConserved') is True:
@@ -623,6 +622,27 @@ def preview(rev,edits,request):
         for path in result.pop('neighbours'):
             if not zone.intersection(sh.LineString(path)).difference(allowed).is_empty:
                 raise ValueError('인접 경계와 교차합니다.')
+    elif 'frontier' in request:
+        reviews=request['frontier']['reviews']
+        if not reviews or not result.get('ranges'):raise ValueError('Empty frontier')
+        ordered=sorted(reviews,key=lambda t:t['start'])
+        for row in result['ranges']:
+            for owner in row['owners']:
+                cursor=row['start']
+                for t in ordered:
+                    if t['id']!=owner or t['end']<cursor:continue
+                    if t['start']>cursor:break
+                    if t['end']>=row['end']:
+                        cursor=None
+                        break
+                    cursor=(date.fromisoformat(t['end'])+timedelta(days=1)).isoformat()
+                if cursor:raise ValueError('Missing frontier review '+owner+' '+cursor)
+        candidate=edits+[dict(request=request,stamp='frontier-preview-'+digest(request))]
+        projected=call(rev,'draftFrontier',edits=candidate)
+        for row,body in zip(reviews,projected,strict=True):
+            poly=sh.geometry.shape(body)
+            if poly.is_empty or not poly.is_valid:
+                raise ValueError(row['id']+' '+row['start']+' '+sh.is_valid_reason(poly))
     elif 'relink' in request:
         if not result.get('ranges') or len(result.get('proof',[]))!=len(request['relink']['chains']):
             raise ValueError('Incomplete shared boundary proof')
@@ -685,7 +705,14 @@ def dependency_scope(request,record=None,owners=()):
         if row.get('face'):numbers['face'].add(int(row['face']))
     for field in ('id','from','owner','parent'):
         if isinstance(request.get(field),str):names.add(request[field])
-    if request.get('face'):numbers['face'].add(int(request['face']))
+    frontier=request.get('frontier',{})
+    for change in [request,frontier.get('transfer',{}),*frontier.get('retire',[])]:
+        for field in ('face','anchorFace'):
+            if change.get(field):numbers['face'].add(int(change[field]))
+    for line in frontier.get('align',[]):
+        numbers['edge'].update(line.get('sources',[]))
+        numbers['edge'].update(edge['edge'] for edge in line['edges'])
+    names.update(row['id'] for row in frontier.get('reviews',[]))
     boundary=request.get('boundary')
     edge=boundary.get('edge') if isinstance(boundary,dict) else None
     if edge:numbers['edge'].add(int(edge))
@@ -693,16 +720,17 @@ def dependency_scope(request,record=None,owners=()):
         boxes.append(record['bounds'])
     elif request.get('section'):
         points=request['section']+[p for p in request.get('inside',[]) if isinstance(p,list)]
-        boxes.append(sh.MultiPoint(points).bounds)
+        boxes.append(sh.MultiPoint(display_coordinates(points)).bounds)
     if request.get('piece'):boxes.append(sh.Polygon(request['piece']).bounds)
     restore=request.get('restore',{})
     for field in ('original','current'):
-        if restore.get(field):boxes.append(sh.MultiPoint(restore[field]).bounds)
+        if restore.get(field):boxes.append(sh.MultiPoint(display_coordinates(restore[field])).bounds)
     for row in [*request.get('territories',[]),*request.get('definitions',[]),
                 *request.get('bindings',[]),*restore.get('intervals',[])]:
         for field in ('id','parent','owner'):
             if isinstance(row.get(field),str):names.add(row[field])
         names.update(row.get('members') or [])
+        numbers['edge'].update(abs(n) for n in row.get('peerArcs',[]))
         selection=row.get('selection') or {}
         patches=[p.get('sourceFace') for p in selection.get('patches',[])]
         for face in [row.get('sourceFace'),*row.get('faces',[]),*patches]:
@@ -729,13 +757,17 @@ def dependency_scope(request,record=None,owners=()):
                 unknown=bool(request.get('relink') or not (names or boxes or any(refs.values()))))
 
 
+def shares_reference(left,right):
+    return any(a<=d and c<=b for kind,rows in left['refs'].items()
+               for a,b in rows for c,d in right['refs'][kind])
+
+
 def related(left,right):
     if left['unknown'] or right['unknown'] or not set(left['names']).isdisjoint(right['names']):return True
     # Display-only outline repairs on a different face of a former neighbour
     # do not change the selected edge or its owner history.
     if not left['outline'] and not set(left['names']).isdisjoint(right.get('adjacent',())):return True
-    for kind,rows in left['refs'].items():
-        if any(a<=d and c<=b for a,b in rows for c,d in right['refs'][kind]):return True
+    if shares_reference(left,right):return True
     return any(x<=u+1e-10 and a<=w+1e-10 and y<=v+1e-10 and b<=h+1e-10
                for x,y,w,h in left['boxes'] for a,b,u,v in right['boxes'])
 
@@ -756,10 +788,18 @@ def required_indices(scopes,target,interval):
 _deferred_scopes={}
 
 
-def indexed_scope(db,key):
-    row=db.execute('SELECT scope FROM edit_dependencies WHERE body=?',(key,)).fetchone()
-    if row:
-        scope=json.loads(row[0])
+@lru_cache(maxsize=1024)
+def _scope_projection(raw):
+    # Read-only by contract. A replacement projection carries different bytes.
+    return json.loads(raw)
+
+
+def indexed_scope(db,key,raw=None):
+    if raw is None:
+        row=db.execute('SELECT scope FROM edit_dependencies WHERE body=?',(key,)).fetchone()
+        if row:raw=row[0]
+    if raw:
+        scope=_scope_projection(raw) if len(raw)<=4096 else json.loads(raw)
         if scope.get('version')==3:return scope
     with _record_lock:scope=_deferred_scopes.get(key)
     if scope is None:
@@ -781,6 +821,12 @@ def indexed_scope(db,key):
     return scope
 
 
+@lru_cache(maxsize=64)
+def geometry_revision(journal_path,rev):
+    # A catalog-only revision may reuse another edition's verified topology.
+    return call(rev,'stats')['dataRevision']
+
+
 def query_scope(db,rev,request,record=None,owners=(),interval=None):
     target=dependency_scope(request,record,owners)
     # The edited side alone does not identify former or opposite owners.
@@ -789,16 +835,20 @@ def query_scope(db,rev,request,record=None,owners=(),interval=None):
     if not isinstance(boundary,dict) or not boundary.get('edge'):return target
     if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='edition'").fetchone():return target
     edition=db.execute('SELECT id FROM edition WHERE revision=?',(rev,)).fetchone()
-    if not edition:return target
-    blocks='SELECT block FROM member WHERE edition=?'
+    if not edition:
+        source=geometry_revision(str(JOURNAL),rev)
+        edition=db.execute('SELECT id FROM edition WHERE revision=?',(source,)).fetchone()
+        if not edition:raise ValueError('Missing verified topology for shared boundary')
     faces=set()
-    for pair in db.execute(f'SELECT l,r FROM edge WHERE number=? AND block IN ({blocks})',
+    for pair in db.execute('''SELECT l,r FROM edge WHERE number=? AND EXISTS
+                           (SELECT 1 FROM edition_member WHERE edition=? AND block=edge.block)''',
                            (int(boundary['edge']),edition[0])):
         faces.update(n for n in pair if n)
     names=set(target['names'])
     for face in faces:
         target['refs']['face'].append([face,face])
-        for start,end,chain in db.execute(f'SELECT first,last,chain FROM ownership WHERE face=? AND block IN ({blocks})',
+        for start,end,chain in db.execute('''SELECT first,last,chain FROM ownership WHERE face=? AND EXISTS
+                                         (SELECT 1 FROM edition_member WHERE edition=? AND block=ownership.block)''',
                                          (face,edition[0])):
             if not interval or start<=interval[1] and end>=interval[0]:names.update(json.loads(chain))
     target['adjacent']=sorted(names.difference(target['names']))
@@ -807,10 +857,11 @@ def query_scope(db,rev,request,record=None,owners=(),interval=None):
 
 def selected_bodies(db,rev,count,interval,request=None,owners=(),*,target=None):
     if not count:return []
-    rows=db.execute('SELECT body FROM edits WHERE rev=? AND generation<=? ORDER BY generation',(rev,count)).fetchall()
+    rows=db.execute('''SELECT e.body,d.scope FROM edits e LEFT JOIN edit_dependencies d ON d.body=e.body
+                       WHERE e.rev=? AND e.generation<=? ORDER BY e.generation''',(rev,count)).fetchall()
     if len(rows)!=count:raise ValueError('Incomplete edit sequence')
     target=target or query_scope(db,rev,request or {},owners=owners,interval=interval)
-    indices=required_indices([indexed_scope(db,k) for k, in rows],target,interval)
+    indices=required_indices([indexed_scope(db,k,raw) for k,raw in rows],target,interval)
     return [(i,rows[i][0]) for i in indices]
 
 
@@ -824,8 +875,9 @@ def scoped_records(db,rev,count,interval,request=None,owners=(),*,target=None,wo
     selected=selected_bodies(db,rev,count,interval,request,owners,target=target)
     if not worker or not selected:return load_selected(db,rev,selected)
     _range_rows(db,rev)
-    stamps=dict(db.execute('SELECT generation,stamp FROM edit_ranges WHERE rev=? AND generation<=?',(rev,count)))
-    return [dict(stamp=stamps[i+1],journalBody=body.hex()) for i,body in selected]
+    def stamp(n):
+        return db.execute('SELECT stamp FROM edit_ranges_rows WHERE rev=? AND generation=?',(rev,n)).fetchone()[0]
+    return [dict(stamp=stamp(i+1),journalBody=body.hex()) for i,body in selected]
 
 
 def handle(r,route,q,rev,current):
@@ -861,6 +913,10 @@ def handle(r,route,q,rev,current):
         elif q.get('faceAction')=='territories':
             request=dict(territories=q['territories'],definitions=q.get('definitions',[]))
             if 'seams' in q:request['seams']=q['seams']
+        elif q.get('faceAction')=='frontier':
+            if not any(t['id']==q['id'] and t['start']<=q['date']<=t['end'] for t in q['frontier']['reviews']):
+                raise ValueError('Select a reviewed frontier period')
+            request=dict(frontier=q['frontier'])
         elif q.get('faceAction')=='ownership':
             if route=='/vertices':
                 point=r.proj.transform(*(np.array(q['position'])*r.U),direction=TransformDirection.INVERSE)
@@ -880,8 +936,10 @@ def handle(r,route,q,rev,current):
             coords=line[a:b+1]
             return dict(pins=[],coordinates=coords,fixedAnchors=[coords[0],coords[-1]])
         else:
-            line=call(rev,'boundaryPath',**args,boundary=q['boundary'])
-            start,end=selected_range(q,line)
+            line=call(rev,'boundaryPath',**args,boundary=q['boundary'],exact=True)
+            # The screen only identifies a unique range. Bind its section, retained
+            # vertices and source cuts against the original coordinates below.
+            start,end=selected_range(q,display_coordinates(line))
             exact=source_tokens(q['inside'],start,end)
             if exact is not None:
                 inside=exact
@@ -893,90 +951,217 @@ def handle(r,route,q,rev,current):
             if exact is not None:
                 request.update(sourceSubdivision=True,generatedSourceCut=True)
         if 'boundary' in request:
-            anchor(request,call(rev,'boundaryPath',**args,boundary=request['boundary']) if q.get('faceAction')=='delta' else line)
+            if q.get('faceAction')=='delta':
+                line=call(rev,'boundaryPath',**args,boundary=request['boundary'],exact=True)
+            anchor(request,line)
         if 'boundary' in request and (q.get('faceAction')=='delta' or q.get('continuous')):
             import boundary_restore
             import world_faces
             request.pop('periodRange',None)
             boundary_restore.limit(world_faces,rev,edits,request,q.get('periodRange'))
-        result,stamp=cached_preview(rev,count,json.dumps(request,sort_keys=True))
+        span=request.get('periodRange') if 'boundary' in request else None
+        prior=scoped_records(db,rev,count,span,request,worker=True)
+        inputs=tuple((e['stamp'],e['journalBody']) for e in prior)
+        result,stamp=cached_preview(rev,inputs,json.dumps(request,sort_keys=True))
         if route=='/save':
             check_approval(q,stamp)
             record=dict(request=request,stamp=stamp,operationId=f'{rev}:{count}:{stamp}',approval=q['approval'],reason=q['reason'],
                         ranges=result['ranges'],before=result.get('before'),origin=rev)
-            if result.get('counts'):
-                record['allocation']=call(rev,'reserve',counts=result['counts'],operationId=record['operationId'])
             if 'boundary' in request:
                 record['bounds']=sh.MultiPoint(result['before']+result['line']).bounds
             for attempt in range(4):
                 latest=r.head()
                 target=query_scope(db,latest,request,record,interval=interval)
-                active=current_records(db,latest,target=target,interval=interval)
-                same=same_inputs(rev,latest,records(db,rev)[:count],active)
+                active=current_generation(db,latest,target=target,interval=interval)
+                _range_rows(db,latest)
                 # A deliberate repeat after undo has a fresh baseline.
-                candidates=active[count:] if same else active
-                if any(e['stamp']==stamp for e in candidates) or (not same and stamp in call(latest,'publishedStamps')):
-                    return dict(localSaved=True,faceSaved=True,revision=latest,generation=len(active),queued=False,duplicate=True)
+                if has_stamp(db,latest,stamp,active,count if latest==rev else 0) or (
+                        latest!=rev and stamp in call(latest,'publishedStamps')):
+                    return dict(localSaved=True,faceSaved=True,revision=latest,generation=active,queued=False,duplicate=True)
+                if result.get('counts') and 'allocation' not in record:
+                    record['allocation']=call(rev,'reserve',counts=result['counts'],operationId=record['operationId'])
                 try:
-                    unchanged=same and independent(record,active[count:])
+                    unchanged=latest==rev and count==active
+                    if not unchanged and (latest==rev or topology_tree(rev)==topology_tree(latest)):
+                        def dependencies(edition,end):
+                            return [body for _,body in selected_bodies(db,edition,end,span,target=target)]
+                        unchanged=dependencies(rev,count)==dependencies(latest,active)
                     moved=record if unchanged else replay(latest,active,record,db=db)
                 except ValueError as error:
                     place=f"{q['id']} · {q['date']} · {request.get('boundary','영토')} · {error}"
                     with db:
                         edit_payloads.queue(db,stamp,rev,json.dumps(record,ensure_ascii=False),place)
                     if 'boundary' in request and q.get('compareConflict'):
-                        prior=scoped_records(db,latest,len(active),interval,target=target,worker=True)
+                        prior=scoped_records(db,latest,active,interval,target=target,worker=True)
                         paths=call(latest,'near',edits=prior,id=request['id'],date=request['date'],
                                    box=sh.LineString(record['before']).bounds)
                         return dict(localSaved=False,conflict=place,
                                     paths=[project(r,line).tolist() for _,line in paths])
                     raise ValueError(place+' 해당 구간만 다시 확인하세요.') from error
-                if append_record(db,latest,len(active),moved):
-                    return dict(localSaved=True,faceSaved=True,revision=latest,generation=len(active)+1,queued=False)
+                if append_record(db,latest,active,moved):
+                    return dict(localSaved=True,faceSaved=True,revision=latest,generation=active+1,queued=False)
             with db:
                 edit_payloads.queue(db,stamp,'',json.dumps(record,ensure_ascii=False))
             return dict(localSaved=True,faceSaved=True,revision=latest,queued=True)
         if q.get('faceAction')=='delta':
             return dict(stamp=stamp,affected=result['ranges'])
-        if 'face' in request or 'restore' in request or 'territories' in request or 'outlineRepairs' in request:return dict(stamp=stamp,change=result)
+        if 'face' in request or 'frontier' in request or 'restore' in request or 'territories' in request or 'outlineRepairs' in request:return dict(stamp=stamp,change=result)
         return dict(stamp=stamp,faceEdit=True,periodRange=request.get('periodRange'),affected=result['ranges'],line=project(r,result['line']).tolist(),
                     targets=[dict(id=q['id'],boundary=request['boundary'],start=q['date'],end=q['date'],key=stamp)],
                     groups=[dict(keys=[stamp],required=True)],similar=[],pins=[],anchors=[],segments=[])
 
-def publication_list(rev):
+def selected_stamps(stamps):
+    if (not isinstance(stamps,list) or not stamps or
+        not all(isinstance(k,str) and k.strip() for k in stamps) or len(set(stamps))!=len(stamps)):
+        raise ValueError('게시할 편집의 고유 stamp 목록을 선택하세요.')
+    return set(stamps)
+
+
+def publication_token(rev,rows):
+    # Bind the exact approval bodies and their journal order, never a prefix length.
+    keys=[stamp for n,stamp,body in rows]
+    receipt=digest([rev,[(n,stamp,body.hex()) for n,stamp,body in rows]])
+    return json.dumps([keys,receipt],separators=(',',':'))
+
+
+def publication_dependency(db,body,scope,target):
+    if not related(scope,target):return False
+    if scope['unknown'] or target['unknown'] or not scope['dates'] or not target['dates']:return True
+    if any(a<=d and c<=b for a,b in scope['dates'] for c,d in target['dates']):return True
+    if not shares_reference(scope,target):return False
+    # An identity first allocated by an earlier edit must exist even if the
+    # subsequent edit assigns it to a different historical period.
+    grants=json.loads(edit_payloads.read(db,body)).get('allocation') or {}
+    return any(g['start']<=b and a<g['start']+g['count'] for kind,g in grants.items()
+               for a,b in target['refs'][kind])
+
+
+def publication_selection(db,rev,stamps,token=None):
+    wanted=None if stamps is None else selected_stamps(stamps)
+    if token is not None:
+        try:
+            listed,receipt=json.loads(token)
+            confirmed=selected_stamps(listed)
+        except (TypeError,ValueError):
+            raise ValueError('게시 목록을 다시 확인하세요.') from None
+        if wanted is not None and wanted!=confirmed:raise ValueError('선택한 편집이 확인 목록과 다릅니다.')
+        wanted=confirmed
+    _range_rows(db,rev)
+    pending=db.execute('''SELECT r.generation,r.stamp,e.body,p.rev,p.body,p.error
+        FROM edit_ranges_rows r JOIN edits e USING (rev,generation)
+        JOIN pending_edits p ON p.stamp=r.stamp WHERE r.rev=? ORDER BY r.generation''',(rev,)).fetchall()
+    rows=[(n,key,body) for n,key,body,base,current,error in pending
+          if base==rev and body==current and error is None and (wanted is None or key in wanted)]
+    keys={key for n,key,body in rows}
+    if len(keys)!=len(rows) or (wanted is not None and keys!=wanted):
+        raise ValueError('미게시 편집의 판본이나 상태가 바뀌었습니다. 게시 목록을 다시 확인하세요.')
+    if token is not None and token!=publication_token(rev,rows):
+        raise ValueError('편집 내역이 바뀌었습니다. 다시 확인하세요.')
+    edits=load_selected(db,rev,[(n-1,body) for n,key,body in rows])
+    omitted=[(n,key,body) for n,key,body,*rest in pending if key not in keys]
+    missing=set()
+    for (n,key,_),record in zip(rows,edits,strict=True):
+        if record['stamp']!=key:raise ValueError('편집 승인 기록이 일치하지 않습니다.')
+        if not omitted or omitted[0][0]>=n:continue
+        request=record['request']
+        target=query_scope(db,rev,request,record,interval=request.get('periodRange'))
+        for generation_no,other,body in omitted:
+            if generation_no>=n:break
+            if other not in missing and publication_dependency(db,body,indexed_scope(db,body),target):
+                missing.add(other)
+    if missing:
+        raise ValueError('필수 선행 편집이 선택되지 않아 게시 보류 · '+', '.join(sorted(missing)))
+    return rows,edits
+
+
+def await_viewer(db,edition,rows):
+    with db:
+        for _,stamp,body in rows:
+            if db.execute("""UPDATE pending_edits SET error=? WHERE stamp=? AND body=? AND error IS NULL""",
+                          ('데이터 게시됨 · Viewer 연결 확인 대기 '+edition,stamp,body)).rowcount:
+                db.execute('INSERT OR REPLACE INTO pending_viewer VALUES(?,?,?)',(stamp,body,edition))
+
+
+def viewer_rows(db,rev,stamps):
+    wanted=None if stamps is None else selected_stamps(stamps)
+    return [(n,key,body) for n,key,body in db.execute('''SELECT p.rowid,p.stamp,p.body FROM pending_edits p
+        JOIN pending_viewer v USING(stamp,body) WHERE v.edition=? ORDER BY p.rowid''',(rev,))
+        if wanted is None or key in wanted]
+
+
+def publication_list(rev,*,stamps=None):
     with closing(journal()) as db:
-        edits=current_records(db,rev)
+        if stamps is None:current_generation(db,rev)
+        waiting=viewer_rows(db,rev,stamps)
+        if waiting:
+            if stamps is not None and len(waiting)!=len(stamps):
+                raise ValueError('Viewer 연결 확인과 새 편집 게시를 분리하세요.')
+            items=[]
+            for _,key,body in waiting:
+                record=json.loads(edit_payloads.read(db,body))
+                items.append(dict(stamp=key,reason=record['reason'],ranges=record['ranges']))
+            return dict(revision=rev,items=items,conflicts=[],resumeViewer=True,
+                        token='viewer:'+publication_token(rev,waiting))
+        rows,edits=publication_selection(db,rev,stamps)
         conflicts=[dict(stamp=k,message=msg) for k,msg in db.execute(
             'SELECT stamp,error FROM pending_edits WHERE error IS NOT NULL')]
-    return dict(revision=rev,conflicts=conflicts,items=[dict(reason=e['reason'],ranges=e['ranges']) for e in edits],
-                token=publication_token(rev,edits))
-
-def publication_token(rev,edits):
-    return f'{len(edits)}.{digest([rev,edits])}'
+    return dict(revision=rev,conflicts=conflicts,
+                items=[dict(stamp=e['stamp'],reason=e['reason'],ranges=e['ranges']) for e in edits],
+                token=publication_token(rev,rows))
 
 def publish_candidate(base,source):
-    payload=json.dumps(dict(action='publish',base=base,source=source)).encode()
+    payload=json.dumps(dict(action='resumeViewer' if base is None else 'publish',base=base,source=source)).encode()
     proc=subprocess.run(['node','tools/data/face-edition.mjs'],cwd=APP,input=payload,
         stdout=subprocess.PIPE,check=True,creationflags=subprocess.CREATE_NO_WINDOW)
-    return json.loads(proc.stdout.splitlines()[-1])
+    result=json.loads(proc.stdout.splitlines()[-1])
+    if 'retryBase' not in result and not result.get('viewerRevision') and not (
+            os.environ.get('PANDO_REVIEW_TEST_BRANCH') and result.get('verification')):
+        raise ValueError('Viewer 연결 확인이 누락되었습니다.')
+    return result
 
 
-def store(rev,publish=False,token=None):
+def resume_viewer(db,rev,rows):
+    published=set(call(rev,'publishedStamps'))
+    for _,key,body in rows:
+        check_approval(json.loads(edit_payloads.read(db,body)),key)
+        if key not in published:raise ValueError('게시한 편집과 원격 판본이 다릅니다.')
+    result=publish_candidate(None,rev)
+    if result.get('revision')!=rev:raise ValueError('Viewer 연결 중 원격 판본이 변경되었습니다.')
+    finish_viewer(db,rev,rows)
+    return dict(result,resumed=True)
+
+
+def finish_viewer(db,rev,rows):
+    with db:
+        for _,key,body in rows:
+            removed=db.execute('''DELETE FROM pending_viewer WHERE stamp=? AND body=? AND edition=?''',
+                               (key,body,rev)).rowcount
+            if removed:
+                db.execute('DELETE FROM pending_edits WHERE stamp=? AND body=?',(key,body))
+                edit_payloads.release(db,body)
+
+
+def store(rev,publish=False,token=None,*,stamps=None):
+    if stamps is None and token is None:
+        raise ValueError('게시할 편집 stamp 목록 또는 확인한 게시 목록이 필요합니다.')
     with closing(journal()) as db:
-        # Freeze the selection the operator saw. Never include edits arriving during a retry.
-        selected=records(db,rev)
-        if token is not None:
-            count,_,_=str(token).partition('.')
-            if not count.isdecimal() or len(count)>10 or not 0<int(count)<=len(selected):
-                raise ValueError('게시 목록을 다시 확인하세요.')
-            selected=selected[:int(count)]
-            if token!=publication_token(rev,selected):
-                raise ValueError('편집 내역이 바뀌었습니다. 다시 확인하세요.')
+        if isinstance(token,str) and token.startswith('viewer:'):
+            rows=viewer_rows(db,rev,stamps)
+            if not publish or not rows or token!='viewer:'+publication_token(rev,rows):
+                raise ValueError('Viewer 연결 대기 목록을 다시 확인하세요.')
+            return resume_viewer(db,rev,rows)
+        rows,selected=publication_selection(db,rev,stamps,token)
         for e in selected:check_approval(e,e['stamp'])
         base,edits=rev,selected
         for attempt in range(4):
             candidate=call(base,'prepare',edits=edits)
             if not publish or not edits:return candidate
+            # A concurrent carry may move a selected approval while preparing.
+            # New, unrelated approvals never join this immutable selection.
+            for _,key,body in rows:
+                if not db.execute('SELECT 1 FROM pending_edits WHERE stamp=? AND rev=? AND body=? AND error IS NULL',
+                                  (key,rev,body)).fetchone():
+                    raise ValueError('게시 준비 중 선택한 편집이 변경되었습니다. 게시 목록을 다시 확인하세요.')
             result=publish_candidate(base,candidate['revision'])
             if 'retryBase' not in result:break
             if attempt==3:
@@ -990,8 +1175,11 @@ def store(rev,publish=False,token=None):
                 except ValueError as error:
                     raise ValueError(f"공유 경계 충돌로 게시 보류 · {record['reason']} · {error}") from error
             if not edits:
-                result=dict(revision=base,count=0,duplicate=True)
-                break
+                await_viewer(db,base,rows)
+                return resume_viewer(db,base,rows)
         with db:
-            db.executemany('DELETE FROM pending_edits WHERE stamp=? AND rev=?',[(e['stamp'],rev) for e in selected])
+            db.executemany('DELETE FROM pending_edits WHERE stamp=? AND rev=? AND body=? AND error IS NULL',
+                           [(key,rev,body) for _,key,body in rows])
+        # A parallel reader may have observed the channel before the pin.
+        finish_viewer(db,result['revision'],rows)
         return dict(result,retries=attempt+int(bool(result.get('duplicate'))))

@@ -598,7 +598,7 @@ def work_item(value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("rooms", "catalog", "faces", "face-preview", "face-save", "face-prepare", "face-publish", "review", "recommend", "sources", "vertices",
+    parser.add_argument("command", choices=("rooms", "catalog", "faces", "face-preview", "face-save", "face-publications", "face-prepare", "face-publish", "review", "recommend", "sources", "vertices",
                                             "check", "difference", "preview", "save", "toolkit-export",
                                             "toolkit-prepare", "toolkit-preview", "source-plan", "toolkit-stage", "toolkit-run", "source-focus"))
     parser.add_argument("--output",type=Path,help="Store workflow state in a task-owned file instead of printing coordinate arrays")
@@ -608,9 +608,14 @@ def main():
     client = Workbench(args.port)
     if args.command == "rooms":
         result = client.call("rooms", payload)
-    elif args.command in ("face-prepare","face-publish"):
+    elif args.command in ("face-publications","face-prepare","face-publish"):
         import world_faces
-        result=world_faces.store(payload["revision"],publish=args.command=="face-publish")
+        revision=payload["revision"]
+        if args.command=="face-publications":
+            result=world_faces.publication_list(revision,stamps=payload.get("stamps"))
+        else:
+            result=world_faces.store(revision,publish=args.command=="face-publish",
+                                     token=payload.get("token"),stamps=payload.get("stamps"))
     elif args.command in ("face-preview","face-save"):
         result=client.call(args.command[5:],{**payload,"rev":client.catalog(payload["revision"])["rev"]})
     elif args.command == "faces":

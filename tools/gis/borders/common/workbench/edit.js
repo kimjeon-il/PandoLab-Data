@@ -676,10 +676,16 @@ el('export').onclick=async()=>{
   a.href=URL.createObjectURL(new Blob([JSON.stringify(result)]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
  }catch(e){note(e.message)}
 };
+const receiptHashes=new WeakMap();
 async function receiptFor(blob,reference){
  if(!blob?.size)throw Error('원자료와 1:1천만 비교 자료를 선택하세요.');
- const hash=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
- return {reference:reference||blob.name,sha256:Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')}
+ let sha256=receiptHashes.get(blob);
+ if(!sha256){
+   const hash=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+   sha256=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+   receiptHashes.set(blob,sha256);
+ }
+ return {reference:reference||blob.name,sha256}
 }
 async function approvalInput(){
  const proof=el('proof').files[0];
@@ -721,7 +727,7 @@ el('save').onclick=async()=>{
    if(edit.q.repairs){repairQueue.length=0;repairRevision='';renderRepairQueue()}
    editing(null);status(r);
    if(r.faceSaved){
-     await refresh(date,true);
+     await refreshEdits();
      txt('msg',r.queued?'로컬 저장 완료 · 적용 대기 중':r.duplicate?'이미 적용된 수정입니다.':'로컬에 저장했습니다.');
    }
  }catch(e){if(edit)note(e.message);else fail(e)}
@@ -752,7 +758,7 @@ el('open-publish').onclick=async()=>{
  txt('publication-state','조각 변경 내역 확인 중…');
  box.showModal();
  try{
-   const {items,token,conflicts,revision:listedRevision}=await api('publications',{revision});
+   const {items,token,conflicts,revision:listedRevision,resumeViewer}=await api('publications',{revision});
    for(const conflict of conflicts){
      const row=document.createElement('div');
      row.textContent='보류 · '+conflict.message;
@@ -763,8 +769,9 @@ el('open-publish').onclick=async()=>{
      row.textContent=[reason,...ranges.map(r=>r.start+' – '+r.end+' · '+r.owners.join(', '))].join(' / ');
      list.append(row);
    }
-   txt('publication-state',items.length?'표시된 변경 전체를 운영 데이터와 Viewer에 함께 반영합니다.':'이 판본에 저장된 변경이 없습니다.');
-   button.textContent=items.length+'건 게시';
+   txt('publication-state',resumeViewer?'데이터는 이미 게시됐습니다. 같은 판본으로 Viewer 연결을 다시 확인합니다.':
+     items.length?'표시된 변경을 작업 브랜치 데이터와 Viewer에 반영합니다.':'이 판본에 저장된 변경이 없습니다.');
+   button.textContent=resumeViewer?'Viewer 연결 재시도':items.length+'건 게시';
    button.disabled=!items.length;
    button.onclick=async()=>{
      button.disabled=true;publishing=true;

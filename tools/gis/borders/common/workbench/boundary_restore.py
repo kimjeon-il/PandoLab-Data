@@ -1,5 +1,6 @@
 """Resolve a displayed delta against both dated, original shared paths."""
 from datetime import date
+from fractions import Fraction
 import numpy as np
 import shapely as sh
 
@@ -19,10 +20,14 @@ def contiguous(ranges, owner, when):
     raise ValueError('선택한 시점의 소유 경계를 찾을 수 없습니다.')
 
 
+def display_coordinates(path):
+    return [[float(Fraction(x)), float(Fraction(y))] for x, y in path]
+
+
 def sections(paths, project, ring):
     indices = {p:i for i,p in enumerate(ring)}
     for run, path in paths:
-        points = [tuple(p) for p in np.asarray(project(path), dtype=np.float32).astype(float)]
+        points = [tuple(p) for p in np.asarray(project(display_coordinates(path)), dtype=np.float32).astype(float)]
         start = None
         for i, (a, b) in enumerate(zip(points, points[1:])):
             shared = a in indices and b in indices and (indices[a]-indices[b]) % len(ring) in (1,len(ring)-1)
@@ -78,7 +83,7 @@ def match(target, source, project, polygon):
     if new[0]!=old[0] or new[-1]!=old[-1] or old==new:
         raise ValueError('실제 양 끝점이 일치하지 않습니다.')
     loop = sh.Polygon(screen + other[-2::-1])
-    master = sh.Polygon(old + new[-2::-1])
+    master = sh.Polygon(display_coordinates(old + new[-2::-1]))
     if not loop.is_valid or not master.is_valid or not loop.equals(polygon):
         raise ValueError('선택한 구역 밖의 변경은 허용되지 않습니다.')
     single = None
@@ -153,7 +158,7 @@ def resolve(r, rev, edits, q):
             raise ValueError('대상 날짜를 확인하세요.')
         return {'face':current['face'],'from':current['owner'],'owner':donor['owner'],'start':start,'end':end}
     def nearby(day):
-        return faces.call(rev,'near',edits=edits,id=q['id'],date=day,box=box)
+        return faces.call(rev,'near',edits=edits,id=q['id'],date=day,box=box,exact=True)
     old,new,single = match(nearby(q['date']),nearby(q['sourceDay']),lambda path:faces.project(r,path),polygon)
     def lookup(day):
         return faces.call(rev,'boundaryContext',edits=edits,id=q['id'],date=day,box=box,line=old)

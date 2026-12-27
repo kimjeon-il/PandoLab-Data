@@ -544,10 +544,13 @@ def request(path,q,progress=None):
         rev=head()
         if path=='/publications':
             # Refresh the list, never the selection already confirmed by /release.
+            if 'stamps' in q:
+                approved=world_faces.edit_base(rev,q.get('revision'))
+                return world_faces.publication_list(approved,stamps=q['stamps'])
             return world_faces.publication_list(rev)
         if not q.get('token') or not q.get('revision'):raise ValueError('게시 내역 확인이 필요합니다.')
         approved=world_faces.edit_base(rev,q['revision'])
-        return world_faces.store(approved,publish=True,token=q['token'])
+        return world_faces.store(approved,publish=True,token=q['token'],stamps=q.get('stamps'))
     # A shape request is already bound to the authorized catalog that
     # supplied its hashes. No Git subprocess per immutable batch.
     if path=='/shapes':

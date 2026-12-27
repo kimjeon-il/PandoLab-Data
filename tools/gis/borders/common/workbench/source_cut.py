@@ -1,6 +1,7 @@
 """Exact source subdivision requests; screen points select a parameter, never a new coordinate."""
 from fractions import Fraction
 import math
+import re
 
 
 def source_tokens(inside, start, end, source_sha=None):
@@ -27,9 +28,14 @@ def source_tokens(inside, start, end, source_sha=None):
         t = cut["parameter"]
         if type(idx) is not int or idx + start != expected - 1 or not start <= idx+start < end:
             raise ValueError("Out-of-order source segment")
-        if type(t) not in (int, float) or not math.isfinite(t) or not 0 < t < 1:
+        if type(t) is str and re.fullmatch(r'[0-9]+/[1-9][0-9]*', t):
+            f = Fraction(t)
+        elif type(t) in (int, float) and 0 < t < 1 and math.isfinite(t):
+            f = Fraction(t)
+        else:
             raise ValueError("Source parameter must be strictly interior")
-        f = Fraction(t)
+        if not 0 < f < 1:
+            raise ValueError("Source parameter must be strictly interior")
         if f <= last:
             raise ValueError("Duplicate or reordered source point")
         last = f
