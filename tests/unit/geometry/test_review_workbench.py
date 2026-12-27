@@ -12,12 +12,38 @@ sys.path[:0] = [str(common), str(common / 'workbench')]
 import editing
 
 
+def fixture_paths(raw):
+    import shapely as sh
+    def load(rev,owner,day):
+        return [list(ring.coords) for part in sh.get_parts(raw[owner]) for ring in sh.get_rings(part)]
+    return load
+
+
 class ReviewWorkbench(unittest.TestCase):
     def setUp(self):
         import tempfile, world_faces
         temp=tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.enterContext(patch.object(world_faces,'JOURNAL',Path(temp.name)/'edits.sqlite'))
+
+    def repair_reader(self,raw):
+        import compare
+        import shapely as sh
+        make_db=editing.sources.database
+        self.enterContext(patch.object(editing.sources,'database',side_effect=lambda:make_db(':memory:')))
+        self.enterContext(patch.object(compare,'water',sh.STRtree([])))
+        return SimpleNamespace(__file__=__file__,PROJECTION_FORMAT='fixture',digest='test',
+            shape=lambda h:(raw[h],None),payload=[],lakejs='',original=raw.get,
+            comparison_paths=fixture_paths({'A':raw['a'],'B':raw['b']}))
+
+    def test_issue_lookup_during_another_publication(self):
+        import compare,world_faces
+        from contextlib import closing
+        piece=Polygon([(0,0),(1,0),(1,1)])
+        number=compare.issue_number(piece)
+        with closing(world_faces.journal()) as writer:
+            writer.execute('BEGIN IMMEDIATE')
+            self.assertEqual(compare.issue_numbers([piece,piece]),[number,number])
 
     def test_shared_content_resolves_only_through_bound_territory(self):
         import review
@@ -34,7 +60,9 @@ class ReviewWorkbench(unittest.TestCase):
         import shapely as sh
         lake=sh.box(1,1,2,2)
         water=sh.STRtree([lake])
-        self.assertTrue(compare.dry_panel(sh.box(1,1,2.00000001,2),water).is_empty)
+        self.assertTrue(compare.dry_panel(lake,water).is_empty)
+        tiny=sh.box(1,1,2.00000001,2)
+        self.assertTrue(compare.dry_panel(tiny,water).equals(tiny.difference(lake)))
         panel=sh.box(1,1,2.000001,2)
         self.assertTrue(compare.dry_panel(panel,water).equals(panel.difference(lake)))
         thin=sh.box(1.99999999,1,2.00000001,2)
@@ -45,7 +73,8 @@ class ReviewWorkbench(unittest.TestCase):
         from concurrent.futures import ThreadPoolExecutor
         from threading import Barrier
         barrier=Barrier(2,timeout=5)
-        def check(rev,rows,q):
+        def check(rev,rows,q,progress=None):
+            self.assertIsNone(progress)
             with review.reading('other',{}):
                 barrier.wait()
             return review.display.reader.assets['owner'],review.display.reader.rev
@@ -68,6 +97,7 @@ class ReviewWorkbench(unittest.TestCase):
             return dict(id=owner,life=[['1900','']],geo=[['1900','',h]],parents=[],sources=[])
         rows=[row('A','a'),row('B','b'),row('C','far')]
         reader=SimpleNamespace(__file__=__file__,PROJECTION_FORMAT='projection',digest='reference',U=1,
+            comparison_paths=fixture_paths({'A':raw['a'],'B':raw['b'],'C':raw['far']}),
             proj=Transformer.from_crs(4326,4326,always_xy=True),shape=lambda h:(raw[h],None),
             original=raw.get,assets=raw,payload=[],lakejs='',edition=lambda *args:None)
         q=dict(id='A',date='1910-01-01',tol=.25)
@@ -79,8 +109,11 @@ class ReviewWorkbench(unittest.TestCase):
                 return scoped.query(reader,compare,'two',rows,dict(q,**kwargs),db,lookup_only=True)
             with patch.object(reader,'shape',side_effect=AssertionError('unnecessary projected shape')), \
                  patch.object(reader,'original',side_effect=AssertionError('unnecessary raw shape')), \
+                 patch.object(reader,'comparison_paths',side_effect=AssertionError('unnecessary shared runs')), \
                  patch.object(scoped,'bounds_index',side_effect=AssertionError('unnecessary spatial index')):
                 self.assertTrue(lookup(date='1910-01-02')['cached'])
+                self.assertNotIn('repairPieces',first)
+                self.assertEqual(scoped.query(reader,compare,'two',rows,q,db,lookup_only=True,repairs_only=True),[])
                 self.assertIsNone(lookup(tol=.3))
                 self.assertIsNone(lookup(fresh=True))
                 self.assertIsNone(lookup(draft=True))
@@ -515,15 +548,21 @@ class ReviewWorkbench(unittest.TestCase):
         with self.assertRaises(ValueError):
             editing.projected_edit(SimpleNamespace(),g,{**q,'inside':[]})
 
-    def test_modern_reference_checks_only_the_boundary_in_the_gap(self):
+    def test_modern_fit_and_recommendation_follow_the_same_working_revision(self):
         import shapely as sh
-        raw={'left':sh.box(0,0,1,1),'right':sh.box(1,0,2,1),'far':sh.box(5,5,6,6)}
-        rows=[dict(id=h,geo=[['1900','',h]],life=[['1900','']],parents=[]) for h in raw]
-        with patch.object(editing,'nearby',return_value=set(raw)),patch.object(editing,'require_reference') as require:
-            line,refs=editing.modern_shared_reference(SimpleNamespace(original=raw.get),rows,sh.box(.9,.2,1.1,.8),{})
-        self.assertAlmostEqual(line.length,.6)
-        self.assertEqual({entry[0] for entry in refs},{'left','right'})
-        self.assertEqual({call.args[1] for call in require.call_args_list},{'left','right'})
+        raw={'left':sh.box(0,0,1,1),'right':sh.box(1,0,2,1),'far':sh.box(5,5,6,6),
+             'nextL':sh.box(0,0,1.05,1),'nextR':sh.box(1.05,0,2,1)}
+        rows=[dict(id=h,geo=[['1900','',h]],life=[['1900','']],parents=[]) for h in ('left','right','far')]
+        reader=SimpleNamespace(original=raw.__getitem__)
+        piece=sh.box(.9,.2,1.1,.8)
+        with patch.object(editing,'nearby',return_value=set(raw)):
+            for left,right,x in [('left','right',1),('nextL','nextR',1.05)]:
+                rows[0]['geo'][-1][2]=left
+                rows[1]['geo'][-1][2]=right
+                line,refs=editing.modern_shared_reference(reader,rows,piece,{})
+                self.assertEqual(refs,[('left',left),('right',right)])
+                self.assertTrue(line.equals(sh.LineString([(x,.2),(x,.8)])))
+                self.assertEqual(set(editing.modern_references(reader,rows,piece)),{left,right,'far'})
 
     def test_shared_edit_preserves_unrelated_existing_overlap(self):
         import shapely as sh
@@ -703,18 +742,113 @@ class ReviewWorkbench(unittest.TestCase):
 
     def test_exact_subdivision_does_not_create_a_territorial_sliver(self):
         import compare
+        # Two different exact cuts of one line with identical double XY.
+        p=('1/3','1/3')
+        q=('1000000000000000001/3000000000000000000',)*2
+        paths={'A':[[(0,0),p,q,(1,1),(0,1),(0,0)]],
+               'B':[[(0,0),(1,1),(1,0),(0,0)]]}
+        self.assertEqual(compare._audit_cells(paths,{'B'}),([],[]))
+        # A non-collinear displacement smaller than one double ULP must
+        # survive. It cannot safely be used to construct a repair polygon.
+        paths['A']=[[(0,0),p,(q[0],p[1]),(1,1),(0,1),(0,0)]]
+        overlaps,gaps=compare._audit_cells(paths,{'B'})
+        self.assertEqual((len(overlaps),len(gaps)),(1,0))
+        result=dict(precision=[])
+        self.assertIsNone(compare._audit_geometry(overlaps[0][1],result,0,['A','B']))
+        self.assertGreater(compare.Fraction(result['precision'][0]['areaDegrees2']),0)
+
+    def test_narrow_gap_and_overlap_are_not_simplified_or_joined_at_corners(self):
+        import compare
         import shapely as sh
+        raw=dict(A=sh.box(0,0,1,3),B=sh.box(1,0,2,1),C=sh.box(1+1e-13,1,2,2),
+                 D=sh.box(1,2,2,3),E=sh.box(-1,-1,0,0))
+        rows=[dict(id=i,life=[['1900','']],geo=[['1900','',i]],parents=[]) for i in raw]
+        def inspect():
+            return compare.check(rows,dict(id='A',date='1910-01-01',issues=True),
+                lambda h:(raw[h],None),[],None,raw.get,comparison_paths=fixture_paths(raw))
+        with patch.object(compare,'water',sh.STRtree([])):
+            result=inspect()
+            self.assertFalse(result['overlaps'])
+            gap,=result['gapRepairs']
+            self.assertGreater(gap['km2'],0)
+            self.assertEqual(set(gap['owners']),set('ABCD'))
+            raw['C']=sh.box(1-1e-13,1,2,2)
+            result=inspect()
+            self.assertFalse(result['gapRepairs'])
+            overlap,=result['overlaps']
+            self.assertGreater(overlap['km2'],0)
+            self.assertEqual(overlap['peer'],'C')
+
+    def test_subdivision_of_an_enclave_is_not_an_unowned_gap(self):
+        import compare
         a,b,c=(0,0),(1,1/3),(3,1)
-        upper=sh.Polygon([a,b,c,(0,2)])
-        lower=sh.Polygon([a,c,(3,0)])
-        self.assertGreater(upper.intersection(lower).area,0)
-        vertices=[(a,a),(b,(1,'1/3')),(c,c)]
-        aligned=compare.comparison_outline(upper,vertices)
-        self.assertEqual(aligned.intersection(lower).area,0)
-        self.assertTrue(aligned.boundary.covers(sh.LineString([a,c])))
-        # Same displayed vertex, but a different exact source must survive.
-        self.assertTrue(compare.comparison_outline(upper,[(a,a),(b,b),(c,c)]).equals_exact(upper,0))
-        self.assertTrue(compare.comparison_outline(upper,vertices+[(b,b)]).equals_exact(upper,0))
+        outer=[(-1,-1),(4,-1),(4,3),(-1,3),(-1,-1)]
+        inner=[a,c,(3,0),a]
+        shell=Polygon(outer,[inner])
+        self.assertEqual(len(shell.union(Polygon([a,b,c,(3,0)])).interiors),1)
+        paths={'A':[list(shell.exterior.coords),inner],'B':[[a,(1,'1/3'),c,(3,0),a]]}
+        self.assertEqual(compare._audit_cells(paths,{'B'}),([],[]))
+        paths['B']=[[a,(1,'999999999999999999/3000000000000000000'),c,(3,0),a]]
+        overlaps,gaps=compare._audit_cells(paths,{'B'})
+        self.assertEqual((len(overlaps),len(gaps)),(0,1))
+        paths['P']=[outer]
+        self.assertEqual(compare._audit_cells(paths,{'B'}),([],[]))
+
+    def test_distinct_exact_cuts_never_share_a_repair_number(self):
+        import compare
+        a,b,c=(0,0),(1,1/3),(3,0)
+        triangle=Polygon([a,b,c])
+        identities=[]
+        for y in ('1/3','1000000000000000001/3000000000000000000'):
+            v=(1,compare.Fraction(y))
+            self.assertEqual(float(v[1]),b[1])
+            identities.append(compare._cell_identity(triangle,[(a,v),(v,c),(c,a)]))
+        self.assertEqual(len(set(compare.issue_numbers(identities))),2)
+
+    def test_scoped_review_uses_dated_exact_vertices_for_shared_edges(self):
+        import compare, history_review as scoped
+        import shapely as sh
+        from history_sources import database
+        from contextlib import closing
+        a,b,c=(0,0),(1,1/3),(3,1)
+        raw={'A':sh.Polygon([a,b,c,(0,2)]),'B':sh.Polygon([a,c,(3,0)])}
+        rows=[dict(id=i,life=[['1900','']],geo=[['1900','',i]],parents=[],sources=[]) for i in raw]
+        def paths(rev,owner,day):
+            self.assertEqual((rev,day),('edition','1910-01-01'))
+            return {'A':[[a,(1,'1/3'),c,(0,2),a]],'B':[[a,c,(3,0),a]]}[owner]
+        reader=SimpleNamespace(__file__=__file__,PROJECTION_FORMAT='fixture',digest='test',U=1,
+            proj=Transformer.from_crs(4326,4326,always_xy=True),shape=lambda h:(raw[h],None),
+            original=raw.get,assets=raw,payload=[],lakejs='',edition=lambda *args:None,
+            comparison_paths=paths)
+        with closing(database(':memory:')) as db,patch.object(compare,'water',sh.STRtree([])):
+            for owner in raw:
+                result=scoped.query(reader,compare,'edition',rows,dict(id=owner,date='1910-01-01'),db)
+                self.assertEqual(result['issues'],[])
+        self.assertGreater(raw['A'].intersection(raw['B']).area,0)
+
+    def test_early_review_reports_exact_issue_and_never_caches_incomplete_inventory(self):
+        from contextlib import closing
+        from history_sources import database
+        import compare, history_review as scoped
+        import shapely as sh
+        raw={'A':sh.box(0,0,2,1),'B':sh.box(1,0,3,1),'C':sh.box(-1,0,0,1)}
+        rows=[dict(id=i,life=[['1900','']],geo=[['1900','',i]],parents=[],sources=[]) for i in raw]
+        reader=SimpleNamespace(__file__=__file__,PROJECTION_FORMAT='fixture',digest='test',U=1,
+            proj=Transformer.from_crs(4326,4326,always_xy=True),shape=lambda h:(raw[h],None),
+            original=raw.get,assets=raw,payload=[],lakejs='',edition=lambda *args:None,
+            comparison_paths=fixture_paths(raw))
+        q=dict(id='A',date='1910-01-01')
+        with closing(database(':memory:')) as db,patch.object(compare,'water',sh.STRtree([])):
+            previews=[]
+            def preview(data):
+                self.assertTrue(data['partial'])
+                self.assertIsNone(db.execute('SELECT 1 FROM audits').fetchone())
+                previews.append(data['issues'][0]['issueNumber'])
+            result=scoped.query(reader,compare,'edition',rows,q,db,progress=preview)
+            self.assertEqual(previews,[result['issues'][0]['issueNumber']])
+            cached=scoped.query(reader,compare,'edition',rows,q,db,lookup_only=True)
+            self.assertEqual([a['peer'] for a in cached['arcs']],['C'])
+            self.assertNotIn('partial',cached)
 
     def test_overlap_is_measured_per_original_polygon_not_display(self):
         import compare
@@ -724,7 +858,7 @@ class ReviewWorkbench(unittest.TestCase):
         view={'AAA':sh.box(0,0,1,1),'BBB':sh.box(.9999,0,2,1)}
         q=dict(id='AAA',date='1914-07-31',issues=True)
         def inspect():
-            return compare.check(rows,q,lambda h:(view[h],None),[],None,raw.get,lambda *args:None)
+            return compare.check(rows,q,lambda h:(view[h],None),[],None,raw.get,comparison_paths=fixture_paths(raw))
         with patch.object(compare,'water',sh.STRtree([])):
             self.assertEqual(inspect()['overlaps'],[])
             raw['BBB']=sh.MultiPolygon([sh.box(1,0,2,.4),sh.box(.9999,.6,2,1)])
@@ -757,7 +891,7 @@ class ReviewWorkbench(unittest.TestCase):
         raw=dict(A=sh.box(0,0,1,3),B=sh.box(1,0,2,1),C=sh.box(2,0,3,3),D=sh.box(1,2,2,3),E=sh.box(1,1,2,2))
         view=dict(raw,E=sh.box(1.1,1.1,1.9,1.9))
         def inspect():
-            return compare.check(rows,dict(id='A',date='1914-07-31',issues=True),lambda h:(view[h],None),[],None,raw.get,lambda *args:None)
+            return compare.check(rows,dict(id='A',date='1914-07-31',issues=True),lambda h:(view[h],None),[],None,raw.get,comparison_paths=fixture_paths(raw))
         with patch.object(compare,'water',sh.STRtree([])):
             self.assertFalse(any(kind==1 for kind,_ in inspect()['areas']))
             rows.pop()
@@ -767,7 +901,7 @@ class ReviewWorkbench(unittest.TestCase):
         raw=dict(P=sh.box(0,0,3,3),K=sh.box(1,1,2,2))
         view=dict(P=raw['P'],K=sh.box(2,2,4,4))
         def coverage():
-            return compare.check(rows,dict(id='P',date='1914-07-31',issues=True,coverageOnly=True),lambda h:(view[h],None),[],None,raw.get,lambda *args:None)
+            return compare.check(rows,dict(id='P',date='1914-07-31',issues=True,coverageOnly=True),lambda h:(view[h],None),[],None,raw.get,comparison_paths=fixture_paths(raw))
         self.assertEqual(coverage()['coverageBoxes'],[])
         raw['K']=sh.box(2,2,4,4)
         self.assertEqual(len(coverage()['coverageBoxes']),1)
@@ -778,7 +912,7 @@ class ReviewWorkbench(unittest.TestCase):
         raw=dict(a=sh.box(0,0,1.01,1),b=sh.box(1,0,2,1),ma=sh.box(0,0,1,1),mb=sh.box(1,0,2,1))
         rows=[dict(id='A',base='A',life=[['1900','']],parents=[],geo=[['1900','1999','a'],['2000','','ma']]),
               dict(id='B',base='B',life=[['1900','']],parents=[],geo=[['1900','1999','b'],['2000','','mb']])]
-        reader=SimpleNamespace(original=raw.get)
+        reader=self.repair_reader(raw)
         piece=raw['a'].intersection(raw['b'])
         q=dict(id='A',peer='B',date='1901-01-01',kind='overlap',issueNumber=compare.issue_number(piece))
         with patch.object(editing,'nearby',return_value={'ma','mb'}),patch.object(editing,'batch_repair_plan'):
@@ -812,14 +946,17 @@ class ReviewWorkbench(unittest.TestCase):
         import shapely as sh
         raw=dict(A=sh.box(0,0,1,3),B=sh.box(.5,0,2,1),C=sh.box(2,0,3,3),D=sh.box(1,2,2,3))
         rows=[dict(id=k,base=k,life=[['1900','']],geo=[['1900','1909',k],['1910','',k]],parents=[],sources=[]) for k in raw]
-        reader=SimpleNamespace(original=raw.get,shape=lambda h:(raw[h],None),payload=[],lakejs='',edition=lambda *args:None,
+        reader=SimpleNamespace(__file__=__file__,PROJECTION_FORMAT='fixture',digest='test',original=raw.get,shape=lambda h:(raw[h],None),payload=[],lakejs='',edition=lambda *args:None,
+                               comparison_paths=fixture_paths(raw),
                                git=['git','-C','library'],proj=Transformer.from_crs(4326,4326,always_xy=True),U=1)
         day='1901-01-01';retained=raw['A'].intersection(raw['B']);gap=sh.box(1,1,2,2)
         repairs=[dict(kind='subtract',id='A',hash='A',source='A',peer='B',date=day,issueNumber=compare.issue_number(retained)),
                  dict(kind='fill',id='A',hash='A',source='A',date=day,issueNumber=compare.issue_number(gap))]
         q=dict(repairs=repairs,display=True)
+        make_db=editing.sources.database
+        self.enterContext(patch.object(editing.sources,'database',side_effect=lambda:make_db(':memory:')))
         with patch.object(compare,'water',sh.STRtree([])),patch.object(editing,'nearby',return_value=set(raw)),patch.object(editing,'physical_coast',return_value=('c'*64,sh.box(-1,-1,4,4))):
-            result=compare.check(rows,dict(id='A',date=day,issues=True),reader.shape,[],None,reader.original,reader.edition)
+            result=compare.check(rows,dict(id='A',date=day,issues=True),reader.shape,[],None,reader.original,comparison_paths=reader.comparison_paths)
             self.assertEqual(len(result['gapRepairs']),1)
             draft=editing.batch_repair_plan(reader,rows,q,'rev')
             self.assertTrue(shape(draft['shapes']['A']).equals(raw['A'].difference(retained).union(gap)))
@@ -852,20 +989,20 @@ class ReviewWorkbench(unittest.TestCase):
         other=sh.MultiPolygon([sh.box(2,0,4,1),sh.box(2,2,4,3)])
         pieces=list(compare.polygons(g.intersection(other)))
         piece=pieces[0]
-        reader=SimpleNamespace(original={'a':g,'b':other}.get)
-        rows=[dict(id='A',geo=[['1900','1909','a'],['1910','','a']],life=[['1900','']]),
-              dict(id='B',geo=[['1900','','b']],life=[['1900','']])]
+        reader=self.repair_reader({'a':g,'b':other})
+        rows=[dict(id='A',geo=[['1900','1909','a'],['1910','','a']],life=[['1900','']],parents=[],sources=[]),
+              dict(id='B',geo=[['1900','','b']],life=[['1900','']],parents=[],sources=[])]
         q=dict(id='A',date='1901-01-01',hash='a',subtract=dict(peer='B',issueNumber=compare.issue_number(piece)))
-        draft,_=editing.subtraction_plan(reader,rows,q,g)
+        draft,_=editing.subtraction_plan(reader,rows,q,g,'rev')
         self.assertEqual(len(draft['targets']),2)
         self.assertEqual(set(draft['shapes']),{'a'})
         changed=shape(draft['shapes']['a'])
         self.assertTrue(changed.equals(g.difference(piece)))
         self.assertEqual(changed.intersection(other).area,pieces[1].area)
-        reverse,_=editing.subtraction_plan(reader,rows,dict(q,id='B',hash='b',subtract=dict(peer='A',issueNumber=q['subtract']['issueNumber'])),other)
+        reverse,_=editing.subtraction_plan(reader,rows,dict(q,id='B',hash='b',subtract=dict(peer='A',issueNumber=q['subtract']['issueNumber'])),other,'rev')
         self.assertTrue(shape(reverse['shapes']['b']).equals(other.difference(piece)))
         with self.assertRaisesRegex(ValueError,'모든 사용 기간'):
-            editing.subtraction_plan(reader,rows,dict(q,selected=[draft['targets'][0]['key']]),g)
+            editing.subtraction_plan(reader,rows,dict(q,selected=[draft['targets'][0]['key']]),g,'rev')
 
 
 if __name__ == '__main__':

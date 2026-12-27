@@ -54,10 +54,6 @@ def schema(db):
         certainty TEXT NOT NULL, kind TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS boundary_shape(
         content TEXT PRIMARY KEY, multi INTEGER NOT NULL, recipe BLOB NOT NULL);
-    CREATE TABLE IF NOT EXISTS boundary_use(
-        version TEXT NOT NULL, content TEXT NOT NULL, first INTEGER, last INTEGER,
-        PRIMARY KEY(version,content,first,last)) WITHOUT ROWID;
-    CREATE INDEX IF NOT EXISTS by_shape ON boundary_use(content);
     CREATE TABLE IF NOT EXISTS boundary_binding(
         edition TEXT, owner TEXT, start TEXT, end TEXT, content TEXT NOT NULL,
         PRIMARY KEY(edition,owner,start,end)) WITHOUT ROWID;
@@ -67,6 +63,8 @@ def schema(db):
         kind TEXT NOT NULL, certainty TEXT NOT NULL, evidence TEXT NOT NULL,
         PRIMARY KEY(owner,start,end,content,segment)) WITHOUT ROWID;
     """)
+    import review_storage
+    review_storage.relationships(db, 'boundary_use')
 
 
 def digest_geometry(geometry):

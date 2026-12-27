@@ -2,6 +2,7 @@
 import json
 import zlib
 from datetime import date
+import numpy as np
 import shapely as sh
 from history_sources import sha
 
@@ -21,13 +22,22 @@ def digest(points):
     return sha(sh.to_wkb(sh.LineString(canonical(points)),byte_order=1))
 
 
-def edges(g):
-    return {(a,b) for ring in rings(g) for a,b in zip(ring,ring[1:]) if a!=b}
+def edges(g,extent=None):
+    if extent is None or sh.get_num_coordinates(g)<2048:
+        return {(a,b) for ring in rings(g) for a,b in zip(ring,ring[1:]) if a!=b}
+    # A shared edge needs identical endpoints. A junction needs only one,
+    # so retain incident rays across the box and never clip a coordinate.
+    xy,r=sh.get_coordinates(sh.get_rings(sh.get_parts(g)),return_index=True)
+    x,y=xy.T
+    a,b,c,d=extent
+    inside=(x>=a)&(y>=b)&(x<=c)&(y<=d)
+    start=np.flatnonzero((inside[:-1]|inside[1:])&(r[:-1]==r[1:]))
+    return {(tuple(u),tuple(v)) for u,v in zip(xy[start].tolist(),xy[start+1].tolist()) if u!=v}
 
 
-def runs(g,peer,stops=()):
+def runs(g,peer,stops=(),*,opposite=None):
     # Split at third-party junctions, never at the arbitrary ring origin.
-    opposite={(b,a) for a,b in edges(peer)}
+    if opposite is None:opposite={(b,a) for a,b in edges(peer,g.bounds)}
     for ring in rings(g):
         mask=[(a,b) in opposite for a,b in zip(ring,ring[1:])]
         if not any(mask):continue

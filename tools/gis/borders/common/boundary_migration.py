@@ -189,36 +189,6 @@ def _reader(path):
     return Graph(_connection(path))
 
 
-def active_geometry(content, path=GRAPH):
-    """Read the exact WGS84 coordinates of converted shapes by immutable identity."""
-    if not path.exists():
-        return None
-    db = _connection(path)
-    found = db.execute("""SELECT 1 FROM boundary_binding
-        WHERE edition=(SELECT v FROM state WHERE k='active') AND content=? LIMIT 1""",
-        (content,)).fetchone()
-    return _reader(path).compose(content) if found else None
-
-
-def modern_reference(reader, owner, content, path=GRAPH):
-    """Never turn a comparison edition into an approved modern donor."""
-    if getattr(reader,'LIB',None)!=str(ROOT) or not path.exists():
-        return content
-    db=_connection(path)
-    result=db.execute("""SELECT b.content FROM state s LEFT JOIN boundary_binding b
-         ON b.edition=s.v AND b.owner=? AND b.end='' WHERE s.k='active'""",(owner,)).fetchone()
-    if not result:
-        return content
-    if not result[0]:
-        raise ValueError('승인된 현대 경계가 없습니다: '+owner)
-    return result[0]
-
-
-def require_reference(reader,owner,content):
-    if modern_reference(reader,owner,content)!=content:
-        raise ValueError('기준판과 다른 현대선입니다. 최신 작업판과 대조하세요: '+owner)
-
-
 def project_shared_draft(chosen,old,new,path=GRAPH):
     """Use the stored seam when the edit fits one span with fixed endpoints.
 

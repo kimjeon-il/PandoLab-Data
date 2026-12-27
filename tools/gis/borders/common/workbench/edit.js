@@ -15,7 +15,7 @@ function status(session){
 function reviewLink(){
  const state={revision:cat.rev.split(':')[0],projection:'EPSG:8857',date,id:picked,view:[x,y,z],hierarchy:on('hierarchy')?'children':'outer',
    settings:Object.fromEntries(settings.map(k=>[k,on(k)])),issue:selectedIssue?Object.fromEntries(Object.entries(selectedIssue).filter(([k])=>k!=='polygons')):null};
- if(comparing())Object.assign(state,{before:referenceDate,compareDate:comparisonDate,base:referenceCatalog.rev.split(':')[0]});
+ if(comparing())Object.assign(state,{before:referenceDate,base:referenceCatalog.rev.split(':')[0]});
  return location.origin+'/#'+encodeURIComponent(JSON.stringify(state))
 }
 el('copy').onclick=async()=>{
@@ -25,6 +25,10 @@ el('copy').onclick=async()=>{
 async function openReview(){
  const state=location.hash?JSON.parse(decodeURIComponent(location.hash.slice(1))):{};
  pinned=state.revision||'';
+ if(!pinned&&state.id){
+  initialFocus=picked=state.id;
+  if(state.before)compareControls(true)
+ }
  el('latest').hidden=el('live').hidden=!pinned;
  if(pinned){
    if(!/^[0-9a-f]{40}$/.test(pinned)||state.view?.length!==3||!state.view.every(Number.isFinite)||state.view[2]<=0)throw Error('잘못된 검수 링크');
@@ -38,7 +42,8 @@ async function openReview(){
 
    }
  }
- await refresh(state.date||localDay(),true,state.before||'',state.compareDate||state.date||localDay());
+ await workrooms.load();
+ await refresh(state.date||workrooms.day()||localDay(),true,state.before||'');
  if(pinned)txt('sync','고정 판본 · '+pinned.slice(0,10));
  status(await api('session'))
 }
@@ -50,7 +55,7 @@ el('latest').onclick=async()=>{
     const h=await api('head');
     const latest=h.rev.split(':')[0];
     if(latest===pinned){txt('msg','현재 표시 중인 판본이 최신입니다.');return}
-    previousCompare=[comparing()?referenceDate:'',comparisonRevision,comparisonDate];
+    previousCompare=[comparing()?referenceDate:'',comparisonRevision];
     await compareMode(date,latest);txt('latest','이전 비교 복원');
   }
  }catch(e){fail(e)}
@@ -120,29 +125,56 @@ function setTool(tool){
  el('delete-point').disabled=tool!=='vertex'||edit.selectedPoint==null;
  note({pan:'지도를 끌어 이동하세요.',vertex:'점을 선택하거나 끌어 이동하세요. 선을 누르면 점이 추가됩니다.',redraw:'고정점 사이에서 새 경계를 클릭해 그린 뒤 적용하세요.'}[tool])
 }
+let inspectionView;
 function editing(next){
+ if(next&&!edit)inspectionView={x,y,z,scroll:el('finding').scrollTop,id:picked,date};
+ if(next)el('manual').hidePopover();
  clearTimeout(hoverTimer);edit=next;moving=null;
- el('face-begin').hidden=!!edit||active.find(o=>o.id===picked)?.faceGeneration===undefined||!!pinned||comparing();
+ el('face-begin').hidden=!!edit||!editable(active.find(o=>o.id===picked));
  announceEdit(next?.q.id?[next.q]:[]).catch(fail);
- el('tools').hidden=!edit;el('object-actions').hidden=!!edit;el('review-detail').hidden=!!edit||comparing();document.querySelector('article').classList.toggle('editing',!!edit);el('panel-body').scrollTop=0;
- for(const area of document.querySelectorAll('header>nav:not(#display-options),#comparison,#pick,#latest,#live,#hierarchy,#overlay,#review-period,#clear'))area.inert=!!edit;
+ el('tools').hidden=!edit;el('inspection').hidden=!!edit;document.querySelector('article').classList.toggle('editing',!!edit);
+ if(!edit&&inspectionView?.id===picked&&inspectionView.date===date){
+   ({x,y,z}=inspectionView);el('finding').scrollTop=inspectionView.scroll
+ }
+ for(const area of document.querySelectorAll('#more-toggle,#more,#edit-toggle,#exit-room,#comparison,#pick,#latest,#live,#hierarchy,#overlay,#history,#timeline,#new-room,#rooms-button,#roster,#clear'))area.inert=!!edit;
  el('targets').replaceChildren();el('save').disabled=true;
  el('reuse-photo').checked=false;el('source-file').value=el('reference-file').value=el('proof').value=el('reason').value='';
  el('boundary-certainty').value='source';el('opposite-side').value='review';
  if(edit){el('direct').setAttribute('aria-pressed','false');edit.mode='auto';edit.tool='vertex';edit.selectedPoint=null;setStage(1);updateRangeButtons()}
  repaint()
 }
+function queuedRepair(entry){
+ return entry.issueNumber&&repairQueue.find(op=>op.date===date&&op.issueNumber===entry.issueNumber)
+}
+function removeRepair(op){
+ const i=repairQueue.indexOf(op);
+ if(i===-1||edit)return;
+ repairQueue.splice(i,1);
+ if(!repairQueue.length)repairRevision='';
+ renderRepairQueue();
+ txt('msg',repairQueue.length?repairQueue.length+'개 수정안 대기 중':'수정 대기열이 비었습니다.')
+}
 function renderRepairQueue(){
  bulkActions(scopedResult);
  const box=el('repair-items');box.replaceChildren();
- if(repairQueue.length>1)addText(box,'button','전체 취소').onclick=()=>{repairQueue.length=0;repairRevision='';renderRepairQueue()};el('repair-queue').hidden=!repairQueue.length;
- txt('repair-preview',repairQueue.length+'건 일괄 변경 확인');
- el('begin').disabled=!!pinned||!active.some(o=>o.id===picked)||comparing()||repairQueue.length>0;
+ if(repairQueue.length>1)addText(box,'button','전체 취소').onclick=()=>{
+  repairQueue.length=0;repairRevision='';renderRepairQueue();txt('msg','수정 대기열이 비었습니다.')
+ };
+ txt('queue-size',String(repairQueue.length));
+ el('queue-toggle').disabled=el('unqueue').disabled=el('repair-preview').disabled=!repairQueue.length;
+ if(!repairQueue.length)el('repair-queue').hidePopover();
+ if(el('bulk-actions').hidden)el('batch-menu').hidePopover();
+ if(!edit&&selectedIssue&&el('finding-detail'))resultDetail(selectedIssue,true);
+ for(const [i,row] of el('finding').querySelectorAll('.result-row').entries()){
+  row.classList.toggle('queued',!!queuedRepair(findings[i]))
+ }
+ el('begin').disabled=!editable(active.find(o=>o.id===picked));
+ el('face-begin').hidden=el('begin').disabled;
  for(const op of repairQueue){
    const row=addText(box,'div','');row.className='repair-item';
    const label=addText(row,'span',entityName(op.id)+(op.kind==='fill'?' · 틈 메우기':op.kind==='collapsed-component'?' · 왕복 잔선 제거':' · 겹침 제거'));
-   label.title=op.date;
-   const remove=addText(row,'button','삭제');remove.onclick=()=>{repairQueue.splice(repairQueue.indexOf(op),1);if(!repairQueue.length)repairRevision='';renderRepairQueue()};
+   addText(label,'small',op.date);
+   addText(row,'button','취소').onclick=()=>removeRepair(op);
  }
 }
 function queueRepair(entry,target,kind,defer=false){
@@ -151,10 +183,12 @@ function queueRepair(entry,target,kind,defer=false){
  const object=active.find(o=>o.id===target);if(!object)return;
  const op={date,id:target,source:picked,kind,issueNumber:entry.issueNumber};
  if(kind==='subtract')op.peer=target===picked?entry.peer:picked;
- const prior=repairQueue.findIndex(v=>v.issueNumber===op.issueNumber&&(v.date===date||(v.id===op.id&&v.date===op.date&&v.kind===op.kind)));
- if(prior>=0)repairQueue.splice(prior,1,op);else repairQueue.push(op);
+ const prior=queuedRepair(entry);
+ if(prior)repairQueue.splice(repairQueue.indexOf(prior),1);
+ repairQueue.push(op);
  repairRevision=cat.rev;if(defer)return;renderRepairQueue();txt('msg',repairQueue.length+'개 수정안 대기 중');
 }
+el('unqueue').onclick=()=>removeRepair(repairQueue.at(-1));
 el('repair-preview').onclick=async()=>{
  if(!repairQueue.length||loading||edit||pinned)return;
  editing({q:{rev:repairRevision,faceGeneration:cat.faceState.generation,repairs:structuredClone(repairQueue)},undo:[],redo:[],change:0});
@@ -165,7 +199,7 @@ el('begin').onclick=()=>{
  el('face-limit').checked=false;el('face-span').hidden=true;
  el('arc-from').value=date;el('arc-to').value=date;
  const o=active.find(o=>o.id===picked);
- if(editable(o))editing({q:{rev:cat.rev,date,id:picked,faceGeneration:o.faceGeneration},undo:[],redo:[],change:0})
+ if(editable(o))editing({q:{rev:cat.rev,date,id:picked,faceGeneration:o.faceGeneration,continuous:true},undo:[],redo:[],change:0})
 };
 el('face-begin').onclick=()=>{
  const o=active.find(o=>o.id===picked);

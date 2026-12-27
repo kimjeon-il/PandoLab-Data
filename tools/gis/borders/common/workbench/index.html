@@ -2,16 +2,18 @@
 <style>
 :root {
  --surface:#fff;--ink:#19313d;--muted:#607480;--line:#dbe4e6;--accent:#176d62;
- --subtle:#f2f6f6;--selected:#e0efea;--map:#bfdde8;--panel-width:360px;
- --radius:9px;--shadow:0 4px 24px #203b4820;
+ --subtle:#f2f6f6;--selected:#e0efea;--map:#bfdde8;--panel-width:356px;--rail:clamp(168px,15vw,212px);--time:46px;
+ --radius:6px;--shadow:0 3px 14px #19313d18,0 0 0 1px #19313d0c;
 }
 *{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--map);color:var(--ink);font:14px/1.5 "Pretendard","Malgun Gothic",sans-serif}
-header,nav,section,aside{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-header{background:#f8fafb;color:var(--ink);padding:10px 16px;box-shadow:0 1px 6px #23384920;z-index:2;gap:10px}
-header>strong{font-size:15px}
-button,input,select{font:inherit;color:var(--ink);background:var(--surface);border:0;border-radius:var(--radius);padding:6px 10px;min-height:34px}input:not([type=checkbox]),select{background:var(--subtle);box-shadow:inset 0 0 0 1px #dbe4e6}
+[hidden],[popover]:not(:popover-open){display:none!important}
+body{margin:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:var(--map);color:var(--ink);font:13px/1.48 "Pretendard","Malgun Gothic",sans-serif}
+header,nav:not([popover]),section,aside{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+header{background:white;border-bottom:1px solid var(--line);padding:7px 12px;gap:8px;z-index:3;flex:none;min-height:48px;flex-wrap:nowrap}
+header button,.panel-title button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.drop:after{content:'';width:6px;height:6px;display:inline-block;border:solid currentColor;border-width:0 1.4px 1.4px 0;transform:translateY(-2px) rotate(45deg);margin:0 3px 0 5px}
+button,input,select{font:inherit;color:var(--ink);background:var(--surface);border:0;border-radius:var(--radius);padding:5px 9px;min-height:30px}input:not([type=checkbox]),select{background:var(--subtle);box-shadow:inset 0 0 0 1px #dbe4e6}
 button,select,label,summary{cursor:pointer}
 button:hover{background:var(--subtle)}
 button:disabled{opacity:.48;cursor:default}
@@ -20,74 +22,106 @@ button[aria-pressed=true]{background:var(--selected);border-color:#9bcabb;color:
 .accent{background:var(--accent);border-color:var(--accent);color:white}
 .accent:hover{background:#11574f}
 input[type=checkbox]{vertical-align:middle;accent-color:var(--accent);min-height:0;margin:0 5px 0 0;width:16px;height:16px}
-#search-box{position:relative;width:min(240px,90vw)}#pick{width:100%;background:white}#search-results{position:absolute;top:calc(100% + 6px);left:0;width:min(320px,90vw);max-height:min(60vh,420px);overflow:auto;background:white;box-shadow:var(--shadow);border-radius:12px;padding:5px;z-index:4}#search-results button{width:100%;text-align:left;display:grid;gap:2px;padding:9px 10px}#search-results button[aria-selected=true]{background:var(--selected)}#search-results .search-name{font-weight:600}#search-results small{font-size:12px}#search-results>small{display:block;padding:12px}
+#search-box{position:relative;width:clamp(198px,19vw,280px);min-width:90px}
+#search-box>svg{position:absolute;left:10px;top:8px;color:var(--muted);pointer-events:none}
+#search-box #pick{width:100%;padding-left:34px;min-height:33px;background:var(--subtle)}
+#search-results{position:absolute;top:calc(100% + 6px);left:0;width:min(320px,90vw);max-height:min(60vh,420px);overflow:auto;background:white;box-shadow:var(--shadow);border-radius:6px;padding:5px;z-index:4}#search-results button{width:100%;text-align:left;display:grid;gap:2px;padding:9px 10px}#search-results button[aria-selected=true]{background:var(--selected)}#search-results .search-name{font-weight:600}#search-results small{font-size:12px}#search-results>small{display:block;padding:12px}
 #sync{margin-right:auto;color:var(--muted);font-size:12px}
-#display-options{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#display-options:popover-open{display:grid;gap:3px}
 #display-options label{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;min-height:34px;border:0;border-radius:var(--radius);background:transparent;font-size:13px;white-space:nowrap}
 #display-options label:has(input:checked){background:var(--selected)}
-main{position:relative;flex:1;min-height:0}
-canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}
+/* Panels overlay the map. Only an explicit focus action uses the unobscured window. */
+#desk{position:relative;min-height:0;flex:1;--left:0px;--right:0px;--top:0px;--bottom:var(--time)}
+#desk:has(#roster:not([hidden])){--left:var(--rail)}
+#desk:has(article:not([hidden])){--right:var(--panel-width)}
+main{position:absolute;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:calc(100% - var(--time));touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
-article,footer,aside,#tip{position:absolute;background:var(--surface);border-radius:12px;box-shadow:var(--shadow)}
-article{top:12px;right:12px;width:var(--panel-width);max-height:calc(100% - 24px);overflow:hidden;display:flex;flex-direction:column}
-#detail{display:flex;flex-direction:column;min-height:0}
-#panel-header{display:grid;gap:8px;padding:16px 16px 10px;border-bottom:1px solid var(--line);flex:none}
-.panel-title{display:flex;align-items:center;gap:8px}
-.panel-title h2{font-size:19px;line-height:1.4;margin:0;flex:1;overflow-wrap:anywhere}
-.panel-title button{border:0;min-width:34px;padding:0 8px}
-#clear{font-size:23px}
-#focus{font-size:12px}
-#meta{display:block;font-size:12px;color:var(--muted);margin:0;line-height:1.45}
-#meta:empty{display:none}
-#object-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
-#object-actions button{background:var(--subtle);font-size:13px;min-height:36px;padding:5px 6px}#object-actions button[aria-pressed=true]{background:var(--selected)}#object-actions .accent{background:var(--accent)}
-#panel-body{overflow:auto;overscroll-behavior:contain;min-height:0;padding:14px 16px;scrollbar-gutter:stable}
-#review-detail,#comparison,#tools{display:grid;gap:12px}
-article.editing #comparison{display:none!important}
-#comparison{align-items:stretch}
-#comparison-period{display:grid;gap:6px}
-#comparison-period .comparison-field{display:grid;gap:4px;min-width:0}
-#comparison-period label{font-size:13px;font-weight:600}
-#comparison-period select,#review-period{display:block;width:100%;min-width:0}
-.comparison-stepper{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:6px;align-items:stretch}
-.comparison-stepper button{padding:0;font-size:21px;line-height:1;background:var(--subtle)}
-#comparison-revision{background:var(--subtle);padding:9px;border-radius:var(--radius)}
-.comparison-results{display:grid;gap:8px;padding-top:9px;border-top:1px solid var(--line)}
-#compare-summary{display:grid;gap:5px;grid-template-columns:1fr 1fr;font-variant-numeric:tabular-nums}
-.delta-stat{padding:9px;border-radius:var(--radius);background:var(--subtle);display:grid;gap:2px;font-weight:650;font-size:14px}
-.delta-stat small{font-size:11px;font-weight:500}
-.delta-gain{color:#177746}.delta-loss{color:#b64646}
-#change-legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-#regions,#step{justify-content:space-between;flex-wrap:nowrap}
-#regions button,#step button{font-size:12px;min-height:32px}
-#count,#which{font-size:12px;color:var(--muted)}
-#review-status{color:var(--muted);font-size:13px}
-#repair-queue{display:grid;gap:6px;padding:8px;background:var(--subtle);border-radius:var(--radius)}
-#repair-items{display:grid;gap:4px;max-height:145px;overflow:auto}
-#bulk-actions{display:grid;gap:5px}
+#map-window{position:absolute;inset:var(--top) var(--right) var(--bottom) var(--left);pointer-events:none}
+#timeline{position:absolute;left:var(--left);right:var(--right);bottom:0;height:var(--time);background:white;border-top:1px solid var(--line);padding:4px 10px;gap:3px;flex-wrap:nowrap}
+#timeline button,#periods nav>button:not(.drop),#step button{font:21px/1 Arial,sans-serif;padding:0;width:25px;min-height:26px}
+#timeline #review-day{font-size:13px;background:white;box-shadow:none;font-weight:650;width:124px;padding:4px}
+#timeline #scope{font-size:12px;box-shadow:none;max-width:100px}
+#ticks{flex:1;min-width:20px;box-shadow:none;accent-color:var(--accent);padding:0 6px}
+article{position:absolute;right:0;top:0;background:white;height:100%;width:var(--panel-width);overflow:hidden;border-left:1px solid var(--line);z-index:1}
+#detail{display:flex;flex-direction:column;min-height:0;height:100%;container-type:size}
+#panel-header{flex:none;padding:11px 14px 0;border-bottom:1px solid var(--line)}
+.panel-title{display:flex;align-items:center;gap:5px}
+.panel-title h2{font-size:20px;letter-spacing:-.6px;line-height:1.35;margin:0;flex:1;overflow-wrap:anywhere}
+.panel-title button{padding:4px 7px}
+#focus,#clear{color:#506772}
+#clear{font-size:23px;font-weight:400;line-height:1;width:24px}
+#edit-toggle,#more-toggle:hover,#display-toggle:hover{background:var(--subtle)}
+#working-day,#meta{display:inline-block;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;margin:2px 4px 10px 0}
+#meta:empty,#working-day:empty{display:none}
+#result-filters{border-top:1px solid var(--line);padding:6px 0;gap:4px;flex-wrap:nowrap}
+#result-filters button{font-size:12px;min-height:27px;white-space:nowrap;padding:3px 6px}
+#result-filters #issues-only{flex:1;min-width:0;background:none;text-align:left;padding-left:0;white-space:normal}
+#issues-only:has(#summary-stats[hidden]):before{content:'오류 목록'}
+#summary-stats{display:flex;align-items:baseline;gap:3px 8px;flex-wrap:wrap}
+.summary-stat{color:#5d7078;font-size:12px;font-weight:400}
+.summary-stat:first-child{color:#1d3940;font-weight:700;font-size:15px}
+.summary-stat strong{font-weight:600}
+.summary-stat.problem strong{color:#b03923}
+#all-results{color:var(--muted)}
+#batch{color:var(--accent)}
+#batch:has(+#batch-menu #bulk-actions[hidden]){display:none}
+#batch-menu{width:min(300px,94vw)}
+#bulk-actions{display:grid;gap:6px}
 #bulk-actions details>button{display:block;width:100%;margin-top:4px}
-.repair-item{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.repair-item span{min-width:0;overflow-wrap:anywhere;font-size:13px}
-.repair-item button{flex:none;font-size:13px;padding:4px 8px}
-#summary-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.summary-stat{display:grid;gap:3px;padding:10px 7px;background:var(--subtle);border-radius:var(--radius);text-align:center;font-size:12px;color:var(--muted)}
-.summary-stat strong{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
-.summary-stat.problem strong{color:#ad4f2c}
-#result-filters{display:grid;grid-template-columns:1fr 1fr;padding:3px;background:var(--subtle);border-radius:9px;gap:3px}
-#result-filters button{border:0;background:transparent;font-size:13px;min-height:32px}
-#result-filters button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #17304417;color:var(--ink)}
-#finding{display:grid;gap:5px}
-#finding .result-row{background:var(--subtle);display:grid;grid-template-columns:1fr auto;gap:3px;text-align:left;padding:10px 11px}
-.result-row .result-label{font-size:13px;font-weight:600;overflow-wrap:anywhere}
-.result-row small{grid-column:1;font-size:12px;color:var(--muted)}
-.result-row .chevron{grid-row:1/3;grid-column:2;align-self:center;color:var(--muted);font-size:19px}
-#finding-detail{display:grid;gap:10px}
-#finding-detail>strong{font-size:17px}
-#finding-detail .detail-nav{display:flex;justify-content:space-between;gap:8px;align-items:center}
-#finding-detail details{background:var(--subtle);padding:10px;border-radius:var(--radius);overflow-wrap:anywhere}
+#panel-body{min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden}
+#inspection,#review-detail{display:flex;flex-flow:column;min-height:0;flex:1}
+#comparison{display:block;flex:none;padding:5px 13px;background:#f8f9fc;border-bottom:1px solid var(--line)}
+#comparison:has(#compare-summary:empty),#review-status:empty{display:none}
+#comparison-revision{display:block;margin-bottom:3px}
+.comparison-results,#compare-summary,.delta-stat{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+#compare-summary{flex:1;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);gap:3px 10px}
+.delta-stat{font-weight:600;overflow-wrap:anywhere}
+.delta-stat small{font-weight:400;font-size:11px}
+.delta-gain{color:#18774a}.delta-loss{color:#b43b3b}
+#jump-deltas{color:#6b3d91;background:transparent;padding:2px 6px;font-size:12px;min-height:24px}
+#jump-deltas[aria-pressed=true]{background:#efe7f5}
+#regions,#step{justify-content:space-between;flex-wrap:nowrap;font-size:12px;color:var(--muted);flex:none}
+#regions{width:100%}
+#step{justify-content:center;gap:10px;border-top:1px solid var(--line);padding:2px 8px}
+#step button,#regions button{min-height:25px;padding:2px 5px}
+#review-status{font-size:12px;color:var(--muted);padding:7px 14px;max-height:15cqh;overflow:auto}
+#finding,#delta-list{flex:1;min-height:36px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:5px 6px}
+#finding>small{display:block;padding:12px 9px;font-size:13px}
+.result-row,.changes button{display:grid;align-items:center;text-align:left;gap:6px;min-height:37px;width:100%;font-size:13px;font-variant-numeric:tabular-nums;padding:6px 8px;grid-template-columns:25px minmax(0,1fr) auto}
+.result-row{grid-template-columns:25px 41px minmax(0,1fr) auto}
+.result-row:not(:has(.kind)) .result-label{grid-column:2/4}
+.result-row:not(:has(.kind)) small{grid-column:4}
+.result-row small,.changes small{font-size:12px;text-align:right;color:#45606b;white-space:nowrap}
+.result-label{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:550}
+.kind{font-size:12px;font-weight:650;color:#ae4228}
+.kind.gap{color:#976019}.kind.shared,.kind.neighbor{color:var(--muted)}
+.pin{display:grid;place-items:center;width:fit-content;min-width:22px;min-height:22px;padding:1px 4px;font-size:12px;border-radius:20px;color:var(--accent);background:#eef5f3}
+[aria-pressed=true] .pin{background:var(--accent);color:white}
+.result-row[aria-pressed=true] small{color:var(--accent)}
+#delta-list .pin{background:#efe7f5;color:#693e89}
+#delta-list button[aria-pressed=true] .pin{background:#744198;color:white}
+#finding-detail{flex:none;background:#f1f7f5;border-top:1px solid #d7e7e2;overflow:auto;max-height:25cqh;padding:10px 14px;overflow-wrap:anywhere;scrollbar-width:thin}
+#finding-detail:has(details[open]){max-height:36cqh}
+#finding-detail:empty{display:none}
+.advice{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:3px 9px}
+.advice:before{font-size:11px;font-weight:600;letter-spacing:.3px;color:#55726d;content:'수정 권고'}
+.advice.queued:before{content:'담은 수정안'}
+.result-row.queued .result-label:after{content:' ✓';font-weight:700;color:var(--accent)}
+.repair-item small{display:block;font-variant-numeric:tabular-nums}
+.advice:has(>small):before{content:'검수 근거'}
+.advice>strong,.advice>small{grid-column:1;font-size:13px}
+.advice>button{grid-column:2;grid-row:1/3;min-height:33px;font-weight:650;min-width:92px;align-self:center}
+.advice>button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #a6cbc0;color:var(--accent);background:white}
+#finding-detail details{font-size:12px;color:#435967}
+#finding-detail .advice+details{margin-top:5px}
 #finding-detail details small{display:block;margin:6px 0}
-#finding-detail details button{width:100%;margin-top:6px}
-#finding-detail>button{text-align:left}#finding-detail .detail-back{border:0;background:transparent;color:var(--accent);padding:0;justify-self:start;font-weight:600}
+#finding-detail details button{margin-top:5px;font-size:12px}
+#finding-detail .choices{display:flex;flex-wrap:wrap;gap:4px}
+#finding-detail .choices button{flex:1 1 42%;padding-inline:4px}
+#tools{display:grid;gap:12px}
+article.editing #panel-body{display:block;overflow:auto;padding:12px 15px;overscroll-behavior:contain}
+article.editing :is(#edit-toggle,#result-filters,#periods,#queue-actions){display:none}
 #edit-note{white-space:pre-line;overflow-wrap:anywhere}
 #edit{padding:0}
 #edit-steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0;font-size:12px;text-align:center;color:var(--muted)}
@@ -102,24 +136,13 @@ article.editing #comparison{display:none!important}
 .target-group strong{font-size:14px}.target-group button{font-size:12px;min-height:26px;margin-left:4px}
 #save-tools label{display:grid;gap:4px}#manual-approval{display:grid;gap:10px}#modern-approval{background:var(--subtle);padding:10px;border-radius:var(--radius)}#modern-reference-note{display:block;overflow-wrap:anywhere}#save-tools label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:8px}#save-tools label input[type=checkbox]{flex:none;margin-top:4px}
 #edit-note{padding:10px;background:var(--subtle);border-radius:var(--radius)}
-footer{left:12px;bottom:12px;font-size:12px;max-width:55%;padding:10px 13px;pointer-events:none}
-aside{right:12px;bottom:12px;padding:5px}
-#tip{pointer-events:none;font-size:13px;padding:5px 9px;max-width:285px;white-space:pre-line}
+footer,aside,#tip{position:absolute;background:white;border-radius:7px;box-shadow:var(--shadow)}
+footer{bottom:11px;left:11px;max-width:calc(100% - 68px);font-size:11px;color:var(--muted);padding:6px 9px}
+aside{display:grid;gap:0;right:12px;bottom:11px;padding:3px;pointer-events:auto}
+aside button{display:grid;place-items:center;width:40px;padding:0;font-size:19px;font-weight:500}
+#nom{font-size:11px;border-top:1px solid var(--line);border-radius:0}
+#tip{pointer-events:none;font-size:12px;padding:5px 9px;max-width:230px;white-space:pre-line}
 small{color:var(--muted)}#msg{color:#a14416}
-@media(min-width:1000px){
- main:has(article:not([hidden])) canvas{width:calc(100% - var(--panel-width) - 24px)}
- main:has(article:not([hidden])) aside{right:calc(var(--panel-width) + 36px)}
- main:has(article:not([hidden])) footer{max-width:calc(100% - var(--panel-width) - 330px)}
-}
-@media(max-width:750px){
- header{gap:5px;padding:6px;font-size:12px}header>strong,#sync{display:none}
- #search-box{flex:1;min-width:120px}
- #display-options{width:100%;justify-content:center}#display-options label{min-height:36px;padding:4px 8px}
- button,input,select{min-height:40px}
- article{width:min(var(--panel-width),calc(100% - 16px));max-height:52%;top:8px;right:8px}
- #panel-header{padding:10px 12px 8px}#panel-body{padding:10px 12px}
- footer{max-width:48%}
-}
 #publication{width:min(520px,94vw);max-height:85dvh;padding:18px;border:0;border-radius:16px;color:var(--ink);box-shadow:var(--shadow)}
 #publication::backdrop{background:#19313d44}
 #publication[open]{display:flex;flex-direction:column;gap:12px}
@@ -130,10 +153,147 @@ small{color:var(--muted)}#msg{color:#a14416}
 #publication-state,#shared-warning{white-space:pre-line;overflow-wrap:anywhere;color:#98411f}
 #release-action{background:var(--accent);color:white}
 #publication form{margin-left:auto}
+/* Workrooms, navigation and actions */
+#roster{position:absolute;inset:0 auto 0 0;width:var(--rail);display:flex;flex-direction:column;z-index:2;background:white;padding:9px 8px;border-right:1px solid var(--line)}
+#room-heading{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 8px;border-bottom:1px solid var(--line);gap:5px}
+#rooms-button{font-weight:650;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#room-heading #rooms-button{font-size:14px;text-align:left;min-width:0;max-width:100%;padding-inline:6px}
+#room-size{white-space:nowrap;font-size:12px;color:var(--muted);margin-right:5px}
+#countries{min-height:0;overflow:auto;flex:1;padding-top:7px}
+#search-results>div,.room-row{display:flex;align-items:center;gap:2px}
+.room-row{border-radius:var(--radius);margin-bottom:2px}
+.room-row:has([aria-pressed=true]){background:var(--selected)}
+.room-row button{background:transparent;min-height:35px}
+.room-row button:first-child,#search-results button:first-child{flex:1;min-width:0;text-align:left}
+.room-row button:first-child{display:flex;align-items:center;gap:9px}
+.room-row button:first-child:before{content:'';width:9px;height:9px;flex:none;background:var(--swatch);border-radius:50%;box-shadow:inset 0 0 0 1px #19313d1a}
+.room-row button+button{padding:0;width:25px;color:var(--muted);opacity:0}
+.room-row:hover button+button,.room-row:focus-within button+button{opacity:1}
+.room-row button+button:hover{color:#a03e25}
+.room-row:hover{background:var(--subtle)}
+#search-results button+button{width:36px}
+.handle{position:absolute;top:0;bottom:0;width:6px;cursor:col-resize;touch-action:none;z-index:2}
+#right-edge{left:0}#left-edge{right:0}.handle:hover{background:#157c6944}
+#exit-room,#new-room{color:var(--accent);font-weight:650}
+#display-toggle{margin-left:auto}
+#more-toggle{letter-spacing:2px}
+[popover]{position:fixed;inset:auto;margin:0;padding:7px;border:1px solid var(--line);border-radius:8px;box-shadow:0 5px 22px #19313d26;background:white;color:inherit;font:inherit;overflow:auto;overscroll-behavior:contain;max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px)}
+#manual:popover-open,#more:popover-open,#compare-options:popover-open{display:grid;gap:4px;min-width:170px}
+#manual>button,#more button{text-align:left}
+#manual{width:min(278px,94vw)}
+#more #sync{display:block;padding:6px 9px;font-size:11px}
+#rooms-menu{padding:10px;width:min(340px,94vw)}
+#new-room{float:right;margin-top:-4px}
+#room-list{margin-top:8px;clear:both}
+#room-list>div{display:flex;align-items:center;gap:3px}
+#room-list button:first-child{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+#room-list button:last-child{color:#a33725}
+#room-list p{margin:10px 0}
+#room-form,#restore-form{display:grid;gap:10px}
+#restore-form{width:min(540px,82vw)}
+#preview-list{max-height:40vh;overflow:auto;white-space:pre-line}
+dialog{border:1px solid var(--line);border-radius:8px;color:inherit}
+#restore-controls{display:grid;gap:6px;background:#edf6f3;padding:8px;border-radius:6px}
+#restore-controls nav button{flex:auto;font-size:12px}
+#restore-controls small:empty{display:none}
+#periods{border-top:1px solid var(--line);padding:6px 8px;flex:none}
+#periods>nav{gap:1px;padding:0 4px 3px;flex-wrap:nowrap}
+#periods strong{margin-right:6px;font-size:14px}
+#periods label{display:flex;align-items:center;white-space:nowrap;margin-left:auto;font-size:12px}
+#periods #compare-toggle{padding:3px 4px}
+#compare-options{width:256px}
+#compare-options label{font-size:12px;padding-left:5px;color:var(--muted)}
+#period{width:100%}
+#history{max-height:20cqh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#history button{width:100%;min-height:30px;display:flex;align-items:center;gap:9px;font-size:12px;font-variant-numeric:tabular-nums}
+#history button:before{content:'';border-radius:50%;width:6px;height:6px;background:#d8e2e4}
+#history button[aria-pressed=true]:before{background:var(--accent)}
+#history small{font-size:11px;margin-left:auto}
+#history button[aria-pressed=true] small{color:var(--accent)}
+#history button[aria-pressed=false]:has(small:not(:empty)):before{background:#8553aa}
+#history button[aria-pressed=false] small{color:#744198}
+#queue-actions{flex:none;gap:5px;flex-wrap:nowrap;border-top:1px solid var(--line);padding:7px 12px;height:var(--time)}
+#queue-toggle{margin-right:auto;padding-left:4px;color:var(--accent)}
+#queue-toggle b{font-variant-numeric:tabular-nums}
+#queue-toggle:disabled{opacity:1;color:var(--muted)}
+#unqueue{font-size:19px;line-height:1}
+#repair-preview{font-weight:650}
+#repair-preview:disabled{background:var(--subtle);color:var(--muted);opacity:.82}
+#repair-queue{width:min(323px,95vw);padding:11px}
+#repair-items{display:grid;gap:4px;margin-top:6px;max-height:42vh;overflow:auto}
+.repair-item{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.repair-item span{min-width:0;overflow-wrap:anywhere;font-size:12px}
+.repair-item button{flex:none;font-size:12px;padding:4px 7px}
+@media(hover:none){.room-row button+button{opacity:1}}
+@media(max-width:1100px){
+ :root{--panel-width:328px}
+ #timeline{padding-inline:5px}
+ #scope{width:83px}
+}
+@media(max-width:850px){
+ #desk:has(#roster:not([hidden])){--left:0px;--top:41px}
+ #desk:has(article:not([hidden])){--right:0px;--bottom:calc(65% + var(--time) * .35)}
+ article{top:auto;bottom:var(--time);height:calc(65% - var(--time) * .65);width:100%;border-left:0;border-top:1px solid var(--line)}
+ #roster{width:100%;height:41px;flex-direction:row;padding:2px 6px;gap:6px;border:0;border-bottom:1px solid var(--line)}
+ #room-heading{border:0;padding:0;max-width:32vw}
+ #room-size,#room-status,.handle,#state{display:none}
+ #countries{display:flex;overflow-x:auto;padding:0;gap:4px}
+ .room-row{flex:none}
+ #search-box{flex:1}
+ header{gap:3px;padding-inline:7px}
+ header button{padding-inline:6px}
+ #rooms-button{max-width:25vw}
+ aside{right:6px;bottom:6px;padding:2px}
+ aside button{min-height:26px;width:36px}
+ footer{bottom:6px;left:6px}
+ #timeline{gap:0}
+ #timeline #review-day{width:115px;font-size:12px}
+ #timeline #scope{max-width:82px}
+}
+@media(max-width:510px){
+ #display-toggle span,#display-toggle:after{display:none}
+ #timeline #scope{padding-inline:3px}
+ #search-box #pick{font-size:12px}
+ #latest,#live,#retry{max-width:18vw;overflow:hidden;font-size:11px;white-space:normal;padding:1px}
+}
+@container (max-height:590px){
+ #panel-header{padding:6px 11px 0}
+ .panel-title h2{font-size:17px}
+ #working-day,#meta{margin-bottom:5px}
+ #result-filters{padding:2px 0}
+ #comparison{padding:3px 11px}
+ #history{max-height:15cqh}
+ #history button,.result-row,.changes button{min-height:25px;padding-block:4px}
+ #periods,#finding-detail,#queue-actions{padding-block:4px}
+ #queue-actions{height:39px}
+ #step{padding:0}
+ #step button{min-height:20px}
+ #finding-detail{max-height:21cqh}
+}
+@container (max-width:315px){
+ #result-filters{gap:0}
+ #result-filters button{padding-inline:3px}
+ #summary-stats{gap:3px}
+ .summary-stat:first-child{font-size:13px}
+ #periods strong{font-size:12px}
+}
+@container (max-height:410px){
+ #history{max-height:30px}
+ #review-detail{overflow:auto}
+ #finding-detail{max-height:90px}
+ #periods{padding-block:1px}
+ #queue-actions{height:34px}
+}
 </style>
-<header><strong>지도 검수</strong><div id="search-box"><input id="pick" placeholder="객체 검색" type="search" autocomplete="off" aria-label="객체 검색"><div id="search-results" hidden></div></div>
+<header><div id="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input id="pick" placeholder="국가·객체 검색" type="search" autocomplete="off" aria-label="객체 검색"><div id="search-results" hidden></div></div>
+<button id="rooms-button" class="drop" popovertarget="rooms-menu" title="작업장 목록">작업장</button><button id="exit-room" hidden>← 전체 검수</button>
+<div id="rooms-menu" popover aria-label="작업장 목록"><strong>작업장</strong><button id="new-room">＋ 새 작업장</button><div id="room-list"></div></div>
 <button id="latest" hidden>최신판과 비교</button><button id="live" hidden>최신판 열기</button>
-<span id="sync"></span><button id="retry" hidden>동기화 재시도</button><button id="open-publish">게시</button><button id="copy">링크 복사</button><nav id="display-options" aria-label="지도 표시"><label><input id="overlay" type="checkbox">현대 국경선</label>
+<button id="retry" hidden>동기화 재시도</button>
+<button id="display-toggle" aria-label="지도 표시" class="drop" popovertarget="display-options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>지도 표시</span></button>
+<button id="more-toggle" popovertarget="more" aria-label="더보기">•••</button>
+<div id="more" popover><button id="copy">링크 복사</button><button id="open-publish">지도 게시·복구</button><span id="sync"></span></div>
+<nav id="display-options" popover aria-label="지도 표시"><label><input id="surround" type="checkbox" checked>주변국</label><label><input id="overlay" type="checkbox">현대 국경선</label>
 <label><input id="lakes" type="checkbox">호수</label>
 <label><input id="hierarchy" type="checkbox">하위 객체</label>
 </nav></header>
@@ -143,26 +303,34 @@ small{color:var(--muted)}#msg{color:#a14416}
 <button id="select-releases">전체 선택·해제</button><form method="dialog"><button>닫기</button></form></section>
 <div id="publication-list"></div><div id="publication-state" role="status"></div>
 <button id="release-action" disabled>변경 확인</button></dialog>
-<main><canvas tabindex="0" aria-label="역사 지도"></canvas><article hidden>
+<div id="desk"><div id="roster" hidden>
+<div id="room-heading"><span id="room-size"></span></div><div id="countries"></div><small id="room-status" role="status"></small><div class="handle" id="left-edge"></div></div>
+<main><canvas tabindex="0" aria-label="역사 지도"></canvas><article hidden><div class="handle" id="right-edge"></div>
 <div id="detail" hidden>
 <div id="panel-header">
-<div class="panel-title"><h2 id="name"></h2><button id="focus" title="선택 객체 전체 보기" aria-label="선택 객체 전체 보기">전체 보기</button><button id="clear" aria-label="선택 해제">×</button></div>
-<small id="meta"></small><select id="review-period" aria-label="검수할 형상"></select>
-<nav id="object-actions"><button id="end-date" aria-pressed="true">검수</button><button id="object-compare" aria-pressed="false">형상 비교</button><button id="begin" class="accent">국경 수정</button></nav>
-<button id="face-begin" hidden>영토 조각 귀속 변경</button>
+<div class="panel-title"><h2 id="name"></h2><button id="focus" title="선택 객체 전체 보기" aria-label="선택 객체 전체 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button><button id="edit-toggle" class="drop" popovertarget="manual">편집</button><button id="clear" aria-label="상세 닫기" title="상세 닫기 (Esc)">×</button></div>
+<nav id="manual" popover aria-label="편집"><button id="begin">국경 직접 수정</button><button id="face-begin" hidden>영토 조각 귀속 변경</button><button id="restore-start" hidden>증감 구역 복원…</button><div id="restore-controls" hidden><nav><button id="mark-piece">구역 선택</button><button id="clear-pieces">선택 해제</button></nav>
+<nav><button id="a-to-b">비교 → 현재 복원</button><button id="b-to-a">현재 → 비교 복원</button></nav><small id="delta-note"></small></div></nav>
+<small id="meta"></small><small id="working-day"></small>
+<nav id="result-filters" hidden>
+<button id="issues-only" aria-pressed="true" title="오류 목록"><span id="summary-stats" hidden></span></button>
+<button id="all-results" aria-pressed="false">전체 결과</button>
+<button id="batch" class="drop" popovertarget="batch-menu">일괄 수정</button>
+<div id="batch-menu" popover><div id="bulk-actions" hidden></div></div>
+</nav>
 </div><div id="panel-body">
+<div id="inspection">
 <section id="comparison" hidden>
-<div id="comparison-period"><div class="comparison-field"><label for="period">기준 형상</label><select id="period" aria-label="기준 형상"></select></div><div class="comparison-field"><label for="compare-period">비교 형상</label><div class="comparison-stepper"><button id="previous-shape" title="이전 비교 형상" aria-label="이전 비교 형상">‹</button><select id="compare-period" aria-label="비교 형상"></select><button id="next-shape" title="다음 비교 형상" aria-label="다음 비교 형상">›</button></div></div></div>
-<small id="comparison-revision" hidden></small><div class="comparison-results"><div id="compare-summary"></div><nav hidden id="regions"><button id="before-area">‹ 이전 구역</button><span id="which"></span><button id="after-area">다음 구역 ›</button></nav>
-<small id="change-legend" hidden><b style="color:#239e60">■ 증가</b>　<b style="color:#e05256">■ 감소</b>　<b style="color:#8c4eb1">┄ 비교 경계</b></small>
-</div></section><div id="review-detail">
-<div id="review-status" role="status"></div><div id="repair-queue" hidden><div id="repair-items"></div><button id="repair-preview" class="accent">일괄 변경 확인</button></div>
-<div id="summary-stats" hidden></div>
-<div id="bulk-actions" hidden></div><nav id="result-filters" hidden><button id="issues-only" aria-pressed="true">문제 후보</button><button id="all-results" aria-pressed="false">전체 결과</button></nav>
-<div id="finding"></div>
-<div id="step" hidden><button id="prior">‹ 이전</button><span id="count"></span><button id="following">다음 ›</button></div>
-<div id="finding-detail" hidden></div>
-<small id="segment" hidden></small>
+<small id="comparison-revision" hidden></small><div class="comparison-results"><div id="compare-summary"></div><button id="jump-deltas" hidden></button><nav hidden id="regions"><button id="before-area">‹ 이전 구역</button><span id="which"></span><button id="after-area">다음 구역 ›</button></nav>
+
+</div></section>
+<div id="review-detail">
+<div id="review-status" role="status"></div>
+
+<div id="finding"></div><div id="delta-list" class="changes" hidden></div><nav id="step" hidden><button id="prior" aria-label="이전 오류">‹</button><span id="count"></span><button id="following" aria-label="다음 오류">›</button></nav>
+
+</div>
+
 </div>
 <div id="edit">
 <div id="tools" hidden><ol id="edit-steps"><li>구간 선택</li><li>선 수정</li><li>변경 확인</li><li>저장</li></ol>
@@ -173,7 +341,7 @@ small{color:var(--muted)}#msg{color:#a14416}
 <section id="face-dates" hidden>
 <label><input type="checkbox" id="face-limit">공유 경계 교정 기간 지정</label>
 <div id="face-span" hidden><label>시작일<input id="arc-from" type="date"></label><label>종료일<input id="arc-to" type="date"></label></div>
-<small>기간을 지정하지 않으면 같은 선을 쓰는 모든 시기에 적용합니다.</small></section>
+<small>기간을 지정하지 않으면 같은 경계가 이어지는 기간에 적용합니다.</small></section>
 <div id="shared-warning" hidden role="status">다른 작업에서 같은 형상을 수정 중입니다. 계속 편집할 수 있습니다.</div><div id="edit-note" role="status"></div>
 <details id="photo-settings"><summary>참조 이미지</summary><small>PNG·JPEG와 월드 파일, EPSG:8857</small>
 <input type="file" id="photo" multiple accept=".png,.jpg,.jpeg,.pgw,.jgw,.wld">
@@ -189,12 +357,42 @@ small{color:var(--muted)}#msg{color:#a14416}
 <label id="reuse-photo-label" hidden><input id="reuse-photo" type="checkbox">현재 참조 이미지를 사료로 사용</label><label>Natural Earth 1:1천만 비교 자료<input id="reference-file" type="file"></label></div>
 
 <details><summary>기존 승인 자료 사용</summary><label>표시 승인 자료 JSON<input type="file" id="proof" accept=".json"></label></details>
-<button id="export">수정안 내보내기</button><small id="save-ready"></small><button id="save" class="accent" disabled>저장 및 동기화</button></div><nav><button id="edit-back">‹ 이전 단계</button><button id="cancel">편집 종료</button></nav></div></div></div></div></article>
+<button id="export">수정안 내보내기</button><small id="save-ready"></small><button id="save" class="accent" disabled>검수 저장</button></div><nav><button id="edit-back">‹ 이전 단계</button><button id="cancel">편집 종료</button></nav></div></div></div><div id="periods">
+<nav><strong>형상 이력</strong><button id="previous-shape" aria-label="이전 형상">‹</button><button id="next-shape" aria-label="다음 형상">›</button>
+<label><input type="checkbox" id="compare-on"><span id="compare-label">직전과 비교</span></label>
+<button class="drop" id="compare-toggle" popovertarget="compare-options" title="비교 기준 선택" aria-label="비교 기준 선택"></button></nav>
+<div id="compare-options" popover><label for="period">비교 기준 구간</label><select id="period"></select><button id="prior-period">직전 구간</button></div>
+<div id="history" aria-label="형상 이력"></div></div>
+<nav id="queue-actions">
+<button id="queue-toggle" disabled popovertarget="repair-queue">담은 수정안 <b id="queue-size">0</b>건</button>
+<div id="repair-queue" popover><strong>담은 수정안</strong><div id="repair-items"></div></div>
+<button id="unqueue" title="마지막 수정안 취소" aria-label="마지막 수정안 취소" disabled>↶</button>
+<button id="repair-preview" class="accent" disabled>변경 확인</button></nav>
+</div></article>
+<div id="map-window">
 <footer><div id="msg">작업판 읽는 중…</div><span id="state"></span>　<span id="scale"></span></footer>
-<aside><button id="home">세계 전체</button><button id="minus">−</button><button id="nom">1:1천만</button><button id="plus">＋</button></aside><div id="tip" hidden></div></main><script>const el=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),layers=[],boxes=[];let x=0,y=0,z=1,W,H;
+<aside aria-label="지도 배율"><button id="plus" title="확대">＋</button><button id="minus" title="축소">−</button>
+<button id="nom" title="축척 1:10,000,000" aria-label="축척 1대 1천만으로 보기">1:1천만</button>
+<button id="home" title="세계 전체" aria-label="세계 전체"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button></aside></div>
+<div id="tip" hidden></div></main>
+<nav id="timeline"><button id="earlier" aria-label="이전 변화" title="이전 변화">‹</button><input id="review-day" type="date" aria-label="검수 날짜"><button id="later" aria-label="다음 변화" title="다음 변화">›</button>
+<input type="range" id="ticks" min="0" max="1" aria-label="형상 변경 시점"><select id="scope" aria-label="변화 탐색 범위"><option>선택 국가</option><option>작업장 전체</option></select></nav></div>
+<dialog id="restore-dialog"><form id="restore-form">
+<h3 id="restore-title">공유경계 복원</h3><div id="preview-list"></div>
+<details><summary>적용 기간 제한</summary>
+<input type="date" id="limit-start" aria-label="시작일"> ~ <input type="date" id="limit-end" aria-label="종료일">
+<button type="button" id="preview-again">다시 확인</button></details>
+<input id="restore-reason" required placeholder="변경 근거">
+<label>사료 <input type="file" required id="restore-source"></label>
+<label>1:1천만 비교 자료 <input type="file" required id="restore-reference"></label>
+<nav><button type="button" id="restore-close">닫기</button><button id="restore-save" class="accent" disabled>확인한 구역 검수 저장</button></nav>
+</form></dialog>
+<dialog id="room-dialog"><form id="room-form"><h3 id="room-title"></h3><input required maxlength="80" id="room-name" placeholder="작업장 이름"><label>기준 날짜 <input required type="date" id="room-day"></label>
+<nav><button type="button" id="cancel-room">취소</button><button class="accent">저장</button></nav></form></dialog>
+<script>const el=id=>document.getElementById(id),cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),layers=[],boxes=[];let x=0,y=0,z=1,W,H;
 {
  el('lakes').checked=false;
  el('hierarchy').checked=false;
 }
 </script>
-<script src="/reference.js"></script><script src="/map.js"></script><script src="/edit.js"></script></html>
+<script src="/reference.js"></script><script src="/map.js"></script><script src="/rooms.js"></script><script src="/edit.js"></script></html>

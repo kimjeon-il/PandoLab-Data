@@ -22,15 +22,6 @@ def dry_panel(panel,water):
     lakes=water.geometries[water.query(panel)]
     dry=panel
     for lake in lakes:dry=dry.difference(lake)
-    if dry.is_empty or dry.equals(panel):return dry
-    # The lake stream stores projected Float32 vertices. Check complete
-    # coverage at that precision only for a matching shoreline. Keep the
-    # original double-precision difference for any partly dry opening.
-    screen=s.transform(panel,lambda xy:xy.astype('<f4').astype(float))
-    if screen.is_valid and not screen.is_empty and screen.area>0:
-        for lake in lakes:
-            if lake.covers(screen) and lake.boundary.intersection(screen.boundary).length>0:
-                return s.Polygon()
     return dry
 
 def fixed_water(data,html):
@@ -52,20 +43,39 @@ def fixed_water(data,html):
 def valid(g):
     return g if g.is_valid else s.make_valid(g)
 
-def issue_number(piece):
+def _cell_identity(piece,edges):
+    # Keep the existing normalized WKB for exactly representable coordinates.
+    # Two different rational cells can otherwise receive the same repair ID.
+    if all(v==float(v) for e in edges for p in e for v in p):return piece
+    exact=sorted((min(a,b),max(a,b)) for a,b in edges)
+    return b'Q'+json.dumps([[[str(Fraction(v)) for v in p] for p in e] for e in exact],
+                           separators=(',',':')).encode('ascii')
+
+
+def issue_numbers(pieces):
     # Issues have no territorial face yet. Use a separate local number
     # space, checking the exact normalized polygon, never a digest prefix.
     from contextlib import closing
     import world_faces
-    raw=s.to_wkb(s.normalize(piece),byte_order=1)
+    numbers=[]
     with closing(world_faces.journal()) as db, db:
-        db.execute('CREATE TABLE IF NOT EXISTS review_issue(number INTEGER PRIMARY KEY AUTOINCREMENT, polygon BLOB NOT NULL UNIQUE)')
+        # Even conditional DDL can contend with the topology writer. Known
+        # findings must stay readable from a WAL snapshot during publication.
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='review_issue'").fetchone():
+            db.execute('CREATE TABLE IF NOT EXISTS review_issue(number INTEGER PRIMARY KEY AUTOINCREMENT, polygon BLOB NOT NULL UNIQUE)')
         query='SELECT number FROM review_issue WHERE polygon=?'
-        found=db.execute(query,(raw,)).fetchone()
-        if not found:
-            db.execute('INSERT OR IGNORE INTO review_issue(polygon) VALUES(?)',(raw,))
+        for piece in pieces:
+            raw=piece if isinstance(piece,bytes) else s.to_wkb(s.normalize(piece),byte_order=1)
             found=db.execute(query,(raw,)).fetchone()
-        return str(found[0])
+            if not found:
+                db.execute('INSERT OR IGNORE INTO review_issue(polygon) VALUES(?)',(raw,))
+                found=db.execute(query,(raw,)).fetchone()
+            numbers.append(str(found[0]))
+    return numbers
+
+
+def issue_number(piece):
+    return issue_numbers([piece])[0]
 
 
 def issue_focus(panel):
@@ -104,68 +114,124 @@ _zones=[
  (6,'1917-01-01','1929-12-31',{_EMPIRE,'RUS',_SU,'IRN','TKM','AZE','KAZ'},
   [(_EMPIRE,'1917-03-01'),('IRN','1917-03-01')],(50.45,41.91),
   '카스피해 · 1930년 이전 수역 · ussr-1922-caspian-application')]
-def _screen(g):
-    return valid(s.transform(g,lambda xy:(np.column_stack(_projection.transform(*xy.T))/U).astype('f').astype(float)))
-
 @functools.lru_cache(12)
-def _review_mask(index,revision,edition):
-    kind,_,_,_,sources,point,_=_zones[index]
+def _review_mask(index,revision,load):
+    _,_,_,_,sources,point,_=_zones[index]
     if not revision:return None
-    originals=[edition(revision,key,day) for key,day in sources]
-    if any(g is None for g in originals):return None
-    shapes=[_screen(g) for g in originals]
-    union=s.union_all(shapes)
-    seed=_screen(s.Point(point))
-    for land in polygons(union):
-        for ring in land.interiors:
-            boundary=s.Polygon(ring)
-            if boundary.contains(seed):return boundary.difference(union)
+    paths=[load(revision,key,day) for key,day in sources]
+    if not all(paths):return None
+    lines,coverage=_boundary_graph(paths)
+    seed=s.Point(point)
+    from collections import defaultdict
+    borders=defaultdict(list)
+    for a,b,l,r in lines:
+        if l and not coverage[l]:borders[l].append((a,b))
+        if r and not coverage[r]:borders[r].append((a,b))
+    for border in borders.values():
+        if not _lines(border).envelope.covers(seed):continue
+        region=_region(border)
+        if region.contains(seed):return _panel(region)
     return None
 
-def classify_area(who,day,kind,poly,owner,revision,edition):
+
+def classify_gap(who,day,poly,revision,load):
     for index,(category,start,end,entities,sources,point,reason) in enumerate(_zones):
         if who not in entities or not start<=day<=end:continue
-        if kind==0:continue
-        mask=_review_mask(index,revision,edition)
+        mask=_review_mask(index,revision,load)
         if mask is None or not mask.intersects(poly):continue
         yield category,poly.intersection(mask),reason
         poly=poly.difference(mask)
         if poly.is_empty:return
-    yield kind,poly,''
+    yield 1,poly,''
 
-def comparison_outline(geometry, vertices):
-    """Drop only proven straight subdivisions in the overlay operand.
-
-    Rounding an exact intersection independently can bow a single straight
-    edge in GEOS. Keep the stored ring, unknown points and ambiguous XYs intact.
-    """
-    if not vertices or geometry.is_empty or not geometry.is_valid:
-        return geometry
-    exact={}
-    for xy,source in vertices:
-        key=tuple(xy)
-        point=tuple(map(Fraction,source))
-        exact[key]=point if exact.get(key,point)==point else None
-
-    def ring(line):
-        coords=list(line.coords)[:-1]
-        points=[exact.get(p) for p in coords]
-        kept=[]
-        for i,b in enumerate(points):
-            a,c=points[i-1],points[(i+1)%len(points)]
-            if a and b and c and min(a,c)<b<max(a,c):
-                if (b[0]-a[0])*(c[1]-a[1])==(b[1]-a[1])*(c[0]-a[0]):
-                    continue
-            kept.append(coords[i])
-        return kept if len(kept)>=3 else coords
-
-    parts=[s.Polygon(ring(p.exterior),[ring(h) for h in p.interiors])
-           for p in s.get_parts(geometry)]
-    result=parts[0] if geometry.geom_type=='Polygon' else s.MultiPolygon(parts)
-    return result if result.is_valid else geometry
+def _boundary_graph(paths):
+    from territorial_faces import segment_coverage
+    groups=list(paths)
+    if not groups or not all(groups):raise ValueError('Missing canonical boundary')
+    edges=_coverage_edges(groups)
+    if not edges:raise ValueError('Missing canonical boundary edges')
+    return segment_coverage(edges)
 
 
-def check(rows,q,shape,payload,html,original,edition,*,comparison_vertices=None):
+def _region(edges):
+    boundary=_lines(edges)
+    region=s.build_area(boundary)
+    if region.is_empty or not region.is_valid or not region.boundary.equals(boundary):
+        raise ValueError('Cannot represent the exact boundary in WGS84')
+    return region
+
+
+def _owners(bits,names):
+    while bits:
+        bit=bits&-bits
+        yield names[bit.bit_length()-1]
+        bits^=bit
+
+
+def _audit_cells(paths,peers):
+    """The first bit is the selected owner. Other land can close a gap
+    without becoming an overlap peer (e.g. a direct parent or child)."""
+    from collections import defaultdict
+    from territorial_faces import Components
+    names=list(paths)
+    bits={name:1<<i for i,name in enumerate(names)}
+    lines,coverage=_boundary_graph(paths.values())
+    peer_bits=sum(bits[name] for name in peers)
+    components={}
+    cuts=defaultdict(list)
+    holes=defaultdict(list)
+    adjacent=defaultdict(int)
+    for a,b,l,r in lines:
+        left,right=coverage[l],coverage[r]
+        # Merge adjacent cells only within the same pair's intersection.
+        # Separate components must survive even if one cannot be displayed.
+        x=left&peer_bits if left&1 else 0
+        y=right&peer_bits if right&1 else 0
+        for name in _owners(x|y,names):
+            if name not in components:components[name]=Components(len(coverage))
+            bit=bits[name]
+            if x&y&bit:components[name].join(l,r)
+            elif x&bit:cuts[name].append((l,a,b))
+            else:cuts[name].append((r,b,a))
+        # Face zero is the unbounded exterior. Contacts at a single
+        # vertex do not contribute a side of an enclosed opening.
+        if l and not left:
+            holes[l].append((a,b))
+            adjacent[l]|=right
+        if r and not right:
+            holes[r].append((b,a))
+            adjacent[r]|=left
+    overlaps=defaultdict(list)
+    for name,edges in cuts.items():
+        for face,a,b in edges:
+            overlaps[name,components[name].find(face)].append((a,b))
+    gaps=[(edges,list(_owners(adjacent[face],names))) for face,edges in holes.items()
+          if adjacent[face]&1 and adjacent[face]&peer_bits]
+    return [(name,edges) for (name,_),edges in overlaps.items()],gaps
+
+
+def _audit_geometry(edges,result,kind,owners,reason=''):
+    # Only after exact classification may we materialize a repair polygon.
+    # Distinct rational vertices can have identical binary64 coordinates.
+    # Keep these conflicts inspectable without inventing a rounded repair.
+    from territorial_faces import rational,cross
+    points={p for edge in edges for p in edge}
+    if len({tuple(map(float,p)) for p in points})==len(points):
+        try:
+            region=_region(edges)
+        except ValueError:
+            pass
+        else:
+            if region.geom_type=='Polygon' and _panel(region).is_valid:return region
+    exact=[(rational(a),rational(b)) for a,b in edges]
+    area=sum(cross(a,b) for a,b in exact)/2
+    if area<=0:raise ValueError('Invalid oriented cell in exact subdivision')
+    result['precision'].append(dict(kind=kind,owners=owners,reason=reason,
+        bounds=list(_panel(_lines(edges)).bounds),areaDegrees2=str(area),
+        exactEdges=[[list(map(str,a)),list(map(str,b))] for a,b in exact]))
+
+
+def check(rows,q,shape,payload,html,original,*,comparison_paths):
     global water
     d=q['date'];who=q['id'];revision=q.get('revision')
     live={r['id']:r for r in rows if active(r['life'],d) and active(r['geo'],d)}
@@ -177,34 +243,43 @@ def check(rows,q,shape,payload,html,original,edition,*,comparison_vertices=None)
         return found
     def get(i):return shape(active(live[i]['geo'],d)[2])[0]
     g=get(who)
-    result=dict(neighbors=[],areas=[],overlaps=[],gapRepairs=[],lines=[],summary='',coverageBoxes=[])
+    result=dict(neighbors=[],areas=[],overlaps=[],gapRepairs=[],precision=[],lines=[],summary='',coverageBoxes=[])
     if q.get('coverageOnly'):
         children=[i for i in live if (active(live[i]['parents'],d) or ['','',''])[2]==who]
         parent=original(active(live[who]['geo'],d)[2])
         if children and parent.is_valid:
-            child_geometries=[original(active(live[i]['geo'],d)[2]) for i in children]
-            excess=s.union_all([obj.difference(parent) for obj in child_geometries if obj.is_valid])
-            geodesic=Geod(ellps='WGS84')
-            for part in polygons(excess):
-                if part.area<=0:continue
-                panel=s.transform(part,lambda xy:np.column_stack(_projection.transform(*xy.T))/U)
-                area=abs(geodesic.geometry_area_perimeter(s.orient_polygons(part))[0])/1e6
+            children=[i for i in children if original(active(live[i]['geo'],d)[2]).is_valid]
+            if not children:return result
+            lines,coverage=_boundary_graph(comparison_paths(revision,i,d) for i in [who,*children])
+            outside={face for face,mask in coverage.items() if mask and not mask&1}
+            border=[(a,b) for a,b,l,r in lines if (l in outside)!=(r in outside)]
+            if not border:return result
+            for part in polygons(_region(border)):
+                panel=_panel(part)
+                area=_surface_area(part)/1e6
                 result['areas'].append([3,s.geometry.mapping(panel)['coordinates']])
                 result['coverageBoxes'].append(dict(bounds=list(panel.bounds),km2=area))
         return result
     target=valid(g)
     source=original(active(live[who]['geo'],d)[2]) if q['issues'] else None
+    source_valid=source is not None and source.is_valid
+    parents=ancestors(who)
     for i in live:
-        if i in ancestors(who) or who in ancestors(i):continue
+        if i in parents or who in ancestors(i):continue
         other=get(i)
-        near=s.dwithin(target.envelope,other.envelope,2) and s.dwithin(target,other,2)
+        near=s.dwithin(target.envelope,other.envelope,2)
+        if near:
+            # Distance to a collection is the minimum distance to its parts.
+            # An index avoids testing every faraway island and edge.
+            if s.get_num_geometries(other)>8:
+                near=bool(s.STRtree(s.get_parts(other)).query(target,predicate='dwithin',distance=2).size)
+            else:near=s.dwithin(target,other,2)
         if not near:
-            if source is None or not source.is_valid:continue
+            if not source_valid:continue
             candidate=original(active(live[i]['geo'],d)[2])
-            if not candidate.is_valid or not source.envelope.intersects(candidate.envelope) or not source.intersects(candidate):continue
+            if not source.envelope.intersects(candidate.envelope) or not candidate.is_valid or not source.intersects(candidate):continue
         result['neighbors'].append(i)
     if q['issues']:
-        if water is None:water=fixed_water(payload[1],html)
         notes={}
         result['diagnostics']=[]
         def occupation_reason(owner):
@@ -214,90 +289,77 @@ def check(rows,q,shape,payload,html,original,edition,*,comparison_vertices=None)
                         and period['validFrom']<=d<=period['validTo']):
                         return live[admin]['base']+' · 전시 점령행정 · '+period['sourceId']
             return ''
-        def add(kind,geom,owner=None):
+        def add_gap(geom):
             if geom.is_empty:return
-            for k,portion,reason in classify_area(who,d,kind,geom,owner,revision,edition):
-                if reason and portion.area>1e-9:notes[k]=reason
-                append_area(k,portion,owner)
-        def append_area(k,geom,owner):
+            for k,portion,reason in classify_gap(who,d,geom,revision,comparison_paths):
+                if reason and portion.area>0:notes[k]=reason
+                append_area(k,portion)
+        def append_area(k,geom):
             for p in polygons(geom):
-                if p.area<=1e-9:continue
+                if p.area<=0:continue
                 result['areas'].append([k,s.geometry.mapping(p)['coordinates']])
-        raw_neighbors={i:original(active(live[i]['geo'],d)[2]) for i in result['neighbors']}
-        if comparison_vertices and source.is_valid and not source.is_empty:
-            vertices=dict(comparison_vertices([who,*raw_neighbors],source.bounds))
-            source=comparison_outline(source,vertices[who])
-            raw_neighbors={i:comparison_outline(g,vertices[i]) for i,g in raw_neighbors.items()}
-        geodesic=Geod(ellps='WGS84')
-        if source.is_valid:
-            for name,raw in raw_neighbors.items():
-                if not raw.is_valid:continue
+        if source_valid and result['neighbors']:
+            def raw(i):return original(active(live[i]['geo'],d)[2])
+            neighbors={i for i in result['neighbors'] if raw(i).is_valid}
+            paths={i:comparison_paths(revision,i,d) for i in [who,*result['neighbors']] if i==who or i in neighbors}
+            overlaps,gaps=_audit_cells(paths,neighbors)
+            for name,edges in overlaps:
                 reason=occupation_reason(name)
                 kind=5 if reason else 0
-                for piece in polygons(source.intersection(raw)):
-                    if piece.area<=0:continue
-                    # Keep all positive-area intersections, however small; never
-                    # infer territorial overlap from projected/Float32 geometry.
-                    area=abs(geodesic.geometry_area_perimeter(s.orient_polygons(piece))[0])/1e6
-                    panel=s.transform(piece,lambda xy:np.column_stack(_projection.transform(*xy.T))/U)
-                    if panel.is_empty:continue
+                piece=_audit_geometry(edges,result,kind,[who,name],reason)
+                if piece is not None:
+                    panel=_panel(piece)
                     coords=[list(r.coords) for r in s.get_rings(panel)]
-                    result['overlaps'].append(dict(kind=kind,peer=name,issueNumber=issue_number(piece),bounds=list(panel.bounds),
-                                                   polygons=[coords],km2=area,reason=reason,**issue_focus(panel)))
+                    result['overlaps'].append(dict(kind=kind,peer=name,_piece=_cell_identity(piece,edges),bounds=list(panel.bounds),
+                                                   geometry=s.geometry.mapping(piece),polygons=[coords],km2=_surface_area(piece)/1e6,reason=reason,**issue_focus(panel)))
                     result['areas'].append([kind,coords])
                     if reason:notes[kind]=reason
-        # A projected gap is a display artifact unless the original WGS84
-        # polygons enclose an actual uncovered area. Exclude existing water and
-        # all other owners in the selected date.
-        if source.is_valid:
-            adjacent=[obj for obj in raw_neighbors.values() if obj.is_valid]
-            if adjacent:
-                union=s.union_all([source,*adjacent])
-                for part in polygons(union):
-                    for ring in part.interiors:
-                        hole=s.Polygon(ring)
-                        if hole.boundary.intersection(source.boundary).length<=0:continue
-                        if not any(hole.boundary.intersection(obj.boundary).length>0 for obj in adjacent):continue
-                        hole=hole.difference(union)
-                        if any(not obj.is_valid and obj.envelope.intersects(hole.envelope) for obj in raw_neighbors.values()):continue
-                        panel_bounds=s.transform(hole,lambda xy:np.column_stack(_projection.transform(*xy.T))/U).envelope
-                        for i in live:
-                            if hole.is_empty:break
-                            if i==who or i in result['neighbors']:continue
-                            if not get(i).envelope.intersects(panel_bounds.buffer(.001)):continue
-                            obj=original(active(live[i]['geo'],d)[2])
-                            if not obj.envelope.intersects(hole.envelope):continue
-                            if not obj.is_valid:
-                                # Cannot establish uncovered territory against an invalid owner.
-                                hole=s.Polygon();break
-                            if hole.intersects(obj):hole=hole.difference(obj)
-                        for piece in polygons(hole):
-                            panel=s.transform(piece,lambda xy:np.column_stack(_projection.transform(*xy.T))/U)
-                            if not panel.is_valid:continue
-                            dry=dry_panel(panel,water)
-                            first_area=len(result['areas'])
-                            add(1,dry)
-                            if not panel.equals(dry) or len(result['areas'])!=first_area+1 or result['areas'][first_area][0]!=1:continue
-                            owners=[i for i,obj in {who:source,**raw_neighbors}.items() if obj.is_valid and piece.boundary.intersection(obj.boundary).length>0]
-                            if len(owners)<2:continue
-                            coords=result['areas'][first_area][1]
-                            result['gapRepairs'].append(dict(areaIndex=first_area,issueNumber=issue_number(piece),
-                                owners=owners,geometry=s.geometry.mapping(piece),bounds=list(panel.bounds),polygons=[coords],
-                                km2=abs(geodesic.geometry_area_perimeter(s.orient_polygons(piece))[0])/1e6,**issue_focus(panel)))
+            # A parent, enclave or more distant owner can occupy an apparent
+            # opening. Only fetch those extra runs if a bounded void exists.
+            if gaps:
+                boxes=[_lines(edges).envelope for edges,_ in gaps]
+                invalid=[]
+                others={}
+                for i in live:
+                    if i in paths:continue
+                    envelope=raw(i).envelope
+                    if not any(envelope.intersects(box) for box in boxes):continue
+                    if not raw(i).is_valid:invalid.append(envelope)
+                    else:others[i]=comparison_paths(revision,i,d)
+                if others:
+                    _,gaps=_audit_cells({**paths,**others},neighbors)
+                for edges,owners in gaps:
+                    if any(box.intersects(_lines(edges).envelope) for box in invalid):continue
+                    piece=_audit_geometry(edges,result,1,owners)
+                    if piece is None:continue
+                    panel=_panel(piece)
+                    if water is None:water=fixed_water(payload[1],html)
+                    dry=dry_panel(panel,water)
+                    first_area=len(result['areas'])
+                    add_gap(dry)
+                    if not panel.equals(dry) or len(result['areas'])!=first_area+1 or result['areas'][first_area][0]!=1:continue
+                    coords=result['areas'][first_area][1]
+                    result['gapRepairs'].append(dict(areaIndex=first_area,_piece=_cell_identity(piece,edges),
+                        owners=owners,geometry=s.geometry.mapping(piece),bounds=list(panel.bounds),polygons=[coords],
+                        km2=_surface_area(piece)/1e6,**issue_focus(panel)))
+        findings=result['overlaps']+result['gapRepairs']
+        if findings:
+            numbers=issue_numbers(item.pop('_piece') for item in findings)
+            for item,number in zip(findings,numbers):item['issueNumber']=number
         # A clipped neighbor may open a reviewed interior ring on one side.
         # Inspect only the portion still unassigned on the selected date.
         for index,(category,start,end,entities,sources,point,reason) in enumerate(_zones):
             if category!=4 or who not in entities or not start<=d<=end or category in notes:continue
-            footprint=_review_mask(index,revision,edition)
+            footprint=_review_mask(index,revision,comparison_paths)
             if footprint is None or not target.intersects(footprint):continue
             missing=footprint
             for name in live:
                 obj=get(name)
                 if missing.intersects(obj):missing=missing.difference(valid(obj))
                 if missing.is_empty:break
-            if missing.area>1e-9:
+            if missing.area>0:
                 notes[category]=reason
-                append_area(category,missing,None)
+                append_area(category,missing)
         from collections import Counter
         counts=Counter(k for k,_ in result['areas'])
         result['diagnostics']=[dict(kind=k,label=_issue_labels[k],count=counts[k],reason=notes.get(k,''))
@@ -347,14 +409,16 @@ def _surface_area(piece):
     return (ring_area(piece.exterior)-fsum(map(ring_area,piece.interiors)))*_earth.a**2*(1-_earth.es)
 
 
-def _changed_edges(old,new):
-    # An undirected edge toggles membership. Duplicate seams within an
-    # owner cancel. Masks 1 and 2 are old and new, mask 3 is a shared line.
-    from territorial_faces import rational,split_segments
+def _coverage_edges(groups):
+    # Undirected runs toggle ownership. Cancel internal seams before
+    # noding. Floats retain their exact binary value, rational cuts retain
+    # their source fractions. split_segments promotes operands before math.
+    from territorial_faces import split_segments
     masks={}
-    for bit,paths in ((1,old),(2,new)):
+    for i,paths in enumerate(groups):
+        bit=1<<i
         for path in paths:
-            points=list(map(rational,path))
+            points=[tuple(Fraction(c) if isinstance(c,str) else c for c in p) for p in path]
             for a,b in zip(points,points[1:]):
                 if a==b:continue
                 key=(a,b) if a<b else (b,a)
@@ -375,7 +439,7 @@ def difference(who,before,current,projection,load):
     old,new=[load(ref.revision,who,ref.day) if ref else [] for ref in (before,current)]
     if (before and not old) or (current and not new):
         raise ValueError('Missing canonical boundary for '+who)
-    edges=_changed_edges(old,new)
+    edges=_coverage_edges((old,new))
     if all(mask==3 for mask in edges.values()):return empty
     # Even an unchanged edge can separate a gain from a loss (for example,
     # an enclave). Resolve both sides before dropping any common edges.
@@ -385,19 +449,10 @@ def difference(who,before,current,projection,load):
     for kind,side in enumerate((2,1)):
         border=[(a,b) for a,b,l,r in lines if (coverage[l]==side)!=(coverage[r]==side)]
         area=0.
-        if border:
-            boundary=_lines(border)
-            region=s.build_area(boundary)
-            if region.is_empty or not region.is_valid or not region.boundary.equals(boundary):
-                raise ValueError('Cannot represent the exact change boundary in WGS84')
-            for piece in polygons(region):
-                area+=_surface_area(piece)
-                panel=_panel(piece)
-                # Restoration matches the displayed vertex stream. Never
-                # use rounded coordinates to decide if a change exists.
-                screen=s.transform(panel,lambda xy:xy.astype('f').astype(float))
-                if screen.is_valid and screen.area>0:panel=screen
-                out.append([kind,s.geometry.mapping(panel)['coordinates']])
+        for piece in polygons(_region(border) if border else s.Polygon()):
+            area+=_surface_area(piece)
+            panel=_panel(piece)
+            out.append([kind,s.geometry.mapping(panel)['coordinates']])
         sizes.append(area/1e6)
     removed=[e for e,mask in edges.items() if mask==1]
     retained=[e for e,mask in edges.items() if mask&2]

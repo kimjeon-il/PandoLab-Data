@@ -363,7 +363,19 @@ def read_catalog(rev,oid):
             for content in set(descriptors)-used:descriptors.pop(content,None)
     return dict(rev=rev,modern=digest,rows=rows,scopedReview=True,worldFaces=True),assets
 
+def display_outline(g):
+    # Dissolve touching pieces only in the display derivative.
+    if g.geom_type == 'MultiPolygon' and not g.is_valid:
+        parts = sh.get_parts(g)
+        # Rounded analytic junctions can collapse to zero-width lines.
+        # Keep polygonal area only, without repairing the stored source.
+        area = sh.make_valid(parts, method='structure', keep_collapsed=False)
+        if not sh.is_empty(area).all():
+            return sh.union_all(area)
+    return g
+
 def encode(g):
+    g = display_outline(g)
     blocks=[]
     for poly in sh.get_parts(g):
         blocks.append([1+len(poly.interiors)])
@@ -393,7 +405,7 @@ def prepared_formats():
     # from stored presentation pages, independently of the editing topology.
     original=recipe('world-topology','geojson-wkb-1',sh.__version__,sh.geos_version_string)
     projection=recipe('projected',original,proj.definition,U,pyproj_version,proj_version_str,
-                      project_geometry,encode)
+                      project_geometry,display_outline,encode)
     return {'descriptor':descriptor,'territory-catalog':catalog,
             'world-topology':original,'projected':projection}
 
@@ -486,24 +498,26 @@ def cached_review(rev,rows,q):
         with closing(conn):
             result=scoped.query(module,compare,rev,rows,query,conn,lookup_only=True)
     except sqlite3.OperationalError as error:
-        if getattr(error,'sqlite_errorcode',0)&255 not in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED):raise
+        if getattr(error,'sqlite_errorcode',0)&255 not in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED,sqlite3.SQLITE_READONLY):raise
+        # A read-only connection cannot recover the WAL. Retry via analysis_request.
         return None
     if result is None:return None
     return scoped.short(result) if q.get('compact') else result
 
 
-def analysis_request(rev,rows,q):
+def analysis_request(rev,rows,q,progress=None):
     import compare
     q=dict(q)
     q['referenceRevision']=reference_revision(rev,q.get('referenceRevision'))
-    if q.get('mode')=='repair-batch':return editing.recommend_batch(sys.modules[__name__],rows,q,rev)
-    if q.get('mode')=='repair-recommendation':return editing.recommend_repair(sys.modules[__name__],rows,q,rev)
+    if q.get('mode') in ('repair-batch','repair-recommendation'):
+        recommend=editing.recommend_batch if q['mode']=='repair-batch' else editing.recommend_repair
+        return recommend(sys.modules[__name__],rows,q,rev)
     with closing(sources.database()) as conn:
         module=SimpleNamespace(**dict(vars(sys.modules[__name__]),assets=display.reader.assets))
         q['rules']=scoped.load_rules(module,conn)
         if q.get('mode')=='changes':return scoped.edits(module,compare,rev,rows,q,conn)
         if q.get('mode')=='arcs':return scoped.related(conn,q['id'],q['peer'],q['date'])
-        result=scoped.query(module,compare,rev,rows,q,conn)
+        result=scoped.query(module,compare,rev,rows,q,conn,progress=progress)
         return scoped.short(result) if q.get('compact') else result
 
 @functools.lru_cache(2)
@@ -512,12 +526,16 @@ def background(index):
 
 admitted=set()
 
-def request(path,q):
+def request(path,q,progress=None):
     if path=='/':return 'text/html',(CODE/'index.html').read_bytes()
     if path=='/map.js':return 'text/javascript',(CODE/'map.js').read_bytes()
     if path=='/reference.js':return 'text/javascript',reference_script
     if path in ['/0','/1']:return 'application/octet-stream',background(int(path[1]))
     if path=='/edit.js':return 'text/javascript',(CODE/'edit.js').read_bytes()
+    if path=='/rooms':
+        import rooms
+        return rooms.handle(q)
+    if path=='/rooms.js':return 'text/javascript',(CODE/'rooms.js').read_bytes()
     if path=='/session':
         return dict(token=TOKEN)
     if path=='/presence':return publication.touch(git,q)
@@ -556,7 +574,11 @@ def request(path,q):
         if q['rev']!=f'{rev}:{rev}':raise ValueError('review changed')
         hit=cached_review(rev,base_catalog(rev)[0]['rows'],q)
         if hit is not None:return hit
-    rev,sync=heads()
+    if path=='/difference' and q.get('revision') in admitted:
+        # An open review already holds an immutable, authorized catalog.
+        rev=q['revision']
+    else:
+        rev,sync=heads()
     current_rev=rev
     q={k:v for k,v in q.items() if k not in ('previous','authored')}
     # Keep the reviewed generation bound to its original edition. The face
@@ -576,7 +598,7 @@ def request(path,q):
             generation=world_faces.generation(journal,rev)
             pending=world_faces.pending_keys(journal,rev)
         pending_key=world_faces.digest(pending) if pending else None
-        result=dict(workbench=26,displayFormat=DISPLAY_FORMAT,
+        result=dict(workbench=27,displayFormat=DISPLAY_FORMAT,
                     rev=wire_revision,generation=generation,carry=bool(pending),
                     pendingKey=pending_key,syncWarning=sync_error,sync=sync)
         if q.get('rev')==wire_revision and (q.get('generation')!=generation or q.get('pendingKey')!=pending_key):
@@ -625,14 +647,14 @@ def request(path,q):
         return _single_flight(('difference',*pair),lambda:compare.difference(*pair,comparison_paths))
     with reading(rev,assets):
         if path=='/review':
-            return analysis_request(rev,rows['rows'],q)
+            if q.get('mode') or q.get('draft') or q.get('fresh'):
+                return analysis_request(rev,rows['rows'],q,progress if q.get('fresh') and not q.get('mode') else None)
+            key=('review',rev,json.dumps(q,sort_keys=True),scoped.key(scoped.read_rules(sys.modules[__name__])))
+            return _single_flight(key,lambda:analysis_request(rev,rows['rows'],q,progress))
         if path=='/check':
             import compare
-            import world_faces
-            def comparison_vertices(ids,box):
-                return world_faces.call(rev,'comparisonVertices',edits=[],ids=ids,date=q['date'],box=box)
-            return compare.check(rows['rows'],{**q,'revision':rev},shape,payload,lakejs,original,edition,
-                                 comparison_vertices=comparison_vertices)
+            return compare.check(rows['rows'],{**q,'revision':rev},shape,payload,lakejs,original,
+                                 comparison_paths=comparison_paths)
     raise ValueError(path)
 
 class Handler(BaseHTTPRequestHandler):
@@ -643,15 +665,36 @@ class Handler(BaseHTTPRequestHandler):
     def respond(self,post):
         if self.headers.get('Host')!=f'127.0.0.1:{self.server.server_port}' or self.headers.get('Sec-Fetch-Site')=='cross-site':
             return self.send_error(403)
-        if self.path not in ('/','/map.js','/review','/reference.js','/head','/catalog','/0','/1','/shapes','/faces','/check','/difference','/edit.js','/session','/vertices','/preview','/save','/publications','/release','/presence'):
+        if self.path not in ('/','/rooms','/rooms.js','/map.js','/review','/reference.js','/head','/catalog','/0','/1','/shapes','/faces','/check','/difference','/edit.js','/session','/vertices','/preview','/save','/publications','/release','/presence'):
             return self.send_error(404)
+        streaming=False
+        def send_row(row):
+            nonlocal streaming
+            data=json.dumps(row,allow_nan=False).encode()+b'\n'
+            if not streaming:
+                streaming=True
+                self.send_response(200)
+                self.send_header('Cache-Control','no-store')
+                self.send_header('Content-Type','application/x-ndjson')
+                self.send_header('Connection','close')
+                self.end_headers()
+            self.wfile.write(data)
+            self.wfile.flush()
+
         try:
             n=int(self.headers.get('Content-Length',0))
-            if self.path in ('/save','/publications','/release','/presence'):
+            if self.path in ('/rooms','/save','/publications','/release','/presence'):
                 if not post or self.headers.get('Origin')!='http://'+self.headers['Host'] or not secrets.compare_digest(self.headers.get('X-Review',''),TOKEN):
                     return self.send_error(403)
             if not 0<=n<=2000000 or (n and not post):raise ValueError('invalid size')
-            result=request(self.path,json.loads(self.rfile.read(n)) if n else {})
+            body=json.loads(self.rfile.read(n)) if n else {}
+            progressive=self.path=='/review' and self.headers.get('Accept')=='application/x-ndjson'
+            def progress(row):
+                # A closed preview must not cancel a shared audit for another tab.
+                try:send_row(row)
+                except ConnectionError:pass
+            result=request(self.path,body,progress if progressive else None)
+            if streaming:return send_row(result)
             if isinstance(result,tuple):mime,data=result
             else:mime,data='application/json',json.dumps(result,allow_nan=False).encode()
             self.send_response(200)
@@ -664,6 +707,10 @@ class Handler(BaseHTTPRequestHandler):
         except ConnectionError:pass
         except Exception as e:
             if sys.stderr and not isinstance(e,ValueError):traceback.print_exc()
+            if streaming:
+                try:send_row({'error':str(e)[:500]})
+                except ConnectionError:pass
+                return
             data=str(e)[:500].encode()
             self.send_response(409)
             self.send_header('Content-Type','text/plain; charset=utf-8')

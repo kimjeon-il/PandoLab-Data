@@ -117,10 +117,8 @@ def journal():
                     db.execute('PRAGMA busy_timeout=15000')
                 db.execute('CREATE TABLE IF NOT EXISTS edits(rev TEXT, generation INTEGER, body BLOB, PRIMARY KEY(rev,generation))')
                 db.execute("CREATE TABLE IF NOT EXISTS pending_edits(stamp TEXT PRIMARY KEY, rev TEXT, body BLOB, error TEXT)")
-                db.execute('CREATE TABLE IF NOT EXISTS edit_ranges(rev TEXT,generation INTEGER,stamp TEXT,ranges TEXT,PRIMARY KEY(rev,generation)) WITHOUT ROWID')
-                # Shared stores can own the index on the backing rows of this projection.
-                if db.execute("SELECT 1 FROM sqlite_schema WHERE name='edit_ranges' AND type='table'").fetchone():
-                    db.execute("CREATE INDEX IF NOT EXISTS edit_range_stamp ON edit_ranges(rev,stamp)")
+                import review_storage
+                review_storage.payloads(db,'edit_ranges')
                 db.execute("CREATE TABLE IF NOT EXISTS edition_catalog(root TEXT,rev TEXT,body TEXT NOT NULL,checksum TEXT NOT NULL,PRIMARY KEY(root,rev)) WITHOUT ROWID")
                 db.execute('CREATE INDEX IF NOT EXISTS pending_ready ON pending_edits(stamp,rev) WHERE error IS NULL')
                 db.execute('CREATE TABLE IF NOT EXISTS edit_dependencies(body BLOB PRIMARY KEY, scope TEXT NOT NULL) WITHOUT ROWID')
@@ -171,6 +169,26 @@ def pending_keys(db,rev):
 _range_lock=threading.Lock()
 
 
+def projected_ranges(record):
+    """Keep approved outline identities in the compact timeline projection."""
+    request=record.get('request',{})
+    if not request.get('bindings'):
+        return json.dumps(record['ranges'])
+    expected={}
+    for binding in request['bindings']:
+        if binding.get('expected'):
+            key=(binding['id'],binding['start'],binding['end'])
+            expected.setdefault(key,set()).add(binding['expected'])
+    result=[]
+    for span in record['ranges']:
+        key=(span['owners'][0],span['start'],span['end'])
+        hashes=expected.get(key,())
+        if len(span['owners'])==1 and len(hashes)==1:
+            span=dict(span,expected=next(iter(hashes)))
+        result.append(span)
+    return json.dumps(result)
+
+
 def _range_rows(db,rev):
     # Imports and running older workers may have appended without the projection.
     # New saves write the projection atomically. Only read a missing record once.
@@ -184,7 +202,7 @@ def _range_rows(db,rev):
             item=db.execute("SELECT body FROM edits WHERE rev=? AND generation=?",(rev,n)).fetchone()
             if not item:raise ValueError('Incomplete edit sequence')
             record=json.loads(edit_payloads.read(db,item[0]))
-            item=(record['stamp'],json.dumps(record['ranges']))
+            item=(record['stamp'],projected_ranges(record))
             with db:
                 db.execute('INSERT OR IGNORE INTO edit_ranges VALUES (?,?,?,?)',(rev,n,*item))
 
@@ -222,7 +240,9 @@ def snapshot(rev,latest,after=0):
     for n,stamp,body in rows:
         for span in json.loads(body):
             for owner in span['owners']:
-                ranges.setdefault(owner,[]).append([span['start'],span['end'],n])
+                entry=[span['start'],span['end'],n]
+                if 'expected' in span:entry.append(span['expected'])
+                ranges.setdefault(owner,[]).append(entry)
     state=dict(generation=end,ranges=ranges)
     if start:state['after']=start
     if rows:state['stamps']=[row[1] for row in rows]
@@ -305,7 +325,7 @@ def display(r,rev,day,requested,*,latest=False):
     if requested:
         state=snapshot(rev,latest)
         def visible(by_owner):
-            return any(start<=day<=end for owner in requested for start,end,_ in by_owner.get(owner,()))
+            return any(span[0]<=day<=span[1] for owner in requested for span in by_owner.get(owner,()))
         pending=visible(state.get('waiting',{}))
         if not pending and not visible(state['ranges']):
             return dict(generation=state['generation'],paths={},intervals={})
@@ -428,7 +448,7 @@ def replay(rev,edits,record,*,db=None):
 def append_record(db,rev,count,record,*,expected=None):
     # Compare and append under a short write transaction. No geometry work here.
     body=json.dumps(record,ensure_ascii=False)
-    ranges=json.dumps(record['ranges'])
+    ranges=projected_ranges(record)
     scope=json.dumps(dependency_scope(record.get('request',{}),record))
     with db:
         db.execute('BEGIN IMMEDIATE')
@@ -823,7 +843,10 @@ def handle(r,route,q,rev,current):
         scope={**q,**q.get('transfer',{}),'inside':[]}
         edits=scoped_records(db,rev,count,interval,scope,worker=True)
         args=dict(edits=edits,id=q['id'],date=q['date'])
-        if q.get('faceAction')=='restore':
+        if q.get('faceAction')=='delta' and route in ('/preview','/save'):
+            import boundary_restore
+            request=boundary_restore.resolve(r,rev,edits,q)
+        elif q.get('faceAction')=='restore':
             import editing
             change=editing.archived_review(r.git,q['record'])
             periods=q['intervals']
@@ -870,7 +893,12 @@ def handle(r,route,q,rev,current):
             if exact is not None:
                 request.update(sourceSubdivision=True,generatedSourceCut=True)
         if 'boundary' in request:
-            anchor(request,line)
+            anchor(request,call(rev,'boundaryPath',**args,boundary=request['boundary']) if q.get('faceAction')=='delta' else line)
+        if 'boundary' in request and (q.get('faceAction')=='delta' or q.get('continuous')):
+            import boundary_restore
+            import world_faces
+            request.pop('periodRange',None)
+            boundary_restore.limit(world_faces,rev,edits,request,q.get('periodRange'))
         result,stamp=cached_preview(rev,count,json.dumps(request,sort_keys=True))
         if route=='/save':
             check_approval(q,stamp)
@@ -908,8 +936,10 @@ def handle(r,route,q,rev,current):
             with db:
                 edit_payloads.queue(db,stamp,'',json.dumps(record,ensure_ascii=False))
             return dict(localSaved=True,faceSaved=True,revision=latest,queued=True)
+        if q.get('faceAction')=='delta':
+            return dict(stamp=stamp,affected=result['ranges'])
         if 'face' in request or 'restore' in request or 'territories' in request or 'outlineRepairs' in request:return dict(stamp=stamp,change=result)
-        return dict(stamp=stamp,faceEdit=True,affected=result['ranges'],line=project(r,result['line']).tolist(),
+        return dict(stamp=stamp,faceEdit=True,periodRange=request.get('periodRange'),affected=result['ranges'],line=project(r,result['line']).tolist(),
                     targets=[dict(id=q['id'],boundary=request['boundary'],start=q['date'],end=q['date'],key=stamp)],
                     groups=[dict(keys=[stamp],required=True)],similar=[],pins=[],anchors=[],segments=[])
 

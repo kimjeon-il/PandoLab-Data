@@ -32,7 +32,7 @@ class Workbench:
 
     def call(self, endpoint, payload=None):
         headers = {"Content-Type": "application/json"}
-        if endpoint == "save":
+        if endpoint in ("save", "rooms"):
             headers["Origin"] = self.origin
             headers["X-Review"] = self.call("session")["token"]
         request = Request(self.origin + "/" + endpoint,
@@ -83,7 +83,7 @@ class Workbench:
             seen.add(key)
             result = self.call("review", {**request, "compact": compact and not recommend})
             if not recommend:
-                results.append({"id": owner, "date": day, "hash": binding[2], **result})
+                results.append({"id": owner, "date": day, **result})
                 continue
             entries = [e for e in result.get("issues", [])
                        if e.get("kind") in ("gap", "overlap", "collapsed-component") and e.get("issueNumber")]
@@ -598,7 +598,7 @@ def work_item(value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("catalog", "faces", "face-preview", "face-save", "face-prepare", "face-publish", "review", "recommend", "sources", "vertices",
+    parser.add_argument("command", choices=("rooms", "catalog", "faces", "face-preview", "face-save", "face-prepare", "face-publish", "review", "recommend", "sources", "vertices",
                                             "check", "difference", "preview", "save", "toolkit-export",
                                             "toolkit-prepare", "toolkit-preview", "source-plan", "toolkit-stage", "toolkit-run", "source-focus"))
     parser.add_argument("--output",type=Path,help="Store workflow state in a task-owned file instead of printing coordinate arrays")
@@ -606,7 +606,9 @@ def main():
     args = parser.parse_args()
     payload = json.load(sys.stdin)
     client = Workbench(args.port)
-    if args.command in ("face-prepare","face-publish"):
+    if args.command == "rooms":
+        result = client.call("rooms", payload)
+    elif args.command in ("face-prepare","face-publish"):
         import world_faces
         result=world_faces.store(payload["revision"],publish=args.command=="face-publish")
     elif args.command in ("face-preview","face-save"):

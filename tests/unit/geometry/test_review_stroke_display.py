@@ -92,6 +92,20 @@ class ReviewStrokeDisplay(unittest.TestCase):
         lines = visible_stroke_changes(MultiLineString([tail, border]), coast, 10)
         self.assertEqual([list(line.coords) for line in lines], [border])
 
+    def test_large_neighbor_keeps_joining_edges_and_junction_rays(self):
+        import history_arcs as arcs
+        from shapely.geometry import MultiPolygon
+        local = Polygon([(0, 0), (1, 0), (1, 1), (1, 2), (0, 2)])
+        neighbor = Polygon([(1, 2), (1, 1), (1, 0), (4, 0), (4, 2)])
+        islands = [Polygon([(x, 0), (x+1, 0), (x, 1)]) for x in range(10, 1110, 2)]
+        large = MultiPolygon([neighbor, *islands])
+        edges = arcs.edges(large, local.bounds)
+        self.assertIn(((1, 0), (4, 0)), edges)
+        self.assertNotIn(((1, 0), (1, 2)), edges)
+        stops = {(1, 1)}
+        self.assertEqual(list(arcs.runs(local, large, stops)),
+                         [[(1, 0), (1, 1)], [(1, 1), (1, 2)]])
+
     def test_unchanged_coastal_tail_is_not_a_change_stroke(self):
         # Coastal noding shifts the display stroke by less than half a metre.
         old = [(0, 0), (10, 0), (10, 4), (0, 4), (0, 0)]

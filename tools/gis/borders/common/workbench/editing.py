@@ -20,7 +20,7 @@ import history_arcs as arcs
 import history_review as scoped
 import history_sources as sources
 import float32_geometry as precision
-from boundary_migration import project_shared_draft, require_reference
+from boundary_migration import project_shared_draft
 
 APP = Path(os.environ.get('PANDO_CONSUMER_ROOT', 'D:/dev/PandoLab'))
 
@@ -41,15 +41,9 @@ def vertices(r, g, pos):
 
 
 def modern_references(r,rows,edge):
-    modern_rows=[dict(row,geo=[v for v in row['geo'] if not v[1]]) for row in rows]
-    nearby_hashes=nearby(r,modern_rows,edge.buffer(.03))
-    result={}
-    for row in modern_rows:
-        for _,_,h in row['geo']:
-            if h in nearby_hashes:
-                require_reference(r,row['id'],h)
-                result[h]=r.original(h)
-    return result
+    modern=[dict(row,geo=[binding]) for row,binding in scoped.modern_periods(rows,compare.active,calendar_date.today().isoformat())]
+    hashes=nearby(r,modern,edge.buffer(.03))
+    return {h:r.original(h) for row in modern for _,_,h in row['geo'] if h in hashes}
 
 
 def prepare_modern_rings(r,references):
@@ -813,13 +807,26 @@ def keeper_covers_period(r,target,owner,peer,reference,piece):
     return True
 
 
-def overlap_parts(cache,key,left,right):
+def reviewed_pieces(r,rows,rev,origin,day,cache):
+    key=origin,day
     if key not in cache:
-        cache[key]={compare.issue_number(p):p for p in compare.polygons(left.intersection(right)) if p.area>0}
+        with closing(sources.database()) as db:
+            query=dict(id=origin,date=day,tol=.25)
+            pieces=scoped.query(r,compare,rev,rows,query,db,lookup_only=True,repairs_only=True)
+            if pieces is None:
+                pieces=scoped.query(r,compare,rev,rows,dict(id=origin,date=day),db,repairs_only=True)
+        cache[key]=pieces
     return cache[key]
 
 
-def subtraction_plan(r,rows,q,g,cache=None):
+def overlap_piece(pieces,owner,peer,number):
+    matches=[p for p in pieces if p['kind']=='overlap' and p['issueNumber']==number
+             and set(p['owners'])=={owner,peer}]
+    if len(matches)!=1:raise ValueError('선택한 겹침 영역이 달라졌습니다. 다시 검수하세요.')
+    return sh.geometry.shape(matches[0]['geometry'])
+
+
+def subtraction_plan(r,rows,q,g,rev,cache=None):
     spec=q['subtract'];peer=next((o for o in rows if o['id']==spec['peer']),None)
     other=compare.active(peer['geo'],q['date']) if peer and compare.active(peer['life'],q['date']) else None
     if not other or peer['id']==q['id']:raise ValueError('상대 객체가 해당 시점에 존재하지 않습니다.')
@@ -838,11 +845,9 @@ def subtraction_plan(r,rows,q,g,cache=None):
         origin=(compare.active(b.get('origins',[]),q['date']) or ['','',''])[2]
         if any(p['phase']=='wartime' and p['territorialOwnerId'] in (b['id'],origin) and p['validFrom']<=q['date']<=p['validTo'] for p in a.get('occupation',[])):
             raise ValueError('점령 행정 표시의 의도된 중첩입니다.')
-    recipient=r.original(other[2])
-    if cache is None or (q['hash'],other[2]) not in cache:
-        if not g.is_valid or not recipient.is_valid:raise ValueError('원본 형상 유효성을 먼저 확인하세요.')
-    piece=overlap_parts({} if cache is None else cache,(q['hash'],other[2]),g,recipient).get(spec['issueNumber'])
-    if piece is None:raise ValueError('선택한 겹침 영역이 달라졌습니다. 다시 검수하세요.')
+    if not g.is_valid or not r.original(other[2]).is_valid:raise ValueError('원본 형상 유효성을 먼저 확인하세요.')
+    pieces=reviewed_pieces(r,rows,rev,q.get('source',q['id']),q['date'],{} if cache is None else cache)
+    piece=overlap_piece(pieces,q['id'],peer['id'],spec['issueNumber'])
     targets=[t for t in periods(rows) if t['id']==q['id'] and t['hash']==q['hash']]
     for t in targets:t['key']=scoped.key(t)
     if q.get('selected') is not None and set(q['selected'])!={t['key'] for t in targets}:
@@ -857,10 +862,6 @@ def subtraction_plan(r,rows,q,g,cache=None):
     return dict(targets=targets,selected=targets,similar=[],shapes={q['hash']:sh.geometry.mapping(new)},
                 subtraction=dict(peer=peer['id'],peerHash=other[2],issueNumber=spec['issueNumber']),
                 removed=sh.geometry.mapping(piece)),list(piece.exterior.coords)
-
-
-def gap_repairs(r,rows,rev,origin,day):
-    return compare.check(rows,dict(id=origin,date=day,revision=rev,issues=True),r.shape,r.payload,r.lakejs,r.original,r.edition)['gapRepairs']
 
 
 def parent_expansion_mask(r,rows,operation):
@@ -905,21 +906,16 @@ def restore_parent_plan(r,rows,operation,old):
     return mask,targets,prior[2],dict(transitionParent=first[2],child=child_binding[2],transitionDate=operation['transitionDate'])
 
 
-def modern_index(r,rows):
-    today=calendar_date.today().isoformat()
-    modern=[]
-    parents={}
-    for row in rows:
-        binding=compare.active(row['geo'],today)
-        if not binding or not compare.active(row['life'],today):continue
-        modern.append(dict(row,geo=[binding]))
-        relation=compare.active(row.get('parents',[]),today)
-        if relation:parents[row['id']]=relation[2]
-    return modern,parents,{},{}
-
-
 def modern_shared_reference(r,rows,piece,cache):
-    if 'modern' not in cache:cache['modern']=modern_index(r,rows)
+    if 'modern' not in cache:
+        today=calendar_date.today().isoformat()
+        modern=[]
+        parents={}
+        for row,binding in scoped.modern_periods(rows,compare.active,today):
+            modern.append(dict(row,geo=[binding]))
+            relation=compare.active(row.get('parents',[]),today)
+            if relation:parents[row['id']]=relation[2]
+        cache['modern']=modern,parents,{},{}
     modern,parents,index,lines=cache['modern']
     hashes=nearby(r,modern,piece,index)
     def ancestors(oid):
@@ -939,7 +935,6 @@ def modern_shared_reference(r,rows,piece,cache):
         if lines[h] is None or not lines[h].envelope.intersects(piece.envelope):continue
         line=lines[h].intersection(piece.envelope)
         if line.length>0:
-            require_reference(r,row['id'],h)
             paths.append((row['id'],h,line))
     shared=[];references=set()
     for i,(owner,h,line) in enumerate(paths):
@@ -982,7 +977,7 @@ def recommend_batch(r,rows,q,rev):
     def validate(items):
         if not items:return
         blocked={}
-        try:batch_repair_plan(r,rows,dict(repairs=[op for _,op in items]),rev,blocked=blocked)
+        try:batch_repair_plan(r,rows,dict(repairs=[op for _,op in items]),rev,blocked=blocked,reviewed=cache.get('pieces'))
         except (ValueError,sh.errors.GEOSException) as err:
             if len(items)==1:items[0][0].update(recommended=None,blocked=str(err))
             else:
@@ -995,7 +990,7 @@ def recommend_batch(r,rows,q,rev):
     validate(pending_ops)
     remaining=[op for result,op in pending_ops if result['recommended']]
     if remaining and len(remaining)!=len(pending_ops):
-        try:batch_repair_plan(r,rows,dict(repairs=remaining),rev)
+        try:batch_repair_plan(r,rows,dict(repairs=remaining),rev,reviewed=cache.get('pieces'))
         except (ValueError,sh.errors.GEOSException) as err:
             for result,_ in pending_ops:
                 if result['recommended']:result.update(recommended=None,blocked=str(err))
@@ -1023,12 +1018,12 @@ def recommend_repair(r,rows,q,rev,cache=None):
         return dict(recommended=origin,coordinateMatch=origin,blocked=None,scores=[],references=[])
     if kind=='overlap':
         peer=q['peer'];owners={origin:geometry(origin),peer:geometry(peer)}
-        if (origin,peer) not in cache and not all(g.is_valid for g in owners.values()):raise ValueError('원본 형상 유효성을 먼저 확인하세요.')
-        piece=overlap_parts(cache,(origin,peer),owners[origin],owners[peer]).get(piece_key)
-        if piece is None:raise ValueError('겹침 영역이 달라졌습니다. 다시 검수하세요.')
+        if not all(g.is_valid for g in owners.values()):raise ValueError('원본 형상 유효성을 먼저 확인하세요.')
+        pieces=reviewed_pieces(r,rows,rev,origin,day,cache.setdefault('pieces',{}))
+        piece=overlap_piece(pieces,origin,peer,piece_key)
     elif kind=='gap':
-        if 'gaps' not in cache:cache['gaps']=gap_repairs(r,rows,rev,origin,day)
-        matches=[g for g in cache['gaps'] if g['issueNumber']==piece_key]
+        pieces=reviewed_pieces(r,rows,rev,origin,day,cache.setdefault('pieces',{}))
+        matches=[g for g in pieces if g['kind']=='gap' and g['issueNumber']==piece_key]
         if len(matches)!=1:raise ValueError('틈의 범위가 달라졌습니다. 다시 검수하세요.')
         piece=sh.geometry.shape(matches[0]['geometry']);owners={oid:geometry(oid) for oid in matches[0]['owners']}
     else:raise ValueError('지원하지 않는 문제 종류')
@@ -1042,18 +1037,19 @@ def recommend_repair(r,rows,q,rev,cache=None):
         operation=dict(kind='subtract' if kind=='overlap' else 'fill',source=origin,id=target,hash=binding[2],date=day,issueNumber=piece_key)
         if kind=='overlap':operation['peer']=peer if target==origin else origin
         if batch:return dict(recommended=target,operation=operation)
-        try:batch_repair_plan(r,rows,dict(repairs=[operation]),rev)
+        try:batch_repair_plan(r,rows,dict(repairs=[operation]),rev,reviewed=cache.get('pieces'))
         except ValueError as error:
             recommended=None;blocked=str(error)
     return dict(recommended=recommended,coordinateMatch=target,blocked=blocked,
                 scores=scores,references=[dict(id=oid,hash=h) for oid,h in refs])
 
 
-def batch_repair_plan(r,rows,q,rev,*,blocked=None):
+def batch_repair_plan(r,rows,q,rev,*,blocked=None,reviewed=None):
     operations=q['repairs']
     if not operations:raise ValueError('수정할 문제를 선택하세요.')
     by_id={row['id']:row for row in rows}
-    changes={};targets={};owners={};repairs=[];gap_results={};seen=set();intersections={}
+    changes={};targets={};owners={};repairs=[];seen=set()
+    if reviewed is None:reviewed={}
     valid=set()
     cuts_by_shape={} if all(op['kind']=='subtract' for op in operations) else None
     def conflict(op,reason):
@@ -1075,12 +1071,10 @@ def batch_repair_plan(r,rows,q,rev,*,blocked=None):
         if kind=='subtract':
             peer=op['peer']
             if origin not in (oid,peer):raise ValueError('겹침 수정 대상 불일치')
-            piece,items,reference=subtraction_plan(r,rows,dict(id=oid,hash=h,date=day,subtract=dict(peer=peer,issueNumber=op['issueNumber'])),old,intersections)
+            piece,items,reference=subtraction_plan(r,rows,dict(id=oid,hash=h,date=day,source=origin,subtract=dict(peer=peer,issueNumber=op['issueNumber'])),old,rev,reviewed)
         elif kind=='fill':
-            scope=(origin,day)
-            if scope not in gap_results:
-                gap_results[scope]=gap_repairs(r,rows,rev,origin,day)
-            matches=[g for g in gap_results[scope] if g['issueNumber']==op['issueNumber'] and oid in g['owners']]
+            pieces=reviewed_pieces(r,rows,rev,origin,day,reviewed)
+            matches=[g for g in pieces if g['kind']=='gap' and g['issueNumber']==op['issueNumber'] and oid in g['owners']]
             if len(matches)!=1:raise ValueError('틈의 범위 또는 인접 객체가 달라졌습니다. 다시 검수하세요.')
             piece=sh.geometry.shape(matches[0]['geometry'])
             reference,land=physical_coast(r.git[2],rev,day)

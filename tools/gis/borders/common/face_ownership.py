@@ -17,10 +17,6 @@ def tables(db):
     CREATE TABLE IF NOT EXISTS face_owner(
         edition TEXT, face INTEGER, day TEXT, until TEXT, owners TEXT,
         PRIMARY KEY(edition,face,day)) WITHOUT ROWID;
-    CREATE TABLE IF NOT EXISTS face_arc(
-        edition TEXT, arc INTEGER, lhs INTEGER, rhs INTEGER, path BLOB,
-        west REAL,south REAL,east REAL,north REAL,
-        PRIMARY KEY(edition,arc)) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS face_change(
         edition TEXT, generation INTEGER, receipt TEXT NOT NULL,
         PRIMARY KEY(edition,generation)) WITHOUT ROWID;
@@ -28,6 +24,8 @@ def tables(db):
         edition TEXT, arc INTEGER, day TEXT, until TEXT, path BLOB,
         PRIMARY KEY(edition,arc,day)) WITHOUT ROWID;
     """)
+    import review_storage
+    review_storage.payloads(db, 'face_arc')
 
 
 def decode(blob):

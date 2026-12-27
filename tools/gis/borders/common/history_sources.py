@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import sqlite3
+import review_storage
 from geography import region, write_catalog, regional_path, checked
 import subprocess
 from pathlib import Path
@@ -58,17 +59,16 @@ def database(path=None):
     CREATE TABLE IF NOT EXISTS locations (edition TEXT, path TEXT, hash TEXT, rev TEXT, bytes INTEGER,
         PRIMARY KEY(edition,path));
     CREATE INDEX IF NOT EXISTS by_hash ON locations(hash);
-    CREATE TABLE IF NOT EXISTS footprints (hash TEXT PRIMARY KEY, boxes TEXT);
     CREATE TABLE IF NOT EXISTS audit_scopes (hash TEXT PRIMARY KEY, membership BLOB NOT NULL);
-    CREATE TABLE IF NOT EXISTS audits (hash TEXT PRIMARY KEY, result BLOB);
     CREATE TABLE IF NOT EXISTS arcs (hash TEXT PRIMARY KEY, coordinates BLOB);
-    CREATE TABLE IF NOT EXISTS uses_of_arc (hash TEXT, owner TEXT, peer TEXT, start TEXT, end TEXT,
-        geom TEXT, other TEXT, direction INTEGER, source TEXT, PRIMARY KEY(hash,owner,peer,start,end,geom,other));
-    CREATE INDEX IF NOT EXISTS by_party ON uses_of_arc(owner,peer,start,end);
     """)
+    review_storage.codecs(db)
+    review_storage.relationships(db, 'uses_of_arc')
+    review_storage.payloads(db, 'footprints')
+    review_storage.payloads(db, 'audits')
     # These tables are derived. Source decisions live outside the cache.
     if not db.execute("SELECT 1 FROM state WHERE k='run-layout' AND v='junctions-v1'").fetchone():
-        for name in ('audit_scopes','audits','uses_of_arc','arcs'):
+        for name in ('audit_scopes','audits_rows','uses_of_arc_rows','arcs'):
             db.execute('DELETE FROM '+name)
         db.execute("INSERT OR REPLACE INTO state VALUES ('run-layout','junctions-v1')")
         db.commit()
@@ -81,7 +81,8 @@ def audit_reader():
     if not path.is_file():return None
     db=sqlite3.connect(path.as_uri()+'?mode=ro',timeout=.1,uri=True)
     try:
-        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='audit_scopes'").fetchone():
+        review_storage.codecs(db)
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='view' AND name='audits'").fetchone():
             return db
     except Exception:
         db.close()

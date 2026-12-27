@@ -1,5 +1,6 @@
 const unit=254000/96;let modernParts=[];
-let cat,date,active=[],comparisonActive=[],referenceActive=[],referenceDate,comparisonDate,picked='',report,deltaReport,loading=false,seq=0,analysis=0,drag,frame;
+let roomIds=new Set();
+let cat,date,active=[],referenceActive=[],referenceDate,picked='',report,deltaReport,loading=false,seq=0,analysis=0,drag,frame;
 let comparisonRevision='',referenceCatalog;
 let cache=new Map(),inflight=new Map(),pathProjection;
 const on=id=>el(id).checked,txt=(id,v)=>el(id).textContent=v;
@@ -39,8 +40,18 @@ function parse(A){
  }return B
 }
 
-const comparing=()=>!el('comparison').hidden;
-const viewportWidth=()=>cv.clientWidth;
+let comparisonEnabled=false,autoCompare=true;
+const comparing=()=>comparisonEnabled;
+// x/y always refer to the center of the fixed canvas. Only deliberate camera
+// moves use the part that is visible between the workroom and review panels.
+function mapWindow(){
+ const box=el('map-window').getBoundingClientRect(),screen=cv.getBoundingClientRect();
+ return {w:box.width,h:box.height,dx:box.left-screen.left+(box.width-screen.width)/2,
+         dy:box.top-screen.top+(box.height-screen.height)/2}
+}
+function centerView(u,v,scale,view=mapWindow()){
+ z=scale;x=u-view.dx/z;y=v+view.dy/z;draw()
+}
 let pinned='',selectedIssue=null,findings=[],previousCompare;
 // Keep editable paths separate. Consistent winding makes adjacent faces,
 // enclaves and overlapping parent/child fills a single nonzero silhouette.
@@ -93,18 +104,28 @@ function paint(rows,selection,neighbors,region){
  const visible=({a,b,c,d})=>a<=x+width/2/z&&c>=x-width/2/z&&b<=y+H/2/z&&d>=y-H/2/z&&
    (!region||region.intersects(a,b,c,d));
  const childMode=on('hierarchy'),liveIds=new Set(rows.map(o=>o.id)),parents=new Set(rows.map(o=>o.parent).filter(p=>liveIds.has(p)));
+ const preview=o=>edit?.q.repairs&&edit.stage>=3&&edit.previewView!=='before'&&edit.displayOwners?.has(o.id+'|'+o.h)?edit.display?.get(o.h):null;
  for(const o of shown(rows)){
    ctx.fillStyle=o.id===selection?'#ffdf99':neighbors?.includes(o.id)?'#c3dfce':childMode&&parents.has(o.id)?'#e4c989':childMode&&liveIds.has(o.parent)?childColor(o.id):'#f4f1e4';
+   if(roomIds.size&&o.id!==selection){
+     if(!roomIds.has(o.id)&&!on('surround'))continue;
+     ctx.fillStyle=roomIds.has(o.id)?childColor(o.id):'#ecefee';
+   }
    if(o.admin)ctx.fillStyle=o.admin.owner.color;
-   if(o.members){
-     if(!o.parts.some(visible))continue;
+   if(o.members&&!o.admin){
+     const replaced=edit?o.members.filter(preview):[];
+     const pieces=replaced.length?o.members.filter(m=>!replaced.includes(m)).flatMap(m=>m.parts):o.parts;
+     if(!replaced.length&&!pieces.some(visible))continue;
      // Cover internal strokes with one opaque fill, including shared seams.
      ctx.save();ctx.strokeStyle='#14191e';ctx.lineWidth=1.44/z;
-     for(const p of o.parts)if(visible(p))ctx.stroke(p.outline??p.path);
-     ctx.fill(o.silhouette,'nonzero');ctx.restore();
+     for(const p of pieces)if(visible(p))ctx.stroke(p.outline??p.path);
+     for(const m of replaced)ctx.stroke(preview(m));
+     ctx.fill(replaced.length?silhouette(pieces):o.silhouette,'nonzero');
+     for(const m of replaced)ctx.fill(preview(m),'evenodd');
+     ctx.restore();
      continue
    }
-   const replacement=edit?.q.repairs&&edit.stage>=3&&edit.previewView!=='before'&&edit.displayOwners?.has(o.id+'|'+o.h)?edit.display?.get(o.h):null;
+   const replacement=preview(o);
    for(const p of replacement?[{a:-Infinity,b:-Infinity,c:Infinity,d:Infinity,path:replacement}]:o.parts)if(visible(p)){
      ctx.fill(p.path,'evenodd');
      if(!o.admin){parts.push(p.outline??p.path);continue}
@@ -131,9 +152,47 @@ function paint(rows,selection,neighbors,region){
   }
  ctx.restore()
 }
+// Hit regions belong to the last painted frame, in CSS pixels.
+const reviewPins=[];
+function drawPins(){
+ reviewPins.length=0;
+ if(edit||loading||!picked||pinch||(!findings.length&&!deltaReport))return;
+ // A marker hidden behind a panel must not crowd out a visible one.
+ const view=mapWindow(),left=(W-view.w)/2+view.dx,top=(H-view.h)/2+view.dy;
+ const right=left+view.w,bottom=top+view.h;
+ ctx.save();ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ function mark(bounds,label,color,open){
+  const [a,b,c,d]=bounds,u=W/2+((a+c)/2-x)*z,v=H/2+(y-(b+d)/2)*z;
+  if(!(u>=left&&u<=right&&v>=top&&v<=bottom))return;
+  const radius=Math.max(12,ctx.measureText(label).width/2+5);
+  const pad=radius+4;
+  if(2*pad>Math.min(view.w,view.h))return;
+  const px=Math.min(right-pad,Math.max(left+pad,u+24));
+  const py=Math.min(bottom-pad,Math.max(top+pad,v-top<46?v+29:v-28));
+  if(reviewPins.some(p=>Math.hypot(px-p.px,py-p.py)<radius+p.radius+5))return;
+  ctx.lineWidth=1;ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(px,py);ctx.stroke();
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,py,radius,0,2*Math.PI);ctx.fill();
+  ctx.fillStyle='white';ctx.fillText(label,px,py);
+  reviewPins.push({px,py,radius,open})
+ }
+ const current=findings.findIndex(e=>selectedIssue&&resultKey(e)===resultKey(selectedIssue));
+ if(current>=0)mark(findings[current].bounds,String(current+1),'#075348',()=>locate(findings[current]));
+ if(deltaReport&&comparing()){
+  const index=deltaReport.index;
+  if(index>=0)mark(deltaReport.locations[index].box,'Δ'+(index+1),'#744198',()=>openDelta(index));
+  const start=Math.floor(Math.max(0,deltaReport.index)/30)*30;
+  for(let i=start;i<Math.min(start+30,deltaReport.locations.length)&&reviewPins.length<4;i++)
+   mark(deltaReport.locations[i].box,'Δ'+(i+1),'#744198',()=>openDelta(i))
+ }
+ for(let i=0;i<findings.length&&reviewPins.length<9;i++){
+  const item=findings[i];
+  if(item.kind!=='shared'&&item.kind!=='neighbor')mark(item.bounds,String(i+1),'#13685d',()=>locate(item))
+ }
+ ctx.restore()
+}
 function paintDetails(){
  ctx.save();mapTransform();
- if(deltaReport&&comparing())paintArea(deltaReport.areas,['#239e60a0','#e05256a0']);
+ if(deltaReport&&comparing()){paintArea(deltaReport.areas,['#239e60a0','#e05256a0']);restoreSelection.highlight()}
   if(selectedIssue?.bounds&&!selectedIssue.polygons&&!edit){const [a,b,c,d]=selectedIssue.focusBounds||selectedIssue.bounds;ctx.save();ctx.strokeStyle='#c24b25';ctx.lineWidth=2/z;ctx.setLineDash([5/z,3/z]);ctx.strokeRect(a,b,c-a,d-b);ctx.restore()}
   drawEdit();
   if(scopedResult?.draftPaths){
@@ -206,7 +265,7 @@ function paintSelection(rows,dp,resized){
  const offset=baseMap&&(baseMap.width-W)*dp/2;
  const reusable=baseMap&&key.every((v,i)=>v===baseMap.key[i])&&sameTerritories(baseMap.rows,rows)&&
    (offset===0||(offset>0&&Number.isInteger(offset)&&baseMap.croppable));
- const marks=[W,cat?.rev,picked,report,selectedIssue,scopedResult?.issueAreaPaths?.length?scopedResult.issueAreaPaths:null,
+ const marks=[W,cat?.rev,picked,report,selectedIssue,findings,scopedResult?.issueAreaPaths?.length?scopedResult.issueAreaPaths:null,
               scopedResult?.changedPaths,scopedResult?.draftPaths];
  if(reusable&&!resized&&lastPaint&&marks.every((v,i)=>v===lastPaint[i]))return false;
  lastPaint=null;
@@ -236,29 +295,36 @@ function draw(){
  const resized=cv.width!==Math.round(W*dp)||cv.height!==Math.round(H*dp);
  if(resized){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
  ctx.setTransform(dp,0,0,dp,0,0);
- const multi=comparing(),rows=multi&&(comparisonActive.length||referenceActive.length)?comparisonActive:active;
+ const multi=comparing(),rows=active;
  if(edit||multi||loading||drag||pinch){
    lastPaint=null;
    paint(rows,picked,report?.neighbors);
  }else if(!paintSelection(rows,dp,resized))return;
- paintDetails();
+ paintDetails();drawPins();
  txt('scale','1 : '+Math.round(1e7/z).toLocaleString('ko-KR'));
  txt('state',cat?(comparing()?'형상 비교':shown(active).length+'개')+' · '+cat.rev.slice(0,8):'')
 }
 function repaint(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
-function home(){x=y=0;z=.96*Math.min(viewportWidth()/13040,cv.clientHeight/6400);draw()}
+function home(){
+ const view=mapWindow();
+ centerView(0,0,.96*Math.min(view.w/13040,view.h/6400),view)
+}
 function focus(){
  if(comparing()){
-  const parts=[...comparisonActive,...referenceActive].filter(o=>o.id===picked).flatMap(o=>o.parts);
+  const parts=[...shown(active),...shown(referenceActive)].filter(o=>o.id===picked).flatMap(o=>o.parts);
   if(parts.length)fitBox(parts.reduce((b,p)=>[Math.min(b[0],p.a),Math.min(b[1],p.b),Math.max(b[2],p.c),Math.max(b[3],p.d)],[Infinity,Infinity,-Infinity,-Infinity]));
   return;
  }
  const f=shown(active).find(o=>o.id===picked);if(!f)return;
  const p=f.parts.reduce((a,b)=>(a.c-a.a)*(a.d-a.b)>(b.c-b.a)*(b.d-b.b)?a:b);
- z=Math.min(1000,.78*Math.min(Math.max(160,viewportWidth()-Math.min(300,viewportWidth()/3))/(p.c-p.a),H/(p.d-p.b)));
- x=(p.a+p.c)/2;y=(p.b+p.d)/2;draw()
+ const view=mapWindow();
+ centerView((p.a+p.c)/2,(p.b+p.d)/2,Math.min(1000,.78*Math.min(view.w/(p.c-p.a),view.h/(p.d-p.b))),view)
 }
-function zoom(f,a=0,b=0){const n=Math.max(.004,Math.min(selectedIssue?.focusRadius?2000000:Math.max(2000,z),z*f));x+=a*(1/z-1/n);y-=b*(1/z-1/n);z=n;repaint()}
+function zoom(f,a,b){
+ if(a===undefined){const view=mapWindow();a=view.dx;b=view.dy}
+ const n=Math.max(.004,Math.min(selectedIssue?.focusRadius?2000000:Math.max(2000,z),z*f));
+ x+=a*(1/z-1/n);y-=b*(1/z-1/n);z=n;repaint()
+}
 const first=a=>!a?'0001-01-01':a.startsWith('-')?'0001-01-01':a.length===4?a+'-01-01':a.length===7?a+'-01':a;
 const last=b=>!b?'9999-12-31':b.length===4?b+'-12-31':b.length===7?shift(b+'-01',0,1,-1):b;
 function shift(d,years=0,months=0,days=0){
@@ -275,8 +341,32 @@ function contextDay(row,period,preferred=date||localDay()){
  const dates=valid.map(([a,b])=>preferred<a?a:preferred>b?b:preferred);
  return dates.sort((a,b)=>Math.abs(Date.parse(a)-Date.parse(preferred))-Math.abs(Date.parse(b)-Date.parse(preferred)))[0];
 }
+// Navigation follows the reviewed outlines. Shape loading and editing still
+// use the original catalog bindings and the journal generation.
+function reviewPeriods(row,source){
+ const changes=source.faceState?.ranges[row.id]||[];
+ const periods=[];
+ for(const [a,b,hash] of row.geo){
+  const lo=first(a),hi=last(b),starts=new Set([lo]);
+  const edits=changes.filter(([x,y])=>x<=hi&&y>=lo);
+  for(const [x,y] of edits){
+   if(x>lo)starts.add(x);
+   if(y<hi)starts.add(shift(y,0,0,1));
+  }
+  const dates=[...starts].sort();
+  for(const [i,d] of dates.entries()){
+   const edit=edits.findLast(([x,y])=>x<=d&&d<=y);
+   const key=edit?(edit[3]||hash+'@'+edit[2]):hash;
+   const end=dates[i+1]?shift(dates[i+1],0,0,-1):b;
+   const prev=periods.at(-1);
+   if(prev&&prev[2]===key&&shift(last(prev[1]),0,0,1)===d)prev[1]=end;
+   else periods.push([i?d:a,end,key])
+  }
+ }
+ return periods
+}
 function shapeOptions(id,row,day){
- const periods=row?.geo||[];
+ const periods=row?reviewPeriods(row,comparisonRevision?referenceCatalog:cat):[];
  options(id,[['','형상 선택'],...periods.map(([a,b],i)=>[i,(a||'…')+' ~ '+(b||'현재')])]);
  const index=periods.indexOf(at(periods,day||''));
  el(id).value=index<0?'':String(index);
@@ -284,14 +374,30 @@ function shapeOptions(id,row,day){
 }
 
 let reviewToken;
-async function api(url,q,bin=false){
- const headers={};
- if(['save','presence','publications','release'].includes(url))headers['X-Review']=reviewToken??(await api('session')).token;
+async function api(url,q,bin=false,progress=null){
+ const headers=progress?{Accept:'application/x-ndjson'}:{};
+ if(['rooms','save','presence','publications','release'].includes(url))headers['X-Review']=reviewToken??(await api('session')).token;
  if(q?.rev)q={revision:q.rev.split(':')[0],...q};
  const res=await fetch('/'+url,q?{method:'POST',headers,body:JSON.stringify(q)}:{});
  if(res.status===403)reviewToken=null;
  if(!res.ok)throw Error((await res.text()).slice(0,450));
  if(url==='session'){const session=await res.json();reviewToken=session.token;return session}
+ if(progress&&res.headers.get('Content-Type')==='application/x-ndjson'){
+  const reader=res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer='';
+  while(true){
+   const {done,value}=await reader.read();
+   if(done)throw Error('검수 결과 수신이 중단되었습니다.');
+   buffer+=value;
+   const lines=buffer.split('\n');buffer=lines.pop();
+   for(const line of lines){
+    const result=JSON.parse(line);
+    if(result.error)throw Error(result.error);
+    if(!result.partial)return result;
+    progress(result)
+   }
+  }
+ }
  return bin?res.arrayBuffer():res.json()
 }
 function options(id,rows){el(id).replaceChildren(...rows.map(([v,label])=>new Option(label,v)))}
@@ -457,27 +563,35 @@ async function loadDrafts(rows,source,day){
   else throw Error('미게시 형상이 누락되었습니다.');
  }
 }
-let currentRequest,displayToken=0;
+let currentRequest,displayToken=0,initialFocus='';
 function editable(row){
- return !!row&&displayToken===seq&&Number.isInteger(row.faceGeneration)&&
-  row.faceGeneration===(cat.faceState?.generation??row.faceGeneration)&&!pinned&&!comparing()&&!repairQueue.length;
+ return !!row&&!loading&&displayToken===seq&&Number.isInteger(row.faceGeneration)&&
+  row.faceGeneration===(cat.faceState?.generation??row.faceGeneration)&&!pinned&&!repairQueue.length;
 }
-function refresh(d,update=false,compareDate=referenceDate,targetDate=comparisonDate){
+function refresh(d,update=false,compareDate=referenceDate){
  if(!d||d.length!==10||edit)return Promise.resolve();
- const key=JSON.stringify([d,update,compareDate,targetDate,pinned,comparisonRevision,comparing(),picked,on('overlay')]);
+ const key=JSON.stringify([d,update,compareDate,pinned,comparisonRevision,comparing(),picked,on('overlay')]);
  if(currentRequest?.key===key)return currentRequest.task;
- const task=displayDate(d,update,compareDate,targetDate).finally(()=>{
+ const task=displayDate(d,update,compareDate).finally(()=>{
   if(currentRequest?.task===task)currentRequest=null;
  });
  currentRequest={key,task};
  return task;
 }
-async function displayDate(d,update,compareDate,targetDate,carried){
+async function displayDate(d,update,compareDate,carried){
+ const started=performance.now();
  ++analysis;const token=++seq;loading=true;el('copy').disabled=true;
+ let presented=false;
+ if(date&&d!==date)selectedIssue=null;
+ resetInspection();
+ workrooms.highlight(d,comparing()&&compareDate);
+ txt('review-status','형상 준비 중…');
  el('begin').disabled=true;el('face-begin').hidden=true;
+ el('manual').hidePopover();el('edit-toggle').disabled=true;
  txt('msg','등록 형상 불러오는 중…');
  const selectedRev=comparisonRevision,multi=comparing(),selected=picked;
- const ref=multi?compareDate:'',target=multi?(targetDate||d):'';
+ const ref=multi?compareDate:'';
+
  const needModern=on('overlay');
  try{
  const c=update?.faceState?{...cat,faceState:mergeFaceState(cat.faceState,update.faceState),sync:update.sync}:
@@ -488,39 +602,40 @@ async function displayDate(d,update,compareDate,targetDate,carried){
   cache=new Map();inflight=new Map();pathProjection=c.projection;
  }
  const next=dateRows(c,d);
- const after=multi?(target===d?next:dateRows(c,target)):[];
+
  const modernRows=needModern?c.rows.flatMap(f=>f.geo.filter(v=>!v[1]).map(v=>({h:v[2]}))):[];
  draftRows(next,c,d);
- if(multi&&after!==next)draftRows(after,c,target);
+
  const groups=[[next,c,d]];
- if(multi&&after!==next)groups.push([after,c,target]);
+
  const rc=multi&&selectedRev&&selectedRev!==c.rev.split(':')[0]?
   (referenceCatalog?.rev.startsWith(selectedRev+':')&&!update?referenceCatalog:await loadCatalog(selectedRev,referenceCatalog)):c;
  if(token!==seq)return;
  const before=multi?dateRows({rows:rc.rows.filter(o=>o.id===selected)},ref):[];
  if(before.length){draftRows(before,rc,ref);groups.push([before,rc,ref])}
- const all=[...next,...after,...before];
+ const all=[...next,...before];
  function publish(final=false){
-  if(token!==seq||edit||!loading)return;
+  if(token!==seq||edit)return;
   for(const row of all)if(!row.draft)row.parts=cache.get(row.h);
   const pending=all.filter(o=>!o.parts);
   if(final&&pending.length)throw Error('표시 형상이 누락되었습니다.');
-  if(!final&&!pending.length)return;
+  if(!final&&!pending.length&&presented)return;
   if(!final&&!all.some(o=>o.parts)&&!cat)return;
   if(c!==cat)syncLabel(c.sync);
   const ready=rows=>rows.filter(o=>o.parts);
-  active=ready(next);comparisonActive=ready(after);referenceActive=ready(before);
-  referenceDate=ref;comparisonDate=target;referenceCatalog=rc;
+  active=ready(next);referenceActive=ready(before);
+  referenceDate=ref;referenceCatalog=rc;
   cat=c;date=d;displayToken=token;
   modernParts=modernRows.flatMap(o=>cache.get(o.h)??[]);
   updateComparisonRevision();
-  if(!final){
-   report=deltaReport=scopedResult=null;
+  if(!presented&&!pending.some(o=>o.id===picked)){
+   presented=true;
+   select(picked,false,next,started)
+  }
+  if(!final&&pending.length){
    const names=[...new Set(pending.map(o=>o.name))];
    txt('msg','준비 중 · '+names.slice(0,3).join(', ')+(names.length>3?' 외 '+(names.length-3)+'곳':''));
-   const row=active.find(o=>o.id===picked);
-   el('begin').disabled=!editable(row);el('face-begin').hidden=!editable(row);
-   draw();
+   repaint()
   }
  }
  const partial=()=>publish(false);
@@ -529,38 +644,55 @@ async function displayDate(d,update,compareDate,targetDate,carried){
  // owner and date actually intersect a pending approval.
  const waiting=groups.filter(([rows])=>rows.some(row=>row.waiting));
  if(waiting.length){
-  const affected=new Set(waiting.map(([,source])=>source.rev));
   const key=JSON.stringify(waiting.map(([,source])=>[source.rev,source.faceState.pendingKey]));
   if(key===carried)throw Error('편집 반영 대기 중');
   await Promise.all([
-   ...[...affected].map(rev=>api('faces',{rev,date:d,ids:[]})),
-   loadShapes([...next,...after,...modernRows],c,partial).then(partial),
+   ...waiting.map(([rows,source,day])=>api('faces',{rev:source.rev,date:day,ids:rows.filter(row=>row.waiting).map(row=>row.id)})),
+   loadShapes([...next,...modernRows],c,partial).then(partial),
    ...(before.length?[loadShapes(before,rc,partial).then(partial)]:[])
   ]);
-  if(token!==seq||edit)return;
+  if(token!==seq)return;
+  if(edit||repairQueue.length){displayToken=0;return}
   // Re-evaluate the effective ranges, including edits committed in the meantime.
-  return displayDate(d,true,compareDate,targetDate,key);
+  return displayDate(d,true,compareDate,key);
  }
+ // Resolve the selected pair before a large batch of unrelated outlines.
  const jobs=groups.map(async ([rows,source,day])=>{
-  await loadDrafts(rows,source,day);
+  const focus=rows.filter(o=>o.id===selected&&!o.parts);
+  if(!focus.length)return;
+  if(focus.some(o=>o.draft))await loadDrafts(focus,source,day);
+  await loadShapes(focus,source,partial);
+  partial()
+ });
+ for(const [rows,source,day] of groups)jobs.push((async()=>{
+  await loadDrafts(rows.filter(o=>o.id!==selected),source,day);
   if(!source.faceState)await loadShapes(rows,source,partial);
   else if(rows.some(o=>o.draft))partial();
- });
- jobs.push(loadShapes([...next,...after,...modernRows],c,partial).then(partial));
+ })());
+ jobs.push(loadShapes([...next,...modernRows],c,partial).then(partial));
  if(before.length)jobs.push(loadShapes(before,rc,partial).then(partial));
  await Promise.all(jobs);
  if(token!==seq)return;
  if(edit){displayToken=0;return}
+ loading=false;
  publish(true);
  const used=new Set([...all,...modernRows].map(o=>o.h));
  const budget=Math.max(560,used.size+50);
  for(const k of cache.keys()){if(cache.size<=budget)break;if(!used.has(k))cache.delete(k)}
- txt('msg','');select(picked);
+ txt('msg','');
+ const row=active.find(o=>o.id===picked);
+ el('begin').disabled=!editable(row);el('face-begin').hidden=!editable(row);
+ el('edit-toggle').disabled=!!pinned;
+ if(scopedResult)renderResults();
  }catch(e){if(token===seq){
-  displayToken=0;el('begin').disabled=true;el('face-begin').hidden=true;
-  txt('msg','갱신 실패 · '+e.message);
+  if(presented&&displayToken===token){
+   displayToken=0;txt('msg','주변 형상 대기 중 · '+e.message)
+  }else{
+   displayToken=0;el('begin').disabled=true;el('face-begin').hidden=true;
+   txt('msg','갱신 실패 · '+e.message)
+  }
  }}
- finally{if(token===seq){loading=false;el('copy').disabled=!cat||displayToken!==seq}}
+ finally{if(token===seq){loading=false;repaint();el('copy').disabled=!cat||displayToken!==seq}}
 }
 function syncLabel(s){
  const short=v=>v.slice(0,8);
@@ -569,13 +701,14 @@ function syncLabel(s){
 function adjacentPeriodFor(id,step,atDate=date){
  const f=cat?.rows.find(o=>o.id===id);
  if(!f)return;
- const current=at(f.geo,atDate);
- const seq=step<0?[...f.geo].reverse():f.geo;
+ const periods=reviewPeriods(f,cat);
+ const current=at(periods,atDate);
+ const seq=step<0?periods.reverse():periods;
  const other=seq.find(v=>(step<0?last(v[1])<atDate:first(v[0])>atDate)&&v[2]!==current?.[2]);
  return other&&contextDay(f,other,atDate)
 
 }
-let scopedResult,showAllResults=false,resultListScroll=0;
+let scopedResult,showAllResults=false;
 function entityName(id){
  const row=cat?.rows.find(o=>o.id===id)||referenceCatalog?.rows.find(o=>o.id===id);
  return row?describe(row,date):id
@@ -583,7 +716,7 @@ function entityName(id){
 function overlapsBox(a,b){
  return a&&b&&a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1]
 }
-function resultKey(e){return JSON.stringify([e.kind||'issue',e.peer||'',e.arc||'',e.bounds])}
+function resultKey(e){return JSON.stringify([e.kind||'issue',e.peer||'',e.arc||'',e.bounds,e.issueNumber,e.exactEdges])}
 function entityBounds(id){
  const o=active.find(v=>v.id===id)||referenceActive.find(v=>v.id===id);
  return o?.parts.reduce((a,p)=>[Math.min(a[0],p.a),Math.min(a[1],p.b),Math.max(a[2],p.c),Math.max(a[3],p.d)],[Infinity,Infinity,-Infinity,-Infinity])
@@ -601,69 +734,109 @@ function repairRecommendation(query){
  }
  return repairRecommendations.get(key)
 }
-function resultDetail(entry){
- const root=el('finding-detail');if(!el('finding').hidden)resultListScroll=el('panel-body').scrollTop;root.replaceChildren();root.hidden=false;el('finding').hidden=true;
- el('step').hidden=false;
- const back=addText(root,'button','‹ 검수 목록');back.className='detail-back';
- back.onclick=()=>{root.hidden=true;el('finding').hidden=false;el('step').hidden=true;selectedIssue=null;el('panel-body').scrollTop=resultListScroll;repaint()};
- addText(root,'strong',entry.peer?entityName(entry.peer)+' · '+entry.label:entry.label);
-
- if(entry.peer&&(cat?.rows.some(o=>o.id===entry.peer)||referenceCatalog?.rows.some(o=>o.id===entry.peer))){
-   const btn=addText(root,'button',entityName(entry.peer)+' 검수하기');
+function resultDetail(entry,explicit){
+ el('finding-detail')?.remove();
+ const root=document.createElement('div');
+ root.id='finding-detail';
+ el('review-detail').append(root);
+ const advice=addText(root,'div','');advice.className='advice';
+ const more=addText(root,'details','');
+ addText(more,'summary','판정 근거와 조치');
+ const canRepair=!pinned&&!loading&&displayToken===seq&&!scopedResult.partial;
+ el('step').hidden=findings.length<2;
+ if(entry.peer&&entry.peer!==picked&&(cat?.rows.some(o=>o.id===entry.peer)||referenceCatalog?.rows.some(o=>o.id===entry.peer))){
+   const btn=addText(more,'button',entityName(entry.peer)+' 검수하기');
    btn.onclick=()=>select(entry.peer,true)
  }
- if(entry.km2!=null){
-   const area=entry.km2<.01?(entry.km2*1e6).toLocaleString('ko-KR',{maximumFractionDigits:3})+' m²':entry.km2.toLocaleString('ko-KR',{maximumFractionDigits:4})+' km²';
-   addText(root,'small',(entry.kind==='overlap'?'실제 겹침 면적 ':'')+area)
+ if(entry.kind==='exact-boundary'){
+   addText(advice,'small','정본에 면적이 있는 차이가 있습니다. 화면 좌표로는 경계를 보존할 수 없어 자동 수정을 제공하지 않습니다.');
+   const coords=addText(more,'details','');
+   addText(coords,'summary','정본 경위도와 평면 면적 확인');
+   const proof=addText(coords,'small',entry.areaDegrees2+' °²\n'+entry.exactEdges.map(edge=>edge.map(p=>p.join(', ')).join(' → ')).join('\n'));
+   proof.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';
  }
- if(entry.reason)addText(root,'small',entry.reason);
- if(entry.explanation)addText(root,'small',entry.explanation);
- if(entry.kind==='collapsed-component'&&entry.issueNumber&&!pinned){
-   const button=addText(root,'button','왕복 잔선 제거');
+ if(entry.km2>0&&(entry.peer||entry.owners?.length)){
+   const area=entry.km2<.01?(entry.km2*1e6).toLocaleString('ko-KR',{maximumSignificantDigits:6})+' m²':entry.km2.toLocaleString('ko-KR',{maximumFractionDigits:4})+' km²';
+   addText(more,'small',(entry.kind==='overlap'?'실제 겹침 면적 ':'')+area)
+ }
+ const note=[entry.reason,entry.explanation].filter(Boolean).join(' ');
+ if(note)addText(advice,'small',note);
+ const queued=queuedRepair(entry);
+ if(queued){
+   advice.classList.add('queued');
+   addText(advice,'strong',queued.kind==='collapsed-component'?'왕복 잔선 제거':entityName(queued.id)+(queued.kind==='fill'?'에 틈 메우기':'에서 겹침 제거'));
+   const cancel=addText(advice,'button','담기 취소');
+   cancel.setAttribute('aria-pressed','true');
+   cancel.onclick=()=>removeRepair(queued)
+ }else if(entry.kind==='collapsed-component'&&entry.issueNumber&&canRepair){
+   addText(advice,'strong','왕복 잔선 제거');
+   const button=addText(advice,'button','수정안 담기');button.className='accent';
    button.onclick=()=>queueRepair(entry,picked,'collapsed-component');
  }
- if((entry.kind==='overlap'||entry.kind==='gap')&&entry.issueNumber&&!entry.reason&&!pinned){
+ if(!queued&&(entry.kind==='overlap'||entry.kind==='gap')&&entry.issueNumber&&!entry.reason&&canRepair){
    const fill=entry.kind==='gap',buttons=new Map();
-   const hint=addText(root,'small','현대 국경 좌표 대조 중…');
+   const hint=addText(advice,'strong','수정 방향 확인 중…');
+   const choices=addText(more,'div','');choices.className='choices';
    for(const target of fill?entry.owners:[picked,entry.peer]){
      if(!active.some(o=>o.id===target))continue;
-     const button=addText(root,'button',entityName(target)+(fill?'에 틈 메우기':'에서 겹침 제거'));
+     const button=addText(choices,'button',entityName(target)+(fill?'에 틈 메우기':'에서 겹침 제거'));
      buttons.set(target,button);button.onclick=()=>queueRepair(entry,target,fill?'fill':'subtract');
    }
-   const query={rev:cat.rev,date,id:picked,mode:'repair-recommendation',kind:entry.kind,peer:entry.peer,issueNumber:entry.issueNumber};
-   repairRecommendation(query).then(result=>{
-     if(!root.contains(hint)||date!==query.date||cat.rev!==query.rev)return;
+   const query={rev:cat.rev,generation:cat.faceState?.generation,date,id:picked,mode:'repair-recommendation',kind:entry.kind,peer:entry.peer,issueNumber:entry.issueNumber};
+   // Give rapid navigation priority over an automatic recommendation.
+   const request=()=>{
+    if(!root.isConnected)return;
+    repairRecommendation(query).then(result=>{
+     if(!root.isConnected||date!==query.date||picked!==query.id||cat.rev!==query.rev||cat.faceState?.generation!==query.generation)return;
      const target=result.recommended,button=buttons.get(target);
      if(button){
-       button.classList.add('accent');button.textContent+=' · 추천';
+       hint.textContent=button.textContent;
+       const accept=addText(advice,'button','수정안 담기');accept.className='accent';
+       accept.onclick=button.onclick;
        const match=result.scores.find(s=>s.id===target);
-       hint.textContent='현대 공유 국경과 일치하는 구간이 '+match.addedMetres.toLocaleString('ko-KR',{maximumFractionDigits:3})+'m 늘어납니다.';
+       addText(more,'small','현대 공유 국경과 일치하는 구간이 '+match.addedMetres.toLocaleString('ko-KR',{maximumFractionDigits:3})+'m 늘어납니다.');
      }else if(result.coordinateMatch&&result.blocked){
        hint.textContent=entityName(result.coordinateMatch)+'의 수정안이 현대 국경과 더 일치하지만 자동 적용은 보류합니다. '+result.blocked;
-     }else hint.textContent='현대 국경만으로는 수정 방향을 확정할 수 없습니다. 객체를 선택하세요.';
-   }).catch(error=>{if(root.contains(hint))hint.textContent='현대 국경 대조 실패 · '+error.message})
+     }else hint.textContent='추천 보류 · 귀속 근거 확인 필요';
+     if(!button)more.firstChild.textContent='판정 근거와 수동 수정';
+    }).catch(error=>{if(root.contains(hint))hint.textContent='추천 보류 · '+error.message})
+   };
+   if(explicit||repairRecommendations.has(JSON.stringify(query)))request();else setTimeout(request,550)
  }
  for(const a of relatedArcs(entry)){
-   const panel=addText(root,'details','');
-   panel.open=entry.kind==='shared';
+   const panel=addText(more,'details','');
+   if(entry.kind==='shared')more.open=panel.open=true;
    addText(panel,'summary',entityName(a.peer)+' · 공유 국경 '+a.edges+'개 선분');
    addText(panel,'small',(a.start||'…')+' ~ '+(a.end||'현재')+' · 현대 일치 '+a.modern+'/'+a.edges);
    addText(panel,'div',a.evidence?.join(' · ')||'역사 귀속 근거 미등록');
    const button=addText(panel,'button','공유 구간 위치 보기');button.onclick=()=>{selectedIssue={...entry,focusBounds:a.bounds};fitBox(a.bounds)};
  }
+ if(!advice.children.length)advice.remove();
+ if(more.children.length===1)more.remove()
+}
+function reveal(list,b){
+ const item=b.getBoundingClientRect(),area=list.getBoundingClientRect();
+ if(item.top<area.top)list.scrollTop+=item.top-area.top;
+ else if(item.bottom>area.bottom)list.scrollTop+=item.bottom-area.bottom
 }
 function locate(entry,move=true){
+ if(move&&deltaReport?.index>=0){
+  deltaReport.index=-1;restoreSelection.update();renderDeltas();
+  txt('which',deltaReport.locations.length+'곳')
+ }
  selectedIssue=entry;
- for(const [i,b] of [...el('finding').children].entries())b.setAttribute('aria-pressed',String(findings[i]===entry));
+ for(const [i,b] of el('finding').querySelectorAll('.result-row').entries())b.setAttribute('aria-pressed',String(findings[i]===entry));
  if(move){
    fitBox(entry.bounds);
    if(entry.focusRadius>0&&entry.focusRadius*z<4){
-     [x,y]=entry.focusPoint;z=Math.min(2000000,40/entry.focusRadius);draw()
+     centerView(...entry.focusPoint,Math.min(2000000,40/entry.focusRadius))
    }
  }
- txt('segment',[entry.label,entry.peer?entityName(entry.peer):''].filter(Boolean).join(' · '));
+
  txt('count',(findings.indexOf(entry)+1)+' / '+findings.length);
- resultDetail(entry);if(move)el('panel-body').scrollTop=0;repaint()
+ resultDetail(entry,move);
+ if(move)reveal(el('finding'),el('finding').querySelector('[aria-pressed=true]'));
+ repaint()
 }
 function step(n){
  if(findings.length)locate(findings[(Math.max(n>0?-1:0,findings.findIndex(e=>selectedIssue&&resultKey(e)===resultKey(selectedIssue)))+n+findings.length)%findings.length])
@@ -691,7 +864,7 @@ function describeDiagnostic(label){
 let pendingBatch=null;
 function bulkActions(result){
  const box=el('bulk-actions');box.replaceChildren();box.hidden=true;
- if(pinned||!result||result!==scopedResult)return;
+ if(loading||displayToken!==seq||pinned||!result||result.partial||result!==scopedResult)return;
  if(repairQueue.length&&repairRevision!==cat.rev)return;
  const queued=new Set(repairQueue.filter(op=>op.date===date).map(op=>op.issueNumber));
  const entries=result.issues.filter(e=>['gap','overlap'].includes(e.kind)&&e.issueNumber&&!e.reason&&!queued.has(e.issueNumber));
@@ -701,7 +874,7 @@ function bulkActions(result){
  const button=addText(box,'button',entries.length+'건 현대 국경 대조 · 추천 일괄 추가');
  button.className='accent';
  button.onclick=async()=>{
-   const id=picked,rev=cat.rev,day=date;
+   const id=picked,rev=cat.rev,day=date,generation=cat.faceState?.generation;
    pendingBatch=result;
    button.disabled=true;
    const started=performance.now();
@@ -713,7 +886,7 @@ function bulkActions(result){
    try{
      const items=entries.map(({kind,peer,issueNumber})=>({kind,peer,issueNumber}));
      const results=await api('review',{id,rev,date:day,mode:'repair-batch',items});
-     if(result!==scopedResult||rev!==cat.rev||day!==date||id!==picked)return;
+     if(result!==scopedResult||rev!==cat.rev||day!==date||id!==picked||generation!==cat.faceState?.generation)return;
      if(!button.isConnected||edit||loading){txt('review-status','검수 화면이 바뀌어 추천을 중단했습니다. 다시 실행하세요.');return}
      if(!Array.isArray(results)||results.length!==entries.length)throw Error('최신 검수기에서 다시 열어 주세요.');
      const before=repairQueue.length;
@@ -756,12 +929,14 @@ function bulkActions(result){
 }
 function renderResults(){
  const q=scopedResult;if(!q)return;
- const box=el('finding');box.replaceChildren();
+ const box=el('finding'),scroll=box.scrollTop;
+ const anchor=box.querySelector('[aria-pressed=true]')?.getBoundingClientRect().top;
+ el('finding-detail')?.remove();box.replaceChildren();
  const groups=new Map();
- for(const raw of [...q.issues,...q.exceptions.map(e=>({...e,label:'예외 · '+e.label}))]){
+ for(const raw of [...q.issues,...(showAllResults?q.exceptions.map(e=>({...e,label:'예외 · '+e.label})):[])]){
    if(!raw.bounds)continue;
    const entry={...raw,...describeDiagnostic(raw.label)};
-   const k=JSON.stringify([entry.kind||'issue',entry.peer,entry.bounds,entry.issueNumber]);
+   const k=JSON.stringify([entry.kind||'issue',entry.peer,entry.bounds,entry.issueNumber,entry.exactEdges]);
    if(groups.has(k)){
      const group=groups.get(k);group.label+=' · '+entry.label;
      if(entry.explanation)group.explanation=[group.explanation,entry.explanation].filter(Boolean).join(' ');
@@ -781,25 +956,45 @@ function renderResults(){
  }
  findings=items;bulkActions(q);
  el('result-filters').hidden=false;
- el('issues-only').setAttribute('aria-pressed',String(!showAllResults));
- el('all-results').setAttribute('aria-pressed',String(showAllResults));
- el('step').hidden=!findings.length;
+ el('issues-only').setAttribute('aria-pressed',String(!showAllResults&&!(deltaReport?.index>=0)));
+ el('all-results').setAttribute('aria-pressed',String(showAllResults&&!(deltaReport?.index>=0)));
+ el('step').hidden=findings.length<2||deltaReport?.index>=0;
  txt('count',findings.length+'개 구간');
  const previous=selectedIssue&&findings.find(e=>resultKey(e)===resultKey(selectedIssue));
- for(const entry of findings){
-   const b=addText(box,'button','');b.className='result-row';
-   addText(b,'span',entry.peer?entityName(entry.peer):entry.label).className='result-label';
-   if(entry.peer)addText(b,'small',entry.label);
-   addText(b,'span','›').className='chevron';
+ for(const [index,entry] of findings.entries()){
+   const b=addText(box,'button','');b.className=queuedRepair(entry)?'result-row queued':'result-row';
+   b.setAttribute('aria-pressed','false');addText(b,'span',String(index+1)).className='pin';
+   const kind={overlap:'겹침',gap:'틈',shared:'공유선',neighbor:'인접','collapsed-component':'왕복선'}[entry.kind];
+   const name=entry.peer?entityName(entry.peer):entry.owners?.map(entityName).join(' · ');
+   if(kind)addText(b,'span',entry.label.startsWith('예외')?'예외':kind).className='kind '+entry.kind;
+   const label=kind?name||entry.label:[entry.label,name].filter(Boolean).join(' · ');
+   addText(b,'span',label).className='result-label';b.title=entry.label+(name?' · '+name:'');
+   if(entry.km2!=null)addText(b,'small',areaLabel(entry.km2*1e6));
    b.onclick=()=>locate(entry)
  }
  if(previous){const focus=selectedIssue.focusBounds;locate(previous,false);if(focus)selectedIssue={...previous,focusBounds:focus}}
- else{selectedIssue=null;box.hidden=false;el('finding-detail').hidden=true;el('step').hidden=true;txt('segment','')}
- if(!findings.length)addText(box,'small','표시할 문제 후보가 없습니다.');
+ else if(!showAllResults&&findings.length&&!(deltaReport?.index>=0))locate(findings[0],false);
+ else{selectedIssue=null;el('step').hidden=true}
+ if(!findings.length&&!q.partial)addText(box,'small','검수 완료 · 표시할 오류가 없습니다.');
+ box.scrollTop=scroll;
+ if(previous){
+  const selected=box.querySelector('[aria-pressed=true]');
+  if(anchor!=null)box.scrollTop+=selected.getBoundingClientRect().top-anchor;
+  reveal(box,selected)
+ }
+ if(deltaReport?.index>=0)el('step').hidden=true;
  repaint()
 }
-el('issues-only').onclick=()=>{showAllResults=false;selectedIssue=null;renderResults()};
-el('all-results').onclick=()=>{showAllResults=true;selectedIssue=null;renderResults()};
+el('issues-only').onclick=()=>{
+ showAllResults=false;selectedIssue=null;el('finding').scrollTop=0;
+ if(deltaReport?.index>=0){deltaReport.index=-1;restoreSelection.update();renderDeltas();txt('which',deltaReport.locations.length+'곳')}
+ renderResults()
+};
+el('all-results').onclick=()=>{
+ showAllResults=true;selectedIssue=null;el('finding').scrollTop=0;
+ if(deltaReport?.index>=0){deltaReport.index=-1;restoreSelection.update();renderDeltas();txt('which',deltaReport.locations.length+'곳')}
+ renderResults()
+};
 function showScoped(q){
  scopedResult=q;
  q.issueAreaPaths=q.issues.filter(e=>(e.kind==='overlap'||e.kind==='gap')&&e.polygons).map(e=>{
@@ -810,99 +1005,197 @@ function showScoped(q){
    return {key:resultKey(e),path}
  });
  const stats=el('summary-stats');stats.replaceChildren();stats.hidden=false;
- for(const [label,count] of [['문제 후보',q.issues.length],['예외',q.exceptions.length],['공유 국경',q.arcs.length]]){
-   const item=addText(stats,'div','');item.className='summary-stat'+(label==='문제 후보'&&count?' problem':'');
-   addText(item,'strong',String(count));addText(item,'span',label)
+ const overlaps=q.issues.filter(e=>e.kind==='overlap').length,gaps=q.issues.filter(e=>e.kind==='gap').length;
+ const precision=q.issues.filter(e=>e.kind==='exact-boundary').length;
+ for(const [label,count] of [[q.partial?'현재 오류':'오류',q.issues.length],['겹침',overlaps],['틈',gaps],['정밀 좌표',precision],['기타',q.issues.length-overlaps-gaps-precision],['예외',q.exceptions.length]]){
+   if(!count&&stats.children.length)continue;
+   const item=addText(stats,'span','');item.className='summary-stat'+(stats.children.length===1&&count?' problem':'');
+   addText(item,'span',label+' ');addText(item,'strong',String(count)+(stats.children.length===1?'건':''))
  }
- txt('review-status',q.examined!=null&&q.total!=null?q.examined+' / '+q.total+' 객체 대조 완료':'검수 완료');
+ el('all-results').title='공유 국경 '+q.arcs.length+'개 · 인접 객체 '+q.neighbors.length+'개';
+ txt('review-status','');
+ stats.title=q.partial?'검수 미완료':q.examined!=null&&q.total!=null?q.examined+' / '+q.total+' 객체 대조 완료':'검수 완료';
  if(selectedIssue?.kind==='shared'||selectedIssue?.kind==='neighbor')showAllResults=true;
  renderResults()
 }
-function select(id,move=false){
+function resetInspection(){
+ for(const menu of document.querySelectorAll('article :popover-open'))menu.hidePopover();
+ clearTimeout(inspectionTimer);
+ findings=[];scopedResult=report=deltaReport=null;
+ for(const item of ['step','bulk-actions','result-filters','summary-stats','restore-start','restore-controls','jump-deltas','regions','delta-list'])el(item).hidden=true;
+ el('finding-detail')?.remove();el('finding').replaceChildren();el('finding').hidden=false;
+ el('delta-list').replaceChildren();
+ txt('review-status','');txt('compare-summary','');txt('which','')
+}
+function prepareNearby(id,token){
+ // Read at most one already projected, published binding in each direction.
+ // No audit, draft resolution or geometry preparation is started speculatively.
+ if(!cat.prepared?.length||!cat.faceState)return;
+ setTimeout(()=>{
+  if(token!==analysis||loading||edit)return;
+  const source=cat,row=source.rows.find(o=>o.id===id);
+  if(!row)return;
+  const prepared=new Set(source.prepared);
+  for(const step of [1,-1]){
+   const day=adjacentPeriodFor(id,step);
+   if(!day)continue;
+   const h=current(row,day);
+   if(!h||cache.has(h)||inflight.has(h)||!prepared.has(h))continue;
+   const rows=[{id,h}];
+   draftRows(rows,source,day);
+   if(!rows[0].draft)loadShapes(rows,source,()=>{}).catch(error=>console.warn('Adjacent outline unavailable',error))
+  }
+ },350)
+}
+function select(id,move=false,rows=active,started=performance.now()){
  if(edit)return;
+ if(id!==picked)initialFocus='';
+ if(id&&id!==picked&&autoCompare&&!pinned&&adjacentPeriodFor(id,-1)){
+  picked=id;selectedIssue=null;showAllResults=false;el('finding').scrollTop=0;
+  // Fit only after the selected period and its panel are visible.
+  initialFocus=move?id:'';
+  compareMode(adjacentPeriodFor(id,-1)).catch(fail);
+  return
+ }
  if(id&&id!==picked&&comparing()){
-  const context=comparisonDate;
   compareControls(false);comparisonRevision='';previousCompare=null;
   picked=id;selectedIssue=null;
-  refresh(context).then(()=>{if(move&&picked===id)focus()});
+  refresh(date).then(()=>{if(move&&picked===id)focus()}).catch(fail);
   return;
  }
- if(!id&&comparing()){picked='';el('detail').hidden=true;document.querySelector('article').hidden=true;return compareMode('')}  if(id!==picked){selectedIssue=null;showAllResults=false;el('panel-body').scrollTop=0} findings=[];el('step').hidden=true;scopedResult=null;el('bulk-actions').hidden=true;el('result-filters').hidden=true;el('finding-detail').hidden=true;el('finding').hidden=false;el('finding').replaceChildren();el('summary-stats').hidden=true;txt('review-status','');
- picked=id;report=null;deltaReport=null;const token=++analysis;txt('compare-summary','');el('regions').hidden=true;txt('which','');
+ if(!id&&comparing()){
+  picked='';workrooms.show();el('detail').hidden=true;document.querySelector('article').hidden=true;
+  return compareMode('')
+ }
+ if(id!==picked){selectedIssue=null;showAllResults=false;el('finding').scrollTop=0}
+ resetInspection();
+ picked=id;
+ const token=++analysis;
  const f=cat?.rows.find(o=>o.id===id)||referenceCatalog?.rows.find(o=>o.id===id),o=active.find(o=>o.id===id);
  el('face-begin').hidden=!editable(o);
  el('begin').disabled=!editable(o);
- document.querySelector('article').hidden=!f;el('detail').hidden=!f;txt('segment','');
+ document.querySelector('article').hidden=!f;el('detail').hidden=!f;
+ workrooms.show();
+ if(o&&initialFocus===id){initialFocus='';focus()}
  if(f){
   txt('name',describe(f,date)+(o?'':' · 이 날짜에 형상 없음'));
   const parent=cat.rows.find(g=>g.id===o?.parent);
-  const binding=at(f.geo,date);txt('meta',[parent?'상위 '+describe(parent,date):'',binding?'':'형상 없음'].filter(Boolean).join(' · '));
-  shapeOptions('review-period',f,date);
-  el('review-period').hidden=comparing();
-  el('meta').hidden=comparing();
-  el('object-compare').disabled=!comparing()&&!adjacentPeriodFor(id,-1)&&!adjacentPeriodFor(id,1);
-  if(comparing()){
-   shapeOptions('period',referenceCatalog?.rows.find(o=>o.id===id),referenceDate);
-   shapeOptions('compare-period',cat.rows.find(o=>o.id===id),comparisonDate);
-   el('previous-shape').disabled=!adjacentPeriodFor(id,-1,comparisonDate);
-   el('next-shape').disabled=!adjacentPeriodFor(id,1,comparisonDate);
-  }
-  if(move&&(o||comparisonActive.some(v=>v.id===id)||referenceActive.some(v=>v.id===id)))focus();
- const faceRows=[...active,...comparisonActive,...referenceActive].filter(row=>row.id===id&&row.faceGeneration!==undefined);
- if(faceRows.length){
-  const changed=faceRows.some(row=>row.draft);
-  txt(comparing()?'compare-summary':'review-status',changed?'로컬 영토 조각 편집판 · 원본 판본의 검수 결과와 분리됨':'공유 경계와 날짜별 조각 귀속으로 표시 중');
-  if(!changed&&comparing())inspectDifference(id,token)
-  else if(!changed&&o)inspect(id,token)
- }else if(comparing())inspectDifference(id,token);
- else if(o)inspect(id,token);
+  const binding=at(reviewPeriods(f,cat),date);txt('meta',[parent?'상위 '+describe(parent,date):'',binding?'':'형상 없음'].filter(Boolean).join(' · '));
+  const prior=adjacentPeriodFor(id,-1),next=adjacentPeriodFor(id,1);
+  shapeOptions('period',referenceCatalog?.rows.find(v=>v.id===id)??f,comparing()?referenceDate:prior||next);
+  el('previous-shape').disabled=!prior;
+  el('next-shape').disabled=!next;
+  el('prior-period').disabled=!prior;
+  const previous=prior&&at(reviewPeriods(f,cat),prior);
+  txt('compare-label',comparisonRevision?'판본 비교':previous&&at([previous],comparing()?referenceDate:prior)?'직전과 비교':'구간 비교');
+  el('compare-on').disabled=!comparing()&&!prior&&!next;
+  if(move&&(o||referenceActive.some(v=>v.id===id)))focus();
+ }
+ if(o?.draft)txt('review-status','편집판 · 원본 검수 결과와 분리됨');
+ else if(o){scheduleInspection(id,token,rows,started);prepareNearby(id,token)}
+ if(comparing()){
+  if(o?.draft||referenceActive.some(v=>v.draft))txt('compare-summary','편집판은 게시 후 비교할 수 있습니다.');
+  else inspectDifference(id,token)
  }
  repaint()
 }
 
-async function inspect(id,token){
- txt('review-status','국경 대조 중…');
- try{
-   const query={rev:cat.rev,date,id,tol:.25};
-   if(comparing())Object.assign(query,{before:referenceDate,referenceRevision:referenceCatalog.rev.split(':')[0]});
-   const coverage=active.some(o=>o.parent===id)&&on('hierarchy');
-   const [q,extra]=await Promise.all([api('review',query),coverage?api('check',{...query,coverageOnly:true,issues:true,compare:false}):null]);
+// Only remember whether to skip the delay. The server validates the
+// neighborhood, review recipe and current rules before returning cached results.
+let inspectionTimer;
+const inspections=new Map(),visited=new Set();
+function scheduleInspection(id,token,rows,started){
+ const query={rev:cat.rev,date,id,tol:.25};
+ if(comparisonRevision)Object.assign(query,{before:referenceDate,referenceRevision:referenceCatalog.rev.split(':')[0]});
+ const coverage=on('hierarchy')&&rows.some(o=>o.parent===id);
+ const key=JSON.stringify([query,cat.displayFormat,coverage]);
+ txt('review-status','검수 대기 중…');
+ const delay=visited.has(key)||inspections.has(key)?0:Math.max(0,300-(performance.now()-started));
+ inspectionTimer=setTimeout(()=>{
+  if(token!==analysis)return;
+  txt('review-status','검수 중…');
+  if(!inspections.has(key)){
+   const pending={};
+   const main=api('review',query,false,value=>{
+    pending.preview=value;pending.onPreview(value)
+   });
+   const children=coverage?api('check',{...query,coverageOnly:true,issues:true,compare:false}):null;
+   inspections.set(key,Object.assign(pending,{main,children}));
+   Promise.allSettled([main,children]).then(([a,b])=>{
+    inspections.delete(key);
+    if(a.status==='fulfilled'&&b.status==='fulfilled'){
+     visited.add(key);if(visited.size>96)visited.delete(visited.values().next().value)
+    }
+   })
+  }
+  const pending=inspections.get(key),{main,children}=pending;
+  let result,extra,mainError,childError;
+  function display(){
    if(token!==analysis)return;
-   if(extra){
-     report={...extra,areas:areaPaths(extra.areas)};
-     q.summary+=extra.summary;
-     q.issues.push(...extra.coverageBoxes.map(e=>({...e,label:'하위 객체가 상위 영역 밖에 있음'})));
+   const status=[];
+   if(mainError)status.push('국경 검수 실패 · '+mainError.message);
+   else if(!result)status.push('국경 검수 중…');
+   else if(result.partial)status.push('공유 국경 확인 중…');
+   else if(!result.arcs)status.push(result.summary);
+   if(children&&!extra)status.push(childError?'하위 객체 검수 실패 · '+childError.message:'하위 객체 검수 중…');
+   if(extra)report={...extra,areas:areaPaths(extra.areas)};
+   if(result?.arcs||extra){
+    const q={arcs:[],neighbors:[],exceptions:[],...result,partial:!!status.length,
+      issues:[...(result?.issues||[]),...(extra?.coverageBoxes||[]).map(e=>({...e,label:'하위 객체가 상위 영역 밖에 있음'}))]};
+    showScoped(q)
    }
-   if(q.arcs)showScoped(q);else txt('review-status',q.summary)
- }catch(e){if(token===analysis)txt('review-status','검수 실패 · '+e.message)}
+   txt('review-status',status.join(' · '))
+  }
+  pending.onPreview=value=>{result=value;display()};
+  if(pending.preview)pending.onPreview(pending.preview);
+  main.then(value=>{result=value;display()},error=>{mainError=error;display()}).catch(fail);
+  if(children)children.then(value=>{extra=value;display()},error=>{childError=error;display()}).catch(fail)
+ },delay)
 }
 function areaPaths(areas){
  return areas.map(([k,poly])=>{const p=new Path2D();for(const ring of poly){ring.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath()}return [k,p]});
 }
-async function inspectDifference(id,token){
- try{
-  const r=await api('difference',{rev:cat.rev,date:comparisonDate,before:referenceDate,id,referenceRevision:referenceCatalog.rev.split(':')[0]});
-  if(token!==analysis)return;
+// Reuse prepared canvas paths only. Selection, marks and restore directions
+// are specific to the current visit. Both effective rows have passed draftRows.
+const comparisonPaths=new Map();
+function prepareDifference(r){
   const outline=new Path2D();
   for(const line of r.paths){outline.moveTo(...line[0]);for(const p of line.slice(1))outline.lineTo(...p)}
-  const locations=r.areas.map(([kind,[ring]])=>{
+  const locations=r.areas.map(([kind,[ring]],piece)=>{
     const box=[Infinity,Infinity,-Infinity,-Infinity];
     for(const [u,v] of ring){box[0]=Math.min(box[0],u);box[1]=Math.min(box[1],v);box[2]=Math.max(box[2],u);box[3]=Math.max(box[3],v)}
-    return {kind,box,size:(box[2]-box[0])*(box[3]-box[1])}
+    return {piece,kind,box,size:(box[2]-box[0])*(box[3]-box[1])}
   }).sort((a,b)=>b.size-a.size);
-  deltaReport={areas:areaPaths(r.areas),outline,locations,index:-1};
-  el('regions').hidden=!locations.length;
-  const summary=el('compare-summary');summary.replaceChildren();
-  for(const [name,n,css] of [['영토 증가',r.gained,'delta-gain'],['영토 감소',r.lost,'delta-loss']]){
-    const stat=addText(summary,'div','');stat.className='delta-stat '+css;
-    addText(stat,'small',name);addText(stat,'span',(css==='delta-gain'?'+':'−')+n.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2})+' km²')
+  return {areas:areaPaths(r.areas),raw:r.areas,outline,locations,gained:r.gained,lost:r.lost}
+}
+async function inspectDifference(id,token){
+ try{
+  txt('compare-summary','증감 대조 중…');
+  const effective=(source,rows)=>[source.projection,rows.find(o=>o.id===id)?.h??null];
+  const key=JSON.stringify([id,effective(referenceCatalog,referenceActive),effective(cat,active)]);
+  let r=comparisonPaths.get(key);
+  if(!r){
+   const data=await api('difference',{rev:cat.rev,date,before:referenceDate,id,referenceRevision:referenceCatalog.rev.split(':')[0]});
+   if(token!==analysis)return;
+   r=prepareDifference(data);
+   comparisonPaths.set(key,r);
+   if(comparisonPaths.size>6)comparisonPaths.delete(comparisonPaths.keys().next().value)
   }
-  draw();
+  const {locations}=r;
+  deltaReport={...r,index:-1};
+  el('regions').hidden=true;
+  restoreSelection.reset(locations);renderDeltas();txt('which',locations.length+'곳');
+  const summary=el('compare-summary');summary.replaceChildren();
+  for(const [name,n,css] of [['증가',r.gained,'delta-gain'],['감소',r.lost,'delta-loss']]){
+    const stat=addText(summary,'div','');stat.className='delta-stat '+css;
+    addText(stat,'small',name);addText(stat,'span',(n?(css==='delta-gain'?'+':'−'):'')+areaLabel(n*1e6))
+  }
+  repaint();
  }catch(e){if(token===analysis)txt('compare-summary','변화 비교 실패 · '+e.message)}
 }
 function point(e){return [x+(e.offsetX-W/2)/z,y-(e.offsetY-H/2)/z]}
 function hit(a,b,rows=active){
- return shown(rows).findLast(o=>o.parts.some(p=>a>=p.a&&a<=p.c&&b>=p.b&&b<=p.d&&ctx.isPointInPath(p.path,a*devicePixelRatio,b*devicePixelRatio,'evenodd')))
+ return shown(rows).findLast(o=>(!roomIds.size||on("surround")||roomIds.has(o.id)||o.id===picked)&&o.parts.some(p=>a>=p.a&&a<=p.c&&b>=p.b&&b<=p.d&&ctx.isPointInPath(p.path,a*devicePixelRatio,b*devicePixelRatio,'evenodd')))
 }
 cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0016),e.offsetX-W/2,e.offsetY-H/2)};
 const touchPoints=new Map();
@@ -913,7 +1206,7 @@ function pinchGeometry(){
  return {distance:Math.hypot(a[0]-b[0],a[1]-b[1]),center:[(a[0]+b[0])/2,(a[1]+b[1])/2]}
 }
 cv.onpointerdown=e=>{
- cv.focus();cv.setPointerCapture(e.pointerId);el('tip').hidden=true;
+ cv.focus({preventScroll:true});cv.setPointerCapture(e.pointerId);el('tip').hidden=true;
  if(e.pointerType==='touch'){
    touchPoints.set(e.pointerId,touchPosition(e));
    if(touchPoints.size===2){pinch=pinchGeometry();drag=null;return}
@@ -932,7 +1225,7 @@ cv.onpointermove=e=>{
  }
  if(drag){if(edit?.stage===1&&!edit.old)clearHover();x=drag[2]-(e.clientX-drag[0])/z;y=drag[3]+(e.clientY-drag[1])/z;repaint();return}
  if(edit){editHover(point(e));return}
- const [a,b]=point(e),o=hit(a,b,comparing()?comparisonActive:active),tip=el('tip');tip.hidden=!o;
+ const [a,b]=point(e),o=hit(a,b,active),tip=el('tip');tip.hidden=!o;
  if(o){tip.textContent=o.name;tip.style.left=Math.min(W-150,e.offsetX+14)+'px';tip.style.top=Math.max(0,e.offsetY-40)+'px'}
 
 }
@@ -941,19 +1234,26 @@ cv.onpointerup=e=>{
  if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<4){
    const p=point(e);
    if(edit){if(edit.tool!=='pan'&&edit.stage<=2)editClick(p)}
-   else {selectedIssue=null;select((hit(...p,comparing()?comparisonActive:active)||hit(...p,referenceActive))?.id||'')}
+   else if(!loading&&reviewPins.some(pin=>{
+    if(Math.hypot(e.offsetX-pin.px,e.offsetY-pin.py)>pin.radius+3)return false;
+    pin.open();return true
+   })){drag=null;repaint();return}
+   else {selectedIssue=null;select((hit(...p,active)||hit(...p,referenceActive))?.id||'')}
  }
  drag=null
 };
 cv.onpointercancel=e=>{touchPoints.delete(e.pointerId);pinch=null;drag=null};cv.onpointerleave=()=>{el('tip').hidden=true;if(edit?.stage===1&&!edit.old){clearHover();repaint()}};
 el('home').onclick=home;el('focus').onclick=focus;el('clear').onclick=()=>select('');
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!edit&&picked&&!document.querySelector('dialog[open],:popover-open')&&!e.target.closest('input,textarea,select'))select('')
+});
 el('plus').onclick=()=>zoom(1.5);el('minus').onclick=()=>zoom(1/1.5);el('nom').onclick=()=>zoom(1/z);
 el('lakes').onchange=draw;el('overlay').onchange=()=>refresh(date);
 
 el('hierarchy').onchange=()=>{
  let id=picked;
  if(!on('hierarchy')){
-   const rows=new Map([...referenceActive,...(comparing()?comparisonActive:active)].map(o=>[o.id,o])),seen=new Set();
+   const rows=new Map([...referenceActive,...(active)].map(o=>[o.id,o])),seen=new Set();
    while(rows.has(rows.get(id)?.parent)&&!seen.has(id)){seen.add(id);id=rows.get(id).parent}
  }
  select(id)
@@ -964,44 +1264,34 @@ function updateComparisonRevision(){
  if(cross)txt('comparison-revision','발견 판본 '+cat.rev.slice(0,8)+' / 비교 판본 '+comparisonRevision.slice(0,8))
 }
 function compareControls(enabled){
- for(const id of ['comparison','change-legend'])el(id).hidden=!enabled;
- el('review-detail').hidden=enabled||!!edit;
- el('review-period').hidden=enabled;
- el('end-date').setAttribute('aria-pressed',String(!enabled));
- el('object-compare').setAttribute('aria-pressed',String(enabled));
- el('panel-body').scrollTop=0;
+ comparisonEnabled=enabled;
+ el('compare-on').checked=enabled;
+ el('comparison').hidden=!enabled;
 }
-async function compareMode(before,base='',after=date){
+async function compareMode(before,base=''){
  if(edit)return;
  comparisonRevision=base;
  compareControls(!!before);
  if(!before){previousCompare=null;txt('latest','최신판과 비교')}
- await refresh(date,false,before,after)
+ await refresh(date,false,before)
 }
-el('object-compare').onclick=()=>{
- if(comparing())return;
- const target=adjacentPeriodFor(picked,-1)||adjacentPeriodFor(picked,1);
- if(!target)return;
- previousCompare=null;txt('latest','최신판과 비교');return compareMode(target)
-};
-el('end-date').onclick=()=>{if(comparing())return compareMode('')};
-el('review-period').onchange=e=>{
- if(e.target.value==='')return;
- const row=cat.rows.find(o=>o.id===picked);
- const context=contextDay(row,row.geo[Number(e.target.value)]);
- if(context)refresh(context)
-};
-for(const [id,reference] of [['period',true],['compare-period',false]])el(id).onchange=e=>{
- if(e.target.value==='')return;
- const source=reference?referenceCatalog:cat;
+function compareSelected(){
+ const source=comparisonRevision?referenceCatalog:cat;
  const row=source.rows.find(o=>o.id===picked);
- const context=contextDay(row,row.geo[Number(e.target.value)],reference?referenceDate:comparisonDate);
- if(context)refresh(date,false,reference?context:referenceDate,reference?comparisonDate:context)
+ const period=row&&reviewPeriods(row,source)[Number(el('period').value)];
+ if(period){
+  const context=contextDay(row,period,referenceDate||date);
+  if(context)return compareMode(context,comparisonRevision)
+ }
+}
+el('compare-on').onchange=e=>{
+ autoCompare=e.target.checked;
+ if(autoCompare)return compareSelected();
+ return compareMode('')
 };
-for(const [id,step] of [['previous-shape',-1],['next-shape',1]])el(id).onclick=()=>{
- const target=adjacentPeriodFor(picked,step,comparisonDate);
- if(target)refresh(date,false,referenceDate,target)
-};
+el('period').onchange=()=>{autoCompare=true;return compareSelected()};
+el('prior-period').onclick=()=>{autoCompare=true;return compareMode(adjacentPeriodFor(picked,-1))};
+for(const [id,step] of [['previous-shape',-1],['next-shape',1]])el(id).onclick=()=>workrooms.go(adjacentPeriodFor(picked,step));
 let searchItems=[],searchIndex=-1;
 function closeSearch(){el('search-results').hidden=true;searchIndex=-1}
 function renderSearch(){
@@ -1017,7 +1307,7 @@ function renderSearch(){
  box.hidden=false;
  if(!searchItems.length){addText(box,'small','검색 결과 없음');return}
  for(const [index,item] of searchItems.entries()){
-   const b=addText(box,'button','');b.type='button';b.setAttribute('aria-selected','false');
+   const row=addText(box,'div','');const b=addText(row,'button','');b.type='button';b.setAttribute('aria-selected','false');workrooms.bind(row,item.row.id);
    addText(b,'span',item.name).className='search-name';
    if(!item.live)addText(b,'small',(item.row.life[0]?.[0]||'')+' ~ '+(item.row.life.at(-1)?.[1]||'현재'));
    b.onclick=()=>chooseSearch(index)
@@ -1026,7 +1316,9 @@ function renderSearch(){
 async function chooseSearch(index){
  const item=searchItems[index];if(!item||edit)return;
  closeSearch();el('pick').value='';
- const f=item.row;
+ return openEntity(item.row)
+}
+async function openEntity(f){
  if(comparing()){compareControls(false);comparisonRevision='';previousCompare=null;}
  if(!current(f,date)&&f.geo.length){
    const contexts=f.geo.map(period=>contextDay(f,period)).filter(Boolean);
@@ -1042,26 +1334,69 @@ el('pick').onkeydown=e=>{
  if(!searchItems.length)return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
    e.preventDefault();searchIndex=(searchIndex+(e.key==='ArrowDown'?1:-1)+searchItems.length)%searchItems.length;
-   for(const [i,b] of [...el('search-results').children].entries())b.setAttribute('aria-selected',String(i===searchIndex));
+   for(const [i,b] of [...el('search-results').querySelectorAll('button:first-child')].entries())b.setAttribute('aria-selected',String(i===searchIndex));
    el('search-results').children[searchIndex]?.scrollIntoView({block:'nearest'})
  }else if(e.key==='Enter'){e.preventDefault();chooseSearch(Math.max(0,searchIndex))}
 };
-document.addEventListener('pointerdown',e=>{if(!el('search-box').contains(e.target))closeSearch()});
+// Dismissing a menu on the canvas must not begin a pan, pick a country or
+// trigger an edit. Suppress the gesture before the editor's capture handler.
+document.addEventListener('pointerdown',e=>{
+ const menu=document.querySelector(':popover-open');
+ const dismissSearch=!el('search-results').hidden&&!el('search-box').contains(e.target);
+ if(dismissSearch)closeSearch();
+ if(e.target===cv&&(menu||dismissSearch)){
+  if(menu)menu.hidePopover();
+  e.preventDefault();e.stopPropagation()
+ }
+},true);
+
+function bindMenu(button){
+ const menu=button.popoverTargetElement;
+ function position(){
+  if(!menu.matches(':popover-open'))return;
+  if(!button.getClientRects().length){menu.hidePopover();return}
+  const rect=button.getBoundingClientRect(),pad=6;
+  const above=rect.top-2*pad,below=innerHeight-rect.bottom-2*pad;
+  menu.style.maxHeight=Math.max(0,above,below)+'px';
+  const {width,height}=menu.getBoundingClientRect();
+  const alignLeft=button.id==='rooms-button'||button.id==='queue-toggle';
+  const left=alignLeft?rect.left:rect.right-width;
+  menu.style.left=Math.max(pad,Math.min(innerWidth-pad-width,left))+'px';
+  menu.style.top=(height<=below||below>=above?rect.bottom+pad:rect.top-height-pad)+'px'
+ }
+ const observer=new ResizeObserver(position);
+ menu.addEventListener('beforetoggle',event=>{
+  if(event.newState==='open'){
+   observer.observe(button);observer.observe(menu);
+   window.addEventListener('resize',position);
+   document.addEventListener('scroll',position,true);
+   requestAnimationFrame(position)
+  }else{
+   observer.disconnect();
+   window.removeEventListener('resize',position);
+   document.removeEventListener('scroll',position,true)
+  }
+ })
+}
+for(const button of document.querySelectorAll('[popovertarget]'))bindMenu(button);
 function fitBox(b){
  const [a,c,e,f]=b;
- x=(a+e)/2;y=(c+f)/2;z=Math.min(2000,.85*Math.min(viewportWidth()/Math.max(e-a,.0001),H/Math.max(f-c,.0001)));draw();
+ const view=mapWindow();
+ centerView((a+e)/2,(c+f)/2,Math.min(2000,.85*Math.min(view.w/Math.max(e-a,.0001),view.h/Math.max(f-c,.0001))),view);
 }
 function addText(root,tag,value){
  const e=document.createElement(tag);e.textContent=value;root.append(e);return e;
 }
-new ResizeObserver(repaint).observe(cv);
+const resizeMap=new ResizeObserver(()=>{lastPaint=null;repaint()});
+resizeMap.observe(cv);
+resizeMap.observe(el('map-window'));
 async function prepareBackground(background){
  const arrays=[new ArrayBuffer(0),await background];
  layers.push(...arrays.map(a=>new Float32Array(a)));
  boxes.push(parse(layers[0]),[]);
  const A=layers[1],B=boxes[1];
  for(let i=0;i<A.length;){let n=A[i++],p=i,a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;while(n--){let t=A[i++];while(t--){let u=A[i++],v=A[i++];a=Math.min(a,u);b=Math.min(b,v);c=Math.max(c,u);d=Math.max(d,v)}}B.push([a,b,c,d,p,i])}
- if(!pinned)home();else draw();
+ if(!pinned&&!picked)home();else draw();
 }
 async function start(){
  const background=api(1,null,true);
@@ -1069,13 +1404,14 @@ async function start(){
  await Promise.all([opening,prepareBackground(background)]);
  async function poll(){
   try{
-   if(loading||edit||pinned)return;
+   if(loading||currentRequest||edit||pinned||el('restore-dialog').open)return;
    const token=seq;
    const h=await api('head',{rev:cat?.rev,generation:cat?.faceState?.generation,pendingKey:cat?.faceState?.pendingKey,incremental:true});
    if(token!==seq||loading||edit||pinned)return;
    syncLabel(h.sync);status(h);
    const formatChanged=h.displayFormat!==cat?.displayFormat;
    const changed=formatChanged||h.rev!==cat?.rev||h.pendingKey!==(cat?.faceState?.pendingKey??null)||h.generation!==cat?.faceState?.generation||!displayToken;
+   if(h.rev!==cat?.rev)repairRecommendations.clear();
    if(!pendingBatch&&!repairQueue.length&&changed){
     await refresh(date||localDay(),!formatChanged&&h.rev===cat?.rev&&h.faceState?h:true);
     if(!edit)status(h);
@@ -1086,9 +1422,54 @@ async function start(){
  }setTimeout(poll,1800)
 }
 
+function areaLabel(m){
+ return m<10000?m.toLocaleString('ko-KR',{maximumFractionDigits:3})+' ㎡':(m/1e6).toLocaleString('ko-KR',{maximumFractionDigits:4})+' ㎢'
+}
+el('jump-deltas').onclick=()=>{
+ if(deltaReport?.locations.length)openDelta(Math.max(0,deltaReport.index))
+};
+function renderDeltas(){
+ el('jump-deltas').hidden=!deltaReport?.locations.length;
+ txt('jump-deltas','증감 '+(deltaReport?.locations.length||0)+'곳');
+ const d=deltaReport,list=el('delta-list'),open=d.index>=0;
+ el('result-filters').hidden=!scopedResult&&!d.locations.length;
+ el('jump-deltas').setAttribute('aria-pressed',open);
+ el('issues-only').setAttribute('aria-pressed',!open&&!showAllResults);
+ el('all-results').setAttribute('aria-pressed',!open&&showAllResults);
+ el('finding').hidden=open;el('regions').hidden=list.hidden=!open;
+ list.replaceChildren();
+ if(!open)return;
+ const start=Math.floor(Math.max(0,d.index)/30)*30;
+ for(let i=start;i<Math.min(start+30,d.locations.length);i++){
+  const a=d.locations[i],b=addText(list,'button','');
+  const m=pieceMetres(d.raw[a.piece][1]);
+  b.setAttribute('aria-pressed',i===d.index);
+  addText(b,'span','Δ'+(i+1)).className='pin';
+  addText(b,'span',a.kind?'영토 감소':'영토 증가');
+  addText(b,'small',(a.kind?'−':'+')+areaLabel(m));
+  b.onclick=()=>openDelta(i);
+ }
+ reveal(list,list.querySelector('[aria-pressed=true]'))
+}
+function pieceMetres(rings){
+ return rings.reduce((sum,ring,index)=>{
+  const [x0,y0]=ring[0];let cross=0;
+  for(let i=1;i<ring.length;i++){
+   const [u,v]=ring[i-1],[a,b]=ring[i];
+   cross+=(u-x0)*(b-y0)-(a-x0)*(v-y0)
+  }
+  return sum+(index?-1:1)*Math.abs(cross)*unit*unit/2
+ },0)
+}
 for(const [id,step] of [['before-area',-1],['after-area',1]])el(id).onclick=()=>{
  const d=deltaReport,n=d.locations.length;
- d.index=d.index<0?(step>0?0:n-1):(d.index+n+step)%n;
- const a=d.locations[d.index];fitBox(a.box);
+ openDelta(d.index<0?(step>0?0:n-1):(d.index+n+step)%n)
+};
+function openDelta(i){
+ const d=deltaReport,n=d.locations.length;
+ selectedIssue=null;el('finding-detail')?.remove();el('step').hidden=true;
+ el('finding').querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+ d.index=i;
+ const a=d.locations[i];fitBox(a.box);restoreSelection.update();renderDeltas();
  txt('which',(a.kind?'감소 ':'증가 ')+(d.index+1)+' / '+n)
 };

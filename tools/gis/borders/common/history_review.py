@@ -8,6 +8,7 @@ import shapely as sh
 import numpy as np
 import history_arcs as arcs
 import float32_geometry as precision
+import territorial_faces
 from history_sources import sha, database, index_sources, search, git
 
 
@@ -60,6 +61,16 @@ def return_spur_edges(geometry):
     return edges
 
 
+def modern_periods(rows,active,today):
+    """Use the open-ended outline of each live owner in this working catalog."""
+    for row in rows:
+        if 'life' in row and not active(row['life'],today):
+            continue
+        binding=next((item for item in row['geo'] if not item[1]),None)
+        if binding:
+            yield row,binding
+
+
 def bounds_index(db,r,live):
     known=dict(db.execute('SELECT hash,boxes FROM footprints'))
     boxes=[]
@@ -67,7 +78,8 @@ def bounds_index(db,r,live):
     for name,h in live.items():
         if h not in known:
             # Only envelope metadata, no validity or shape tests for unrelated countries.
-            items=[p.bounds for p in sh.get_parts(r.shape(h)[0]) if not p.is_empty]
+            shape=r.shape(h)[0]
+            items=[p.bounds for p in sh.get_parts(shape) if not p.is_empty]
             known[h]=json.dumps(items)
             db.execute('INSERT OR REPLACE INTO footprints VALUES (?,?)',(h,known[h]))
         for box in json.loads(known[h]):
@@ -215,7 +227,7 @@ def audit_result(db,signature,total):
     return result
 
 
-def query(r,compare,rev,rows,q,db,*,lookup_only=False):
+def query(r,compare,rev,rows,q,db,*,lookup_only=False,repairs_only=False,progress=None):
     day=q['date']
     date.fromisoformat(day)
     who=q['id']
@@ -247,7 +259,7 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False):
     rules=[x for x in q.get('rules',[]) if who in (x['owner'],x['peer']) and x['start']<=day<=x['end']]
     reusable=not (rules or q.get('draft') or q.get('fresh'))
     if lookup_only and not reusable:return None
-    recipe=[sha(Path(x).read_bytes()) for x in (__file__,arcs.__file__,compare.__file__,precision.__file__,r.__file__)]
+    recipe=[sha(Path(x).read_bytes()) for x in (__file__,arcs.__file__,compare.__file__,territorial_faces.__file__,precision.__file__,r.__file__)]
     focus=key([h,reference,bool(q.get('changedOnly')),r.PROJECTION_FORMAT,recipe])
     spatial=saved_scope(db,focus,live) if reusable else None
     if spatial is None and lookup_only:return None
@@ -288,15 +300,8 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False):
     selected.update(set.union(*(ancestors(i) for i in list(selected))))
     context={i:[live[i],active(allrows[i]['parents'],day),allrows[i].get('occupation',[]),
                 active(allrows[i].get('sources',[]),day)] for i in sorted(selected)}
-    approved=rev
-    modern_rows=rows
-    pinned={o['id']:a[2] for o in modern_rows for a in o['geo'] if not a[1] and o['id']!='ATA'}
-    from boundary_migration import modern_reference, active_geometry
-    modern={i:modern_reference(r,i,v) for i,v in pinned.items() if i in selected}
-    def modern_shape(i):
-        if modern[i]!=pinned[i]:
-            return active_geometry(modern[i])
-        return r.original(modern[i]) if modern[i] in r.assets else r.edition(approved,i,'2026-12-31')
+    modern={row['id']:binding[2] for row,binding in modern_periods(rows,active,date.today().isoformat())
+            if row['id'] in selected and row['id']!='ATA'}
     epoch=[]
     for category,start,end,entities,inputs,_,_ in compare._zones:
         if who in entities and start<=day<=end:
@@ -304,7 +309,7 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False):
             epoch.append((category,start,end,masks))
     dates={i:interval([active(allrows[i]['geo'],day),active(allrows[i]['life'],day)]) for i in selected}
     origins={i:active(allrows[i].get('origins',[]),day) for i in selected}
-    signature=key(['repairable-geometry-issues-v9',focus,who,context,origins,dates,modern,epoch,r.digest,
+    signature=key(['repairable-geometry-issues-v12',focus,who,context,origins,dates,modern,epoch,r.digest,
                    [(i,p['sourceId']) for i in sorted(selected) for p in allrows[i].get('occupation',[]) if p['validFrom']<=day<=p['validTo']],
                    q.get('tol',.1),rules])
     def store_scope():
@@ -315,7 +320,8 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False):
         if cached is not None:
             if pending is not None:
                 with db:store_scope()
-            return cached
+            pieces=cached.pop('repairPieces')
+            return pieces if repairs_only else cached
     if lookup_only:return None
     if pending is None:
         view,old,changed,diff,reversed_count,boxes=prepare_extent()
@@ -323,26 +329,21 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False):
     roi=None if changed is None or changed.is_empty else sh.union_all(boxes)
     result=compare.check([allrows[i] for i in sorted(selected)],
         dict(id=who,date=day,revision=rev,tol=q.get('tol',.1),issues=True,compare=False),
-        r.shape,r.payload,r.lakejs,r.original,r.edition)
+        r.shape,r.payload,r.lakejs,r.original,
+        comparison_paths=r.comparison_paths)
+    # Reuse the same dated cell for inspection, recommendations and repair.
+    # Re-intersecting two display polygons can lose cuts made by a third owner.
+    pieces=[dict(kind='gap',**{k:g[k] for k in ('issueNumber','geometry','owners')}) for g in result['gapRepairs']]
+    pieces.extend(dict(kind='overlap',owners=[who,p['peer']],geometry=p['geometry'],issueNumber=p['issueNumber'])
+                  for p in result['overlaps'] if p['kind']==0)
+    if repairs_only:return pieces
     peers=result['neighbors']
     shapes={i:r.original(live[i]) for i in [who,*peers]}
-    # Compare which side of a boundary is owned, not the arbitrary winding of
-    # the stored exterior ring. Keep the original versions for edits and checks.
-    oriented_owner=sh.orient_polygons(g)
-    owner_edges=arcs.edges(oriented_owner)
-    spurs=return_spur_edges(g)
-    # A parent and child can share every vertex. Count distinct incident rays.
-    rays={}
-    for obj in shapes.values():
-        for a,b in arcs.edges(obj):
-            rays.setdefault(a,set()).add(b)
-            rays.setdefault(b,set()).add(a)
-    stops={p for p,adj in rays.items() if len(adj)>2}
     issues=[]
     exceptions=[]
     def note(label,box,peer='',area=None,exception=False):
         entry=dict(label=label,peer=peer,bounds=list(box))
-        if area is not None:entry['km2']=round(area,6)
+        if area is not None:entry['km2']=area
         (exceptions if exception else issues).append(entry)
     gap_repairs={e['areaIndex']:e for e in result.get('gapRepairs',[])}
     for index,(k,coords) in enumerate(result['areas']):
@@ -360,6 +361,12 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False):
                     bounds=entry['bounds'],km2=entry['km2'],polygons=entry['polygons'],issueNumber=entry['issueNumber'],focusPoint=entry['focusPoint'],focusRadius=entry['focusRadius'])
         if entry['reason']:detail['reason']=entry['reason']
         (exceptions if entry['kind']==5 else issues).append(detail)
+    for finding in result['precision']:
+        if roi is not None and not sh.box(*finding['bounds']).intersects(roi):continue
+        kind=finding['kind']
+        entry=dict(finding,kind='exact-boundary',label=compare._issue_labels[kind]+' · 정밀 좌표 확인 필요',
+                   peer=finding['owners'][1] if kind in (0,5) else '')
+        (exceptions if kind==5 else issues).append(entry)
     for problem in checks(g,view):
         note(problem,view.bounds)
     for part in precision.collapsed_components(r,g):
@@ -368,6 +375,23 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False):
         issues.append(dict(kind='collapsed-component',label='숫자 오차로 붕괴한 왕복 잔선',peer=who,
                            bounds=list(screen.bounds),issueNumber=compare.issue_number(part),
                            km2=0,**compare.issue_focus(screen)))
+    if progress and issues:
+        progress(dict(issues=issues,exceptions=exceptions,neighbors=peers,arcs=[],partial=True))
+    # Compare which side of a boundary is owned, not the arbitrary winding of
+    # the stored exterior ring. Keep the original versions for edits and checks.
+    oriented_owner=sh.orient_polygons(g)
+    owner_edges=arcs.edges(oriented_owner)
+    spurs=return_spur_edges(g)
+    # A parent and child can share every vertex. Count distinct incident rays.
+    rays={}
+    today=sh.orient_polygons(r.original(modern[who])) if modern.get(who) else None
+    extent=sh.total_bounds([g,today]) if today is not None else g.bounds
+    today_edges=arcs.edges(today) if today is not None else set()
+    for obj in shapes.values():
+        for a,b in arcs.edges(obj,extent):
+            rays.setdefault(a,set()).add(b)
+            rays.setdefault(b,set()).add(a)
+    stops={p for p,adj in rays.items() if len(adj)>2}
     inventory=[]
     shared=set()
     for peer in peers:
@@ -375,14 +399,14 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False):
         if roi is not None and not r.shape(live[peer])[0].intersects(roi):continue
         oriented_other=sh.orient_polygons(other)
         a,b=interval([dates[who],dates[peer]])
-        versions=[(oriented_owner,oriented_other,h,live[peer],a,b,'shared')]
+        versions=[(oriented_owner,oriented_other,h,live[peer],a,b,'shared',None)]
         current_edges=set()
-        if who in modern and peer in modern:
-            left,right=(sh.orient_polygons(modern_shape(id)) for id in (who,peer))
-            current_edges=arcs.edges(left)&{(v,u) for u,v in arcs.edges(right)}
-            versions.insert(0,(left,right,modern[who],modern[peer],'','','022:'+modern[who]))
-        for left,right,u,v,start,end,source in versions:
-            groups=(split_reference(run,current_edges) for run in arcs.runs(left,right,stops))
+        if modern.get(who) and modern.get(peer):
+            right=sh.orient_polygons(r.original(modern[peer]))
+            current_edges=today_edges & {(v,u) for u,v in arcs.edges(right,today.bounds)}
+            versions.insert(0,(today,right,modern[who],modern[peer],'','','022:'+modern[who],current_edges))
+        for left,right,u,v,start,end,source,opposite in versions:
+            groups=(split_reference(run,current_edges) for run in arcs.runs(left,right,stops,opposite=opposite))
             for seq in chain.from_iterable(groups):
                 if source=='shared':shared.update(zip(seq,seq[1:]))
                 path=projected(r,sh.LineString(seq))
@@ -393,7 +417,7 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False):
                 matches=sum(edge in current_edges or edge[::-1] in current_edges for edge in zip(seq,seq[1:]))
                 inventory.append(dict(arc=arc,peer=peer,start=start,end=end,edges=len(seq)-1,
                     modern=matches,source=source,geom=u,other=v,bounds=list(path.bounds)))
-    modern_edges=arcs.edges(modern_shape(who)) if who in modern else set()
+    modern_edges=arcs.edges(r.original(modern[who])) if modern.get(who) else set()
     eligible=[]
     blocked=[]
     for rule in rules:
@@ -437,7 +461,7 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False):
         result['draftPaths']=[list(projected(r,sh.LineString(arcs.lookup(db,k))).coords) for k in applied]
     if not rules:
         store_scope()
-        db.execute('INSERT OR REPLACE INTO audits VALUES (?,?)',(signature,zlib.compress(json.dumps(result).encode())))
+        db.execute('INSERT OR REPLACE INTO audits VALUES (?,?)',(signature,zlib.compress(json.dumps(dict(result,repairPieces=pieces)).encode())))
     if q.get('draft'):
         result['draft']={i:sh.geometry.mapping(obj) for i,obj in out.items() if i==who or i in {n for rule in eligible if rule['arc'] in applied for n in (rule['owner'],rule['peer'])}}
     db.commit()

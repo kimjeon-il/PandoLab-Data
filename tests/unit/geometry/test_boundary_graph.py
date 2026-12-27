@@ -60,6 +60,31 @@ class BoundaryGraphTest(unittest.TestCase):
         self.graph.bind('v1',Binding(owner,start,end,h))
         return h
 
+    def test_shared_payloads_survive_replacement_and_rollback(self):
+        import face_ownership
+        face_ownership.tables(self.db)
+        path = b'a' * 24 + b'X'
+        other = b'a' * 24 + b'Y'
+        with self.db:
+            for edition in ('first', 'second'):
+                self.db.execute('INSERT INTO face_arc VALUES (?,1,2,3,?,0,0,1,1)', (edition,path))
+            self.assertEqual(self.db.execute('SELECT count(*) FROM face_arc_values').fetchone(), (1,))
+            self.db.execute("UPDATE face_arc SET path=? WHERE edition='second'", (other,))
+        with self.assertRaises(RuntimeError), self.db:
+            self.db.execute("UPDATE face_arc SET path=? WHERE edition='first'", (other,))
+            raise RuntimeError('cancel')
+        self.assertEqual(self.db.execute('SELECT path FROM face_arc ORDER BY edition').fetchall(),
+                         [(path,), (other,)])
+        with self.db:
+            for key in ('one','two'):
+                self.db.execute('INSERT INTO audits VALUES (?,?)', (key,path))
+                self.db.execute('INSERT INTO footprints VALUES (?,?)', (key,'[[0,0,1,1]]'))
+            self.db.execute("INSERT OR REPLACE INTO audits VALUES ('one',?)", (other,))
+            self.assertEqual(self.db.execute("SELECT result FROM audits WHERE hash='two'").fetchone(), (path,))
+            self.db.execute("INSERT OR REPLACE INTO audits VALUES ('two',?)", (other,))
+            self.assertEqual(self.db.execute('SELECT count(*) FROM audits_values').fetchone(), (1,))
+            self.assertEqual(self.db.execute('SELECT count(*) FROM footprints_values').fetchone(), (1,))
+
     def test_shared_interval_and_historical_reuse(self):
         h = self.add('A',sh.box(0,0,1,1))
         self.graph.bind('v1',Binding('A','1800-01-01','1899-12-31',h))
