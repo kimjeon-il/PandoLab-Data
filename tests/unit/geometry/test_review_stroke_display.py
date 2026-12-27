@@ -93,19 +93,60 @@ class ReviewStrokeDisplay(unittest.TestCase):
         self.assertEqual([list(line.coords) for line in lines], [border])
 
     def test_unchanged_coastal_tail_is_not_a_change_stroke(self):
-        old = Polygon([(0, 0), (10, 0), (10, 4), (0, 4)])
-        new = Polygon([(4, 0.00004), (4.4, 0.00003), (10, 0), (10, 4), (4, 4)])
+        # Coastal noding shifts the display stroke by less than half a metre.
+        old = [(0, 0), (10, 0), (10, 4), (0, 4), (0, 0)]
+        new = [(4, 0.0000004), (4.4, 0.0000003), (10, 0), (10, 4), (4, 4), (4, 0.0000004)]
         rows = [{'id': 'O', 'life': [['1915-01-01', '', 'O']],
                  'geo': [['1915-01-01', '1920-08-09', 'old'], ['1920-08-10', '', 'new']]}]
-        known = {'old': old, 'new': new}
-        answer = compare.difference(rows, {'id': 'O', 'before': '1920-08-09', 'date': '1920-08-10'},
-                                    lambda key: (known[key],))
+        before = compare.geometry_key(rows, 'O', '1920-08-09', 'edition')
+        after = compare.geometry_key(rows, 'O', '1920-08-10', 'edition')
+        self.assertIsNone(compare.geometry_key(rows, 'O', '1914-12-31', 'edition'))
+        def load(revision,owner,day):
+            return [old if day=='1920-08-09' else new]
+        answer = compare.difference('O', before, after, 'test', load)
+        self.assertIs(answer, compare.difference('O', before, after, 'test', load))
+        reverse = compare.difference('O', after, before, 'test', load)
+        self.assertAlmostEqual(reverse['gained'], answer['lost'])
+        self.assertIsNot(answer, compare.difference('O', before, after, 'other', load))
         ink = unary_union([LineString(path) for path in answer['paths']])
-        self.assertLess(ink.intersection(LineString([(4.4, 0), (10, 0)])).length, 1e-8,
-                        'unchanged coast on the retained side is still highlighted')
-        self.assertGreater(ink.intersection(LineString([(0, 0), (3.99, 0)])).length, 3.98,
-                           'old coast on the actually transferred side must still be visible')
+        unchanged=compare._panel(LineString([(4.4, 0), (10, 0)]))
+        moved=compare._panel(LineString([(0, 0), (3.99, 0)]))
+        self.assertLess(ink.intersection(unchanged).length, 1e-8)
+        self.assertAlmostEqual(ink.intersection(moved).length,moved.length)
         self.assertGreater(answer['lost'], 0)
+
+    def test_exact_delta_rejects_split_noise_but_keeps_a_subpixel_transfer(self):
+        a,b,c=(12,46),(13,47),(13,46)
+        # Two distinct cuts with the same binary64 projection.
+        p=('37/3','139/3')
+        q=('37000000000000000001/3000000000000000000','139000000000000000001/3000000000000000000')
+        self.assertEqual(float(compare.Fraction(p[0])),float(compare.Fraction(q[0])))
+        paths={'then':[[a,p,q,b,c,a]],'now':[[c,b,a],[a,c]],
+               'shift':[[a,(12.5,46.5000000001),b,c,a]]}
+        def load(rev,owner,day):return paths[day]
+        def diff(left,right):
+            return compare.difference('A',compare.Boundary(left,left,'rev'),
+                                      compare.Boundary(right,right,'rev'),'screen',load)
+        self.assertEqual(diff('then','now'),dict(gained=0,lost=0,areas=[],paths=[]))
+        result=diff('now','shift')
+        self.assertGreater(result['gained'],0)
+        self.assertLess(result['gained'],.000001)
+        self.assertEqual(len(result['areas']),1)
+        self.assertEqual(result['lost'],0)
+
+    def test_enclave_transfer_and_inactive_side(self):
+        outer=[(10,40),(11,40),(11,41),(10,41),(10,40)]
+        hole=[(10.1,40.1),(10.2,40.1),(10.2,40.2),(10.1,40.2),(10.1,40.1)]
+        def load(rev,owner,day):return [outer,hole] if day=='land' else [hole]
+        land=compare.Boundary('country','land','rev')
+        inside=compare.Boundary('district','inside','rev')
+        born=compare.difference('A',None,land,'screen',load)
+        self.assertEqual(len(born['areas'][0][1]),2)
+        self.assertEqual(born['lost'],0)
+        swapped=compare.difference('A',land,inside,'screen',load)
+        self.assertEqual(swapped['lost'],born['gained'])
+        self.assertGreater(swapped['gained'],0)
+        self.assertEqual([kind for kind,_ in swapped['areas']],[0,1])
 
 
 if __name__ == '__main__':

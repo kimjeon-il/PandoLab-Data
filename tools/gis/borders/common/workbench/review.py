@@ -468,6 +468,11 @@ def reading(rev,assets):
         else:display.reader=previous
 
 
+def comparison_paths(rev,owner,day):
+    import world_faces
+    return world_faces.call(rev,'comparisonPaths',edits=[],id=owner,date=day)
+
+
 def cached_review(rev,rows,q):
     # This path must never depend on the mutable Git reader, active assets
     # or the writer's lock. Approval registration stays on the full path.
@@ -571,7 +576,7 @@ def request(path,q):
             generation=world_faces.generation(journal,rev)
             pending=world_faces.pending_keys(journal,rev)
         pending_key=world_faces.digest(pending) if pending else None
-        result=dict(workbench=25,displayFormat=DISPLAY_FORMAT,
+        result=dict(workbench=26,displayFormat=DISPLAY_FORMAT,
                     rev=wire_revision,generation=generation,carry=bool(pending),
                     pendingKey=pending_key,syncWarning=sync_error,sync=sync)
         if q.get('rev')==wire_revision and (q.get('generation')!=generation or q.get('pendingKey')!=pending_key):
@@ -610,13 +615,14 @@ def request(path,q):
                 return editing.handle(sys.modules[__name__],path,q,rows['rows'],rev,current_rev)
         return editing.handle(sys.modules[__name__],path,q,None,rev,current_rev)
     rows,assets=base_catalog(rev)
-    old_geometry=None
-    if path=='/difference' and q.get('referenceRevision'):
+    if path=='/difference':
         import compare
-        old_rev=reference_revision(current_rev,q['referenceRevision'])
-        old_rows,old_assets=base_catalog(old_rev)
-        with reading(old_rev,old_assets):
-            old_geometry=compare.geometry_at(old_rows['rows'],q['id'],q['before'],shape)
+        old_rev=reference_revision(current_rev,q.get('referenceRevision'))
+        old_rows=base_catalog(old_rev)[0]['rows']
+        before=compare.geometry_key(old_rows,q['id'],q['before'],old_rev)
+        current=compare.geometry_key(rows['rows'],q['id'],q['date'],rev)
+        pair=(q['id'],before,current,PROJECTION_FORMAT)
+        return _single_flight(('difference',*pair),lambda:compare.difference(*pair,comparison_paths))
     with reading(rev,assets):
         if path=='/review':
             return analysis_request(rev,rows['rows'],q)
@@ -627,9 +633,6 @@ def request(path,q):
                 return world_faces.call(rev,'comparisonVertices',edits=[],ids=ids,date=q['date'],box=box)
             return compare.check(rows['rows'],{**q,'revision':rev},shape,payload,lakejs,original,edition,
                                  comparison_vertices=comparison_vertices)
-        if path=='/difference':
-            import compare
-            return compare.difference(rows['rows'],q,shape,old_geometry)
     raise ValueError(path)
 
 class Handler(BaseHTTPRequestHandler):

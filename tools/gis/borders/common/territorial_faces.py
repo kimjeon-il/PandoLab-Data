@@ -48,7 +48,11 @@ def split_segments(masks):
     # GEOS supplies the broad phase only. Distinct intersections may
     # project to the same double; retain rational positions until display.
     lines = list(masks)
-    tree = sh.STRtree(sh.linestrings(lines))
+    if not lines:
+        return {}
+    # Only the spatial index is approximate. Keep original fractions for
+    # intersections, including cuts which coincide in the double projection.
+    tree = sh.STRtree(sh.linestrings(np.asarray(lines, dtype=float)))
     left, right = tree.query(tree.geometries)
     cuts = defaultdict(set)
     exact = lru_cache(None)(rational)
@@ -57,15 +61,13 @@ def split_segments(masks):
         c,d = lines[j]
         if a == d or b == c:
             continue
-        if a == c or b == d:
-            p,q = (minus(b,a),minus(d,c))
-            if abs(cross(p,q)) > 1e-14*(abs(p[0]*q[1])+abs(q[0]*p[1])):
-                continue
         if b < c or d < a:
             continue
         a,b,c,d = map(exact, (a,b,c,d))
         u,v,w = minus(b,a),minus(d,c),minus(c,a)
         det = cross(u,v)
+        if det and (a == c or b == d):
+            continue
         if not det:
             if not cross(w,u):
                 cuts[i].update(p for p in (c,d) if a<p<b)
@@ -111,7 +113,11 @@ def angle(a, b):
 
 
 def subdivision(graph, contents):
-    edges = split_segments(source_segments(graph,contents))
+    return segment_coverage(split_segments(source_segments(graph,contents)))
+
+
+def segment_coverage(edges):
+    """Label faces of a noded graph by XOR of their boundary coverage bits."""
     lines = list(edges)
     rays = defaultdict(list)
     sides = Components(2*len(lines)+1)

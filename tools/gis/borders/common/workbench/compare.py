@@ -1,5 +1,6 @@
 import calendar, functools, gzip, json
 from fractions import Fraction
+from dataclasses import dataclass, field
 import numpy as np
 import shapely as s
 from history_review import visible_stroke_changes
@@ -305,24 +306,100 @@ def check(rows,q,shape,payload,html,original,edition,*,comparison_vertices=None)
     return result
 
 
-def geometry_at(rows,who,date,shape):
+@dataclass(frozen=True)
+class Boundary:
+    # The day selects the actual shared runs on a miss. Moving within a
+    # verified binding must not discard the prepared comparison.
+    content: str
+    day: str = field(compare=False)
+    revision: str = field(compare=False)
+
+
+def geometry_key(rows,who,date,revision):
     row=next((r for r in rows if r['id']==who),None)
     ref=active(row['geo'],date) if row and active(row['life'],date) else None
-    if not ref:return s.Polygon()
-    parts=list(polygons(valid(shape(ref[2])[0])))
-    return s.union_all(parts) if parts else s.Polygon()
+    return Boundary(ref[2],date,revision) if ref else None
 
-def difference(rows,q,shape,old_geometry=None):
-    old=old_geometry if old_geometry is not None else geometry_at(rows,q['id'],q['before'],shape)
-    new=geometry_at(rows,q['id'],q['date'],shape)
+
+def _panel(geometry):
+    return s.transform(geometry,lambda xy:np.column_stack(_projection.transform(*xy.T))/U)
+
+
+# WGS84 source edges are straight in longitude/latitude. Joining their ends
+# with geodesics instead makes area depend on where an edge was subdivided.
+# Integrate x * surface_density(latitude) dy around each oriented ring.
+_nodes,_weights=np.polynomial.legendre.leggauss(12)
+_earth=Geod(ellps='WGS84')
+
+
+def _surface_area(piece):
+    from math import fsum
+    def ring_area(ring):
+        xy=s.get_coordinates(ring)
+        x,y=np.deg2rad(xy-[xy[0,0],0]).T
+        dx,dy=np.diff(x),np.diff(y)
+        total=np.zeros_like(dy)
+        for u,w in zip((_nodes+1)/2,_weights/2):
+            lat=y[:-1]+dy*u
+            density=np.cos(lat)/(1-_earth.es*np.sin(lat)**2)**2
+            total+=w*(x[:-1]+dx*u)*density
+        return abs(fsum(total*dy))
+    return (ring_area(piece.exterior)-fsum(map(ring_area,piece.interiors)))*_earth.a**2*(1-_earth.es)
+
+
+def _changed_edges(old,new):
+    # An undirected edge toggles membership. Duplicate seams within an
+    # owner cancel. Masks 1 and 2 are old and new, mask 3 is a shared line.
+    from territorial_faces import rational,split_segments
+    masks={}
+    for bit,paths in ((1,old),(2,new)):
+        for path in paths:
+            points=list(map(rational,path))
+            for a,b in zip(points,points[1:]):
+                if a==b:continue
+                key=(a,b) if a<b else (b,a)
+                masks[key]=masks.get(key,0)^bit
+    return split_segments({k:v for k,v in masks.items() if v})
+
+
+def _lines(edges):
+    return s.multilinestrings(np.asarray(edges,dtype=float)) if edges else s.MultiLineString([])
+
+
+@functools.lru_cache(12)
+def difference(who,before,current,projection,load):
+    """Resolve territorial change on the two dated WGS84 boundary graphs."""
+    from territorial_faces import segment_coverage
+    empty=dict(areas=[],gained=0.,lost=0.,paths=[])
+    if before==current:return empty
+    old,new=[load(ref.revision,who,ref.day) if ref else [] for ref in (before,current)]
+    if (before and not old) or (current and not new):
+        raise ValueError('Missing canonical boundary for '+who)
+    edges=_changed_edges(old,new)
+    if all(mask==3 for mask in edges.values()):return empty
+    # Even an unchanged edge can separate a gain from a loss (for example,
+    # an enclave). Resolve both sides before dropping any common edges.
+    lines,coverage=segment_coverage(edges)
     out=[]
     sizes=[]
-    diffs=(new,old) if new.is_empty or old.is_empty else (new.difference(old),old.difference(new))
-    for k,g in enumerate(diffs):
-        sizes.append(g.area*U*U/1e6)
-        for p in polygons(g):
-            if p.area>1e-9:out.append([k,s.geometry.mapping(p)['coordinates']])
-    # Stroke only the part of the comparison outline that really changed.
-    boundary=old.boundary.difference(new.boundary)
-    paths=[list(line.coords) for line in visible_stroke_changes(boundary,new.boundary,U)]
-    return {'areas':out,'gained':sizes[0],'lost':sizes[1],'paths':paths}
+    for kind,side in enumerate((2,1)):
+        border=[(a,b) for a,b,l,r in lines if (coverage[l]==side)!=(coverage[r]==side)]
+        area=0.
+        if border:
+            boundary=_lines(border)
+            region=s.build_area(boundary)
+            if region.is_empty or not region.is_valid or not region.boundary.equals(boundary):
+                raise ValueError('Cannot represent the exact change boundary in WGS84')
+            for piece in polygons(region):
+                area+=_surface_area(piece)
+                panel=_panel(piece)
+                # Restoration matches the displayed vertex stream. Never
+                # use rounded coordinates to decide if a change exists.
+                screen=s.transform(panel,lambda xy:xy.astype('f').astype(float))
+                if screen.is_valid and screen.area>0:panel=screen
+                out.append([kind,s.geometry.mapping(panel)['coordinates']])
+        sizes.append(area/1e6)
+    removed=[e for e,mask in edges.items() if mask==1]
+    retained=[e for e,mask in edges.items() if mask&2]
+    ink=visible_stroke_changes(_panel(_lines(removed)),_panel(_lines(retained)),U)
+    return dict(areas=out,gained=sizes[0],lost=sizes[1],paths=[list(p.coords) for p in ink])
