@@ -14,27 +14,10 @@ ARC_RECEIPTS = "assets/data/builtin-world/source/ne-alignment/"
 
 @contextmanager
 def archive_reader(repository, revision):
-    process = subprocess.Popen(
-        ["git", "-C", str(repository), "cat-file", "--batch"],
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-    )
-
-    def read(path):
-        process.stdin.write(f"{revision}:{path}\n".encode())
-        process.stdin.flush()
-        fields = process.stdout.readline().split()
-        if len(fields) != 3:
-            raise ValueError(f"Missing archived path: {path}")
-        result = process.stdout.read(int(fields[2]))
-        process.stdout.read(1)
-        return result
-
-    try:
-        yield read
-    finally:
-        process.stdin.close()
-        process.stdout.close()
-        process.wait()
+    import sys
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'borders'/'common'))
+    from history_sources import remote
+    yield lambda path:remote('stored',revision=revision,path=path)
 
 
 def rings(geometry):

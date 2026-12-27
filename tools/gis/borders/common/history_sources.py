@@ -1,4 +1,6 @@
 """Incremental, read-only discovery of immutable report and map editions."""
+import os
+import threading
 import gzip
 import hashlib
 import json
@@ -14,6 +16,29 @@ CREATE = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 def git(*args):
     return subprocess.check_output(['git','-C',str(ROOT),*args],creationflags=CREATE)
+
+
+_remote_lock=threading.Lock()
+_remote_reader=None
+
+
+def remote(op,**fields):
+    global _remote_reader
+    with _remote_lock:
+        if _remote_reader is None or _remote_reader.poll() is not None:
+            _remote_reader=subprocess.Popen(['node','tools/data/library-reader.mjs'],
+                cwd=os.environ.get('PANDO_CONSUMER_ROOT','D:/dev/PandoLab'),
+                stdin=subprocess.PIPE,stdout=subprocess.PIPE,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        p=_remote_reader
+        p.stdin.write(json.dumps(dict(op=op,**fields)).encode()+b'\n')
+        p.stdin.flush()
+        line=p.stdout.readline()
+        if not line:raise ValueError('Remote library reader disconnected')
+        message=json.loads(line)
+        if 'error' in message:raise ValueError(message['error'])
+        data=p.stdout.read(message['size'])
+        if len(data)!=message['size']:raise ValueError('Incomplete library resource')
+        return data if op=='read' else json.loads(data)
 
 
 def sha(data):
@@ -92,53 +117,42 @@ def describe(data):
 def index_sources(db,rev):
     # Different report owners may keep different bytes at the same path.
     owners=json.loads((ROOT/'reports/.owners.json').read_text(encoding='utf8'))['owners']
-    editions={'working':rev,'published':git('rev-parse','origin/main').decode().strip(),
+    editions={'working':rev,'published':remote('reports'),
               **{k:v['revision'] for k,v in owners.items() if v.get('revision')}}
     result={'updated':0,'metadata':0,'unavailable':[]}
     for edition,r in editions.items():
         key='archive-v3:'+edition
-        if db.execute('SELECT 1 FROM state WHERE k=? AND v=?',(key,r)).fetchone():continue
-        try:
-            raw=subprocess.run(['git','-C',str(ROOT),'show',r+':archive/index.json'],
-                capture_output=True,creationflags=CREATE,check=True).stdout
-        except subprocess.CalledProcessError:
-            result['unavailable'].append(edition)
-            db.execute('DELETE FROM locations WHERE edition=?',(edition,))
-            db.execute('DELETE FROM state WHERE k=?',(key,))
-            continue
-        entries=json.loads(raw)['files']
+        overrides=owners.get(edition,{}).get('overrides',{})
+        identity=sha(json.dumps([r,overrides],sort_keys=True).encode())
+        if db.execute('SELECT 1 FROM state WHERE k=? AND v=?',(key,identity)).fetchone():continue
+        entries=remote('index',revision=r)
+        for variant in set(overrides.values()):
+            table=remote('index',revision=variant)
+            for name,source in overrides.items():
+                if source!=variant:continue
+                if name in table:entries[name]=table[name]
+                else:entries.pop(name,None)
         entries={k:v for k,v in entries.items() if k.startswith(('reports/','tools/historical-library/','assets/data/territorial-entities/source/'))}
         db.execute('DELETE FROM locations WHERE edition=?',(edition,))
         db.executemany('INSERT INTO locations VALUES (?,?,?,?,?)',
-            ((edition,k,v['sha256'],r,v.get('bytes',0)) for k,v in entries.items()))
+            ((edition,k,v['sha256'],overrides.get(k,r),v.get('bytes',0)) for k,v in entries.items()))
         db.execute('DELETE FROM excluded WHERE edition=?',(edition,))
         known={row[0] for row in db.execute('SELECT hash FROM documents WHERE description LIKE \'%"_sourceSchema": 3%\' OR description=\'{}\'')}
-        with subprocess.Popen(['git','-C',str(ROOT),'cat-file','--batch'],stdin=-1,stdout=-1,creationflags=CREATE) as proc:
-            try:
-                for name,m in entries.items():
-                    h=m['sha256']
-                    if h in known or not name.endswith('.json') or not 0<m.get('bytes',0)<=98304:continue
-                    if m.get('encoding') not in ('identity','gzip') or not m.get('stored'):continue
-                    proc.stdin.write((r+':'+m['stored']+'\n').encode())
-                    proc.stdin.flush()
-                    head=proc.stdout.readline().split()
-                    if len(head)!=3 or head[1]!=b'blob':continue
-                    data=proc.stdout.read(int(head[2]))
-                    if proc.stdout.read(1)!=b'\n':raise ValueError('Git object framing')
-                    if m['encoding']=='gzip':data=gzip.decompress(data)
-                    if sha(data)!=h:
-                        db.execute('INSERT INTO excluded VALUES (?,?,?,?)',(edition,name,h,sha(data)))
-                        db.execute('DELETE FROM locations WHERE edition=? AND path=?',(edition,name))
-                        continue
-                    try:body,desc=describe(json.loads(data))
-                    except (UnicodeError,json.JSONDecodeError):body,desc='','{}'
-                    db.execute('INSERT OR REPLACE INTO documents VALUES (?,?,?)',(h,body,desc))
-                    known.add(h)
-                    result['metadata']+=1
-            finally:
-                proc.stdin.close()
-                proc.stdout.close()
-        db.execute('INSERT OR REPLACE INTO state VALUES (?,?)',(key,r))
+        for name,m in entries.items():
+            h=m['sha256']
+            if h in known or not name.endswith('.json') or not 0<m.get('bytes',0)<=98304:continue
+            if m.get('encoding') not in ('identity','gzip') or not m.get('stored'):continue
+            data=remote('read',revision=overrides.get(name,r),path=name)
+            if sha(data)!=h:
+                db.execute('INSERT INTO excluded VALUES (?,?,?,?)',(edition,name,h,sha(data)))
+                db.execute('DELETE FROM locations WHERE edition=? AND path=?',(edition,name))
+                continue
+            try:body,desc=describe(json.loads(data))
+            except (UnicodeError,json.JSONDecodeError):body,desc='','{}'
+            db.execute('INSERT OR REPLACE INTO documents VALUES (?,?,?)',(h,body,desc))
+            known.add(h)
+            result['metadata']+=1
+        db.execute('INSERT OR REPLACE INTO state VALUES (?,?)',(key,identity))
         result['updated']+=1
     for (edition,) in db.execute('SELECT DISTINCT edition FROM locations').fetchall():
         if edition not in editions:

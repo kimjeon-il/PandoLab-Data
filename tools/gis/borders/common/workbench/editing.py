@@ -24,115 +24,24 @@ import history_sources as sources
 import float32_geometry as precision
 from boundary_migration import project_shared_draft, require_reference
 
-BRANCH = 'refs/heads/work/active'
-PENDING = 'refs/pando/review/pending'
 APP = Path(os.environ.get('PANDO_CONSUMER_ROOT', 'D:/dev/PandoLab'))
 
 
-def git(command, *args, optional=False):
-    p = subprocess.run(command + list(args), capture_output=True, creationflags=sources.CREATE,
-                       env={**os.environ, 'GIT_TERMINAL_PROMPT':'0'}, timeout=90)
-    if p.returncode and not (optional and p.returncode == 1):
-        raise ValueError(p.stderr.decode('utf8','replace')[:400] or '작업판 확인 실패')
-    return p.stdout.decode().strip()
-
-
 def pending(command):
-    return git(command,'rev-parse','--verify','--quiet',PENDING,optional=True)
-
-
-def replay_change(command, revision, change):
-    result=subprocess.run(['node','tools/data/save-review.mjs','--replay'],cwd=APP,
-        input=json.dumps(dict(revision=revision,change=change)).encode(),env=review_env(command),
-        capture_output=True,creationflags=sources.CREATE)
-    if result.returncode:
-        raise ValueError(result.stderr.decode('utf8','replace')[:600])
-    return json.loads(result.stdout)
-
-
-def reconcile(command, local, remote):
-    # Only replay approved local records. A merge keeps both histories; the
-    # remote first parent makes another push race replay just our records.
-    git(command,'merge-base',local,remote)
-    revisions=git(command,'rev-list','--first-parent','--reverse',remote+'..'+local).splitlines()
-    result=remote
-    records=[]
-    conflicts={}
-    namespace=PENDING.rsplit('/',1)[0]
+    if not queue_path(command).exists():return None
     with closing(journal(command)) as db:
-        for revision in revisions:
-            message=git(command,'show','-s','--format=%B',revision)
-            keys=[s.removeprefix('Review record: ') for s in message.splitlines() if s.startswith('Review record: ')]
-            if not keys and not message.startswith('Reconcile reviewed changes\n'):
-                raise ValueError('검수기 외부에서 저장된 작업이 있어 자동 병합을 중단했습니다.')
-            for key in keys:
-                row=db.execute('SELECT payload,revision FROM changesets WHERE record=?',(key,)).fetchone()
-                if not row or not row[1] or scoped.key(json.loads(row[0]))!=key:
-                    raise ValueError('로컬 검수 기록 확인 필요 · '+key)
-                if git(command,'rev-parse',namespace+'/records/'+key)!=row[1]:
-                    raise ValueError('검수 판본이 변경되었습니다.')
-                applied=replay_change(command,result,json.loads(row[0]))
-                if 'conflict' in applied:
-                    conflicts[key]=(row[1],applied['conflict'])
-                elif applied['revision']!=result:
-                    result=applied['revision']
-                    records.append(key)
-    message='Reconcile reviewed changes\n\n'+''.join('Review record: '+key+'\n' for key in records)
-    message+='Review conflicts: '+json.dumps(conflicts)
-    merged=git(command,'-c','user.name=Pando library publisher','-c',
-               'user.email=library-publisher@users.noreply.github.com',
-               'commit-tree',git(command,'rev-parse',result+'^{tree}'),
-               '-p',remote,'-p',local,'-m',message)
-    updates=['start','update '+BRANCH+' '+merged+' '+local,'update '+PENDING+' '+merged+' '+local]
-    if conflicts:
-        updates.append('create '+namespace+'/reconciling '+merged)
-        for key,(old,_) in conflicts.items():
-            updates.append('delete '+namespace+'/records/'+key+' '+old)
-    transaction='\n'.join([*updates,'prepare','commit',''])
-    proc=subprocess.run(command+['update-ref','--stdin'],input=transaction.encode(),capture_output=True,creationflags=sources.CREATE)
-    if proc.returncode:raise ValueError(proc.stderr.decode('utf8','replace')[:400])
-    return merged
+        row=db.execute('SELECT record FROM changesets WHERE revision IS NULL LIMIT 1').fetchone()
+    return row[0] if row else None
 
 
-def recover_conflicts(command):
-    # The transaction marker survives a stop between Git and SQLite commits.
-    ref=PENDING.rsplit('/',1)[0]+'/reconciling'
-    merged=git(command,'rev-parse','--verify','--quiet',ref,optional=True)
-    if not merged:return
-    message=git(command,'show','-s','--format=%B',merged)
-    conflicts=json.loads(message.split('\nReview conflicts: ',1)[1])
-    with closing(journal(command)) as db,db:
-        for key,(old,error) in conflicts.items():
-            db.execute('UPDATE changesets SET revision=NULL,error=? WHERE record=? AND revision=?',(error,key,old))
-    git(command,'update-ref','-d',ref,merged)
+def recorded(record):
+    import world_faces
+    return world_faces.remote('record',revision=world_faces.remote('head'),record=record)
 
 
-def sync(command, revision):
-    for attempt in range(4):
-        recover_conflicts(command)
-        if not revision or pending(command)!=revision or git(command,'rev-parse',BRANCH)!=revision:
-            raise ValueError('동기화할 작업판이 달라졌습니다.')
-        tracking='refs/remotes/origin/'+BRANCH.removeprefix('refs/heads/')
-        git(command,'fetch','--no-tags','--no-write-fetch-head','origin',BRANCH+':'+tracking)
-        current=git(command,'rev-parse',tracking)
-        base=git(command,'merge-base',current,revision)
-        if base==revision:break
-        if base!=current:
-            revision=reconcile(command,revision,current)
-            recover_conflicts(command)
-        try:
-            git(command,'push','origin',revision+':'+BRANCH)
-        except ValueError:
-            if attempt==3:raise
-            continue
-        if git(command,'ls-remote','--exit-code','origin',BRANCH).split()[0]==revision:break
-    else:raise ValueError('원격 판본 확인 실패')
-    # Another reviewed local commit can advance the pending ref during this push.
-    if pending(command)==revision:
-        try:git(command,'update-ref','-d',PENDING,revision)
-        except ValueError:
-            if pending(command)==revision:raise
-    return dict(revision=revision,pending=bool(pending(command)))
+def parent_edition(revision):
+    import world_faces
+    return world_faces.remote('parent',revision=revision)
 
 
 def screen(r, points):
@@ -320,7 +229,8 @@ import {createHash} from 'node:crypto';
 import {decodeArchiveEntry} from './tools/data/library-context.mjs';
 import {neutralLandAsset,decodePhysicalResource,loadPhysicalLandGeometry} from './src/data/physical-land-patch.js';
 const [checkout,revision,date]=process.argv.slice(1);
-const archive=JSON.parse(execFileSync('git',['-C',checkout,'show',revision+':archive/index.json'],{maxBuffer:32*1024*1024}));
+import {edition} from './tools/data/library-editions.mjs';
+const archive=edition(revision).index;
 const read=path=>decodeArchiveEntry(checkout,archive.files[path],revision,{fetch:true});
 const manifest=JSON.parse(read('assets/data/physical-land/v1/manifest.json'));
 const spec=neutralLandAsset(manifest.modernCoast?.asset??manifest.asset,manifest.neutralLandPeriods,date);
@@ -1450,8 +1360,7 @@ def approval(r,rev,rows,draft,line,stamp,form,modern=None):
 # Approved edits are original user work, stored outside materialized caches.
 # SQLite commits the record atomically even while the runtime cache is locked.
 local_worker=threading.BoundedSemaphore(2)
-remote_worker=threading.Lock()
-remote_error=None
+
 
 
 def queue_path(command):
@@ -1571,7 +1480,7 @@ def local_status(command):
             count,error=db.execute('SELECT count(*),min(error) FROM changesets WHERE revision IS NULL').fetchone()
     waiting=pending(command)
     return dict(queued=bool(count),queueCount=count,queueError=error,
-                pending=waiting,syncError=remote_error if waiting else None)
+                pending=waiting,syncError=error if waiting else None)
 
 
 def apply_queue(command, *, record=None, retry=False):
@@ -1634,7 +1543,7 @@ def apply_arc_batch(command, records):
         # revision rather than being written a second time.
         unsaved=[]
         for record,payload in rows:
-            if git(command,'rev-parse','--verify','--quiet','refs/pando/review/records/'+record,optional=True):
+            if recorded(record):
                 apply_saved(command,dict(record=record,payload=payload))
             else:unsaved.append((record,payload))
         if not unsaved:return [record for record,_ in rows]
@@ -1658,7 +1567,7 @@ def apply_arc_batch(command, records):
         result=json.loads(proc.stdout);revision=result['revision']
         if (queue_path(command).parent/'boundary-recipes.sqlite').exists():
             from boundary_migration import update_review,catalog,review_reader
-            parent=git(command,'rev-parse',revision+'^')
+            parent=parent_edition(revision)
             if parent!=combined['base']:
                 from workbench import review
                 with review_reader(review,parent) as reader:
@@ -1687,8 +1596,8 @@ def apply_saved(command,saved):
     record=saved['record']
     changed=True
     try:
-        # The durable record ref moves atomically with the local work ref.
-        revision=git(command,'rev-parse','--verify','--quiet','refs/pando/review/records/'+record,optional=True)
+        # Recover a verified remote save after an interrupted response.
+        revision=recorded(record)
         if not revision:
             payload={**saved['payload'],'reviewRecord':record}
             p=subprocess.run(['node','tools/data/save-review.mjs'],cwd=APP,input=json.dumps(payload).encode(),
@@ -1706,7 +1615,7 @@ def apply_saved(command,saved):
             from boundary_migration import update_review,catalog,review_reader
             payload=saved['payload']
             if payload.get('arc'):
-                parent=git(command,'rev-parse',revision+'^')
+                parent=parent_edition(revision)
                 if parent!=payload['base']:
                     # The graph compares with the commit's true preimage after
                     # replay. Keep the original approval in the immutable journal.
@@ -1725,34 +1634,14 @@ def apply_saved(command,saved):
     return 'applied'
 
 
-def run_remote(command):
-    global remote_error
-    try:
-        while pending(command):
-            try:
-                sync(command,pending(command));remote_error=None
-            except (ValueError,OSError,sqlite3.Error,subprocess.SubprocessError) as err:
-                remote_error=str(err);time.sleep(15)
-    finally:remote_worker.release()
-    # A save can land between the final pending check and releasing the worker.
-    kick_remote(command)
-
-
-def kick_remote(command):
-    if pending(command) and remote_worker.acquire(blocking=False):
-        threading.Thread(target=run_remote,args=(command,),daemon=True).start()
-
-
 def run_local(command,retry=False):
     try:
         if retry:
             result=apply_queue(command,record=retry,retry=True)
-            if result=='applied':kick_remote(command)
         while True:
             result=apply_queue(command)
             if result=='empty':break
             if result=='waiting':time.sleep(2)
-            elif result=='applied':kick_remote(command)
     finally:
         local_worker.release()
     if queued(command,ready=True,exists_only=True):kick(command,local_only=True)
@@ -1764,7 +1653,6 @@ def kick(command,retry=False,*,local_only=False):
     for _ in range(2):
         if not queued(command,ready=True,exists_only=True) or not local_worker.acquire(blocking=False):break
         threading.Thread(target=run_local,args=(command,),daemon=True).start()
-    if not local_only:kick_remote(command)
 
 
 def publish(r,rev,draft,reason,evidence):

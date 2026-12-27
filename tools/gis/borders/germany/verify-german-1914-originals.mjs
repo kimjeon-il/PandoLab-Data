@@ -30,15 +30,6 @@ const MAX=32*1024*1024;
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const check=(ok,message)=>{if(!ok)throw Error(message);};
 const isHex=s=>typeof s==='string' && /^[0-9a-f]{64}$/.test(s);
-const fetchBytes=async url=>{
-  const r=await fetch(url,{signal:AbortSignal.timeout(120000)});
-  check(r.ok,'Pinned historical source fetch returned HTTP '+r.status);
-  const advertised=Number(r.headers.get('content-length')||0);
-  check(!advertised||advertised<=MAX,'Pinned historical source container oversized');
-  const b=Buffer.from(await r.arrayBuffer());
-  check(b.length<=MAX,'Pinned historical source response oversized');
-  return b;
-};
 export function inventory(index,recipe){
   check(index?.files &&typeof index.files==='object','Pinned archive index unavailable');
   check(recipe?.referenceDate==='1914-07-31'
@@ -255,7 +246,7 @@ export async function audit(index,recipe,{
   };
 }
 export async function main(argv=process.argv.slice(2),{
-  readRemote=fetchBytes,
+  readRemote,
 }={}){
   let output,probeWfs=false;
   for(let i=0;i<argv.length;i++){
@@ -270,11 +261,11 @@ export async function main(argv=process.argv.slice(2),{
     &&/^[0-9a-f]{40}$/.test(config.revision),'Pinned library revision missing');
   const recipe=JSON.parse(readFileSync(join(
     ROOT,'tools/historical-library/german-empire-1914-base.recipe.json'),'utf8'));
-  const base='https://raw.githubusercontent.com/'+config.repository+'/'+config.revision+'/';
-  const index=JSON.parse((await readRemote(base+'archive/index.json')).toString('utf8'));
+  readRemote??=(await import('pando:tools/data/library-editions.mjs')).edition(config.revision).read;
+  const index=JSON.parse((await readRemote('archive/index.json')).toString('utf8'));
   const evidence=await audit(index,recipe,{
     revision:config.revision,
-    readOriginal:path=>readRemote(base+path),
+    readOriginal:path=>readRemote(path),
   });
   if(probeWfs &&!evidence.originalHGIS1914Verified)
     evidence.officialWfsProbe=await probeOfficialHGIS(recipe);

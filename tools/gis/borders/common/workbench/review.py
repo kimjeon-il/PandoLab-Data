@@ -161,120 +161,54 @@ def source_path(record):
     # The compressed source is immutable and can be reused across revisions.
     return SOURCE_CACHE/name[:2]/(name+'.gz')
 
-@functools.lru_cache(4)
-def stored_objects(rev):
-    prefix=catalog_root(rev)
-    out=subprocess.check_output(git+['ls-tree','-r','-z',rev,'--',prefix],creationflags=flags)
-    paths={}
-    for row in out.split(b'\0'):
-        if not row:continue
-        stat,path=row.split(b'\t',1)
-        mode,kind,oid=stat.split()
-        if kind==b'blob':paths[path.decode('utf8')[len(prefix):]]=oid.decode()
-    return paths
-
-flags=subprocess.CREATE_NO_WINDOW
-WORK='refs/remotes/origin/work/active'
+flags=getattr(subprocess,'CREATE_NO_WINDOW',0)
 remote_lock=threading.Lock()
 last_fetch=0.0
-fetching=False
 sync_error=None
-
-def update_remote():
-    global fetching,last_fetch,sync_error
-    try:
-        proc=subprocess.run(git+['fetch','--no-tags','origin','refs/heads/work/active:'+WORK],
-            capture_output=True,creationflags=flags,timeout=20,
-            env={**os.environ,'GIT_TERMINAL_PROMPT':'0'})
-        sync_error=None if proc.returncode==0 else '원격 갱신 실패 · 마지막으로 받은 작업판 표시 중'
-    except (OSError,subprocess.TimeoutExpired):
-        sync_error='원격에 연결할 수 없음 · 마지막으로 받은 작업판 표시 중'
-    finally:
-        with remote_lock:
-            last_fetch=time.monotonic()
-            fetching=False
-
-def check_remote():
-    global fetching
-    with remote_lock:
-        if fetching or last_fetch and time.monotonic()-last_fetch<25:
-            return
-        fetching=True
-    threading.Thread(target=update_remote,daemon=True).start()
-
-@functools.lru_cache(8)
-def resolve(local,remote):
-    if local==remote:return local,'동기화됨'
-    ancestor=subprocess.check_output(git+['merge-base',local,remote],creationflags=flags).decode().strip()
-    if ancestor==local:return remote,'원격 선행'
-    if ancestor==remote:return local,'로컬 선행'
-    return local,'분기됨 · 로컬 표시, 원격은 비교 판본에서 선택'
-
-def _ref_state():
-    # Git replaces refs atomically. Include packed refs and use Git for resolution.
-    root=Path(LIB)/'.git'
-    if not root.is_dir():return None
-    state=[]
-    for name in ('refs/heads/work/active',WORK,'packed-refs'):
-        try:
-            stat=(root/name).stat()
-            state.append((stat.st_ino,stat.st_mtime_ns,stat.st_size))
-        except FileNotFoundError:state.append(None)
-    return tuple(state)
+_remote_revision=None
 
 
 def heads():
-    global _known_heads
-    with _head_lock:
-        before=_ref_state()
-        if before and _known_heads and before==_known_heads[0]:return _known_heads[1]
-        local,remote=subprocess.check_output(git+['rev-parse','refs/heads/work/active',WORK],creationflags=flags).decode().splitlines()
-        rev,state=resolve(local,remote)
-        result=rev,dict(local=local,remote=remote,state=state)
-        if before and before==_ref_state():_known_heads=(before,result)
-        return result
+    global _remote_revision,last_fetch,sync_error
+    import world_faces
+    with remote_lock:
+        if time.monotonic()-last_fetch>=25 or not _remote_revision:
+            try:
+                _remote_revision=world_faces.remote('head')
+                sync_error=None
+            except (ValueError,OSError) as exc:
+                if not _remote_revision:raise
+                sync_error=str(exc)
+            last_fetch=time.monotonic()
+        rev=_remote_revision
+        return rev,dict(local=rev,remote=rev,state='remote')
+
 
 def head():return heads()[0]
+
 
 class Reader:
     def __init__(self,rev):
         self.rev=rev
-        self.prefetched=set()
-    def __enter__(self):
-        self.p=subprocess.Popen(git+['cat-file','--batch'],stdin=-1,stdout=-1,creationflags=flags,env={**os.environ,'GIT_NO_LAZY_FETCH':'1'})
-        return self
-    def __exit__(self,*args):
-        self.p.stdin.close()
-        self.p.stdout.close()
-        self.p.wait()
+        self.prefetched={}
+    def __enter__(self):return self
+    def __exit__(self,*args):self.prefetched.clear()
     def blob(self,path,expected=None):
-        target=f'{self.rev}:{catalog_root(self.rev)}{path}\n'.encode()
-        for attempt in range(2):
-            self.p.stdin.write(target)
-            self.p.stdin.flush()
-            line=self.p.stdout.readline()
-            if b' blob ' in line:break
-            if attempt or not line.endswith(b' missing\n'):raise ValueError(line[:180])
-            self.prefetch([],paths=[path])
-        if expected and line.split()[0].decode()!=expected:
+        import world_faces
+        data=self.prefetched.pop(path,None)
+        if data is None:data=world_faces.remote('read',revision=self.rev,path=catalog_root(self.rev)+path)
+        if expected and hashlib.sha256(data).hexdigest()!=expected:
             raise ValueError('Catalog content identity mismatch')
-        data=self.p.stdout.read(int(line.split()[-1]))
-        if self.p.stdout.read(1)!=b'\n':raise ValueError(path)
         return data
     def prefetch(self,records,force=False,paths=()):
         missing={p['file'] for r in records if force or not source_path(r).is_file() for p in r.get('parts') or [r]}
         missing.update(paths)
         missing.difference_update(self.prefetched)
-        if not missing:return 0
-        objects=stored_objects(self.rev)
-        oids=list(dict.fromkeys(objects[path] for path in sorted(missing)))
-        env={**os.environ,'GIT_NO_LAZY_FETCH':'1','GIT_TERMINAL_PROMPT':'0'}
-        check=subprocess.run(git+['cat-file','--batch-check=%(objectname) %(objecttype)'],input=('\n'.join(oids)+'\n').encode(),capture_output=True,check=True,creationflags=flags,env=env)
-        absent=[line.split()[0] for line in check.stdout.decode().splitlines() if line.endswith(' missing')]
-        for at in range(0,len(absent),128):
-            subprocess.run(git+['-c','fetch.negotiationAlgorithm=noop','fetch','--no-tags','--no-write-fetch-head','--recurse-submodules=no','--filter=blob:none','--stdin','origin'],input=('\n'.join(absent[at:at+128])+'\n').encode(),check=True,creationflags=flags,env=env,capture_output=True)
-        self.prefetched.update(missing)
-        return len(absent)
+        if len(missing)>=16:
+            import world_faces
+            prefix=catalog_root(self.rev)
+            world_faces.remote('prefetch',revision=self.rev,path=[prefix+p for p in missing])
+        return len(missing)
 
     def read_stored(self,r):
         path=source_path(r)
@@ -458,16 +392,13 @@ def shape(h):
 
 @functools.lru_cache(4)
 def revisions(rev):
-    lines=subprocess.check_output(git+['log','-n','120','--format=%H%x09%s',rev],creationflags=flags).decode('utf8',errors='replace').splitlines()
-    return [dict(zip(('rev','title'),line.split('\t',1))) for line in lines if '\t' in line]
+    return [dict(rev=rev,title='Current edition')]
 
-@functools.lru_cache(128)
-def reference_revision(rev, requested):
-    if not requested or requested==rev:return rev
-    if not re.fullmatch('[a-f0-9]{40}',requested):raise ValueError('Invalid revision')
-    if not any(subprocess.run(git+['merge-base','--is-ancestor',requested,ref],creationflags=flags).returncode==0 for ref in (rev,WORK,'refs/heads/work/active')):
-        raise ValueError('이 판본을 읽을 수 없습니다. 최신 작업판으로 열어 주세요.')
-    return requested
+
+def reference_revision(rev,requested):
+    if requested and requested!=rev:raise ValueError('Reload the current edition')
+    return rev
+
 
 @functools.lru_cache(64)
 def edition(rev,who,date):
@@ -592,7 +523,6 @@ def request(path,q):
     if path!='/head':rev=reference_revision(rev,q.get('revision'))
     wire_revision=f'{rev}:{rev}'
     if path=='/head':
-        check_remote()
         import world_faces
         # Head polling can run while a review is reading immutable geometry.
         # Keep its SQLite handle separate from the active archive Reader.
@@ -609,7 +539,6 @@ def request(path,q):
             result['carry']=bool(result['pendingKey'])
         return result
     if path=='/catalog':
-        check_remote()
         import world_faces
         started=time.perf_counter()
         catalog,assets=base_catalog(rev)

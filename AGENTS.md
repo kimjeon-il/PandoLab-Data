@@ -1,13 +1,13 @@
 # PandoLab library
 
-This repository owns library data, original GIS sources, reports/evidence and
+GitHub Releases holds library data, original GIS sources and reports. Git holds
 non-Viewer authoring/administration tools. Pando owns the Viewer, product Core,
 its runtime generators and application validation. Map Toolkit owns analysis,
 training and the private plugin. Do not copy their implementations here.
 
 ## Working safely
 
-Use D:/dev/PandoLab-library as the single local source checkout, with the shared Git object store, materialized caches and dependencies. Read data editions by explicit revision; do not check out data branches in the tool source tree or create linked data worktrees. Before changes inspect Git status,
+Use D:/dev/PandoLab-library as the single local source checkout, with scoped working caches and dependencies. Read data editions by explicit revision; do not check out data branches in the tool source tree or create linked data worktrees. Before changes inspect Git status,
 worktrees, processes, library locks and the exact consumer/data pin. Preserve
 unfinished work. Never automatically stash, reset, clean, prune worktrees,
 force-push or rewrite history. History administration tools are opt-in; moving
@@ -128,13 +128,14 @@ Use `reports/POLICY.md` as the authoritative report tree, extension and
 retention policy. Structured historical research belongs in `reports/history/`;
 source-bound evidence retains its documented subject folder.
 
-Keep archive/index.json and its Git objects, branch-specific data/WASM pairings,
-reports/.owners.json, independent .edits/ work, .variants/ and report protection
-refs. An unhydrated file is not a deletion. Never traverse a junction or symlink
-to clean its target. Resolve and check every deletion path and current consumer.
-Preserve original maps, labels, active checkpoints, examination databases and
-unique evaluation evidence. Full report originals live once under reports/;
-publish only the completed selected scopes through their existing owner.
+Read library editions through the paired application's release reader.
+Only source and policy files belong in Git. Store data in remote release
+assets and verify SHA-256 before removing any working copy. A missing
+unhydrated file is never a deletion. Do not mirror deleted Git data history.
+Preserve active edits, report owner selections, original maps, rights notices,
+labels and unique evidence. Resolve every cleanup path and check consumers.
+Never follow a symlink or junction for cleanup. Publish only selected completed
+scopes through the runtime or reports channel.
 
 Delete verified unused reproducible outputs when their use ends. Keep large
 outputs only for a concrete current execution, regeneration or verification

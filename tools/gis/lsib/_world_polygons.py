@@ -10,11 +10,77 @@ import stat
 import time
 import uuid
 import zipfile
+import io
+import urllib.request
 
 LIBRARY = Path(__file__).resolve().parents[3]
 SOURCES = LIBRARY / "private-evidence/gis/preserved-sources"
 ZIP_SHA = "6b1bbad9d2c8ad4326db957756aa197d9bb0db907e1cdd36aa86a4bbf758e421"
 GPKG_SHA = "55fab422ef09e35eb48d68141b9ece0ace86d4276dfe332a04dfd401c0bfc80c"
+WORLD_RECEIPT = {
+    "remoteObject": "8820f61acbe1819c0dafc5e0c7ad6dcf5bf74d78f8012b50b6e1d5bdae66878f",
+    "zipBytes": 2438845406, "zipSha256": ZIP_SHA,
+    "gpkgBytes": 3529072640, "gpkgSha256": GPKG_SHA, "gpkgCRC32": "a920703f",
+    "outerDirectory": [{"name": "WorldPolygons/WorldPolygon_11_4_BETA_24Feb2025.zip"}],
+    "entry": {"name": "WorldPolygon_11_4_BETA_24Feb2025/WorldPolygons11_4.gpkg"},
+}
+
+
+class _RemoteArchive(io.RawIOBase):
+    """Seek within the published ZIP while retaining just one verified part."""
+    chunk = 32 * 1024**2
+    base = "https://github.com/kimjeon-il/PandoLab-Data/releases/download/library-data-sources-3a98cea608d5/"
+
+    @classmethod
+    def _fetch(cls, key, limit):
+        if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
+            raise ValueError("Invalid source digest")
+        with urllib.request.urlopen(cls.base + key, timeout=180) as response:
+            data = response.read(limit + 1)
+        if len(data) > limit or sha256(data).hexdigest() != key:
+            raise ValueError("Corrupt remote source")
+        return data
+
+    def __init__(self, receipt):
+        super().__init__()
+        meta = json.loads(self._fetch(receipt["remoteObject"], 1024**2))
+        self.size = receipt["zipBytes"]
+        self.parts = meta["parts"]
+        if (meta["schema"] != "pando-remote-file-v1" or meta["bytes"] != self.size
+                or meta["sha256"] != receipt["zipSha256"]
+                or len(self.parts) != (self.size+self.chunk-1)//self.chunk):
+            raise ValueError("Wrong World Polygons edition")
+        self.at = 0
+        self.cached = None
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.at
+
+    def seek(self, offset, whence=0):
+        pos = (0, self.at, self.size)[whence] + offset
+        if pos < 0 or pos > self.size:
+            raise OSError("Outside World Polygons archive")
+        self.at = pos
+        return pos
+
+    def read(self, count=-1):
+        end = self.size if count < 0 else min(self.size, self.at + count)
+        result = bytearray()
+        while self.at < end:
+            part, offset = divmod(self.at, self.chunk)
+            if self.cached != part:
+                length = min(self.chunk, self.size-part*self.chunk)
+                data = self._fetch(self.parts[part], length)
+                if len(data) != length:
+                    raise ValueError("Short World Polygons part")
+                self.data, self.cached = data, part
+            n = min(end-self.at, len(self.data)-offset)
+            result.extend(self.data[offset:offset+n])
+            self.at += n
+        return bytes(result)
 
 
 def checked(path):
@@ -119,8 +185,8 @@ class WorldPolygons:
     def __init__(self, sources=SOURCES, cache=LIBRARY / ".pando-cache/world-polygons",
                  *, zip_sha=ZIP_SHA, gpkg_sha=GPKG_SHA):
         self.archive = checked(sources / "WorldPolygons.zip")
-        receipt = checked(sources / "verified-original-receipt.json")
-        self.receipt = json.loads(receipt.read_bytes())
+        self.receipt = (dict(WORLD_RECEIPT) if sources == SOURCES else
+                        json.loads(checked(sources / "verified-original-receipt.json").read_bytes()))
         if (self.receipt["zipSha256"] != zip_sha or self.receipt["gpkgSha256"] != gpkg_sha
                 or len(gpkg_sha) != 64 or any(c not in "0123456789abcdef" for c in gpkg_sha)):
             raise ValueError("World Polygons receipt is not the selected edition")
@@ -190,9 +256,15 @@ class WorldPolygons:
                 raise
         self.owner.unlink()
 
+    def _archive_identity(self):
+        if not checked(self.archive).exists() and "remoteObject" in self.receipt:
+            return self.receipt["remoteObject"]
+        return stamp(self.archive, single=False)
+
     def _prepare(self):
         state = self._state()
-        original = stamp(self.archive, single=False)
+        original = self._archive_identity()
+        remote = isinstance(original, str)
         if state and "complete" in state and checked(self.path).exists():
             if (state["complete"] != stamp(self.path) or state["archive"] != original
                     or state["sha256"] != self.receipt["gpkgSha256"]):
@@ -203,9 +275,9 @@ class WorldPolygons:
         if state:
             self._discard(state)
         headroom(self.root, self.receipt["gpkgBytes"])
-        with self.archive.open("rb") as raw:
-            if (original[2] != self.receipt["zipBytes"]
-                    or file_digest(raw, "sha256").hexdigest() != self.receipt["zipSha256"]):
+        with (_RemoteArchive(self.receipt) if remote else self.archive.open("rb")) as raw:
+            if not remote and (original[2] != self.receipt["zipBytes"]
+                               or file_digest(raw, "sha256").hexdigest() != self.receipt["zipSha256"]):
                 raise ValueError("Local WorldPolygons.zip does not match the selected source")
             with self.part.open("xb") as out:
                 identity = stamp(self.part)[:2]
@@ -213,7 +285,7 @@ class WorldPolygons:
                 extract(raw, self.receipt, out)
                 out.flush()
                 os.fsync(out.fileno())
-            if stamp(self.archive, single=False) != original or stamp(self.part)[:2] != identity:
+            if self._archive_identity() != original or stamp(self.part)[:2] != identity:
                 raise RuntimeError("Source changed during extraction")
             self.part.chmod(0o400)
             self.part.rename(self.path)
@@ -244,7 +316,7 @@ class WorldPolygons:
                 marker.unlink()
                 if not self._readers():
                     state = self._state()
-                    if state and state.get("archive") == stamp(self.archive, single=False):
+                    if state and state.get("archive") == self._archive_identity():
                         self._discard(state)
 
     @contextmanager

@@ -36,22 +36,13 @@ export function historicSourceRecord(bytes,revision){
     artifactSha256:data.metadata?.artifactSha256??null,
     coordinateCount:vertexCount,componentCount:polygon.length,geometry:version.geometry};
 }
-const defaultFetch=async url=>{
-  const r=await fetch(url,{signal:AbortSignal.timeout(120000)});
-  if(!r.ok)throw Error('Pinned GitHub archival source HTTP '+r.status);
-  const declared=Number(r.headers.get('content-length')||0);
-  failure(!declared||declared<64*1024*1024,'Archive download content length exceeds bound');
-  const bytes=Buffer.from(await r.arrayBuffer());
-  failure(bytes.length<=64*1024*1024,'Archive source body exceeds bound');
-  return bytes;
-};
-export async function fetchArchiveDocument(revision,path,{getBytes=defaultFetch}={}){
-  failure(/^[0-9a-f]{40}$/.test(revision),'An immutable library commit is required');
-  const base='https://raw.githubusercontent.com/kimjeon-il/PandoLab-Data/'+revision+'/';
-  const index=JSON.parse((await getBytes(base+'archive/index.json')).toString('utf8'));
+export async function fetchArchiveDocument(revision,path,{getBytes}={}){
+  failure(/^[0-9a-f]{40}$/.test(revision),'An immutable edition is required');
+  const read=getBytes??(await import('pando:tools/data/library-editions.mjs')).edition(revision).read;
+  const index=JSON.parse(await read('archive/index.json'));
   const entry=index.files?.[path];
   failure(entry,'Missing historical file from archive index');
-  const stored=await getBytes(base+entry.stored);
+  const stored=await read(entry.stored);
   return archiveSourceBytes(index,path,stored);
 }
 export async function compareHistoricSourcePins(oldRevision,newRevision,options={}){

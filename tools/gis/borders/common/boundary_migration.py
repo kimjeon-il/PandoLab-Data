@@ -1,4 +1,4 @@
-"""Prepare an immutable workbench edition by exact Git revision.
+"""Prepare an immutable workbench edition by exact remote revision.
 
 The runtime stays pinned. A single SQLite transaction switches readers only
 after the modern cohort is complete. Historical cohorts can then be appended.
@@ -13,7 +13,7 @@ import re
 import time
 
 from boundary_graph import Binding, Compiler, Graph, interval_dates, schema
-from history_sources import ROOT, database, git
+from history_sources import ROOT, database, remote
 
 STORE = ROOT/'.pando-store'
 GRAPH = STORE/'boundary-recipes.sqlite'
@@ -130,12 +130,12 @@ def sync(reader, source, db, edition, rows, owners=(), approvals=()):
     """Reconcile a newer work tip by identity. Never remove an unselected period."""
     if FREEZE.exists() or not edition:
         raise ValueError('Finish modern transition first')
-    tip=git('rev-parse','refs/remotes/origin/work/active').decode().strip()
+    tip=remote('head')
     if reader.rev!=tip:
         raise ValueError('Select the current fetched work tip')
     prior=db.execute("SELECT v FROM state WHERE k='source'").fetchone()
     origin=prior[0] if prior else edition
-    git('merge-base','--is-ancestor',origin,reader.rev)
+    remote('ancestor',record=origin,revision=reader.rev)
     existing={(owner,start,end):h for owner,start,end,h in db.execute(
         'SELECT owner,start,end,content FROM boundary_binding WHERE edition=?',(edition,))}
     incoming={(b.owner,b.start,b.end):(b,a) for b,a in rows}
@@ -303,8 +303,8 @@ def update_review(command, revision, payload):
             if stale:
                 origin=db.execute("SELECT v FROM state WHERE k='source'").fetchone()
                 origin=origin[0] if origin else edition
-                parent=git('rev-parse',revision+'^').decode().strip()
-                git('merge-base','--is-ancestor',origin,parent)
+                parent=remote('parent',revision=revision)
+                remote('ancestor',record=origin,revision=parent)
                 with source.Reader(origin) as prior_reader,source.Reader(parent) as parent_reader:
                     inherited={(b.owner,b.start,b.end):b.content for b,_ in catalog(prior_reader,stale)}
                     preimage={(b.owner,b.start,b.end):b.content for b,_ in catalog(parent_reader,stale)}
@@ -323,8 +323,8 @@ def update_review(command, revision, payload):
                         if not re.fullmatch('[a-f0-9]{40}',candidate):
                             continue
                         try:
-                            git('merge-base','--is-ancestor',candidate,parent)
-                        except subprocess.CalledProcessError:
+                            remote('ancestor',record=candidate,revision=parent)
+                        except (ValueError,subprocess.CalledProcessError):
                             continue
                         with source.Reader(candidate) as accepted_reader:
                             versions={(b.owner,b.start,b.end):b.content for b,_ in catalog(accepted_reader,{key})}

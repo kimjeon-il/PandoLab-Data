@@ -72,16 +72,11 @@ export function approvedReportReceiptsMatch(receipts){
     &&expected.every(e=>MATCH_SHA.test(e.sha256||'')&&Number.isSafeInteger(e.bytes)&&e.bytes>0
       &&receipts.some(r=>r?.path===e.path&&r.sha256===e.sha256&&r.bytes===e.bytes));
 }
-const get=async url=>{
-  const r=await fetch(url,{signal:AbortSignal.timeout(120000)});
-  fail(r.ok,'Approved 1922 evidence fetch failed HTTP '+r.status);
-  return Buffer.from(await r.arrayBuffer());
-};
 
-export async function readApprovedCorrectionReports(index,pin,{readRemote=get}={}){
+export async function readApprovedCorrectionReports(index,pin,{readRemote}={}){
   fail(pin===APPROVED_DATA_PIN,'An unreviewed data revision cannot inherit the historical correction approval');
   fail(index?.files &&typeof index.files==='object','Pinned correction archive index missing');
-  const base='https://raw.githubusercontent.com/kimjeon-il/PandoLab-Data/'+pin+'/';
+  readRemote??=(await import('pando:tools/data/library-editions.mjs')).edition(pin).read;
   const reports={},receipts=[];
   for(const [key,expected] of Object.entries(PROOFS)){
     fail(MATCH_SHA.test(expected.sha256||'')&&Number.isSafeInteger(expected.bytes)&&expected.bytes>0,
@@ -90,7 +85,7 @@ export async function readApprovedCorrectionReports(index,pin,{readRemote=get}={
     fail(entry?.stored===expected.path &&entry.encoding==='identity'
       &&entry.bytes===expected.bytes &&entry.sha256===expected.sha256,
       'Approved correction archive receipt missing or replaced: '+expected.path);
-    const bytes=Buffer.from(await readRemote(base+entry.stored));
+    const bytes=Buffer.from(await readRemote(entry.stored));
     fail(bytes.length===expected.bytes &&sha(bytes)===expected.sha256,
       'Approved correction report bytes failed SHA-256: '+expected.path);
     reports[key]=JSON.parse(bytes.toString('utf8'));
@@ -298,7 +293,7 @@ export function nativePartition(geometries,{
    return JSON.parse(r.stdout);
  }finally{rmSync(directory,{recursive:true,force:true});}
 }
-export async function main(args=process.argv.slice(2),{readRemote=get}={}){
+export async function main(args=process.argv.slice(2),{readRemote}={}){
  const flags=new Map();
  for(let i=0;i<args.length;i+=2){
    fail(args[i]?.startsWith('--')&&args[i+1]&&!flags.has(args[i]),
@@ -313,8 +308,8 @@ export async function main(args=process.argv.slice(2),{readRemote=get}={}){
  const config=JSON.parse(readFileSync(join(ROOT,'config/library-data.json'),'utf8'));
  fail(config.repository==='kimjeon-il/PandoLab-Data'
    &&config.revision===APPROVED_DATA_PIN,'Unreviewed historical runtime data revision');
- const base='https://raw.githubusercontent.com/'+config.repository+'/'+config.revision+'/';
- const index=JSON.parse((await readRemote(base+'archive/index.json')).toString('utf8'));
+ readRemote??=(await import('pando:tools/data/library-editions.mjs')).edition(config.revision).read;
+ const index=JSON.parse((await readRemote('archive/index.json')).toString('utf8'));
  const {reports,receipts}=await readApprovedCorrectionReports(
    index,config.revision,{readRemote});
  const original=await loadApprovedUSSR(flags.get('--zip'));

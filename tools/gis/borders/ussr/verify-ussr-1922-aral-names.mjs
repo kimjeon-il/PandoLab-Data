@@ -87,12 +87,7 @@ export function verifyAralNames({lakes,overrides,manifest,bundle,proof}){
     preexistingDetailedProvenanceUntouched:true,
     appDataModified:false,legacyPythonRuntimeRequired:false};
 }
-const get=async url=>{
- const response=await fetch(url,{signal:AbortSignal.timeout(120000)});
- fail(response.ok,'Pinned historical Aral proof fetch HTTP '+response.status);
- return Buffer.from(await response.arrayBuffer());
-};
-export async function main(argv=process.argv.slice(2),{readRemote=get}={}){
+export async function main(argv=process.argv.slice(2),{readRemote}={}){
  let root,output;
  for(let i=0;i<argv.length;i++){
    if(argv[i]==='--source-root'&&argv[i+1]&&!root)root=resolve(argv[++i]);
@@ -103,13 +98,13 @@ export async function main(argv=process.argv.slice(2),{readRemote=get}={}){
  const config=JSON.parse(readFileSync(join(ROOT,'config/library-data.json'),'utf8'));
  fail(config.repository==='kimjeon-il/PandoLab-Data'&&/^[a-f0-9]{40}$/.test(config.revision),
    'Aral historical archive revision must be immutable');
- const base='https://raw.githubusercontent.com/'+config.repository+'/'+config.revision+'/';
- const index=JSON.parse((await readRemote(base+'archive/index.json')).toString('utf8'));
+ readRemote??=(await import('pando:tools/data/library-editions.mjs')).edition(config.revision).read;
+ const index=JSON.parse((await readRemote('archive/index.json')).toString('utf8'));
  const entry=index.files?.[ARCHIVE_PROOF];
  fail(entry?.stored===ARCHIVE_PROOF&&entry?.encoding==='identity'
    &&entry?.sha256===PROOF_SHA256&&entry?.bytes===2655,
    'Original Aral history proof not pinned to publication');
- const proofBytes=await readRemote(base+ARCHIVE_PROOF);
+ const proofBytes=await readRemote(ARCHIVE_PROOF);
  fail(proofBytes.length===entry.bytes&&digest(proofBytes)===PROOF_SHA256,
    'Original Aral publication evidence bytes changed');
  const source=relative=>join(root,'assets/data/hydro',relative);

@@ -374,35 +374,14 @@ def append_record(db,rev,count,record,*,expected=None):
 
 @lru_cache(maxsize=32)
 def catalog_objects(root,rev):
-    # One Git lookup for both identities. A report, place or flag change
-    # need not invalidate both the catalog and the world topology.
-    prefix='assets/data/territories/'
-    args=['git','-C',str(root),'cat-file','--batch-check=%(objectname)']
-    paths=[rev+':'+prefix+name for name in ('index.json','faces/world')]
-    result=subprocess.check_output(args,input=('\n'.join(paths)+'\n').encode(),
-        creationflags=subprocess.CREATE_NO_WINDOW,env={**os.environ,'GIT_NO_LAZY_FETCH':'1'}).decode().splitlines()
-    if len(result)==2 and all(len(oid)==40 and oid.isalnum() for oid in result):
-        return prefix,*result
-    prefix=_archived_root(root,rev)
-    ids=subprocess.check_output(['git','-C',str(root),'rev-parse',rev+':'+prefix+'index.json',
-        rev+':'+prefix+'faces/world'],creationflags=subprocess.CREATE_NO_WINDOW).decode().splitlines()
-    if len(ids)!=2:raise ValueError('Missing territory catalog or world tree')
-    return prefix,*ids
+    return tuple(remote('catalog',revision=rev))
+
+
+from history_sources import remote
 
 
 def catalog_root(root,rev):
     return catalog_objects(str(root),rev)[0]
-
-
-def _archived_root(root,rev):
-    # Resolve historical snapshots without a second write layout.
-    raw=subprocess.check_output(['git','-C',str(root),'show',rev+':archive/index.json'],
-        creationflags=subprocess.CREATE_NO_WINDOW)
-    suffix='faces/world/manifest.json'
-    paths=[p[:-len(suffix)] for p in json.loads(raw)['files'] if p.endswith('/'+suffix)]
-    if len(paths)!=1:
-        raise ValueError('Expected one archived world topology: '+rev)
-    return paths[0]
 
 
 @lru_cache(maxsize=12)

@@ -42,6 +42,32 @@ def example(root):
 
 
 class ExtractionTest(unittest.TestCase):
+    def test_verified_remote_archive_without_local_zip(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = example(root)
+            data = source.archive.read_bytes()
+            source.archive.unlink()
+            parts = [data[i:i+113] for i in range(0, len(data), 113)]
+            objects = {sha256(b).hexdigest(): b for b in parts}
+            meta = json.dumps(dict(schema="pando-remote-file-v1", bytes=len(data),
+                                   sha256=sha256(data).hexdigest(),
+                                   parts=[sha256(b).hexdigest() for b in parts])).encode()
+            key = sha256(meta).hexdigest()
+            objects[key] = meta
+            source.receipt["remoteObject"] = key
+            def download(url, timeout):
+                return io.BytesIO(objects[url.rsplit("/", 1)[-1]])
+            with patch.object(wp._RemoteArchive, "chunk", 113), patch.object(wp.urllib.request, "urlopen", download):
+                with source.acquire() as db:
+                    self.assertEqual(sha256(db.read_bytes()).hexdigest(), source.receipt["gpkgSha256"])
+                self.assertFalse(source.archive.exists())
+                objects[sha256(parts[0]).hexdigest()] = b"corrupt"
+                with self.assertRaisesRegex(ValueError, "Corrupt remote source"):
+                    with source.acquire():
+                        self.fail("Corrupt archive opened")
+                self.assertFalse(source.path.exists())
+
     def test_batch_shares_one_source_and_reuses_a_verified_result(self):
         import world_boundary_batch as batch
         with TemporaryDirectory() as folder:
