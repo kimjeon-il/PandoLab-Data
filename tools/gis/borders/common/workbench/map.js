@@ -1,7 +1,8 @@
 const unit=254000/96;let modernParts=[];
 let cat,date,active=[],comparisonActive=[],referenceActive=[],referenceDate,comparisonDate,picked='',report,deltaReport,loading=false,seq=0,analysis=0,drag,frame;
 let comparisonRevision='',referenceCatalog;
-const cache=new Map(),on=id=>el(id).checked,txt=(id,v)=>el(id).textContent=v;
+let cache=new Map(),inflight=new Map(),pathProjection;
+const on=id=>el(id).checked,txt=(id,v)=>el(id).textContent=v;
 function parse(A){
  const B=[];
  for(let i=0;i<A.length;){
@@ -303,7 +304,7 @@ function dateRows(c,d){
 }
 // Only immutable projected paths cross a page reload. Drafts, permissions,
 // dates, and generation numbers belong to this live review.
-const inflight=new Map(),requests=new Map();
+const requests=new Map();
 const pathDB=new Promise((resolve,reject)=>{
  const open=indexedDB.open('review-paths',1);
  open.onupgradeneeded=()=>{
@@ -344,7 +345,7 @@ async function persist(projection,entries){
  };
  await finished;
 }
-async function restorePaths(ids,projection){
+async function restorePaths(ids,projection,cache){
  const db=await pathDB;
  if(!db||!projection)return;
  const store=db.transaction('shapes').objectStore('shapes');
@@ -353,8 +354,8 @@ async function restorePaths(ids,projection){
   if(row&&row.hash===await checksum(row.data))cache.set(id,parse(new Float32Array(row.data)));
  }));
 }
-async function fetchPaths(ids,source,ready){
- try{await restorePaths(ids,source.projection)}catch(error){console.warn('Projection cache read failed',error)}
+async function fetchPaths(ids,source,ready,cache){
+ try{await restorePaths(ids,source.projection,cache)}catch(error){console.warn('Projection cache read failed',error)}
  const missing=ids.filter(id=>!cache.has(id));
  if(!missing.length)return;
  if(missing.length<ids.length)ready();
@@ -381,30 +382,30 @@ async function fetchPaths(ids,source,ready){
  }
 }
 async function loadShapes(rows,source,ready){
- const ids=[],wait=new Set();
+ const flights=inflight,ids=[],wait=new Set();
  for(const id of new Set(rows.filter(o=>!o.draft).map(o=>o.h))){
   if(cache.has(id)){const parts=cache.get(id);cache.delete(id);cache.set(id,parts)}
-  else if(inflight.has(id))wait.add(inflight.get(id));
+  else if(flights.has(id))wait.add(flights.get(id));
   else ids.push(id);
  }
  if(ids.length){
-  const task=fetchPaths(ids,source,ready).finally(()=>{for(const id of ids)inflight.delete(id)});
-  for(const id of ids)inflight.set(id,task);
+  const task=fetchPaths(ids,source,ready,cache).finally(()=>{for(const id of ids)flights.delete(id)});
+  for(const id of ids)flights.set(id,task);
   wait.add(task);
  }
  await Promise.all(wait);
 }
 async function loadCatalog(revision,previous){
- const data=await api('catalog',{revision,knownCatalogId:previous?.catalogId});
+ const data=await api('catalog',{revision,knownCatalogId:previous?.catalogId,knownProjection:previous?.projection});
  if(!data.baseCatalogId)return data;
  if(data.baseCatalogId!==previous?.catalogId)throw Error('Catalog base changed');
  const {baseCatalogId,changes,order,...next}=data;
- if(!changes)return {...next,rows:previous.rows,prepared:previous.prepared};
+ if(!changes)return {...next,rows:previous.rows,prepared:next.prepared??previous.prepared};
  const byId=new Map(previous.rows.map(row=>[row.id,row]));
  for(const row of changes)byId.set(row.id,row);
  const rows=order.map(id=>byId.get(id));
  if(rows.some(row=>!row))throw Error('Incomplete catalog delta');
- const prepared=new Set([...(previous.prepared||[]),...(next.prepared||[])]);
+ const prepared=new Set([...(previous.projection===next.projection?previous.prepared||[]:[]),...(next.prepared||[])]);
  const bound=new Set(rows.flatMap(row=>row.geo.map(binding=>binding[2])));
  return {...next,rows,prepared:[...prepared].filter(h=>bound.has(h))};
 }
@@ -437,7 +438,7 @@ function draftRows(rows,source,day){
 async function loadDrafts(rows,source,day){
  const ids=rows.filter(o=>o.draft&&!o.parts).map(o=>o.id);
  if(!ids.length)return;
- const q={rev:source.rev,date:day,ids},key=JSON.stringify([q,source.faceState?.generation]);
+ const q={rev:source.rev,date:day,ids},key=JSON.stringify([q,source.projection,source.faceState?.generation]);
  if(!requests.has(key))requests.set(key,api('faces',q).finally(()=>requests.delete(key)));
  const packet=await requests.get(key);
  if(source.faceState&&packet.generation!==source.faceState.generation)throw Error('편집 세대 변경 · 다시 확인 중');
@@ -482,6 +483,10 @@ async function displayDate(d,update,compareDate,targetDate,carried){
  const c=update?.faceState?{...cat,faceState:mergeFaceState(cat.faceState,update.faceState),sync:update.sync}:
   update||!cat?await loadCatalog(pinned,cat):cat;
  if(token!==seq)return;
+ // Detach old requests too, so a late response cannot populate a new projection.
+ if(pathProjection!==c.projection){
+  cache=new Map();inflight=new Map();pathProjection=c.projection;
+ }
  const next=dateRows(c,d);
  const after=multi?(target===d?next:dateRows(c,target)):[];
  const modernRows=needModern?c.rows.flatMap(f=>f.geo.filter(v=>!v[1]).map(v=>({h:v[2]}))):[];
@@ -1069,9 +1074,10 @@ async function start(){
    const h=await api('head',{rev:cat?.rev,generation:cat?.faceState?.generation,pendingKey:cat?.faceState?.pendingKey,incremental:true});
    if(token!==seq||loading||edit||pinned)return;
    syncLabel(h.sync);status(h);
-   const changed=h.rev!==cat?.rev||h.pendingKey!==(cat?.faceState?.pendingKey??null)||h.generation!==cat?.faceState?.generation||!displayToken;
+   const formatChanged=h.displayFormat!==cat?.displayFormat;
+   const changed=formatChanged||h.rev!==cat?.rev||h.pendingKey!==(cat?.faceState?.pendingKey??null)||h.generation!==cat?.faceState?.generation||!displayToken;
    if(!pendingBatch&&!repairQueue.length&&changed){
-    await refresh(date||localDay(),h.rev===cat?.rev&&h.faceState?h:true);
+    await refresh(date||localDay(),!formatChanged&&h.rev===cat?.rev&&h.faceState?h:true);
     if(!edit)status(h);
    }else if(!locallyQueued&&!pending&&(h.syncWarning||/^(연결|원격)/.test(el('msg').textContent)))txt('msg',h.syncWarning||'');
   }

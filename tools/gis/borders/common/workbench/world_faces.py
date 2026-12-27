@@ -268,7 +268,7 @@ def _draft_paths(r,db,rev,count,day,requested):
     paths,intervals,groups,keys={},{},{},{}
     for owner in sorted(live.intersection(requested)):
         selected=tuple(required_indices(scopes,dependency_scope({},owners=[owner]),(day,day)))
-        key=digest(['projected-path-1',topology,owner,[rows[i][0].hex() for i in selected]])
+        key=digest(['projected-path-1',r.PROJECTION_FORMAT,topology,owner,[rows[i][0].hex() for i in selected]])
         hit=db.execute("""SELECT first,last,body,checksum FROM draft_paths
                           WHERE cache_key=? AND first<=? AND last>=?""",(key,day,day)).fetchone()
         if hit:
@@ -286,7 +286,7 @@ def _draft_paths(r,db,rev,count,day,requested):
             start,end=interval
             if owner not in ids or owner in paths or not start<=day<=end:raise ValueError('Invalid draft response')
             g=sh.geometry.shape(geometry)
-            screen=sh.transform(g,lambda xy:np.column_stack(r.proj.transform(*xy.T))/r.U)
+            screen=r.project_geometry(g,registered=False)
             raw=r.encode(screen)
             paths[owner]=base64.b64encode(raw).decode()
             intervals[owner]=interval

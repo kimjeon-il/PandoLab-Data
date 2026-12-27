@@ -67,7 +67,7 @@ class ReviewWorkbench(unittest.TestCase):
         def row(owner,h):
             return dict(id=owner,life=[['1900','']],geo=[['1900','',h]],parents=[],sources=[])
         rows=[row('A','a'),row('B','b'),row('C','far')]
-        reader=SimpleNamespace(__file__=__file__,CACHE_FORMAT='projection',digest='reference',U=1,
+        reader=SimpleNamespace(__file__=__file__,PROJECTION_FORMAT='projection',digest='reference',U=1,
             proj=Transformer.from_crs(4326,4326,always_xy=True),shape=lambda h:(raw[h],None),
             original=raw.get,assets=raw,payload=[],lakejs='',edition=lambda *args:None)
         q=dict(id='A',date='1910-01-01',tol=.25)
@@ -102,6 +102,34 @@ class ReviewWorkbench(unittest.TestCase):
                 self.assertIsNone(lookup())
                 db.execute('INSERT INTO footprints VALUES (?,?)',('new','[[50,0,51,1]]'))
                 self.assertTrue(lookup()['cached'])
+
+    def test_prepared_cache_only_refreshes_dependent_outputs(self):
+        import review
+        from contextlib import ExitStack
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as folder,ExitStack() as stack:
+            meta,paths=review.PreparedReader(),review.PreparedReader()
+            stack.enter_context(patch.multiple(review,LOCAL=Path(folder),_metadata=meta,
+                _projection=paths,_trim_added=0,_recent={}))
+            for kind in review.PREPARED:
+                review.cache_put(kind,'unchanged',kind.encode())
+            stack.callback(meta.db.close)
+            stack.callback(paths.db.close)
+            def check(missing):
+                with patch.object(review,'PREPARED',review.prepared_formats()):
+                    for kind in review.PREPARED:
+                        expected=None if kind in missing else kind.encode()
+                        self.assertEqual(review.cache_get(kind,'unchanged'),expected)
+                        self.assertEqual(review.cache_keys(kind),set() if expected is None else {'unchanged'})
+                        self.assertIsNone(review.cache_get(kind,'changed'))
+            with patch.object(review,'read_catalog',side_effect=AssertionError('unexpected I/O')):
+                check(set())
+            with patch.object(review,'U',review.U*2):
+                check({'projected'})
+            with patch.object(review,'catalog_row',review.span):
+                check({'descriptor','territory-catalog'})
+            with patch.object(review,'territorial_assets',review.key):
+                check({'territory-catalog'})
 
     def test_projection_eviction_never_blocks_catalog_reads(self):
         import review
@@ -230,9 +258,9 @@ class ReviewWorkbench(unittest.TestCase):
             self.assertEqual(load.call_count,1)
             self.assertEqual(same['rev'],'second')
             self.assertIs(same['rows'],versions[0]['rows'])
-            self.assertNotIn('rows',review.catalog_response(same,'x'))
+            self.assertNotIn('rows',review.catalog_response(same,same['catalogId']))
             changed=review.base_catalog('third')[0]
-            delta=review.catalog_response(changed,'x')
+            delta=review.catalog_response(changed,same['catalogId'])
             self.assertEqual(delta['changes'],[dict(id='B',geo=['y'])])
             self.assertEqual(delta['order'],['A','B'])
             self.assertEqual(review.catalog_response(changed,'missing'),changed)
@@ -402,6 +430,9 @@ class ReviewWorkbench(unittest.TestCase):
                 with reader:reader.execute("UPDATE draft_paths SET body=x'00'")
                 self.assertEqual(faces.display(review,'draft',day,['A']),reply)
                 self.assertEqual(call.call_count,3)
+                with patch.object(review,'PROJECTION_FORMAT','changed'):
+                    self.assertEqual(faces.display(review,'draft',day,['A']),reply)
+                    self.assertEqual(call.call_count,4)
 
     def test_scoped_edits_follow_predecessors_and_keep_global_generation(self):
         import world_faces as faces
@@ -422,7 +453,7 @@ class ReviewWorkbench(unittest.TestCase):
                 self.assertEqual([e['stamp'] for e in result],['ancestor','shared','neighbour'])
                 self.assertEqual(faces.scoped_records(db,'test',2,[day,day],query),[])
                 with patch.object(faces,'call',return_value=[]) as call:
-                    reply=faces.display(None,'test',day,['A'])
+                    reply=faces.display(SimpleNamespace(PROJECTION_FORMAT='fixture'),'test',day,['A'])
                     self.assertEqual(reply['generation'],4)
                     self.assertEqual([e['stamp'] for e in call.call_args.kwargs['edits']],['ancestor','shared'])
 

@@ -3,7 +3,7 @@ import os, base64, functools, gzip, hashlib, json, re, subprocess, threading, ti
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import numpy as np
 import shapely as sh
-from pyproj import Transformer, __version__ as pyproj_version
+from pyproj import Transformer, __version__ as pyproj_version, proj_version_str
 
 CODE=Path(__file__).resolve().parent
 HERE=Path.home()/'Downloads/PandoLab-coastlines/history-review'
@@ -39,7 +39,6 @@ git=['git','-C',LIB]
 LOCAL=Path(os.environ.get('PANDO_REVIEW_DATA', 'D:/dev/worktrees/PandoLab-review-data'))
 SOURCE_CACHE=LOCAL/'sources'
 CACHE_LIMIT=512*1024*1024
-CACHE_FORMAT='review-v1:'+sh.__version__+':'+pyproj_version+':'+hashlib.sha256((Path('D:/dev/PandoLab/scripts/lib/globe-face-topology.mjs')).read_bytes()).hexdigest()
 
 # Metadata readers must not queue behind projection I/O or cache maintenance.
 class PreparedReader:
@@ -83,7 +82,7 @@ def cache_store(kind):
 
 
 def cache_get(kind,h):
-    key=(CACHE_FORMAT+':'+kind,h)
+    key=(PREPARED[kind],h)
     store=cache_store(kind)
     row=store.run(lambda db:db.execute('SELECT body,used FROM prepared WHERE kind=? AND hash=?',key).fetchone())
     if row is None:return None
@@ -98,13 +97,13 @@ def cache_get(kind,h):
 
 
 def cache_keys(kind):
-    return _metadata.run(lambda db:{h for h, in db.execute('SELECT hash FROM prepared WHERE kind=?',(CACHE_FORMAT+':'+kind,))},set())
+    return _metadata.run(lambda db:{h for h, in db.execute('SELECT hash FROM prepared WHERE kind=?',(PREPARED[kind],))},set())
 
 
 def cache_put(kind,h,body):
     global _trim_added
     compressed=zlib.compress(body,1)
-    key=CACHE_FORMAT+':'+kind,h
+    key=PREPARED[kind],h
     cache_store(kind).run(lambda db:db.execute('INSERT OR REPLACE INTO prepared VALUES (?,?,?,?)',(*key,compressed,time.time_ns())))
     with _trim_lock:_trim_added+=len(compressed)
 
@@ -270,9 +269,9 @@ def _single_flight(key,build):
         with catalog_lock:_catalog_flights.pop(key,None)
 
 
-def _catalog_version(rev,oid):
+def _catalog_version(rev,oid,catalog_id):
     with catalog_lock:
-        if oid in _catalog_versions:return _catalog_versions[oid]
+        if catalog_id in _catalog_versions:return _catalog_versions[catalog_id]
     cached=cache_get('territory-catalog',oid)
     if cached is not None:
         rows,assets=json.loads(cached)
@@ -283,7 +282,7 @@ def _catalog_version(rev,oid):
     version=(rows,assets)
     with catalog_lock:
         if len(_catalog_versions)>=6:_catalog_versions.pop(next(iter(_catalog_versions)))
-        _catalog_versions[oid]=version
+        _catalog_versions[catalog_id]=version
     return version
 
 
@@ -292,8 +291,9 @@ def base_catalog(rev):
     import world_faces
     def load():
         oid=world_faces.catalog_objects(LIB,rev)[1]
-        rows,assets=_single_flight(('index',oid),lambda:_catalog_version(rev,oid))
-        return dict(rev=rev,modern=digest,rows=rows,scopedReview=True,worldFaces=True,catalogId=oid),assets
+        catalog_id=CATALOG_FORMAT+':'+oid
+        rows,assets=_single_flight(('index',catalog_id),lambda:_catalog_version(rev,oid,catalog_id))
+        return dict(rev=rev,modern=digest,rows=rows,scopedReview=True,worldFaces=True,catalogId=catalog_id),assets
     return _single_flight(('revision',rev),load)
 
 
@@ -325,6 +325,10 @@ def territorial_assets(idx):
             assets.setdefault(h,a)
     return ids,assets
 
+def bind_geometry(row,hashes):
+    return {**row,'geo':[v+[h] for (v,_),h in zip(row['geo'],hashes)]}
+
+
 def read_catalog(rev,oid):
     rows=[]
     # Fetch just the catalog blob. Its name is independent of the 7,000+
@@ -351,7 +355,7 @@ def read_catalog(rev,oid):
             else:row=prepared[0]
             hashes=tuple(ids[tuple(ref)] for _,ref in row['geo'])
             if prepared is None or hashes!=prepared[1]:
-                bound={**row,'geo':[v+[h] for (v,_),h in zip(row['geo'],hashes)]}
+                bound=bind_geometry(row,hashes)
                 descriptors[content]=prepared=(row,hashes,bound)
             rows.append(prepared[2])
         if len(descriptors)>2048:
@@ -367,6 +371,38 @@ def encode(g):
             xy=sh.get_coordinates(ring)
             blocks.extend(([len(xy)],xy.ravel()))
     return np.concatenate(blocks).astype('<f4').tobytes()
+
+def project_geometry(g,*,registered):
+    def transform(xy):
+        screen=np.column_stack(proj.transform(*xy.T))/U
+        return screen.astype('f').astype(float) if registered else screen
+    return sh.transform(g,transform)
+
+
+def prepared_formats():
+    # Fingerprint only the value producers. I/O, scheduling, diagnostics and
+    # display-review receipts do not affect the bytes in these caches.
+    import ast, inspect
+    def recipe(kind,*inputs):
+        values=[ast.dump(ast.parse(inspect.getsource(v))) if callable(v) else v for v in inputs]
+        return kind+':'+hashlib.sha256(json.dumps(values).encode()).hexdigest()
+
+    descriptor=recipe('descriptor',span,key,catalog_row)
+    catalog=recipe('territory-catalog',descriptor,territorial_assets,bind_geometry)
+    # The registered outline itself is signed by contentSha256. It is read
+    # from stored presentation pages, independently of the editing topology.
+    original=recipe('world-topology','geojson-wkb-1',sh.__version__,sh.geos_version_string)
+    projection=recipe('projected',original,proj.definition,U,pyproj_version,proj_version_str,
+                      project_geometry,encode)
+    return {'descriptor':descriptor,'territory-catalog':catalog,
+            'world-topology':original,'projected':projection}
+
+
+PREPARED=prepared_formats()
+PROJECTION_FORMAT=PREPARED['projected']
+CATALOG_FORMAT=PREPARED['territory-catalog']
+DISPLAY_FORMAT=hashlib.sha256((CATALOG_FORMAT+PROJECTION_FORMAT).encode()).hexdigest()
+
 
 @functools.lru_cache(560)
 def original(h):
@@ -385,7 +421,7 @@ def shape(h):
     if cached is not None:
         n=struct.unpack_from('<I',cached)[0]
         return sh.from_wkb(cached[4:4+n]),cached[4+n:]
-    g=sh.transform(original(h),lambda xy:(np.column_stack(proj.transform(*xy.T))/U).astype('f').astype(float))
+    g=project_geometry(original(h),registered=True)
     data=encode(g);wkb=sh.to_wkb(g)
     cache_put('projected',h,struct.pack('<I',len(wkb))+wkb+data)
     return g,data
@@ -535,7 +571,8 @@ def request(path,q):
             generation=world_faces.generation(journal,rev)
             pending=world_faces.pending_keys(journal,rev)
         pending_key=world_faces.digest(pending) if pending else None
-        result=dict(workbench=24,rev=wire_revision,generation=generation,carry=bool(pending),
+        result=dict(workbench=25,displayFormat=DISPLAY_FORMAT,
+                    rev=wire_revision,generation=generation,carry=bool(pending),
                     pendingKey=pending_key,syncWarning=sync_error,sync=sync)
         if q.get('rev')==wire_revision and (q.get('generation')!=generation or q.get('pendingKey')!=pending_key):
             result['faceState']=world_faces.snapshot(rev,True,q.get('generation') if q.get('incremental') else 0)
@@ -554,12 +591,13 @@ def request(path,q):
             if len(admitted)>=32:admitted.clear()
             admitted.add(rev)
         result=catalog_response(catalog,q.get('knownCatalogId'))
-        if 'rows' in result or 'changes' in result:
-            needed=assets if 'rows' in result else {binding[2] for row in result['changes'] for binding in row['geo']}
+        projection_changed=q.get('knownProjection')!=PROJECTION_FORMAT
+        if 'rows' in result or 'changes' in result or projection_changed:
+            needed=assets if 'rows' in result or projection_changed else {binding[2] for row in result['changes'] for binding in row['geo']}
             result={**result,'prepared':list(cache_keys('projected').intersection(needed))}
         display.timing=(f'catalog;dur={(indexed-started)*1000:.1f}, journal;dur={(projected-indexed)*1000:.1f}, '
                         f'change_set;dur={(time.perf_counter()-projected)*1000:.1f}')
-        return {**result,'rev':wire_revision,'sync':sync,'faceState':state,'projection':CACHE_FORMAT}
+        return {**result,'rev':wire_revision,'sync':sync,'faceState':state,'projection':PROJECTION_FORMAT,'displayFormat':DISPLAY_FORMAT}
     if q['rev']!=wire_revision:raise ValueError('review changed')
     if path=='/faces':
         import world_faces

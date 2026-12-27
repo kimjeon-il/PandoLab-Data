@@ -248,7 +248,7 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False):
     reusable=not (rules or q.get('draft') or q.get('fresh'))
     if lookup_only and not reusable:return None
     recipe=[sha(Path(x).read_bytes()) for x in (__file__,arcs.__file__,compare.__file__,precision.__file__,r.__file__)]
-    focus=key([h,reference,bool(q.get('changedOnly')),r.CACHE_FORMAT,recipe])
+    focus=key([h,reference,bool(q.get('changedOnly')),r.PROJECTION_FORMAT,recipe])
     spatial=saved_scope(db,focus,live) if reusable else None
     if spatial is None and lookup_only:return None
     pending=None
