@@ -14,7 +14,7 @@ import io
 import urllib.request
 
 LIBRARY = Path(__file__).resolve().parents[3]
-SOURCES = LIBRARY / "private-evidence/gis/preserved-sources"
+SOURCES = LIBRARY / "geography/global/reference-maps/.private/lsib"
 ZIP_SHA = "6b1bbad9d2c8ad4326db957756aa197d9bb0db907e1cdd36aa86a4bbf758e421"
 GPKG_SHA = "55fab422ef09e35eb48d68141b9ece0ace86d4276dfe332a04dfd401c0bfc80c"
 WORLD_RECEIPT = {

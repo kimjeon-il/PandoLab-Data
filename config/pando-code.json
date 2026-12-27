@@ -1,6 +1,6 @@
 {
   "repository": "kimjeon-il/PandoLab",
-  "revision": "611fb38e8f0b8f6f0fb815fa6b6a3387cb8e9831",
+  "revision": "c0298194c0cbcd8f063d49860544d97febe18caf",
   "files": {
     "assets/js-vendor/polygon-clipping.min.js": "8c1ed56df8b1f97b047f82d91b910aacdaff67d8d9a55f2495eb26e8369186f7",
     "config/historical-territorial-continuations.json": "22b64e44952467cb633c50807b3839ed044930b9eb7a8938393cfaa7d0989a81",
@@ -23,7 +23,8 @@
     "src/data/builtin-country-files.js": "56edfbb1858cc8389d5b1a90ff94c0b9919545a90acd51eb6ecf6999cfeb5702",
     "src/data/builtin-country-identity.js": "3957f599ed85fcfe7995edfba2d6a66dd5468cb9c160935910ae7610a0c15640",
     "src/data/builtin-world-catalog.js": "698c605e6db2e0395c1471aacee2fa5979e8e2156bb7f6704148d5e6428623c6",
-    "src/data/builtin-world-loader.js": "49fb9f5aafc5c46301e14d4e277cc0c04db982dae711a6c3831c007bb690c1c2",
+    "src/data/builtin-flag-assets.js": "384445f1d5d35d8a50870883cda787ffcf200d93dd9506c34dba76fc02d64aed",
+    "src/data/builtin-world-loader.js": "8a06d05edfff70e15fa5c2e718b099e8f5afb83d144be50f4fb26da58256c464",
     "src/data/external-runtime-data.js": "ba49984f79a846dabbb8910e07b8995f0e6a4bd8ae27599522553efa7e0ffbdf",
     "src/data/inspection-source.js": "e502adc0114f4031e274ab9883a7f4452738e706c66935ff72ed04a768a77638",
     "src/data/map-project-manifest.js": "4330edcb8894b274493eaf435c0575fb154d9edead6cde293be5d66332fa03ac",
@@ -35,7 +36,7 @@
     "src/data/prepared-mesh-publication.js": "1a1606f56e1daf92be6aee75e8ed44c573d04d556b7f9434257cf4ee524e4afb",
     "src/data/runtime-manifest-assets.js": "f0f1d6cd54081b82cd98f8d9effb5ffe825b3d0e0c0131fc042401bd82141d69",
     "src/data/stored-asset-cache.js": "28ab9a70900aeedc4d9666b2dd3c45ef6eec24d3647af2fc0bb468646dc81437",
-    "src/data/stored-asset-loader.js": "96db74c915edbd0a8ffc2db64080fdaaa52c0b49e04718548dbba8a11597b3f5",
+    "src/data/stored-asset-loader.js": "8626faa853df043de01faf497360397ca3f563d02f68de596992914c52ba172a",
     "src/data/stored-content-cache.js": "b269b2f7e45d4f56addbe01dfd322885c19ddf1252d550a10046d52d628a62ff",
     "src/data/territorial-source-format.js": "dbdbd3238dda1c887eb0cd6895415a7c0f358fdb92823e29bc3179a7d49b9c48",
     "src/data/world-bundle-manifest.js": "470ea45daefdd150d1232a9867e5a0fc630573f35f83036225e31f88fb875e49",
@@ -102,7 +103,7 @@
     "src/runtime/worker-rpc.js": "f43b28bc662da10fec75fed8798fda4825a22d12128244d7a183cb446a3a2ef6",
     "src/runtime/workers/worker-rpc-host.js": "fb0f0a86c8ee9be2c02cf198f6efa6c1f1f361150f7fd4d04918fdfc475217ae",
     "src/ui/color-adapter.js": "e32fc33ec290061cc93e8a416a16adbe87a6af1d207336148014b2552830a9b4",
-    "src/ui/country-flags.js": "65a8ebf5aab18a85b173dc7f71311cbb264bebc37fe30746ad57503944cffa5f",
+    "src/ui/country-flags.js": "e372d383e1ea040c3e12068f3d0302d40f4d869c3b28e2a5711e244c7091d1ea",
     "src/ui/layer-presentation.js": "449375c71f25bc5a94ff228e65828f7d663ba423abb76f418037be300a310bf4",
     "src/ui/user-preferences.js": "7fa1efb0e079d6da97e35cee9b05b210ecac1e9050e61ee3fed602d58d94c8d6",
     "tests/fixtures/historical-world-cases.mjs": "16573b2e83368f5210789f9ffedba2fe8c2e07319728ff00e5ed8282f5d3c14c",
@@ -122,14 +123,14 @@
     "tools/data/builtin-geometry-bytes.mjs": "fd7e2d426debf411bc342256b1a9fccc0db30d9f94fdfa4b9ee1e4d242942407",
     "tools/data/chunked-original-source.mjs": "f7bae0c0138efa9df414d45a454e138309288678dba08c0e912457480a3b94f4",
     "tools/data/library-archive.mjs": "f3872011f752a214adabd61e510df0a3b5d955e5c66212526926abf49b110e60",
-    "tools/data/library-content.mjs": "170a68a30e2592102d365c9a72a3a8452244d44b7b23f8db83d74c43b3c5cad9",
+    "tools/data/library-content.mjs": "9b4cd87b3a139f162ca5767686c351b71e2635d88357b35923267d37c2eab610",
     "tools/data/library-context.mjs": "78d946dcaf4daffc33cc8550852efc49e2f8298be333b77a3b34733645c9c044",
     "tools/data/library-editions.mjs": "ac23a082f25061c8d65b86020d1ce0f80ca768fc856a96f3d44f4d73f68dfc38",
     "tools/data/library-git.mjs": "dabfe643d107fbf5668c891589c8b570ec8b890eae6ccae58c2bea6707551841",
     "tools/data/library-reader.mjs": "6da5a5f0400a9698402cc723c36bd56d5a695b45a99ed5795992d63d9a1c3436",
     "tools/data/library-remote.mjs": "996444096c7ed9bf74a3568a9a42632e92d6509f7fe8041482a314c0cf2cc0e6",
     "tools/data/library-report-layout.mjs": "95fb847e7d0ab985d7213baae7c1d3024e2d93703a058cea50e1eab06d968fb4",
-    "tools/data/library-reports.mjs": "6c22ac99eccb4fc52705f7e715447b2f67bf1d9326bbb4b296164694c2c825de",
+    "tools/data/library-reports.mjs": "8614f775baf9b91529001dfc1740ea31c1de5e607aa823bdbfd40ae6c836b3c0",
     "tools/data/library-runtime-index.mjs": "2a31f278411bec737b7eb0d6510410c424f16bc91f1278e76779102a38b42a69",
     "tools/data/library-runtime.mjs": "530ec2fbd969f27f1ab94ead977728a9d510527fd48b46d5f11372dcf8d7e1d4",
     "tools/data/report-paths.mjs": "ad4bfa139c5bd77d0ed9d7a93f9634066f77f4698fa17a564632d51fad1d7caa",
@@ -194,6 +195,7 @@
     "tools/gis/whole-original-source-review.mjs": "28b45b3a4e7fdc9c008e3cc28ceb811b98fdffeb7f543529854722daaa997d7f",
     "tools/lib/geonames-policy.mjs": "67a5da34ca2309673ed8398fd2dc12909cb2f9b6b6cc629cd48e88249fb6f407",
     "tools/lib/geonames-zip.mjs": "5faedc56b1111c88c1b47d7b3dd598c4cd6c3c297f7e64ef2035cd24c14292b8",
-    "tools/map-image/native-resample.mjs": "e81139ebdba40d74b6e210bec782c70f8dcab86ef5bbd07fc180fbb8b20c742d"
+    "tools/map-image/native-resample.mjs": "e81139ebdba40d74b6e210bec782c70f8dcab86ef5bbd07fc180fbb8b20c742d",
+    "tools/wasm/pandolab-core.js": "1010d19a59079d78a1dd2b0ec4742f4f5410ba389a0872aaf1c55ca1487e27c5"
   }
 }
