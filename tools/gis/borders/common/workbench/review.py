@@ -535,7 +535,7 @@ def request(path,q):
             generation=world_faces.generation(journal,rev)
             pending=world_faces.pending_keys(journal,rev)
         pending_key=world_faces.digest(pending) if pending else None
-        result=dict(workbench=23,rev=wire_revision,generation=generation,carry=bool(pending),
+        result=dict(workbench=24,rev=wire_revision,generation=generation,carry=bool(pending),
                     pendingKey=pending_key,syncWarning=sync_error,sync=sync)
         if q.get('rev')==wire_revision and (q.get('generation')!=generation or q.get('pendingKey')!=pending_key):
             result['faceState']=world_faces.snapshot(rev,True,q.get('generation') if q.get('incremental') else 0)

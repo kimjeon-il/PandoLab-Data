@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import zlib
 import subprocess
 import threading
 from queue import LifoQueue
@@ -43,7 +44,7 @@ class FaceWorker:
             self.sent.clear()
         packet=dict(revision=rev,action=action,**params)
         if 'edits' in params:
-            stamps=tuple(e['stamp'] for e in params['edits'])
+            stamps=tuple(e.get('journalBody',e['stamp']) for e in params['edits'])
             prior=self.sent.get(rev,())
             offset=0
             for a,b in zip(prior,stamps):
@@ -121,6 +122,11 @@ def journal():
                 db.execute("CREATE TABLE IF NOT EXISTS edition_catalog(root TEXT,rev TEXT,body TEXT NOT NULL,checksum TEXT NOT NULL,PRIMARY KEY(root,rev)) WITHOUT ROWID")
                 db.execute('CREATE INDEX IF NOT EXISTS pending_ready ON pending_edits(stamp,rev) WHERE error IS NULL')
                 db.execute('CREATE TABLE IF NOT EXISTS edit_dependencies(body BLOB PRIMARY KEY, scope TEXT NOT NULL) WITHOUT ROWID')
+                db.execute("""CREATE TABLE IF NOT EXISTS draft_paths(
+                    cache_key TEXT,first TEXT,last TEXT,body BLOB NOT NULL,checksum BLOB NOT NULL,
+                    size INTEGER NOT NULL,PRIMARY KEY(cache_key,first))""")
+                db.execute("""CREATE TABLE IF NOT EXISTS draft_topology(
+                    cache_key TEXT PRIMARY KEY,checksum TEXT NOT NULL,body BLOB NOT NULL,size INTEGER NOT NULL)""")
                 edit_payloads.initialize(db)
                 if mode=='wal':_initialized.add(identity)
         return db
@@ -227,7 +233,68 @@ def snapshot(rev,latest,after=0):
 def original(rev,asset):
     return sh.from_geojson(call(rev,'geometry',ref=asset['id']))
 
-_draft_cache={}
+def _path_checksum(key,start,end,body):
+    return hashlib.sha256((key+start+end).encode()+body).digest()
+
+
+def _store_paths(db,rows):
+    if not rows:return
+    # Never hold the writer while projecting or compressing geometry.
+    timeout=db.execute('PRAGMA busy_timeout').fetchone()[0]
+    try:
+        db.execute('PRAGMA busy_timeout=0')
+        with db:
+            db.executemany('INSERT OR REPLACE INTO draft_paths VALUES(?,?,?,?,?,?)',rows)
+            db.execute("""DELETE FROM draft_paths WHERE rowid IN
+                (SELECT id FROM (SELECT rowid id,sum(size) OVER (ORDER BY rowid DESC) total
+                                 FROM draft_paths) WHERE total>134217728)""")
+    except sqlite3.OperationalError as error:
+        if (error.sqlite_errorcode & 255) not in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED):raise
+    finally:db.execute(f'PRAGMA busy_timeout={timeout}')
+
+
+def _draft_paths(r,db,rev,count,day,requested):
+    # Scope before consulting the cache: a future or newly appended edit can
+    # change the dependencies even inside the old geometry's effective span.
+    receipt=cached_catalog(db,str(os.environ.get('PANDOLAB_LIBRARY_DATA_ROOT',JOURNAL.parent.parent)),rev)
+    topology=receipt[2] if receipt else rev
+    _range_rows(db,rev)
+    rows=db.execute("""SELECT e.body,t.stamp,t.ranges FROM edits e JOIN edit_ranges t USING(rev,generation)
+                       WHERE e.rev=? AND e.generation<=? ORDER BY e.generation""",(rev,count)).fetchall()
+    if len(rows)!=count:raise ValueError('Incomplete draft sequence')
+    live={owner for _,_,raw in rows for span in json.loads(raw)
+          if span['start']<=day<=span['end'] for owner in span['owners']}
+    scopes=[indexed_scope(db,body) for body,_,_ in rows]
+    paths,intervals,groups,keys={},{},{},{}
+    for owner in sorted(live.intersection(requested)):
+        selected=tuple(required_indices(scopes,dependency_scope({},owners=[owner]),(day,day)))
+        key=digest(['projected-path-1',topology,owner,[rows[i][0].hex() for i in selected]])
+        hit=db.execute("""SELECT first,last,body,checksum FROM draft_paths
+                          WHERE cache_key=? AND first<=? AND last>=?""",(key,day,day)).fetchone()
+        if hit:
+            start,end,body,checksum=hit
+            if checksum==_path_checksum(key,start,end,body):
+                paths[owner]=base64.b64encode(zlib.decompress(body)).decode()
+                intervals[owner]=[start,end]
+                continue
+        keys[owner]=key
+        groups.setdefault(selected,[]).append(owner)
+    for selected,ids in groups.items():
+        edits=[dict(stamp=rows[i][1],journalBody=rows[i][0].hex()) for i in selected]
+        prepared=[]
+        for owner,geometry,interval in call(rev,'drafts',date=day,ids=ids,edits=edits):
+            start,end=interval
+            if owner not in ids or owner in paths or not start<=day<=end:raise ValueError('Invalid draft response')
+            g=sh.geometry.shape(geometry)
+            screen=sh.transform(g,lambda xy:np.column_stack(r.proj.transform(*xy.T))/r.U)
+            raw=r.encode(screen)
+            paths[owner]=base64.b64encode(raw).decode()
+            intervals[owner]=interval
+            key=keys[owner]
+            body=zlib.compress(raw,1)
+            prepared.append((key,start,end,body,_path_checksum(key,start,end,body),len(body)))
+        _store_paths(db,prepared)
+    return dict(generation=count,paths=paths,intervals=intervals)
 
 
 def display(r,rev,day,requested,*,latest=False):
@@ -248,37 +315,8 @@ def display(r,rev,day,requested,*,latest=False):
         if pending:current_records(db,rev,target=dependency_scope({},owners=requested),interval=(day,day))
         count=generation(db,rev)
         if not requested:return dict(generation=count,paths={},intervals={})
-        selected=selected_bodies(db,rev,count,(day,day),owners=requested)
-        # Only verified, immutable editions can share decoded paths.
-        receipt=cached_catalog(db,str(os.environ.get('PANDOLAB_LIBRARY_DATA_ROOT',JOURNAL.parent.parent)),rev)
-        topology=receipt[2] if receipt else rev
-        key=(str(JOURNAL),topology,day,tuple(sorted(requested)),tuple(body for _,body in selected))
-        with _record_lock:hit=_draft_cache.get(key)
-        if hit is not None:
-            return dict(generation=count,paths=hit[0],intervals=hit[1])
-        edits=load_selected(db,rev,selected)
-    paths={}
-    intervals={}
-    affected=set()
-    for e in edits:
-        for span in e['ranges']:
-            if span['start']<=day<=span['end']:affected.update(span['owners'])
-    ids=sorted(affected.intersection(requested))
-    for owner,geometry,interval in (call(rev,'drafts',date=day,ids=ids,edits=edits) if ids else []):
-        intervals[owner]=interval
-        g=sh.geometry.shape(geometry)
-        screen=sh.transform(g,lambda xy:np.column_stack(r.proj.transform(*xy.T))/r.U)
-        paths[owner]=base64.b64encode(r.encode(screen)).decode()
-    # Generation belongs to the complete journal. Cache only the immutable
-    # paths for this dependency sequence, never a generation or an error.
-    if paths:
-        size=sum(map(len,paths.values()))
-        with _record_lock:
-            if size<=32*1024**2:
-                while len(_draft_cache)>=24 or sum(hit[2] for hit in _draft_cache.values())+size>32*1024**2:
-                    _draft_cache.pop(next(iter(_draft_cache)))
-                _draft_cache[key]=(paths,intervals,size)
-    return dict(generation=count,paths=paths,intervals=intervals)
+        return _draft_paths(r,db,rev,count,day,requested)
+
 
 def project(r,path):
     return np.column_stack(r.proj.transform(*np.asarray(path).T))/r.U
@@ -374,7 +412,7 @@ def replay(rev,edits,record,*,db=None):
     interval=request.get('periodRange')
     if db is not None:
         target=query_scope(db,rev,request,record,interval=interval)
-        prior=scoped_records(db,rev,len(edits),interval,target=target)
+        prior=scoped_records(db,rev,len(edits),interval,target=target,worker=True)
     else:
         target=dependency_scope(request,record)
         scopes=[dependency_scope(e['request'],e) for e in edits]
@@ -533,7 +571,7 @@ def cached_preview(rev,sequence,request_json):
     request=json.loads(request_json)
     interval=request.get('periodRange') if 'boundary' in request else None
     with closing(journal()) as db:
-        prior=scoped_records(db,rev,sequence,interval,request)
+        prior=scoped_records(db,rev,sequence,interval,request,worker=True)
     return preview(rev,prior,request)
 
 
@@ -760,8 +798,12 @@ def load_selected(db,rev,selected):
     return [cached[i] if i<len(cached) else json.loads(edit_payloads.read(db,body)) for i,body in selected]
 
 
-def scoped_records(db,rev,count,interval,request=None,owners=(),*,target=None):
-    return load_selected(db,rev,selected_bodies(db,rev,count,interval,request,owners,target=target))
+def scoped_records(db,rev,count,interval,request=None,owners=(),*,target=None,worker=False):
+    selected=selected_bodies(db,rev,count,interval,request,owners,target=target)
+    if not worker or not selected:return load_selected(db,rev,selected)
+    _range_rows(db,rev)
+    stamps=dict(db.execute('SELECT generation,stamp FROM edit_ranges WHERE rev=? AND generation<=?',(rev,count)))
+    return [dict(stamp=stamps[i+1],journalBody=body.hex()) for i,body in selected]
 
 
 def handle(r,route,q,rev,current):
@@ -777,7 +819,7 @@ def handle(r,route,q,rev,current):
         # UI inside points are projected. Only the anchored preview below
         # has canonical coordinates suitable for spatial dependency lookup.
         scope={**q,**q.get('transfer',{}),'inside':[]}
-        edits=scoped_records(db,rev,count,interval,scope)
+        edits=scoped_records(db,rev,count,interval,scope,worker=True)
         args=dict(edits=edits,id=q['id'],date=q['date'])
         if q.get('faceAction')=='restore':
             import editing
@@ -853,7 +895,7 @@ def handle(r,route,q,rev,current):
                     with db:
                         edit_payloads.queue(db,stamp,rev,json.dumps(record,ensure_ascii=False),place)
                     if 'boundary' in request and q.get('compareConflict'):
-                        prior=scoped_records(db,latest,len(active),interval,target=target)
+                        prior=scoped_records(db,latest,len(active),interval,target=target,worker=True)
                         paths=call(latest,'near',edits=prior,id=request['id'],date=request['date'],
                                    box=sh.LineString(record['before']).bounds)
                         return dict(localSaved=False,conflict=place,

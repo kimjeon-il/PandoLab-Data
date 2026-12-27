@@ -394,6 +394,14 @@ class ReviewWorkbench(unittest.TestCase):
                 self.assertTrue(reply['paths']['A'])
                 self.assertEqual(reply['generation'],i+1)
                 self.assertEqual(call.call_count,[1,1,2][i])
+            # Another connection can restore a valid path after restart.
+            with closing(faces.journal()) as reader:
+                self.assertEqual(reader.execute('SELECT count(*) FROM draft_paths').fetchone()[0],2)
+                self.assertEqual(faces.display(review,'draft',day,['A']),reply)
+                self.assertEqual(call.call_count,2)
+                with reader:reader.execute("UPDATE draft_paths SET body=x'00'")
+                self.assertEqual(faces.display(review,'draft',day,['A']),reply)
+                self.assertEqual(call.call_count,3)
 
     def test_scoped_edits_follow_predecessors_and_keep_global_generation(self):
         import world_faces as faces
