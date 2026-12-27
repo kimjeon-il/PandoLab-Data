@@ -358,6 +358,45 @@ class ReviewWorkbench(unittest.TestCase):
                 self.assertEqual(db.execute('SELECT stamp FROM pending_edits ORDER BY stamp').fetchall(),
                                  [('B',),('C',)])
 
+    def test_unrelated_append_reuses_drafts_with_latest_generation(self):
+        import world_faces as faces
+        from contextlib import closing
+        import review
+        day='1982-01-01'
+        def row(owner,stamp):
+            return dict(stamp=stamp,request=dict(id=owner),ranges=[dict(start=day,end=day,owners=[owner])])
+        geometry=dict(type='Polygon',coordinates=[[[1,1],[2,1],[2,2],[1,1]]])
+        with closing(faces.journal()) as db,patch.object(faces,'call',return_value=[('A',geometry,[day,day])]) as call:
+            for i,owner in enumerate(['A','B','A']):
+                self.assertTrue(faces.append_record(db,'draft',i,row(owner,str(i))))
+                reply=faces.display(review,'draft',day,['A'])
+                self.assertTrue(reply['paths']['A'])
+                self.assertEqual(reply['generation'],i+1)
+                self.assertEqual(call.call_count,[1,1,2][i])
+
+    def test_scoped_edits_follow_predecessors_and_keep_global_generation(self):
+        import world_faces as faces
+        from contextlib import closing
+        def item(name,owner,year,edge,**extra):
+            return dict(stamp=name,request=dict(id=owner,boundary=dict(edge=edge)),
+                        ranges=[dict(start=year+'-01-01',end=year+'-12-31',owners=[owner])],**extra)
+        with closing(faces.journal()) as db:
+            rows=[item('ancestor','B','1900','1',allocation=dict(edge=dict(start=20,count=2))),
+                  item('remote','D','1982','2',bounds=[40,40,41,41]),
+                  item('shared','A','1982','21'),
+                  item('neighbour','C','1982','9',bounds=[1,1,2,2])]
+            for i,row in enumerate(rows):self.assertTrue(faces.append_record(db,'test',i,row))
+            day='1982-10-01'
+            with patch.object(faces,'records',side_effect=AssertionError('full replay')):
+                query=dict(id='A',section=[[0,0],[1,1]])
+                result=faces.scoped_records(db,'test',4,[day,day],query)
+                self.assertEqual([e['stamp'] for e in result],['ancestor','shared','neighbour'])
+                self.assertEqual(faces.scoped_records(db,'test',2,[day,day],query),[])
+                with patch.object(faces,'call',return_value=[]) as call:
+                    reply=faces.display(None,'test',day,['A'])
+                    self.assertEqual(reply['generation'],4)
+                    self.assertEqual([e['stamp'] for e in call.call_args.kwargs['edits']],['ancestor','shared'])
+
     def test_boundary_selection_skips_only_a_disjoint_complete_journal(self):
         import world_faces as faces
         from contextlib import closing

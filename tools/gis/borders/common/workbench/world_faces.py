@@ -120,6 +120,7 @@ def journal():
                 db.execute("CREATE INDEX IF NOT EXISTS edit_range_stamp ON edit_ranges(rev,stamp)")
                 db.execute("CREATE TABLE IF NOT EXISTS edition_catalog(root TEXT,rev TEXT,body TEXT NOT NULL,checksum TEXT NOT NULL,PRIMARY KEY(root,rev)) WITHOUT ROWID")
                 db.execute('CREATE INDEX IF NOT EXISTS pending_ready ON pending_edits(stamp,rev) WHERE error IS NULL')
+                db.execute('CREATE TABLE IF NOT EXISTS edit_dependencies(body BLOB PRIMARY KEY, scope TEXT NOT NULL) WITHOUT ROWID')
                 edit_payloads.initialize(db)
                 if mode=='wal':_initialized.add(identity)
         return db
@@ -226,6 +227,9 @@ def snapshot(rev,latest,after=0):
 def original(rev,asset):
     return sh.from_geojson(call(rev,'geometry',ref=asset['id']))
 
+_draft_cache={}
+
+
 def display(r,rev,day,requested,*,latest=False):
     # An empty selection is the explicit edit-generation barrier. Ordinary
     # display reads only need the journal if an owner is live on this date.
@@ -241,7 +245,15 @@ def display(r,rev,day,requested,*,latest=False):
             pending=latest and pending_keys(db,rev)
             if not pending:
                 return dict(generation=generation(db,rev),paths={},intervals={})
-        edits=current_records(db,rev) if pending else records(db,rev)
+        if pending:current_records(db,rev,target=dependency_scope({},owners=requested),interval=(day,day))
+        count=generation(db,rev)
+        if not requested:return dict(generation=count,paths={},intervals={})
+        selected=selected_bodies(db,rev,count,(day,day),owners=requested)
+        key=(str(JOURNAL),rev,day,tuple(sorted(requested)),tuple(body for _,body in selected))
+        with _record_lock:hit=_draft_cache.get(key)
+        if hit is not None:
+            return dict(generation=count,paths=hit[0],intervals=hit[1])
+        edits=load_selected(db,rev,selected)
     paths={}
     intervals={}
     affected=set()
@@ -254,7 +266,16 @@ def display(r,rev,day,requested,*,latest=False):
         g=sh.geometry.shape(geometry)
         screen=sh.transform(g,lambda xy:np.column_stack(r.proj.transform(*xy.T))/r.U)
         paths[owner]=base64.b64encode(r.encode(screen)).decode()
-    return dict(generation=len(edits),paths=paths,intervals=intervals)
+    # Generation belongs to the complete journal. Cache only the immutable
+    # paths for this dependency sequence, never a generation or an error.
+    if paths:
+        size=sum(map(len,paths.values()))
+        with _record_lock:
+            if size<=32*1024**2:
+                while len(_draft_cache)>=24 or sum(hit[2] for hit in _draft_cache.values())+size>32*1024**2:
+                    _draft_cache.pop(next(iter(_draft_cache)))
+                _draft_cache[key]=(paths,intervals,size)
+    return dict(generation=count,paths=paths,intervals=intervals)
 
 def project(r,path):
     return np.column_stack(r.proj.transform(*np.asarray(path).T))/r.U
@@ -345,9 +366,17 @@ def independent(record,others):
     return True
 
 
-def replay(rev,edits,record):
+def replay(rev,edits,record,*,db=None):
     request=record['request']
-    result,stamp=preview(rev,edits,request)
+    interval=request.get('periodRange')
+    if db is not None:
+        target=query_scope(db,rev,request,record,interval=interval)
+        prior=scoped_records(db,rev,len(edits),interval,target=target)
+    else:
+        target=dependency_scope(request,record)
+        scopes=[dependency_scope(e['request'],e) for e in edits]
+        prior=[edits[i] for i in required_indices(scopes,target,interval)]
+    result,stamp=preview(rev,prior,request)
     if stamp!=record['stamp']:
         raise ValueError('공유 국경의 좌표·소속 또는 적용 기간이 달라졌습니다.')
     return dict(record,request=request,before=result.get('before'))
@@ -357,6 +386,7 @@ def append_record(db,rev,count,record,*,expected=None):
     # Compare and append under a short write transaction. No geometry work here.
     body=json.dumps(record,ensure_ascii=False)
     ranges=json.dumps(record['ranges'])
+    scope=json.dumps(dependency_scope(record.get('request',{}),record))
     with db:
         db.execute('BEGIN IMMEDIATE')
         if expected is not None:
@@ -365,6 +395,7 @@ def append_record(db,rev,count,record,*,expected=None):
         if db.execute('SELECT count(*) FROM edits WHERE rev=?',(rev,)).fetchone()[0]!=count:
             return False
         body=edit_payloads.store(db,body)
+        db.execute('INSERT OR REPLACE INTO edit_dependencies VALUES (?,?)',(body,scope))
         prior=db.execute('SELECT body FROM pending_edits WHERE stamp=?',(record['stamp'],)).fetchone()
         db.execute('INSERT INTO edits VALUES (?,?,?)',(rev,count+1,body))
         db.execute('INSERT INTO edit_ranges VALUES (?,?,?,?)',(rev,count+1,record['stamp'],ranges))
@@ -429,18 +460,22 @@ def same_inputs(base,rev,prior,active):
 _carry_lock=threading.Lock()
 
 
-def current_records(db,rev):
+def current_records(db,rev,*,target=None,interval=None):
     if not pending_keys(db,rev):
         return records(db,rev)
     # Single flight for concurrent /faces requests. Never gate catalog or head.
     with _carry_lock:
-        return _carry_records(db,rev)
+        return _carry_records(db,rev,target=target,interval=interval)
 
 
-def _carry_records(db,rev,attempt=0):
+def _carry_records(db,rev,attempt=0,*,target=None,interval=None):
     """Carry unpublished approvals forward when a different chat advances the head."""
     edits=records(db,rev)
-    pending=pending_keys(db,rev)
+    if target:
+        rows=db.execute('SELECT stamp,rev,body FROM pending_edits WHERE rev<>? AND error IS NULL ORDER BY rowid',(rev,)).fetchall()
+        scopes=[indexed_scope(db,row[2]) for row in rows]
+        pending=[rows[i][:2] for i in required_indices(scopes,target,interval)]
+    else:pending=pending_keys(db,rev)
     if not pending:return edits
     published=None
     prior_by_revision={}
@@ -465,7 +500,7 @@ def _carry_records(db,rev,attempt=0):
         record=json.loads(edit_payloads.read(db,row[0]))
         try:
             check_approval(record,key)
-            moved=record if identical else replay(rev,edits,record)
+            moved=record if identical else replay(rev,edits,record,db=db)
         except ValueError as err:
             row=record['ranges'][0]
             place=', '.join(row['owners'])+' · '+row['start']+' – '+row['end']+' · '+str(err)
@@ -473,7 +508,7 @@ def _carry_records(db,rev,attempt=0):
             continue
         if not append_record(db,rev,len(edits),moved,expected=base):
             if attempt>=3:raise ValueError('편집 내역이 변경 중입니다. 다시 시도하세요.')
-            return _carry_records(db,rev,attempt+1)
+            return _carry_records(db,rev,attempt+1,target=target,interval=interval)
         edits.append(moved)
         _remember_records((str(JOURNAL),rev),tuple(edits))
     return edits
@@ -484,7 +519,7 @@ def cached_preview(rev,sequence,request_json):
     request=json.loads(request_json)
     interval=request.get('periodRange') if 'boundary' in request else None
     with closing(journal()) as db:
-        prior=scoped_records(db,rev,sequence,interval)
+        prior=scoped_records(db,rev,sequence,interval,request)
     return preview(rev,prior,request)
 
 
@@ -563,19 +598,156 @@ def preview(rev,edits,request):
     stamp=approval_key(request,result)
     return result,stamp
 
-def scoped_records(db,rev,count,interval):
-    # Never skip just one entry in a replay chain. An empty intersection
-    # proves the published baseline is sufficient for this entire request.
-    if interval and count:
-        start,end=interval
-        rows=db.execute('SELECT ranges FROM edit_ranges WHERE rev=? AND generation<=?',(rev,count)).fetchall()
-        if len(rows)==count:
-            for raw, in rows:
-                spans=json.loads(raw)
-                if not spans or any(s['start']<=end and start<=s['end'] for s in spans):
-                    break
-            else:return []
-    return records(db,rev)[:count]
+def dependency_scope(request,record=None,owners=()):
+    # Persistent identifiers refer to the same objects across dates. A saved
+    # operation is atomic, even when only one of its spans intersects the query.
+    names=set(owners)
+    numbers={'face':set(),'edge':set()}
+    boxes=[]
+    tiles=set()
+    spans=(record or {}).get('ranges',[])
+    for row in spans:
+        names.update(row.get('owners',()))
+        if row.get('face'):numbers['face'].add(int(row['face']))
+    for field in ('id','from','owner','parent'):
+        if isinstance(request.get(field),str):names.add(request[field])
+    if request.get('face'):numbers['face'].add(int(request['face']))
+    boundary=request.get('boundary')
+    edge=boundary.get('edge') if isinstance(boundary,dict) else None
+    if edge:numbers['edge'].add(int(edge))
+    if (record or {}).get('bounds'):
+        boxes.append(record['bounds'])
+    elif request.get('section'):
+        points=request['section']+[p for p in request.get('inside',[]) if isinstance(p,list)]
+        boxes.append(sh.MultiPoint(points).bounds)
+    if request.get('piece'):boxes.append(sh.Polygon(request['piece']).bounds)
+    restore=request.get('restore',{})
+    for field in ('original','current'):
+        if restore.get(field):boxes.append(sh.MultiPoint(restore[field]).bounds)
+    for row in [*request.get('territories',[]),*request.get('definitions',[]),
+                *request.get('bindings',[]),*restore.get('intervals',[])]:
+        for field in ('id','parent','owner'):
+            if isinstance(row.get(field),str):names.add(row[field])
+        names.update(row.get('members') or [])
+        selection=row.get('selection') or {}
+        patches=[p.get('sourceFace') for p in selection.get('patches',[])]
+        for face in [row.get('sourceFace'),*row.get('faces',[]),*patches]:
+            if face:numbers['face'].add(int(face))
+        for item in (row,row.get('reuseFrom') or {}):
+            if not isinstance(item,dict):continue
+            if isinstance(item.get('id'),str):names.add(item['id'])
+            if item.get('geometry'):
+                # Keep islands separate. A single envelope around Alaska and
+                # the Aleutians would make central Asia depend on US edits.
+                geom=sh.geometry.shape(item['geometry'])
+                for a,b,c,d in sh.bounds(sh.get_parts(geom)):
+                    tile=(int(a//5),int(b//5),int(c//5),int(d//5))
+                    if tile in tiles:continue
+                    tiles.add(tile)
+                    boxes.append([tile[0]*5,tile[1]*5,(tile[2]+1)*5,(tile[3]+1)*5])
+    allocations=(record or {}).get('allocation') or {}
+    refs={}
+    for kind,ids in numbers.items():
+        refs[kind]=[[n,n] for n in sorted(ids)]
+        grant=allocations.get(kind)
+        if grant and grant['count']:refs[kind].append([grant['start'],grant['start']+grant['count']-1])
+    return dict(version=3,outline='outlineRepairs' in request,names=sorted(names),boxes=boxes,refs=refs,dates=[(r['start'],r['end']) for r in spans],
+                unknown=bool(request.get('relink') or not (names or boxes or any(refs.values()))))
+
+
+def related(left,right):
+    if left['unknown'] or right['unknown'] or not set(left['names']).isdisjoint(right['names']):return True
+    # Display-only outline repairs on a different face of a former neighbour
+    # do not change the selected edge or its owner history.
+    if not left['outline'] and not set(left['names']).isdisjoint(right.get('adjacent',())):return True
+    for kind,rows in left['refs'].items():
+        if any(a<=d and c<=b for a,b in rows for c,d in right['refs'][kind]):return True
+    return any(x<=u+1e-10 and a<=w+1e-10 and y<=v+1e-10 and b<=h+1e-10
+               for x,y,w,h in left['boxes'] for a,b,u,v in right['boxes'])
+
+
+def required_indices(scopes,target,interval):
+    # Walk backwards only. A later unrelated edit cannot be a prerequisite.
+    needed=[]
+    for i in reversed(range(len(scopes))):
+        scope=scopes[i]
+        live=not interval or not scope['dates'] or any(a<=interval[1] and b>=interval[0] for a,b in scope['dates'])
+        if (live and related(scope,target)) or any(related(scope,scopes[j]) for j in needed):
+            needed.append(i)
+    return reversed(needed)
+
+
+# A different process may hold the SQLite writer while we first encounter
+# an old payload. Retain just its immutable projection until it can be stored.
+_deferred_scopes={}
+
+
+def indexed_scope(db,key):
+    row=db.execute('SELECT scope FROM edit_dependencies WHERE body=?',(key,)).fetchone()
+    if row:
+        scope=json.loads(row[0])
+        if scope.get('version')==3:return scope
+    with _record_lock:scope=_deferred_scopes.get(key)
+    if scope is None:
+        record=json.loads(edit_payloads.read(db,key))
+        scope=dependency_scope(record.get('request',{}),record)
+    if not db.in_transaction:
+        # Do not wait for another editor to commit just to cache a projection.
+        timeout=db.execute('PRAGMA busy_timeout').fetchone()[0]
+        try:
+            db.execute('PRAGMA busy_timeout=0')
+            with db:db.execute('INSERT OR REPLACE INTO edit_dependencies VALUES (?,?)',(key,json.dumps(scope)))
+            with _record_lock:_deferred_scopes.pop(key,None)
+        except sqlite3.OperationalError as error:
+            if (error.sqlite_errorcode & 255) not in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED):raise
+            with _record_lock:
+                if len(_deferred_scopes)>=128:_deferred_scopes.pop(next(iter(_deferred_scopes)))
+                _deferred_scopes[key]=scope
+        finally:db.execute(f'PRAGMA busy_timeout={timeout}')
+    return scope
+
+
+def query_scope(db,rev,request,record=None,owners=(),interval=None):
+    target=dependency_scope(request,record,owners)
+    # The edited side alone does not identify former or opposite owners.
+    # Read only incident faces of this immutable edition, including ancestors.
+    boundary=request.get('boundary')
+    if not isinstance(boundary,dict) or not boundary.get('edge'):return target
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='edition'").fetchone():return target
+    edition=db.execute('SELECT id FROM edition WHERE revision=?',(rev,)).fetchone()
+    if not edition:return target
+    blocks='SELECT block FROM member WHERE edition=?'
+    faces=set()
+    for pair in db.execute(f'SELECT l,r FROM edge WHERE number=? AND block IN ({blocks})',
+                           (int(boundary['edge']),edition[0])):
+        faces.update(n for n in pair if n)
+    names=set(target['names'])
+    for face in faces:
+        target['refs']['face'].append([face,face])
+        for start,end,chain in db.execute(f'SELECT first,last,chain FROM ownership WHERE face=? AND block IN ({blocks})',
+                                         (face,edition[0])):
+            if not interval or start<=interval[1] and end>=interval[0]:names.update(json.loads(chain))
+    target['adjacent']=sorted(names.difference(target['names']))
+    return target
+
+
+def selected_bodies(db,rev,count,interval,request=None,owners=(),*,target=None):
+    if not count:return []
+    rows=db.execute('SELECT body FROM edits WHERE rev=? AND generation<=? ORDER BY generation',(rev,count)).fetchall()
+    if len(rows)!=count:raise ValueError('Incomplete edit sequence')
+    target=target or query_scope(db,rev,request or {},owners=owners,interval=interval)
+    indices=required_indices([indexed_scope(db,k) for k, in rows],target,interval)
+    return [(i,rows[i][0]) for i in indices]
+
+
+def load_selected(db,rev,selected):
+    with _record_lock:
+        cached=_record_cache.get((str(JOURNAL),rev),())
+    return [cached[i] if i<len(cached) else json.loads(edit_payloads.read(db,body)) for i,body in selected]
+
+
+def scoped_records(db,rev,count,interval,request=None,owners=(),*,target=None):
+    return load_selected(db,rev,selected_bodies(db,rev,count,interval,request,owners,target=target))
 
 
 def handle(r,route,q,rev,current):
@@ -586,9 +758,12 @@ def handle(r,route,q,rev,current):
         interval=None
         if route=='/vertices':
             interval=(q['date'],q['date'])
-        elif route=='/preview' and q.get('boundary') and not q.get('continuous'):
+        elif q.get('boundary') and not q.get('continuous') and q.get('faceAction')!='delta':
             interval=q.get('periodRange')
-        edits=scoped_records(db,rev,count,interval)
+        # UI inside points are projected. Only the anchored preview below
+        # has canonical coordinates suitable for spatial dependency lookup.
+        scope={**q,**q.get('transfer',{}),'inside':[]}
+        edits=scoped_records(db,rev,count,interval,scope)
         args=dict(edits=edits,id=q['id'],date=q['date'])
         if q.get('faceAction')=='restore':
             import editing
@@ -649,21 +824,23 @@ def handle(r,route,q,rev,current):
                 record['bounds']=sh.MultiPoint(result['before']+result['line']).bounds
             for attempt in range(4):
                 latest=r.head()
-                active=current_records(db,latest)
-                same=same_inputs(rev,latest,edits,active)
+                target=query_scope(db,latest,request,record,interval=interval)
+                active=current_records(db,latest,target=target,interval=interval)
+                same=same_inputs(rev,latest,records(db,rev)[:count],active)
                 # A deliberate repeat after undo has a fresh baseline.
                 candidates=active[count:] if same else active
                 if any(e['stamp']==stamp for e in candidates) or (not same and stamp in call(latest,'publishedStamps')):
                     return dict(localSaved=True,faceSaved=True,revision=latest,generation=len(active),queued=False,duplicate=True)
                 try:
                     unchanged=same and independent(record,active[count:])
-                    moved=record if unchanged else replay(latest,active,record)
+                    moved=record if unchanged else replay(latest,active,record,db=db)
                 except ValueError as error:
                     place=f"{q['id']} · {q['date']} · {request.get('boundary','영토')} · {error}"
                     with db:
                         edit_payloads.queue(db,stamp,rev,json.dumps(record,ensure_ascii=False),place)
                     if 'boundary' in request and q.get('compareConflict'):
-                        paths=call(latest,'near',edits=active,id=request['id'],date=request['date'],
+                        prior=scoped_records(db,latest,len(active),interval,target=target)
+                        paths=call(latest,'near',edits=prior,id=request['id'],date=request['date'],
                                    box=sh.LineString(record['before']).bounds)
                         return dict(localSaved=False,conflict=place,
                                     paths=[project(r,line).tolist() for _,line in paths])
