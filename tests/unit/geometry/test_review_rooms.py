@@ -13,19 +13,6 @@ import rooms
 
 
 class ReviewRooms(unittest.TestCase):
-    def test_outline_identity_survives_room_refresh(self):
-        from contextlib import closing
-        import world_faces as faces
-        binding = dict(id='A', start='1920-10-12', end='1921-04-29', expected='a'*64)
-        record = dict(stamp='repair', request=dict(bindings=[binding], outlineRepairs={'input': {}}),
-                      ranges=[dict(owners=['A'], start=binding['start'], end=binding['end'])])
-        with tempfile.TemporaryDirectory() as folder, patch.object(faces, 'JOURNAL', Path(folder)/'draft.sqlite'):
-            with closing(faces.journal()) as db:
-                self.assertTrue(faces.append_record(db,'rev',0,record))
-            state = faces.snapshot('rev',True)
-            self.assertEqual(state['ranges']['A'], [['1920-10-12','1921-04-29',1,'a'*64]])
-            self.assertNotIn('expected',record['ranges'][0])
-
     def test_concurrent_membership_and_stale_notes(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(rooms, 'STORE', Path(folder)/'rooms.db'):
             room = rooms.handle(dict(action='create', name='Baltic', date='1930-01-01'))

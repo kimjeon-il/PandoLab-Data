@@ -356,7 +356,7 @@ function reviewPeriods(row,source){
   const dates=[...starts].sort();
   for(const [i,d] of dates.entries()){
    const edit=edits.findLast(([x,y])=>x<=d&&d<=y);
-   const key=edit?(edit[3]||hash+'@'+edit[2]):hash;
+   const key=edit?hash+'@'+edit[2]:hash;
    const end=dates[i+1]?shift(dates[i+1],0,0,-1):b;
    const prev=periods.at(-1);
    if(prev&&prev[2]===key&&shift(last(prev[1]),0,0,1)===d)prev[1]=end;

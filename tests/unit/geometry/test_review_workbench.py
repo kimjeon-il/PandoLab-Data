@@ -214,7 +214,7 @@ class ReviewWorkbench(unittest.TestCase):
         import world_faces as faces
         from contextlib import closing
         with tempfile.TemporaryDirectory() as temp, patch.object(faces,'JOURNAL',Path(temp)/'active.sqlite'):
-            record=dict(stamp='one',request={'outlineRepairs':'X'*72000},ranges=[])
+            record=dict(stamp='one',request={'territories':[{'id':'A','notes':'X'*72000}]},ranges=[])
             with closing(sqlite3.connect(faces.JOURNAL)) as db,db:
                 db.execute('CREATE TABLE edits(rev TEXT,generation INTEGER,body TEXT,PRIMARY KEY(rev,generation))')
                 db.execute('INSERT INTO edits VALUES (?,?,?)',('old',1,json.dumps(record)))
@@ -243,7 +243,7 @@ class ReviewWorkbench(unittest.TestCase):
         from contextlib import closing
         from concurrent.futures import ThreadPoolExecutor
         def edit(key,who):
-            return dict(stamp=key,request={'outlineRepairs':'X'*8192},
+            return dict(stamp=key,request={'territories':[{'id':who[0],'notes':'X'*8192}]},
                         ranges=[dict(owners=who,start='1900',end='1910')])
         with tempfile.TemporaryDirectory() as temp, patch.object(faces,'JOURNAL',Path(temp)/'active.sqlite'):
             with closing(faces.journal()) as db:
@@ -259,7 +259,7 @@ class ReviewWorkbench(unittest.TestCase):
                 def read():
                     return faces.snapshot('rev',True)
                 with patch.object(faces,'current_records',side_effect=AssertionError('read moved edits')), \
-                     patch.object(faces,'records',side_effect=AssertionError('read decoded repairs')), \
+                     patch.object(faces,'records',side_effect=AssertionError('read decoded edits')), \
                      ThreadPoolExecutor(max_workers=6) as pool:
                     self.assertEqual(faces.display(None,'rev','1905',['D'],latest=True)['paths'],{})
                     db.execute('BEGIN IMMEDIATE')

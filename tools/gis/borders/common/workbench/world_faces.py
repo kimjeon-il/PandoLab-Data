@@ -175,26 +175,6 @@ def pending_keys(db,rev):
 _range_lock=threading.Lock()
 
 
-def projected_ranges(record):
-    """Keep approved outline identities in the compact timeline projection."""
-    request=record.get('request',{})
-    if not request.get('bindings'):
-        return json.dumps(record['ranges'])
-    expected={}
-    for binding in request['bindings']:
-        if binding.get('expected'):
-            key=(binding['id'],binding['start'],binding['end'])
-            expected.setdefault(key,set()).add(binding['expected'])
-    result=[]
-    for span in record['ranges']:
-        key=(span['owners'][0],span['start'],span['end'])
-        hashes=expected.get(key,())
-        if len(span['owners'])==1 and len(hashes)==1:
-            span=dict(span,expected=next(iter(hashes)))
-        result.append(span)
-    return json.dumps(result)
-
-
 def _range_rows(db,rev):
     # Imports and running older workers may have appended without the projection.
     # New saves write the projection atomically. Only read a missing record once.
@@ -208,7 +188,7 @@ def _range_rows(db,rev):
             item=db.execute("SELECT body FROM edits WHERE rev=? AND generation=?",(rev,n)).fetchone()
             if not item:raise ValueError('Incomplete edit sequence')
             record=json.loads(edit_payloads.read(db,item[0]))
-            item=(record['stamp'],projected_ranges(record))
+            item=(record['stamp'],json.dumps(record['ranges']))
             with db:
                 db.execute('INSERT OR IGNORE INTO edit_ranges VALUES (?,?,?,?)',(rev,n,*item))
 
@@ -246,9 +226,7 @@ def snapshot(rev,latest,after=0):
     for n,stamp,body in rows:
         for span in json.loads(body):
             for owner in span['owners']:
-                entry=[span['start'],span['end'],n]
-                if 'expected' in span:entry.append(span['expected'])
-                ranges.setdefault(owner,[]).append(entry)
+                ranges.setdefault(owner,[]).append([span['start'],span['end'],n])
     state=dict(generation=end,ranges=ranges)
     if start:state['after']=start
     if rows:state['stamps']=[row[1] for row in rows]
@@ -446,7 +424,7 @@ def replay(rev,edits,record,*,db=None):
 def append_record(db,rev,count,record,*,expected=None):
     # Compare and append under a short write transaction. No geometry work here.
     body=json.dumps(record,ensure_ascii=False)
-    ranges=projected_ranges(record)
+    ranges=json.dumps(record['ranges'])
     scope=json.dumps(dependency_scope(record.get('request',{}),record))
     with db:
         db.execute('BEGIN IMMEDIATE')
@@ -646,9 +624,6 @@ def preview(rev,edits,request):
     elif 'relink' in request:
         if not result.get('ranges') or len(result.get('proof',[]))!=len(request['relink']['chains']):
             raise ValueError('Incomplete shared boundary proof')
-    elif 'outlineRepairs' in request:
-        if not request['bindings'] or not request['outlineRepairs']:
-            raise ValueError('Empty outline repair')
     elif 'territories' in request:
         bodies=[]
         for row in request['territories']:
@@ -726,7 +701,7 @@ def dependency_scope(request,record=None,owners=()):
     for field in ('original','current'):
         if restore.get(field):boxes.append(sh.MultiPoint(display_coordinates(restore[field])).bounds)
     for row in [*request.get('territories',[]),*request.get('definitions',[]),
-                *request.get('bindings',[]),*restore.get('intervals',[])]:
+                *restore.get('intervals',[])]:
         for field in ('id','parent','owner'):
             if isinstance(row.get(field),str):names.add(row[field])
         names.update(row.get('members') or [])
@@ -753,7 +728,7 @@ def dependency_scope(request,record=None,owners=()):
         refs[kind]=[[n,n] for n in sorted(ids)]
         grant=allocations.get(kind)
         if grant and grant['count']:refs[kind].append([grant['start'],grant['start']+grant['count']-1])
-    return dict(version=3,outline='outlineRepairs' in request,names=sorted(names),boxes=boxes,refs=refs,dates=[(r['start'],r['end']) for r in spans],
+    return dict(version=4,names=sorted(names),boxes=boxes,refs=refs,dates=[(r['start'],r['end']) for r in spans],
                 unknown=bool(request.get('relink') or not (names or boxes or any(refs.values()))))
 
 
@@ -764,9 +739,7 @@ def shares_reference(left,right):
 
 def related(left,right):
     if left['unknown'] or right['unknown'] or not set(left['names']).isdisjoint(right['names']):return True
-    # Display-only outline repairs on a different face of a former neighbour
-    # do not change the selected edge or its owner history.
-    if not left['outline'] and not set(left['names']).isdisjoint(right.get('adjacent',())):return True
+    if not set(left['names']).isdisjoint(right.get('adjacent',())):return True
     if shares_reference(left,right):return True
     return any(x<=u+1e-10 and a<=w+1e-10 and y<=v+1e-10 and b<=h+1e-10
                for x,y,w,h in left['boxes'] for a,b,u,v in right['boxes'])
@@ -800,7 +773,7 @@ def indexed_scope(db,key,raw=None):
         if row:raw=row[0]
     if raw:
         scope=_scope_projection(raw) if len(raw)<=4096 else json.loads(raw)
-        if scope.get('version')==3:return scope
+        if scope.get('version')==4:return scope
     with _record_lock:scope=_deferred_scopes.get(key)
     if scope is None:
         record=json.loads(edit_payloads.read(db,key))
@@ -906,10 +879,6 @@ def handle(r,route,q,rev,current):
                 if not any(c['id']==row['id'] and c['start']<=row['start']<=row['end']<=c['end'] for c in change['changes']):
                     raise ValueError('Outside archived edit dates')
             request=dict(restore=dict(current=change['arc']['after'],original=change['arc']['before'],intervals=periods))
-        elif q.get('faceAction')=='outlineRepairs':
-            if 'bindings' in q or not isinstance(q.get('outlineRepairs'),list):
-                raise ValueError('영구 조각 번호와 원래 폴리곤 좌표로 선택하세요.')
-            request=call(rev,'bindOutlineRepairs',edits=edits,plans=q['outlineRepairs'])
         elif q.get('faceAction')=='territories':
             request=dict(territories=q['territories'],definitions=q.get('definitions',[]))
             if 'seams' in q:request['seams']=q['seams']
@@ -1005,7 +974,7 @@ def handle(r,route,q,rev,current):
             return dict(localSaved=True,faceSaved=True,revision=latest,queued=True)
         if q.get('faceAction')=='delta':
             return dict(stamp=stamp,affected=result['ranges'])
-        if 'face' in request or 'frontier' in request or 'restore' in request or 'territories' in request or 'outlineRepairs' in request:return dict(stamp=stamp,change=result)
+        if 'face' in request or 'frontier' in request or 'restore' in request or 'territories' in request:return dict(stamp=stamp,change=result)
         return dict(stamp=stamp,faceEdit=True,periodRange=request.get('periodRange'),affected=result['ranges'],line=project(r,result['line']).tolist(),
                     targets=[dict(id=q['id'],boundary=request['boundary'],start=q['date'],end=q['date'],key=stamp)],
                     groups=[dict(keys=[stamp],required=True)],similar=[],pins=[],anchors=[],segments=[])
