@@ -1,4 +1,4 @@
-const unit=254000/96;let modernParts=[];
+const unit=254000/96;let modernShapes=[];
 let roomIds=new Set();
 let cat,date,active=[],referenceActive=[],referenceDate,picked='',report,deltaReport,loading=false,seq=0,analysis=0,drag,frame;
 let comparisonRevision='',referenceCatalog;
@@ -7,7 +7,7 @@ const on=id=>el(id).checked,txt=(id,v)=>el(id).textContent=v;
 function parse(A){
  const B=[];
  for(let i=0;i<A.length;){
-  let n=A[i++],a=Infinity,b=Infinity,c=-Infinity,d=-Infinity,path=new Path2D(),outline=null;
+  let n=A[i++],a=Infinity,b=Infinity,c=-Infinity,d=-Infinity,path=new Path2D(),outline=null,strokeRings;
   const rings=[];
   while(n--){
    const t=A[i++],begin=i;
@@ -22,7 +22,7 @@ function parse(A){
   if(rings.some(r=>r.returning)){
    // A -> B -> A adds no territory but Canvas draws a spurious branch.
    // Keep the original ring for fill, picking, and validity inspection.
-   outline=new Path2D();
+   outline=new Path2D();strokeRings=[];
    for(const {begin,t,returning} of rings){
     const points=[];
     for(let j=0;j<t;j++){
@@ -30,13 +30,15 @@ function parse(A){
      if(returning&&previous!==undefined&&A[k]===A[previous]&&A[k+1]===A[previous+1])points.pop();
      else points.push(k);
     }
-    for(const [j,k] of (points.length>=4?points:Array.from({length:t},(_,s)=>begin+s*2)).entries()){
+    const kept=points.length>=4?points:Array.from({length:t},(_,s)=>begin+s*2);
+    strokeRings.push(kept.flatMap(k=>[A[k],A[k+1]]));
+    for(const [j,k] of kept.entries()){
      if(j)outline.lineTo(A[k],A[k+1]);else outline.moveTo(A[k],A[k+1]);
     }
     outline.closePath();
    }
   }
-  B.push({a,b,c,d,path,outline,rings:rings.map(({begin,t})=>A.slice(begin,begin+t*2))})
+  B.push({a,b,c,d,path,outline,strokeRings,rings:rings.map(({begin,t})=>A.slice(begin,begin+t*2))})
  }return B
 }
 
@@ -53,42 +55,198 @@ function centerView(u,v,scale,view=mapWindow()){
  z=scale;x=u-view.dx/z;y=v+view.dy/z;draw()
 }
 let pinned='',selectedIssue=null,findings=[],previousCompare;
-// Keep editable paths separate. Consistent winding makes adjacent faces,
-// enclaves and overlapping parent/child fills a single nonzero silhouette.
-const groupedRows=new WeakMap();
+// The outline is a display derivative. Keep the original rings for picking,
+// editing and review. Orient shells and holes with land on the same side.
+const ringDirections=new WeakMap();
+function ringStep(r,hole){
+ if(ringDirections.has(r))return ringDirections.get(r)*(hole?-1:1);
+ let area=0;
+ for(let i=0,j=r.length-2;i<r.length;j=i,i+=2)area+=r[j]*r[i+1]-r[i]*r[j+1];
+ const direction=area<0?-2:2;
+ ringDirections.set(r,direction);
+ return direction*(hole?-1:1)
+}
+const normalizedFills=new WeakMap();
 function silhouette(parts){
  const path=new Path2D();
- for(const p of parts)for(const [hole,r] of p.rings.entries()){
-   let area=0;
-   for(let i=0,j=r.length-2;i<r.length;j=i,i+=2)area+=r[j]*r[i+1]-r[i]*r[j+1];
-   const step=(area<0)===!!hole?2:-2,start=step>0?0:r.length-2;
-   path.moveTo(r[start],r[start+1]);
-   for(let i=start+step;i>=0&&i<r.length;i+=step)path.lineTo(r[i],r[i+1]);
-   path.closePath()
+ for(const p of parts){
+   let fill=normalizedFills.get(p);
+   if(!fill){
+     // Reuse each consistently wound polygon across dates and regrouping.
+     fill=p.path;
+     if(p.rings.some((r,hole)=>ringStep(r,hole)<0)){
+       fill=new Path2D();
+       for(const [hole,r] of p.rings.entries()){
+         const step=ringStep(r,hole),start=step>0?0:r.length-2;
+         fill.moveTo(r[start],r[start+1]);
+         for(let i=start+step;i>=0&&i<r.length;i+=step)fill.lineTo(r[i],r[i+1]);
+         fill.closePath()
+       }
+     }
+     normalizedFills.set(p,fill)
+   }
+   path.addPath(fill)
  }
  return path
 }
-function shown(rows){
- const expand=on('hierarchy'),keep=comparing()?picked:'';
- const cached=groupedRows.get(rows);
- if(cached?.expand===expand&&cached.keep===keep)return cached.list;
- const groups=new Map(),byId=new Map(rows.map(o=>[o.id,o]));
- for(const row of rows){
+
+// Two opposite copies in a single Canvas stroke still accumulate antialiasing.
+// Look up exact, undirected source segments. The hash is only a bucket, never
+// a tolerance. Index the larger ring once and probe with the smaller one.
+const ringIndices=new WeakMap();
+function edgeBucket(r,i,mask){
+ const a=Math.imul((r[i]+r[i+2])*32768,73856093);
+ const b=Math.imul((r[i+1]+r[i+3])*32768,19349663);
+ const h=a^b;
+ return (h^(h>>>16))&mask
+}
+function sharedEdges(r,s,match){
+ if(r.length>s.length)return sharedEdges(s,r,(j,i,reverse)=>match(i,j,reverse));
+ let index=ringIndices.get(s);
+ if(!index){
+   const mask=2**Math.ceil(Math.log2(s.length/2))-1;
+   const heads=new Uint32Array(mask+1),next=new Uint32Array(s.length/2);
+   for(let j=0;j+3<s.length;j+=2){
+     const k=edgeBucket(s,j,mask);
+     next[j/2]=heads[k];heads[k]=j+1
+   }
+   index={mask,heads,next};ringIndices.set(s,index)
+ }
+ const {mask,heads,next}=index;
+ for(let i=0;i+3<r.length;i+=2){
+   for(let j=heads[edgeBucket(r,i,mask)]-1;j>=0;j=next[j/2]-1){
+     if(r[i]===s[j]&&r[i+1]===s[j+1]&&r[i+2]===s[j+2]&&r[i+3]===s[j+3])match(i,j,false);
+     else if(r[i]===s[j+2]&&r[i+1]===s[j+3]&&r[i+2]===s[j]&&r[i+3]===s[j+1])match(i,j,true)
+   }
+ }
+}
+const OMIT=1,COINCIDENT=2,INTERNAL=4,EXTERNAL=8;
+function boundaryRole(flags){
+ return flags&OMIT?0:flags&EXTERNAL?1:flags&INTERNAL?2:1
+}
+function ringRoles(item,r,hole){
+ const roles=new Uint8Array(r.length/2-1),step=ringStep(r,hole);
+ const covers=[];
+ for(const other of item.neighbors){
+   const earlier=other.order<item.order,same=other.root===item.root;
+   if(same&&item.owner!==item.root&&other.owner!==item.owner)covers.push(other.part);
+   for(const [k,s] of (other.part.strokeRings??other.part.rings).entries()){
+     const sameWinding=step===ringStep(s,k);
+     sharedEdges(r,s,(i,j,reverse)=>{
+       if(earlier)roles[i/2]|=OMIT;
+       else if(!same)roles[i/2]|=EXTERNAL;
+       else if(reverse===sameWinding)roles[i/2]|=other.owner===item.owner?OMIT:INTERNAL;
+       else roles[i/2]|=COINCIDENT
+     })
+   }
+ }
+ // A parent may include the entire child, with no matching cut in its
+ // own outline. Test one midpoint per unshared run between contacts.
+ if(covers.length){
+   for(let i=0;i<roles.length;){
+     if(roles[i]){i++;continue}
+     let end=i+1;
+     while(end<roles.length&&!roles[end])end++;
+     const j=2*Math.floor((i+end-1)/2),u=(r[j]+r[j+2])/2,v=(r[j+1]+r[j+3])/2;
+     if(covers.some(p=>p.a<u&&u<p.c&&p.b<v&&v<p.d&&ctx.isPointInPath(p.path,u,v,'evenodd')))roles.fill(INTERNAL,i,end);
+     i=end
+   }
+ }
+ return roles
+}
+function outlinePaths(item){
+ const p=item.part;
+ if(!item.neighbors.length)return [null,p.outline??p.path];
+ const paths=[null,null,null];
+ for(const [hole,r] of (p.strokeRings??p.rings).entries()){
+   const roles=ringRoles(item,r,hole);
+   // Keep each run continuous through the ring seam, including its dash phase.
+   const first=boundaryRole(roles[0]);
+   let start=roles.findIndex(f=>boundaryRole(f)!==first);
+   const closed=start<0;
+   if(closed&&p.rings.length===1&&first===1)return [null,p.outline??p.path];
+   if(closed)start=0;
+   let last=0;
+   for(let n=0;n<roles.length;n++){
+     const i=(start+n)%roles.length,role=boundaryRole(roles[i]);
+     if(role){
+       const path=paths[role]??=new Path2D();
+       if(last!==role)path.moveTo(r[2*i],r[2*i+1]);
+       path.lineTo(r[2*i+2],r[2*i+3])
+     }
+     last=role
+   }
+   if(closed&&last)paths[last].closePath()
+ }
+ return paths
+}
+
+// A date change usually affects very few neighbors. Cache only their numeric
+// identities, so unchanged islands don't retain older editions through links.
+const partStrokes=new WeakMap();
+let partSerial=0;
+function boundaries(rows,roots){
+ const items=[];
+ for(const owner of rows)for(const part of owner.parts){
+   if(!partStrokes.has(part))partStrokes.set(part,{id:++partSerial});
+   items.push({part,owner,root:roots.get(owner.id),order:items.length,neighbors:[]})
+ }
+ const west=items.slice().sort((l,r)=>l.part.a-r.part.a);
+ for(let i=0;i<west.length;i++){
+   const a=west[i];
+   for(let j=i+1;j<west.length&&west[j].part.a<=a.part.c;j++){
+     const b=west[j];
+     if(a.part.d<b.part.b||a.part.b>b.part.d)continue;
+     a.neighbors.push(b);b.neighbors.push(a)
+   }
+ }
+ return items
+}
+function strokesFor(item){
+ if(item.paths)return item.paths;
+ const cache=partStrokes.get(item.part);
+ const key=item.neighbors.map(n=>partStrokes.get(n.part).id*8+4*(n.order<item.order)+2*(n.root===item.root)+(n.owner===item.owner));
+ const nested=item.owner!==item.root;
+ if(cache.nested!==nested||cache.key.length!==key.length||key.some((k,i)=>k!==cache.key[i])){
+   cache.paths=outlinePaths(item);cache.key=key;cache.nested=nested
+ }
+ return item.paths=cache.paths
+}
+
+const groupedRows=new WeakMap();
+function scene(rows){
+ if(groupedRows.has(rows))return groupedRows.get(rows);
+ const groups=new Map(),byId=new Map(rows.map(o=>[o.id,o])),roots=new Map();
+ const expanded=rows.slice().sort((a,b)=>Number(!!a.admin)-Number(!!b.admin));
+ for(const row of expanded){
    let root=row;
-   if(!expand)for(let n=0;n<rows.length&&root.id!==keep&&byId.has(root.parent);n++)root=byId.get(root.parent);
+   for(let n=0;!root.admin&&n<rows.length&&byId.has(root.parent);n++)root=byId.get(root.parent);
+   roots.set(row.id,root);
    if(!groups.has(root))groups.set(root,[]);
    groups.get(root).push(row)
  }
- const list=Array.from(groups,([root,members])=>{
+ const folded=Array.from(groups,([root,members])=>{
    if(members.length===1)return root;
    const parts=members.flatMap(o=>o.parts);
    return {...root,parts,members,silhouette:silhouette(parts)}
- }).sort((a,b)=>Number(!!a.admin)-Number(!!b.admin));
- groupedRows.set(rows,{expand,keep,list});
- return list
+ });
+ const result={folded,expanded,roots,edges:boundaries(expanded,roots)};
+ groupedRows.set(rows,result);
+ return result
+}
+function shown(rows){
+ const view=scene(rows);
+ return on('hierarchy')?view.expanded:view.folded
 }
 const territoryPalette=['#b5d8dc','#d9cbb1','#c6d9ae','#d8bdd0','#c8cce9','#e6c0a5','#c3d5c6','#dbcfa1','#bcd4eb','#d9c4bc','#c8d6a8','#dbc5e1'];
-function childColor(id){let value=0;for(const c of id)value=(value*31+c.charCodeAt(0))>>>0;return territoryPalette[value%territoryPalette.length]}
+function territoryColor(root,selection,neighbors){
+ if(root.admin)return root.admin.owner.color;
+ if(root.id===selection)return '#ffdf99';
+ if(!roomIds.size)return neighbors?.includes(root.id)?'#c3dfce':'#ecefee';
+ if(!roomIds.has(root.id))return '#ecefee';
+ let value=0;for(const c of root.id)value=(value*31+c.charCodeAt(0))>>>0;
+ return territoryPalette[value%territoryPalette.length]
+}
 function paintArea(areas,colors){
  for(const [k,path] of areas){ctx.fillStyle=colors[k];ctx.fill(path,'evenodd')}
 }
@@ -100,52 +258,59 @@ function paint(rows,selection,neighbors,region){
  ctx.save();
  ctx.fillStyle='#bfdde8';ctx.fillRect(0,0,W,H);
  mapTransform();
- const parts=[],dashes=[];
+ const view=scene(rows),parts=[],internal=[],dashes=[],modern=[];
  const visible=({a,b,c,d})=>a<=x+width/2/z&&c>=x-width/2/z&&b<=y+H/2/z&&d>=y-H/2/z&&
    (!region||region.intersects(a,b,c,d));
- const childMode=on('hierarchy'),liveIds=new Set(rows.map(o=>o.id)),parents=new Set(rows.map(o=>o.parent).filter(p=>liveIds.has(p)));
  const preview=o=>edit?.q.repairs&&edit.stage>=3&&edit.previewView!=='before'&&edit.displayOwners?.has(o.id+'|'+o.h)?edit.display?.get(o.h):null;
- for(const o of shown(rows)){
-   ctx.fillStyle=o.id===selection?'#ffdf99':neighbors?.includes(o.id)?'#c3dfce':childMode&&parents.has(o.id)?'#e4c989':childMode&&liveIds.has(o.parent)?childColor(o.id):'#f4f1e4';
-   if(roomIds.size&&o.id!==selection){
-     if(!roomIds.has(o.id)&&!on('surround'))continue;
-     ctx.fillStyle=roomIds.has(o.id)?childColor(o.id):'#ecefee';
-   }
-   if(o.admin)ctx.fillStyle=o.admin.owner.color;
+ for(const o of view.folded){
+   ctx.fillStyle=territoryColor(o,selection,neighbors);
    if(o.members&&!o.admin){
      const replaced=edit?o.members.filter(preview):[];
      const pieces=replaced.length?o.members.filter(m=>!replaced.includes(m)).flatMap(m=>m.parts):o.parts;
      if(!replaced.length&&!pieces.some(visible))continue;
-     // Cover internal strokes with one opaque fill, including shared seams.
-     ctx.save();ctx.strokeStyle='#14191e';ctx.lineWidth=1.44/z;
-     for(const p of pieces)if(visible(p))ctx.stroke(p.outline??p.path);
-     for(const m of replaced)ctx.stroke(preview(m));
      ctx.fill(replaced.length?silhouette(pieces):o.silhouette,'nonzero');
      for(const m of replaced)ctx.fill(preview(m),'evenodd');
-     ctx.restore();
      continue
    }
    const replacement=preview(o);
    for(const p of replacement?[{a:-Infinity,b:-Infinity,c:Infinity,d:Infinity,path:replacement}]:o.parts)if(visible(p)){
      ctx.fill(p.path,'evenodd');
-     if(!o.admin){parts.push(p.outline??p.path);continue}
-     dashes.push(p.outline??p.path);ctx.save();ctx.clip(p.path,'evenodd');
+     if(!o.admin)continue;
+     ctx.save();ctx.clip(p.path,'evenodd');
      const scale=devicePixelRatio;ctx.setTransform(scale,0,0,scale,0,0);
      ctx.strokeStyle=o.admin.occupier.color;ctx.lineWidth=2.6;ctx.beginPath();
      for(let i=0;i<W+H;i+=9*Math.SQRT2){ctx.moveTo(i,0);ctx.lineTo(i-H,H)}
      ctx.stroke();ctx.restore();
    }
  }
+ // Point-in-path coverage checks operate in the source path's coordinates.
+ ctx.save();ctx.resetTransform();
+ for(const item of view.edges)if(visible(item.part)&&!preview(item.owner)){
+   const [,outer,inner]=strokesFor(item);
+   if(outer)(item.owner.admin?dashes:parts).push(outer);
+   if(inner)internal.push(inner)
+ }
+ if(on('overlay'))for(const item of scene(modernShapes).edges)if(visible(item.part)){
+   const [,outer,inner]=strokesFor(item);
+   if(outer)modern.push(outer);
+   if(inner&&on('hierarchy'))modern.push(inner)
+ }
+ ctx.restore();
  if(on('lakes')){drawLakeLayer(width);drawCoastalLagoonWater(width)}
- ctx.strokeStyle='#14191e';ctx.lineWidth=.72/z;
+ ctx.strokeStyle='#14191e';ctx.lineWidth=.72/z;ctx.lineCap='butt';
  for(const path of parts)ctx.stroke(path);
- ctx.save();ctx.setLineDash([5/z,4/z]);ctx.lineWidth=1.25/z;
+ ctx.save();
+ if(on('hierarchy')){
+   ctx.setLineDash([3/z,2/z]);ctx.lineWidth=1.1/z;ctx.lineJoin='miter';
+   for(const path of internal)ctx.stroke(path);
+ }
+ ctx.lineJoin='round';ctx.setLineDash([5/z,4/z]);ctx.lineWidth=1.25/z;
  for(const path of dashes)ctx.stroke(path);ctx.restore();
  drawPhoto();
-  if(on('overlay')){ctx.strokeStyle='#1964cf';ctx.lineWidth=1.3/z;ctx.setLineDash([5/z,3/z]);for(const p of modernParts)if(visible(p))ctx.stroke(p.outline??p.path);ctx.setLineDash([])}
+  if(on('overlay')){ctx.strokeStyle='#1964cf';ctx.lineWidth=1.3/z;ctx.setLineDash([5/z,3/z]);for(const path of modern)ctx.stroke(path);ctx.setLineDash([])}
   if(comparing()){
    ctx.strokeStyle='#8c4eb1';ctx.lineWidth=1.25/z;ctx.setLineDash([5/z,3/z]);
-   const same=new Set(shown(rows).map(o=>o.parts));
+   const same=new Set(rows.map(o=>o.parts));
    for(const o of shown(referenceActive))if(!same.has(o.parts)&&!(deltaReport&&o.id===picked))for(const p of o.parts)if(visible(p))ctx.stroke(p.outline??p.path);
    if(deltaReport)ctx.stroke(deltaReport.outline);
    ctx.setLineDash([]);
@@ -154,14 +319,15 @@ function paint(rows,selection,neighbors,region){
 }
 // Hit regions belong to the last painted frame, in CSS pixels.
 const reviewPins=[];
+let plainMap=false;
 function drawPins(){
  reviewPins.length=0;
- if(edit||loading||!picked||pinch||(!findings.length&&!deltaReport))return;
+ if(plainMap||edit||loading||!picked||pinch||(!findings.length&&!deltaReport))return;
  // A marker hidden behind a panel must not crowd out a visible one.
  const view=mapWindow(),left=(W-view.w)/2+view.dx,top=(H-view.h)/2+view.dy;
  const right=left+view.w,bottom=top+view.h;
  ctx.save();ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
- function mark(bounds,label,color,open){
+ function mark(bounds,label,color,open,selected=false){
   const [a,b,c,d]=bounds,u=W/2+((a+c)/2-x)*z,v=H/2+(y-(b+d)/2)*z;
   if(!(u>=left&&u<=right&&v>=top&&v<=bottom))return;
   const radius=Math.max(12,ctx.measureText(label).width/2+5);
@@ -171,13 +337,16 @@ function drawPins(){
   const py=Math.min(bottom-pad,Math.max(top+pad,v-top<46?v+29:v-28));
   if(reviewPins.some(p=>Math.hypot(px-p.px,py-p.py)<radius+p.radius+5))return;
   ctx.lineWidth=1;ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(px,py);ctx.stroke();
-  ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,py,radius,0,2*Math.PI);ctx.fill();
-  ctx.fillStyle='white';ctx.fillText(label,px,py);
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(u,v,2.4,0,2*Math.PI);ctx.fill();
+  ctx.fillStyle=selected?color:'white';ctx.beginPath();ctx.arc(px,py,radius,0,2*Math.PI);
+  ctx.shadowColor='#19313d46';ctx.shadowBlur=5;ctx.fill();ctx.shadowBlur=0;
+  if(selected){ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke()}
+  ctx.fillStyle=selected?'white':color;ctx.fillText(label,px,py);
   reviewPins.push({px,py,radius,open})
  }
  const current=findings.findIndex(e=>selectedIssue&&resultKey(e)===resultKey(selectedIssue));
- if(current>=0)mark(findings[current].bounds,String(current+1),'#075348',()=>locate(findings[current]));
- if(deltaReport&&comparing()){
+ if(current>=0)mark(findings[current].bounds,String(findings[current].number),'#096455',()=>locate(findings[current]),true);
+ if(deltaReport&&comparing()&&deltaReport.index>=0){
   const index=deltaReport.index;
   if(index>=0)mark(deltaReport.locations[index].box,'Δ'+(index+1),'#744198',()=>openDelta(index));
   const start=Math.floor(Math.max(0,deltaReport.index)/30)*30;
@@ -186,7 +355,7 @@ function drawPins(){
  }
  for(let i=0;i<findings.length&&reviewPins.length<9;i++){
   const item=findings[i];
-  if(item.kind!=='shared'&&item.kind!=='neighbor')mark(item.bounds,String(i+1),'#13685d',()=>locate(item))
+  if(item.kind!=='shared'&&item.kind!=='neighbor')mark(item.bounds,String(item.number),'#13685d',()=>locate(item))
  }
  ctx.restore()
 }
@@ -228,7 +397,7 @@ function selectionRegion(rows,neighbors,dp){
  // Merge island bounds in horizontal strips. Snap clips to device pixels so
  // adjacent pieces and antialiased outlines are repainted together.
  const strip=32,scale=z*dp,cx=(W/2-x*z)*dp,cy=(H/2+y*z)*dp;
- for(const o of shown(rows))if(ids.has(o.id)&&!o.admin)for(const p of o.parts){
+ for(const o of scene(rows).folded)if(ids.has(o.id)&&!o.admin)for(const p of o.parts){
    const left=Math.max(0,Math.floor(cx+p.a*scale)-2),right=Math.min(cv.width,Math.ceil(cx+p.c*scale)+2);
    const top=Math.max(0,Math.floor(cy-p.d*scale)-2),bottom=Math.min(cv.height,Math.ceil(cy-p.b*scale)+2);
    if(left>=right||top>=bottom)continue;
@@ -261,11 +430,11 @@ function sameTerritories(previous,rows){
 }
 function paintSelection(rows,dp,resized){
  const lakes=on('lakes'),overlay=on('overlay'),children=on('hierarchy');
- const key=[x,y,z,H,dp,lakes,overlay&&modernParts,children];
+ const key=[x,y,z,H,dp,lakes,overlay&&modernShapes,children];
  const offset=baseMap&&(baseMap.width-W)*dp/2;
  const reusable=baseMap&&key.every((v,i)=>v===baseMap.key[i])&&sameTerritories(baseMap.rows,rows)&&
    (offset===0||(offset>0&&Number.isInteger(offset)&&baseMap.croppable));
- const marks=[W,cat?.rev,picked,report,selectedIssue,findings,scopedResult?.issueAreaPaths?.length?scopedResult.issueAreaPaths:null,
+ const marks=[W,cat?.rev,date,plainMap,picked,report,selectedIssue,findings,scopedResult?.issueAreaPaths?.length?scopedResult.issueAreaPaths:null,
               scopedResult?.changedPaths,scopedResult?.draftPaths];
  if(reusable&&!resized&&lastPaint&&marks.every((v,i)=>v===lastPaint[i]))return false;
  lastPaint=null;
@@ -301,8 +470,8 @@ function draw(){
    paint(rows,picked,report?.neighbors);
  }else if(!paintSelection(rows,dp,resized))return;
  paintDetails();drawPins();
+
  txt('scale','1 : '+Math.round(1e7/z).toLocaleString('ko-KR'));
- txt('state',cat?(comparing()?'형상 비교':shown(active).length+'개')+' · '+cat.rev.slice(0,8):'')
 }
 function repaint(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
 function home(){
@@ -378,7 +547,9 @@ async function api(url,q,bin=false,progress=null){
  const headers=progress?{Accept:'application/x-ndjson'}:{};
  if(['rooms','save','presence','publications','release'].includes(url))headers['X-Review']=reviewToken??(await api('session')).token;
  if(q?.rev)q={revision:q.rev.split(':')[0],...q};
- const res=await fetch('/'+url,q?{method:'POST',headers,body:JSON.stringify(q)}:{});
+ const res=await fetch('/'+url,q?{method:'POST',headers,body:JSON.stringify(q)}:{}).catch(error=>{
+  throw Object.assign(error,{connectionFailed:true})
+ });
  if(res.status===403)reviewToken=null;
  if(!res.ok)throw Error((await res.text()).slice(0,450));
  if(url==='session'){const session=await res.json();reviewToken=session.token;return session}
@@ -530,6 +701,11 @@ const draftPaths=new Map();
 function draftRows(rows,source,day){
  const state=source.faceState;
  for(const row of rows){
+  if(source.roomLayer?.index.has(row.h)){
+   row.roomPreview=row.draft=true;
+   row.parts=source.roomLayer.paths.get(row.h);
+   continue
+  }
   row.faceGeneration=state?.generation;
   const stamps=state?.ranges[row.id]?.filter(([a,b])=>a<=day&&day<=b).map(r=>state.stamps[r[2]-1]);
   row.waiting=state?.waiting?.[row.id]?.some(([a,b])=>a<=day&&day<=b);
@@ -542,6 +718,16 @@ function draftRows(rows,source,day){
  }
 }
 async function loadDrafts(rows,source,day){
+ const waiting=rows.filter(o=>o.roomPreview&&!o.parts);
+ if(waiting.length){
+  const {id,digest,index,paths}=source.roomLayer;
+  const packet=await api('rooms',{action:'preview',id,digest,indices:waiting.map(o=>index.get(o.h))});
+  for(const row of waiting){
+   const bytes=Uint8Array.from(atob(packet[index.get(row.h)]),ch=>ch.charCodeAt(0));
+   row.parts=parse(new Float32Array(bytes.buffer));
+   paths.set(row.h,row.parts)
+  }
+ }
  const ids=rows.filter(o=>o.draft&&!o.parts).map(o=>o.id);
  if(!ids.length)return;
  const q={rev:source.rev,date:day,ids},key=JSON.stringify([q,source.projection,source.faceState?.generation]);
@@ -565,12 +751,12 @@ async function loadDrafts(rows,source,day){
 }
 let currentRequest,displayToken=0,initialFocus='';
 function editable(row){
- return !!row&&!loading&&displayToken===seq&&Number.isInteger(row.faceGeneration)&&
+ return !!row&&!row.roomPreview&&!loading&&displayToken===seq&&Number.isInteger(row.faceGeneration)&&
   row.faceGeneration===(cat.faceState?.generation??row.faceGeneration)&&!pinned&&!repairQueue.length;
 }
 function refresh(d,update=false,compareDate=referenceDate){
  if(!d||d.length!==10||edit)return Promise.resolve();
- const key=JSON.stringify([d,update,compareDate,pinned,comparisonRevision,comparing(),picked,on('overlay')]);
+ const key=JSON.stringify([d,update,compareDate,workrooms.key(),pinned,comparisonRevision,comparing(),picked,on('overlay')]);
  if(currentRequest?.key===key)return currentRequest.task;
  const task=displayDate(d,update,compareDate).finally(()=>{
   if(currentRequest?.task===task)currentRequest=null;
@@ -580,7 +766,7 @@ function refresh(d,update=false,compareDate=referenceDate){
 }
 async function displayDate(d,update,compareDate,carried){
  const started=performance.now();
- ++analysis;const token=++seq;loading=true;el('copy').disabled=true;
+ ++analysis;const token=++seq;loading=true;el('tip').hidden=true;el('copy').disabled=true;
  let presented=false;
  if(date&&d!==date)selectedIssue=null;
  resetInspection();
@@ -594,8 +780,10 @@ async function displayDate(d,update,compareDate,carried){
 
  const needModern=on('overlay');
  try{
- const c=update?.faceState?{...cat,faceState:mergeFaceState(cat.faceState,update.faceState),sync:update.sync}:
-  update||!cat?await loadCatalog(pinned,cat):cat;
+ const base=cat?.baseCatalog??cat;
+ const input=update?.faceState?{...base,faceState:mergeFaceState(base.faceState,update.faceState),sync:update.sync}:
+  update||!base?await loadCatalog(pinned,base):base;
+ const c=await workrooms.project(input);
  if(token!==seq)return;
  // Detach old requests too, so a late response cannot populate a new projection.
  if(pathProjection!==c.projection){
@@ -603,13 +791,15 @@ async function displayDate(d,update,compareDate,carried){
  }
  const next=dateRows(c,d);
 
- const modernRows=needModern?c.rows.flatMap(f=>f.geo.filter(v=>!v[1]).map(v=>({h:v[2]}))):[];
+ const modernRows=needModern?c.rows.flatMap(f=>f.geo.filter(v=>!v[1]).map(v=>({
+   id:f.id,parent:f.parents.find(p=>!p[1])?.[2],h:v[2]
+ }))):[];
  draftRows(next,c,d);
 
  const groups=[[next,c,d]];
 
  const rc=multi&&selectedRev&&selectedRev!==c.rev.split(':')[0]?
-  (referenceCatalog?.rev.startsWith(selectedRev+':')&&!update?referenceCatalog:await loadCatalog(selectedRev,referenceCatalog)):c;
+  (referenceCatalog?.rev.startsWith(selectedRev+':')&&!update?referenceCatalog:await loadCatalog(selectedRev,referenceCatalog?.baseCatalog??referenceCatalog)):c;
  if(token!==seq)return;
  const before=multi?dateRows({rows:rc.rows.filter(o=>o.id===selected)},ref):[];
  if(before.length){draftRows(before,rc,ref);groups.push([before,rc,ref])}
@@ -626,7 +816,7 @@ async function displayDate(d,update,compareDate,carried){
   active=ready(next);referenceActive=ready(before);
   referenceDate=ref;referenceCatalog=rc;
   cat=c;date=d;displayToken=token;
-  modernParts=modernRows.flatMap(o=>cache.get(o.h)??[]);
+  modernShapes=modernRows.filter(o=>cache.has(o.h)).map(o=>({...o,parts:cache.get(o.h)}));
   updateComparisonRevision();
   if(!presented&&!pending.some(o=>o.id===picked)){
    presented=true;
@@ -682,7 +872,7 @@ async function displayDate(d,update,compareDate,carried){
  txt('msg','');
  const row=active.find(o=>o.id===picked);
  el('begin').disabled=!editable(row);el('face-begin').hidden=!editable(row);
- el('edit-toggle').disabled=!!pinned;
+ el('edit-toggle').disabled=!!pinned||!!row?.roomPreview||!picked;
  if(scopedResult)renderResults();
  }catch(e){if(token===seq){
   if(presented&&displayToken===token){
@@ -708,7 +898,7 @@ function adjacentPeriodFor(id,step,atDate=date){
  return other&&contextDay(f,other,atDate)
 
 }
-let scopedResult,showAllResults=false;
+let scopedResult,showAllResults=false,resultFilter='';
 function entityName(id){
  const row=cat?.rows.find(o=>o.id===id)||referenceCatalog?.rows.find(o=>o.id===id);
  return row?describe(row,date):id
@@ -738,10 +928,10 @@ function resultDetail(entry,explicit){
  el('finding-detail')?.remove();
  const root=document.createElement('div');
  root.id='finding-detail';
- el('review-detail').append(root);
+ el('inspection').append(root);
  const advice=addText(root,'div','');advice.className='advice';
  const more=addText(root,'details','');
- addText(more,'summary','판정 근거와 조치');
+ addText(more,'summary','근거 및 다른 조치');
  const canRepair=!pinned&&!loading&&displayToken===seq&&!scopedResult.partial;
  el('step').hidden=findings.length<2;
  if(entry.peer&&entry.peer!==picked&&(cat?.rows.some(o=>o.id===entry.peer)||referenceCatalog?.rows.some(o=>o.id===entry.peer))){
@@ -765,41 +955,53 @@ function resultDetail(entry,explicit){
  if(queued){
    advice.classList.add('queued');
    addText(advice,'strong',queued.kind==='collapsed-component'?'왕복 잔선 제거':entityName(queued.id)+(queued.kind==='fill'?'에 틈 메우기':'에서 겹침 제거'));
-   const cancel=addText(advice,'button','담기 취소');
+   const cancel=addText(advice,'button','취소');
    cancel.setAttribute('aria-pressed','true');
    cancel.onclick=()=>removeRepair(queued)
  }else if(entry.kind==='collapsed-component'&&entry.issueNumber&&canRepair){
    addText(advice,'strong','왕복 잔선 제거');
-   const button=addText(advice,'button','수정안 담기');button.className='accent';
+   const button=addText(advice,'button','담기');button.className='accent';
    button.onclick=()=>queueRepair(entry,picked,'collapsed-component');
  }
  if(!queued&&(entry.kind==='overlap'||entry.kind==='gap')&&entry.issueNumber&&!entry.reason&&canRepair){
    const fill=entry.kind==='gap',buttons=new Map();
-   const hint=addText(advice,'strong','수정 방향 확인 중…');
+   advice.append(more);
+   const hint=more.firstElementChild;
+   hint.textContent='수정 방향 확인 중…';
+   const accept=addText(advice,'button','담기');accept.className='accent';accept.disabled=true;
    const choices=addText(more,'div','');choices.className='choices';
+   function choose(target){
+    entry.target=target;hint.textContent=buttons.get(target).textContent;
+    for(const [id,button] of buttons)button.setAttribute('aria-pressed',id===target);
+    accept.disabled=false
+   }
+   accept.onclick=()=>queueRepair(entry,entry.target,fill?'fill':'subtract');
    for(const target of fill?entry.owners:[picked,entry.peer]){
      if(!active.some(o=>o.id===target))continue;
      const button=addText(choices,'button',entityName(target)+(fill?'에 틈 메우기':'에서 겹침 제거'));
-     buttons.set(target,button);button.onclick=()=>queueRepair(entry,target,fill?'fill':'subtract');
+     buttons.set(target,button);button.onclick=()=>{choose(target);more.open=false}
    }
+   if(buttons.has(entry.target))choose(entry.target);else delete entry.target;
    const query={rev:cat.rev,generation:cat.faceState?.generation,date,id:picked,mode:'repair-recommendation',kind:entry.kind,peer:entry.peer,issueNumber:entry.issueNumber};
    // Give rapid navigation priority over an automatic recommendation.
    const request=()=>{
-    if(!root.isConnected)return;
+    if(!root.isConnected||edit)return;
     repairRecommendation(query).then(result=>{
      if(!root.isConnected||date!==query.date||picked!==query.id||cat.rev!==query.rev||cat.faceState?.generation!==query.generation)return;
      const target=result.recommended,button=buttons.get(target);
      if(button){
-       hint.textContent=button.textContent;
-       const accept=addText(advice,'button','수정안 담기');accept.className='accent';
-       accept.onclick=button.onclick;
+       if(!entry.target)choose(target);
        const match=result.scores.find(s=>s.id===target);
-       addText(more,'small','현대 공유 국경과 일치하는 구간이 '+match.addedMetres.toLocaleString('ko-KR',{maximumFractionDigits:3})+'m 늘어납니다.');
-     }else if(result.coordinateMatch&&result.blocked){
-       hint.textContent=entityName(result.coordinateMatch)+'의 수정안이 현대 국경과 더 일치하지만 자동 적용은 보류합니다. '+result.blocked;
-     }else hint.textContent='추천 보류 · 귀속 근거 확인 필요';
-     if(!button)more.firstChild.textContent='판정 근거와 수동 수정';
-    }).catch(error=>{if(root.contains(hint))hint.textContent='추천 보류 · '+error.message})
+       addText(more,'small',entityName(target)+' 기준으로 현대 공유 국경과 일치하는 구간이 '+match.addedMetres.toLocaleString('ko-KR',{maximumFractionDigits:3})+'m 늘어납니다.');
+     }else{
+       if(!entry.target)hint.textContent='추천 보류 · 귀속 확인';
+       if(result.coordinateMatch&&result.blocked)addText(more,'small',entityName(result.coordinateMatch)+' · '+result.blocked)
+     }
+    }).catch(error=>{
+      if(!root.isConnected)return;
+      if(!entry.target)hint.textContent='추천 보류';
+      addText(more,'small',error.message)
+    })
    };
    if(explicit||repairRecommendations.has(JSON.stringify(query)))request();else setTimeout(request,550)
  }
@@ -812,7 +1014,11 @@ function resultDetail(entry,explicit){
    const button=addText(panel,'button','공유 구간 위치 보기');button.onclick=()=>{selectedIssue={...entry,focusBounds:a.bounds};fitBox(a.bounds)};
  }
  if(!advice.children.length)advice.remove();
- if(more.children.length===1)more.remove()
+ if(more.children.length===1)more.remove();
+ else if(queued&&advice.querySelector('strong')){
+   more.firstElementChild.textContent=advice.querySelector('strong').textContent;
+   advice.querySelector('strong').replaceWith(more)
+ }
 }
 function reveal(list,b){
  const item=b.getBoundingClientRect(),area=list.getBoundingClientRect();
@@ -821,8 +1027,7 @@ function reveal(list,b){
 }
 function locate(entry,move=true){
  if(move&&deltaReport?.index>=0){
-  deltaReport.index=-1;restoreSelection.update();renderDeltas();
-  txt('which',deltaReport.locations.length+'곳')
+  deltaReport.index=-1;restoreSelection.update();renderDeltas()
  }
  selectedIssue=entry;
  for(const [i,b] of el('finding').querySelectorAll('.result-row').entries())b.setAttribute('aria-pressed',String(findings[i]===entry));
@@ -833,7 +1038,7 @@ function locate(entry,move=true){
    }
  }
 
- txt('count',(findings.indexOf(entry)+1)+' / '+findings.length);
+
  resultDetail(entry,move);
  if(move)reveal(el('finding'),el('finding').querySelector('[aria-pressed=true]'));
  repaint()
@@ -927,13 +1132,40 @@ function bulkActions(result){
    }
  }
 }
+const resultTypes={overlap:'겹침',gap:'틈',shared:'공유선',neighbor:'인접','collapsed-component':'왕복선','exact-boundary':'정밀 좌표'};
+function renderFilter(q,issues){
+ const menu=el('filter-menu'),summary=el('summary-stats');
+ menu.replaceChildren();summary.replaceChildren();
+ const counts=new Map();
+ for(const e of issues){
+  const kind=resultTypes[e.kind]||'기타';
+  counts.set(kind,(counts.get(kind)||0)+1)
+ }
+ if(!counts.has(resultFilter))resultFilter='';
+ function option(label,count,all=false,filter=''){
+  const b=addText(menu,'button',label);
+  if(count!=null)addText(b,'span',count+'건');
+  b.setAttribute('aria-pressed',showAllResults===all&&resultFilter===filter);
+  b.onclick=()=>{
+   menu.hidePopover();showAllResults=all;resultFilter=filter;
+   selectedIssue=null;el('finding').scrollTop=0;
+   renderResults()
+  }
+ }
+ option('모든 오류',issues.length);
+ for(const [label,n] of counts)option(label,n,false,label);
+ option('전체 결과',null,true);
+ summary.textContent=showAllResults?'전체 결과':resultFilter||'오류';
+ if(!showAllResults)addText(summary,'strong',(resultFilter?counts.get(resultFilter):issues.length)+'건');
+ summary.title='예외 '+q.exceptions.length+'건 · 공유 국경 '+q.arcs.length+'개 · 인접 객체 '+q.neighbors.length+'개'
+}
 function renderResults(){
  const q=scopedResult;if(!q)return;
  const box=el('finding'),scroll=box.scrollTop;
  const anchor=box.querySelector('[aria-pressed=true]')?.getBoundingClientRect().top;
  el('finding-detail')?.remove();box.replaceChildren();
  const groups=new Map();
- for(const raw of [...q.issues,...(showAllResults?q.exceptions.map(e=>({...e,label:'예외 · '+e.label})):[])]){
+ for(const raw of [...q.issues,...(showAllResults?q.exceptions.map(e=>({...e,exception:true,label:'예외 · '+e.label})):[])]){
    if(!raw.bounds)continue;
    const entry={...raw,...describeDiagnostic(raw.label)};
    const k=JSON.stringify([entry.kind||'issue',entry.peer,entry.bounds,entry.issueNumber,entry.exactEdges]);
@@ -943,6 +1175,8 @@ function renderResults(){
    }else groups.set(k,entry);
  }
  const items=[...groups.values()];
+ const issues=items.filter(e=>!e.exception);
+ renderFilter(q,issues);
  if(showAllResults){
    for(const arc of q.arcs){
      if(items.some(e=>e.kind!=='shared'&&e.peer===arc.peer&&overlapsBox(e.bounds,arc.bounds)))continue;
@@ -954,47 +1188,35 @@ function renderResults(){
      if(bounds)items.push({kind:'neighbor',label:'인접 객체',peer,bounds})
    }
  }
- findings=items;bulkActions(q);
- el('result-filters').hidden=false;
- el('issues-only').setAttribute('aria-pressed',String(!showAllResults&&!(deltaReport?.index>=0)));
- el('all-results').setAttribute('aria-pressed',String(showAllResults&&!(deltaReport?.index>=0)));
- el('step').hidden=findings.length<2||deltaReport?.index>=0;
- txt('count',findings.length+'개 구간');
+ items.forEach((entry,i)=>{entry.number=i+1});
+ findings=resultFilter?items.filter(e=>(resultTypes[e.kind]||'기타')===resultFilter):items;
+ bulkActions(q);
+ el('result-filters').hidden=q.partial&&!items.length;
+ el('step').hidden=findings.length<2;
  const previous=selectedIssue&&findings.find(e=>resultKey(e)===resultKey(selectedIssue));
- for(const [index,entry] of findings.entries()){
+ for(const entry of findings){
    const b=addText(box,'button','');b.className=queuedRepair(entry)?'result-row queued':'result-row';
-   b.setAttribute('aria-pressed','false');addText(b,'span',String(index+1)).className='pin';
-   const kind={overlap:'겹침',gap:'틈',shared:'공유선',neighbor:'인접','collapsed-component':'왕복선'}[entry.kind];
-   const name=entry.peer?entityName(entry.peer):entry.owners?.map(entityName).join(' · ');
-   if(kind)addText(b,'span',entry.label.startsWith('예외')?'예외':kind).className='kind '+entry.kind;
-   const label=kind?name||entry.label:[entry.label,name].filter(Boolean).join(' · ');
+   b.setAttribute('aria-pressed','false');addText(b,'span',String(entry.number)).className='pin';
+   const kind=entry.kind==='exact-boundary'?null:resultTypes[entry.kind];
+   const name=entry.peer?entityName(entry.peer):entry.owners?.filter(id=>id!==picked).map(entityName).join(' · ');
+   if(kind)addText(b,'span',entry.exception?'예외':kind).className='kind '+entry.kind;
+   const label=kind?name||(entry.kind==='collapsed-component'?entityName(picked):entry.label):[entry.label,name].filter(Boolean).join(' · ');
    addText(b,'span',label).className='result-label';b.title=entry.label+(name?' · '+name:'');
    if(entry.km2!=null)addText(b,'small',areaLabel(entry.km2*1e6));
    b.onclick=()=>locate(entry)
  }
  if(previous){const focus=selectedIssue.focusBounds;locate(previous,false);if(focus)selectedIssue={...previous,focusBounds:focus}}
- else if(!showAllResults&&findings.length&&!(deltaReport?.index>=0))locate(findings[0],false);
+ else if(findings.length)locate(findings[0],false);
  else{selectedIssue=null;el('step').hidden=true}
- if(!findings.length&&!q.partial)addText(box,'small','검수 완료 · 표시할 오류가 없습니다.');
+ if(!findings.length&&!q.partial)addText(box,'small','오류 없음');
  box.scrollTop=scroll;
  if(previous){
   const selected=box.querySelector('[aria-pressed=true]');
   if(anchor!=null)box.scrollTop+=selected.getBoundingClientRect().top-anchor;
   reveal(box,selected)
  }
- if(deltaReport?.index>=0)el('step').hidden=true;
  repaint()
 }
-el('issues-only').onclick=()=>{
- showAllResults=false;selectedIssue=null;el('finding').scrollTop=0;
- if(deltaReport?.index>=0){deltaReport.index=-1;restoreSelection.update();renderDeltas();txt('which',deltaReport.locations.length+'곳')}
- renderResults()
-};
-el('all-results').onclick=()=>{
- showAllResults=true;selectedIssue=null;el('finding').scrollTop=0;
- if(deltaReport?.index>=0){deltaReport.index=-1;restoreSelection.update();renderDeltas();txt('which',deltaReport.locations.length+'곳')}
- renderResults()
-};
 function showScoped(q){
  scopedResult=q;
  q.issueAreaPaths=q.issues.filter(e=>(e.kind==='overlap'||e.kind==='gap')&&e.polygons).map(e=>{
@@ -1004,27 +1226,17 @@ function showScoped(q){
    }
    return {key:resultKey(e),path}
  });
- const stats=el('summary-stats');stats.replaceChildren();stats.hidden=false;
- const overlaps=q.issues.filter(e=>e.kind==='overlap').length,gaps=q.issues.filter(e=>e.kind==='gap').length;
- const precision=q.issues.filter(e=>e.kind==='exact-boundary').length;
- for(const [label,count] of [[q.partial?'현재 오류':'오류',q.issues.length],['겹침',overlaps],['틈',gaps],['정밀 좌표',precision],['기타',q.issues.length-overlaps-gaps-precision],['예외',q.exceptions.length]]){
-   if(!count&&stats.children.length)continue;
-   const item=addText(stats,'span','');item.className='summary-stat'+(stats.children.length===1&&count?' problem':'');
-   addText(item,'span',label+' ');addText(item,'strong',String(count)+(stats.children.length===1?'건':''))
- }
- el('all-results').title='공유 국경 '+q.arcs.length+'개 · 인접 객체 '+q.neighbors.length+'개';
  txt('review-status','');
- stats.title=q.partial?'검수 미완료':q.examined!=null&&q.total!=null?q.examined+' / '+q.total+' 객체 대조 완료':'검수 완료';
  if(selectedIssue?.kind==='shared'||selectedIssue?.kind==='neighbor')showAllResults=true;
  renderResults()
 }
 function resetInspection(){
- for(const menu of document.querySelectorAll('article :popover-open'))menu.hidePopover();
+ for(const menu of document.querySelectorAll('article :popover-open,#delta-menu:popover-open'))menu.hidePopover();
  clearTimeout(inspectionTimer);
  findings=[];scopedResult=report=deltaReport=null;
- for(const item of ['step','bulk-actions','result-filters','summary-stats','restore-start','restore-controls','jump-deltas','regions','delta-list'])el(item).hidden=true;
+ for(const item of ['step','bulk-actions','result-filters','restore-start','restore-controls'])el(item).hidden=true;
  el('finding-detail')?.remove();el('finding').replaceChildren();el('finding').hidden=false;
- el('delta-list').replaceChildren();
+ el('delta-list').replaceChildren();txt('delta-count','');el('jump-deltas').disabled=true;
  txt('review-status','');txt('compare-summary','');txt('which','')
 }
 function prepareNearby(id,token){
@@ -1049,9 +1261,9 @@ function prepareNearby(id,token){
 }
 function select(id,move=false,rows=active,started=performance.now()){
  if(edit)return;
- if(id!==picked)initialFocus='';
+ if(id!==picked){initialFocus='';resultFilter='';showAllResults=false;selectedIssue=null;el('finding').scrollTop=0}
  if(id&&id!==picked&&autoCompare&&!pinned&&adjacentPeriodFor(id,-1)){
-  picked=id;selectedIssue=null;showAllResults=false;el('finding').scrollTop=0;
+  picked=id;
   // Fit only after the selected period and its panel are visible.
   initialFocus=move?id:'';
   compareMode(adjacentPeriodFor(id,-1)).catch(fail);
@@ -1064,23 +1276,23 @@ function select(id,move=false,rows=active,started=performance.now()){
   return;
  }
  if(!id&&comparing()){
-  picked='';workrooms.show();el('detail').hidden=true;document.querySelector('article').hidden=true;
+  picked='';selectedIssue=null;workrooms.show();el('detail').hidden=true;document.querySelector('article').hidden=true;
   return compareMode('')
  }
- if(id!==picked){selectedIssue=null;showAllResults=false;el('finding').scrollTop=0}
  resetInspection();
  picked=id;
  const token=++analysis;
  const f=cat?.rows.find(o=>o.id===id)||referenceCatalog?.rows.find(o=>o.id===id),o=active.find(o=>o.id===id);
+ if(!pinned&&o?.parent)el('hierarchy').checked=true;
  el('face-begin').hidden=!editable(o);
- el('begin').disabled=!editable(o);
+ el('begin').disabled=!editable(o);el('edit-toggle').disabled=!!pinned||!!o?.roomPreview||!id||loading;
  document.querySelector('article').hidden=!f;el('detail').hidden=!f;
  workrooms.show();
  if(o&&initialFocus===id){initialFocus='';focus()}
  if(f){
-  txt('name',describe(f,date)+(o?'':' · 이 날짜에 형상 없음'));
+  txt('name',describe(f,date));
   const parent=cat.rows.find(g=>g.id===o?.parent);
-  const binding=at(reviewPeriods(f,cat),date);txt('meta',[parent?'상위 '+describe(parent,date):'',binding?'':'형상 없음'].filter(Boolean).join(' · '));
+  txt('meta',!o?'이 날짜에 형상 없음':parent?'상위 '+describe(parent,date):'');
   const prior=adjacentPeriodFor(id,-1),next=adjacentPeriodFor(id,1);
   shapeOptions('period',referenceCatalog?.rows.find(v=>v.id===id)??f,comparing()?referenceDate:prior||next);
   el('previous-shape').disabled=!prior;
@@ -1091,7 +1303,11 @@ function select(id,move=false,rows=active,started=performance.now()){
   el('compare-on').disabled=!comparing()&&!prior&&!next;
   if(move&&(o||referenceActive.some(v=>v.id===id)))focus();
  }
- if(o?.draft)txt('review-status','편집판 · 원본 검수 결과와 분리됨');
+ if(o?.roomPreview){
+  const group=cat.roomLayer.data.definitions.find(f=>f.id===id)?.sampleGroup;
+  txt('review-status',group?group+' 검수안 · 경계와 전환일 추정 포함':'작업장 검수안 · 읽기 전용')
+ }
+ else if(o?.draft)txt('review-status','편집판 · 원본 검수 결과와 분리됨');
  else if(o){scheduleInspection(id,token,rows,started);prepareNearby(id,token)}
  if(comparing()){
   if(o?.draft||referenceActive.some(v=>v.draft))txt('compare-summary','편집판은 게시 후 비교할 수 있습니다.');
@@ -1110,7 +1326,7 @@ function scheduleInspection(id,token,rows,started){
  const coverage=on('hierarchy')&&rows.some(o=>o.parent===id);
  const key=JSON.stringify([query,cat.displayFormat,coverage]);
  txt('review-status','검수 대기 중…');
- const delay=visited.has(key)||inspections.has(key)?0:Math.max(0,300-(performance.now()-started));
+ const delay=Math.max(0,(visited.has(key)||inspections.has(key)?160:280)-(performance.now()-started));
  inspectionTimer=setTimeout(()=>{
   if(token!==analysis)return;
   txt('review-status','검수 중…');
@@ -1175,6 +1391,8 @@ async function inspectDifference(id,token){
   const key=JSON.stringify([id,effective(referenceCatalog,referenceActive),effective(cat,active)]);
   let r=comparisonPaths.get(key);
   if(!r){
+   await new Promise(resolve=>setTimeout(resolve,145));
+   if(token!==analysis)return;
    const data=await api('difference',{rev:cat.rev,date,before:referenceDate,id,referenceRevision:referenceCatalog.rev.split(':')[0]});
    if(token!==analysis)return;
    r=prepareDifference(data);
@@ -1183,19 +1401,20 @@ async function inspectDifference(id,token){
   }
   const {locations}=r;
   deltaReport={...r,index:-1};
-  el('regions').hidden=true;
-  restoreSelection.reset(locations);renderDeltas();txt('which',locations.length+'곳');
+  el('jump-deltas').disabled=!locations.length;
+  restoreSelection.reset(locations);
+  txt('delta-count','증감 '+locations.length+'곳');
   const summary=el('compare-summary');summary.replaceChildren();
   for(const [name,n,css] of [['증가',r.gained,'delta-gain'],['감소',r.lost,'delta-loss']]){
     const stat=addText(summary,'div','');stat.className='delta-stat '+css;
-    addText(stat,'small',name);addText(stat,'span',(n?(css==='delta-gain'?'+':'−'):'')+areaLabel(n*1e6))
+    stat.setAttribute('aria-label',name);addText(stat,'span',(n?(css==='delta-gain'?'+':'−'):'')+areaLabel(n*1e6))
   }
   repaint();
  }catch(e){if(token===analysis)txt('compare-summary','변화 비교 실패 · '+e.message)}
 }
 function point(e){return [x+(e.offsetX-W/2)/z,y-(e.offsetY-H/2)/z]}
 function hit(a,b,rows=active){
- return shown(rows).findLast(o=>(!roomIds.size||on("surround")||roomIds.has(o.id)||o.id===picked)&&o.parts.some(p=>a>=p.a&&a<=p.c&&b>=p.b&&b<=p.d&&ctx.isPointInPath(p.path,a*devicePixelRatio,b*devicePixelRatio,'evenodd')))
+ return shown(rows).findLast(o=>o.parts.some(p=>a>=p.a&&a<=p.c&&b>=p.b&&b<=p.d&&ctx.isPointInPath(p.path,a*devicePixelRatio,b*devicePixelRatio,'evenodd')))
 }
 cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0016),e.offsetX-W/2,e.offsetY-H/2)};
 const touchPoints=new Map();
@@ -1205,14 +1424,25 @@ function pinchGeometry(){
  const [a,b]=[...touchPoints.values()];
  return {distance:Math.hypot(a[0]-b[0],a[1]-b[1]),center:[(a[0]+b[0])/2,(a[1]+b[1])/2]}
 }
+let holdTimer;
+function stopHold(){
+ clearTimeout(holdTimer);
+ if(!plainMap)return false;
+ plainMap=false;lastPaint=null;repaint();return true
+}
 cv.onpointerdown=e=>{
+ stopHold();
  cv.focus({preventScroll:true});cv.setPointerCapture(e.pointerId);el('tip').hidden=true;
  if(e.pointerType==='touch'){
    touchPoints.set(e.pointerId,touchPosition(e));
    if(touchPoints.size===2){pinch=pinchGeometry();drag=null;return}
    if(touchPoints.size>2)return
  }
- drag=[e.clientX,e.clientY,x,y]
+ drag=[e.clientX,e.clientY,x,y];
+ if(!edit&&e.button===0&&reviewPins.length)holdTimer=setTimeout(()=>{
+  if(!drag||pinch||edit)return;
+  plainMap=true;lastPaint=null;repaint()
+ },260)
 };
 cv.onpointermove=e=>{
  if(touchPoints.has(e.pointerId)){
@@ -1223,14 +1453,22 @@ cv.onpointermove=e=>{
      pinch=next;return
    }
  }
- if(drag){if(edit?.stage===1&&!edit.old)clearHover();x=drag[2]-(e.clientX-drag[0])/z;y=drag[3]+(e.clientY-drag[1])/z;repaint();return}
+ if(drag){
+  if(plainMap||Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<4)return;
+  clearTimeout(holdTimer);
+  if(edit?.stage===1&&!edit.old)clearHover();x=drag[2]-(e.clientX-drag[0])/z;y=drag[3]+(e.clientY-drag[1])/z;repaint();return}
  if(edit){editHover(point(e));return}
  const [a,b]=point(e),o=hit(a,b,active),tip=el('tip');tip.hidden=!o;
- if(o){tip.textContent=o.name;tip.style.left=Math.min(W-150,e.offsetX+14)+'px';tip.style.top=Math.max(0,e.offsetY-40)+'px'}
+ if(o){
+  tip.textContent=o.name;
+  tip.style.left=Math.max(4,Math.min(W-tip.offsetWidth-4,e.offsetX+14))+'px';
+  tip.style.top=Math.max(4,e.offsetY-tip.offsetHeight-10)+'px'
+ }
 
 }
 cv.onpointerup=e=>{
- if(touchPoints.delete(e.pointerId)&&pinch){if(touchPoints.size<2)pinch=null;drag=null;return}
+ if(stopHold()){touchPoints.delete(e.pointerId);drag=null;return}
+ if(touchPoints.delete(e.pointerId)&&pinch){if(touchPoints.size<2)pinch=null;drag=null;repaint();return}
  if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<4){
    const p=point(e);
    if(edit){if(edit.tool!=='pan'&&edit.stage<=2)editClick(p)}
@@ -1238,14 +1476,18 @@ cv.onpointerup=e=>{
     if(Math.hypot(e.offsetX-pin.px,e.offsetY-pin.py)>pin.radius+3)return false;
     pin.open();return true
    })){drag=null;repaint();return}
-   else {selectedIssue=null;select((hit(...p,active)||hit(...p,referenceActive))?.id||'')}
+   else {selectedIssue=null;select((hit(...p,active)||hit(...p,referenceActive))?.id||'',true)}
  }
- drag=null
+ drag=null;repaint()
 };
-cv.onpointercancel=e=>{touchPoints.delete(e.pointerId);pinch=null;drag=null};cv.onpointerleave=()=>{el('tip').hidden=true;if(edit?.stage===1&&!edit.old){clearHover();repaint()}};
+cv.onpointercancel=e=>{stopHold();touchPoints.delete(e.pointerId);pinch=null;drag=null;repaint()};cv.onpointerleave=()=>{el('tip').hidden=true;if(edit?.stage===1&&!edit.old){clearHover();repaint()}};
 el('home').onclick=home;el('focus').onclick=focus;el('clear').onclick=()=>select('');
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!edit&&picked&&!document.querySelector('dialog[open],:popover-open')&&!e.target.closest('input,textarea,select'))select('')
+ if(edit||!picked||document.querySelector('dialog[open],:popover-open')||e.target.closest('input:not([type=range]),textarea,select'))return;
+ if(e.key==='Escape')select('');
+ else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&findings.length&&e.target!==el('ticks')){
+  e.preventDefault();step(e.key==='ArrowDown'?1:-1)
+ }
 });
 el('plus').onclick=()=>zoom(1.5);el('minus').onclick=()=>zoom(1/1.5);el('nom').onclick=()=>zoom(1/z);
 el('lakes').onchange=draw;el('overlay').onchange=()=>refresh(date);
@@ -1297,7 +1539,7 @@ function closeSearch(){el('search-results').hidden=true;searchIndex=-1}
 function renderSearch(){
  const query=el('pick').value.trim().toLocaleLowerCase('ko-KR'),box=el('search-results');
  box.replaceChildren();searchItems=[];searchIndex=-1;
- if(!query||!cat){closeSearch();return}
+ if(!cat){closeSearch();return}
  const rows=[...new Map([...(referenceCatalog?.rows||[]),...cat.rows].map(o=>[o.id,o])).values()];
  searchItems=rows.map(row=>{
    const name=describe(row,date),names=[name,row.base,row.id,...row.names.map(v=>v[2])].filter(Boolean);
@@ -1310,7 +1552,7 @@ function renderSearch(){
    const row=addText(box,'div','');const b=addText(row,'button','');b.type='button';b.setAttribute('aria-selected','false');workrooms.bind(row,item.row.id);
    addText(b,'span',item.name).className='search-name';
    if(!item.live)addText(b,'small',(item.row.life[0]?.[0]||'')+' ~ '+(item.row.life.at(-1)?.[1]||'현재'));
-   b.onclick=()=>chooseSearch(index)
+   b.onclick=()=>chooseSearch(index).catch(fail)
  }
 }
 async function chooseSearch(index){
@@ -1319,24 +1561,26 @@ async function chooseSearch(index){
  return openEntity(item.row)
 }
 async function openEntity(f){
- if(comparing()){compareControls(false);comparisonRevision='';previousCompare=null;}
- if(!current(f,date)&&f.geo.length){
-   const contexts=f.geo.map(period=>contextDay(f,period)).filter(Boolean);
-   const nearest=contexts.sort((a,b)=>Math.abs(Date.parse(a)-Date.parse(date))-Math.abs(Date.parse(b)-Date.parse(date)))[0];
-   if(nearest){picked=f.id;selectedIssue=null;if(at(f.parents,nearest))el('hierarchy').checked=true;await refresh(nearest);focus();return}
- }else if(referenceActive.length){picked=f.id;selectedIssue=null;if(at(f.parents,date))el('hierarchy').checked=true;await refresh(date);focus();return}
- if(active.find(o=>o.id===f.id)?.parent&&!on('hierarchy'))el('hierarchy').checked=true;
- select(f.id,true)
+ const nearest=!current(f,date)&&f.geo.length?
+  f.geo.map(period=>contextDay(f,period)).filter(Boolean)
+   .sort((a,b)=>Math.abs(Date.parse(a)-Date.parse(date))-Math.abs(Date.parse(b)-Date.parse(date)))[0]:null;
+ if(nearest){
+  picked=initialFocus=f.id;selectedIssue=null;showAllResults=false;resultFilter='';
+  comparisonRevision='';previousCompare=null;
+  await workrooms.go(nearest);
+ }else select(f.id,true)
 }
+el('pick').onclick=()=>{if(el('search-results').hidden)renderSearch()};
 el('pick').oninput=renderSearch;el('pick').onfocus=renderSearch;
 el('pick').onkeydown=e=>{
- if(e.key==='Escape'){closeSearch();return}
+ if(e.key==='Escape'){closeSearch();el('pick').blur();e.stopPropagation();return}
+ if(e.isComposing)return;
  if(!searchItems.length)return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
    e.preventDefault();searchIndex=(searchIndex+(e.key==='ArrowDown'?1:-1)+searchItems.length)%searchItems.length;
    for(const [i,b] of [...el('search-results').querySelectorAll('button:first-child')].entries())b.setAttribute('aria-selected',String(i===searchIndex));
    el('search-results').children[searchIndex]?.scrollIntoView({block:'nearest'})
- }else if(e.key==='Enter'){e.preventDefault();chooseSearch(Math.max(0,searchIndex))}
+ }else if(e.key==='Enter'){e.preventDefault();chooseSearch(Math.max(0,searchIndex)).catch(fail)}
 };
 // Dismissing a menu on the canvas must not begin a pan, pick a country or
 // trigger an edit. Suppress the gesture before the editor's capture handler.
@@ -1359,10 +1603,12 @@ function bindMenu(button){
   const above=rect.top-2*pad,below=innerHeight-rect.bottom-2*pad;
   menu.style.maxHeight=Math.max(0,above,below)+'px';
   const {width,height}=menu.getBoundingClientRect();
-  const alignLeft=button.id==='rooms-button'||button.id==='queue-toggle';
-  const left=alignLeft?rect.left:rect.right-width;
+  const center=button.id==='date-button';
+  const alignLeft=['rooms-button','summary-stats','jump-deltas'].includes(button.id);
+  const left=center?rect.left+(rect.width-width)/2:alignLeft?rect.left:rect.right-width;
   menu.style.left=Math.max(pad,Math.min(innerWidth-pad-width,left))+'px';
-  menu.style.top=(height<=below||below>=above?rect.bottom+pad:rect.top-height-pad)+'px'
+  menu.style.top=(height<=below||below>=above?rect.bottom+pad:rect.top-height-pad)+'px';
+  menu.style.visibility='visible'
  }
  const observer=new ResizeObserver(position);
  menu.addEventListener('beforetoggle',event=>{
@@ -1370,9 +1616,9 @@ function bindMenu(button){
    observer.observe(button);observer.observe(menu);
    window.addEventListener('resize',position);
    document.addEventListener('scroll',position,true);
-   requestAnimationFrame(position)
+   queueMicrotask(position)
   }else{
-   observer.disconnect();
+   menu.style.visibility='';observer.disconnect();
    window.removeEventListener('resize',position);
    document.removeEventListener('scroll',position,true)
   }
@@ -1429,9 +1675,9 @@ async function start(){
    if(!pendingBatch&&!repairQueue.length&&update){
     await refresh(date||localDay(),update);
     if(!edit)status(h);
-   }else if(!locallyQueued&&!pending&&(h.syncWarning||/^(연결|원격)/.test(el('msg').textContent)))txt('msg',h.syncWarning||'');
+   }else if(!locallyQueued&&!pending&&(h.syncWarning||/^(연결|원격|갱신 실패 · 재시도 중)/.test(el('msg').textContent)))txt('msg',h.syncWarning||'');
   }
-  catch(e){txt('msg','연결 끊김 · 재시도 중 '+e.message)}
+  catch(e){txt('msg',(e.connectionFailed?'연결 끊김':'갱신 실패')+' · 재시도 중 '+e.message)}
   finally{setTimeout(poll,1800)}
  }setTimeout(poll,1800)
 }
@@ -1439,20 +1685,14 @@ async function start(){
 function areaLabel(m){
  return m<10000?m.toLocaleString('ko-KR',{maximumFractionDigits:3})+' ㎡':(m/1e6).toLocaleString('ko-KR',{maximumFractionDigits:4})+' ㎢'
 }
-el('jump-deltas').onclick=()=>{
- if(deltaReport?.locations.length)openDelta(Math.max(0,deltaReport.index))
-};
+el('delta-menu').addEventListener('toggle',e=>{
+ if(e.newState==='open'&&deltaReport)renderDeltas()
+});
 function renderDeltas(){
- el('jump-deltas').hidden=!deltaReport?.locations.length;
- txt('jump-deltas','증감 '+(deltaReport?.locations.length||0)+'곳');
- const d=deltaReport,list=el('delta-list'),open=d.index>=0;
- el('result-filters').hidden=!scopedResult&&!d.locations.length;
- el('jump-deltas').setAttribute('aria-pressed',open);
- el('issues-only').setAttribute('aria-pressed',!open&&!showAllResults);
- el('all-results').setAttribute('aria-pressed',!open&&showAllResults);
- el('finding').hidden=open;el('regions').hidden=list.hidden=!open;
+ const d=deltaReport,list=el('delta-list');
  list.replaceChildren();
- if(!open)return;
+ if(!d?.locations.length)return;
+ txt('which',d.index<0?'증감 '+d.locations.length+'곳':(d.index+1)+' / '+d.locations.length);
  const start=Math.floor(Math.max(0,d.index)/30)*30;
  for(let i=start;i<Math.min(start+30,d.locations.length);i++){
   const a=d.locations[i],b=addText(list,'button','');
@@ -1463,7 +1703,7 @@ function renderDeltas(){
   addText(b,'small',(a.kind?'−':'+')+areaLabel(m));
   b.onclick=()=>openDelta(i);
  }
- reveal(list,list.querySelector('[aria-pressed=true]'))
+ if(d.index>=0)reveal(list,list.querySelector('[aria-pressed=true]'))
 }
 function pieceMetres(rings){
  return rings.reduce((sum,ring,index)=>{
@@ -1481,8 +1721,7 @@ for(const [id,step] of [['before-area',-1],['after-area',1]])el(id).onclick=()=>
 };
 function openDelta(i){
  const d=deltaReport,n=d.locations.length;
- selectedIssue=null;el('finding-detail')?.remove();el('step').hidden=true;
- el('finding').querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+ if(!n||i<0||i>=n)return;
  d.index=i;
  const a=d.locations[i];fitBox(a.box);restoreSelection.update();renderDeltas();
  txt('which',(a.kind?'감소 ':'증가 ')+(d.index+1)+' / '+n)

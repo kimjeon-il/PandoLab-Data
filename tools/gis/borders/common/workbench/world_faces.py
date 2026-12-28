@@ -78,9 +78,16 @@ for _ in range(_workers.maxsize):
     _workers.put(FaceWorker())
 _publisher=FaceWorker()
 _publisher_lock=threading.Lock()
+# Stored outlines never need the mutable topology. Keep the display pipe
+# available while comparison and inspection occupy both workspace workers.
+_outlines=FaceWorker()
+_outline_lock=threading.Lock()
 
 
 def call(rev,action,**params):
+    if action=='geometry':
+        with _outline_lock:
+            return _outlines.request(rev,action,params)
     if action=='prepare':
         # Keep the immutable reader warm. Always send a complete, explicit
         # selection and build a fresh mutable overlay outside the UI pool.
@@ -97,9 +104,9 @@ _initialized=set()
 _schema_lock=threading.Lock()
 
 
-def journal():
+def journal(*,check_same_thread=True):
     JOURNAL.parent.mkdir(exist_ok=True,parents=True)
-    db=sqlite3.connect(JOURNAL,timeout=15)
+    db=sqlite3.connect(JOURNAL,timeout=15,check_same_thread=check_same_thread)
     try:
         db.execute('PRAGMA journal_size_limit=8388608')
         # A concurrent candidate can exceed SQLite's default 1000-page
@@ -123,6 +130,9 @@ def journal():
                 db.execute("CREATE TABLE IF NOT EXISTS pending_edits(stamp TEXT PRIMARY KEY, rev TEXT, body BLOB, error TEXT)")
                 db.execute("""CREATE TABLE IF NOT EXISTS pending_viewer(
                     stamp TEXT PRIMARY KEY,body BLOB NOT NULL,edition TEXT NOT NULL) WITHOUT ROWID""")
+                db.execute("""CREATE TABLE IF NOT EXISTS resolved_conflicts(
+                    stamp TEXT,rev TEXT,body BLOB,error TEXT NOT NULL,edition TEXT,review TEXT NOT NULL,
+                    PRIMARY KEY(body,edition)) WITHOUT ROWID""")
                 import review_storage
                 review_storage.payloads(db,'edit_ranges')
                 db.execute("CREATE TABLE IF NOT EXISTS edition_catalog(root TEXT,rev TEXT,body TEXT NOT NULL,checksum TEXT NOT NULL,PRIMARY KEY(root,rev)) WITHOUT ROWID")
@@ -292,9 +302,9 @@ def _draft_paths(r,db,rev,count,day,requested):
         for owner,geometry,interval in call(rev,'drafts',date=day,ids=ids,edits=edits):
             start,end=interval
             if owner not in ids or owner in paths or not start<=day<=end:raise ValueError('Invalid draft response')
-            g=sh.geometry.shape(geometry)
-            screen=r.project_geometry(g,registered=False)
-            raw=r.encode(screen)
+            # A reviewed partition can have no paths for this owner. Keep
+            # the dated empty response so a prior outline cannot bleed through.
+            raw=b'' if geometry is None else r.encode(r.project_geometry(sh.geometry.shape(geometry),registered=False))
             paths[owner]=base64.b64encode(raw).decode()
             intervals[owner]=interval
             key=keys[owner]
@@ -423,23 +433,129 @@ def replay(rev,edits,record,*,db=None):
 
 def append_record(db,rev,count,record,*,expected=None):
     # Compare and append under a short write transaction. No geometry work here.
-    body=json.dumps(record,ensure_ascii=False)
+    prepared=edit_payloads.prepare(json.dumps(record,ensure_ascii=False))
     ranges=json.dumps(record['ranges'])
     scope=json.dumps(dependency_scope(record.get('request',{}),record))
     with db:
-        db.execute('BEGIN IMMEDIATE')
+        if expected is None:edit_payloads.begin_save(db)
+        else:db.execute('BEGIN IMMEDIATE')
         if expected is not None:
             row=db.execute('SELECT rev FROM pending_edits WHERE stamp=?',(record['stamp'],)).fetchone()
             if row!=(expected,):return False
         if generation(db,rev)!=count:return False
-        body=edit_payloads.store(db,body)
+        body=edit_payloads.store(db,prepared)
         db.execute('INSERT OR REPLACE INTO edit_dependencies VALUES (?,?)',(body,scope))
         prior=db.execute('SELECT body FROM pending_edits WHERE stamp=?',(record['stamp'],)).fetchone()
         db.execute('INSERT INTO edits VALUES (?,?,?)',(rev,count+1,body))
         db.execute('INSERT INTO edit_ranges VALUES (?,?,?,?)',(rev,count+1,record['stamp'],ranges))
         db.execute('INSERT OR REPLACE INTO pending_edits VALUES (?,?,?,NULL)',(record['stamp'],rev,body))
-        if prior and prior[0]!=body:edit_payloads.release(db,prior[0])
+        if prior and prior[0]!=body:_release_pending(db,prior[0])
     return True
+
+
+def _release_pending(db,body):
+    # A conflict raised during save may never have entered the edits table.
+    if not db.execute('SELECT 1 FROM resolved_conflicts WHERE body=? LIMIT 1',(body,)).fetchone():
+        edit_payloads.release(db,body)
+
+
+def conflict_readback(rev,stamps):
+    """Bind a superseding review to the exact failed edits and published dated outlines."""
+    import review
+    keys=sorted(stamps)
+    if not keys or len(set(keys))!=len(keys):raise ValueError('Select distinct conflicts')
+    conflicts={}
+    spans=set()
+    with closing(journal()) as db:
+        for key in keys:
+            row=db.execute('''SELECT rev,body,error FROM pending_edits WHERE stamp=? AND error IS NOT NULL
+                AND NOT EXISTS (SELECT 1 FROM pending_viewer WHERE stamp=?)''',(key,key)).fetchone()
+            if not row:raise ValueError('Missing conflict or pending Viewer connection')
+            base,body,error=row
+            record=json.loads(edit_payloads.read(db,body))
+            check_approval(record,key)
+            request=record['request']
+            if set(request)-{'territories','definitions'} or request.get('definitions'):
+                raise ValueError('Only dated territory conflicts can be reconciled')
+            targets=request.get('territories')
+            if not targets or not record['ranges']:raise ValueError('Missing conflict coverage')
+            spans.update((t['id'],t['start'],t['end']) for t in targets)
+            spans.update((owner,r['start'],r['end']) for r in record['ranges'] for owner in r['owners'])
+            conflicts[key]=dict(base=base,body=body.hex(),error=error)
+            del targets,request,record
+    catalog,_=review.base_catalog(rev)
+    owners={i for i,_,_ in spans}
+    bindings={t['id']:sorted(t['geo']) for t in catalog['rows'] if t['id'] in owners}
+    outlines=set()
+    for owner,start,end in sorted(spans):
+        cursor=start
+        for a,b,h in bindings.get(owner,()):
+            if a>end or b and b<start:continue
+            left,right=max(start,a),min(end,b or end)
+            if left!=cursor or not h:raise ValueError('Missing or overlapping published outline '+owner)
+            outlines.add((owner,left,right,h))
+            cursor=None if right==end else (date.fromisoformat(right)+timedelta(days=1)).isoformat()
+        if cursor is not None:raise ValueError('Incomplete published coverage '+owner+' '+cursor)
+    if remote('head')!=rev:raise ValueError('Published edition changed')
+    return dict(revision=rev,conflicts=conflicts,outlines=list(map(list,sorted(outlines))))
+
+
+def resolve_published_conflicts(rev,stamps,review):
+    """Retire only conflicts re-reviewed against an immutable published comparison."""
+    snapshot=conflict_readback(rev,stamps)
+    check_approval(review,digest(snapshot))
+    ref=review['approval']['reference']
+    path=ref['reference']
+    if not path.startswith('reports/borders/validation/') or not ref.get('revision'):
+        raise ValueError('Published validation evidence required')
+    if not remote('ancestor',record=ref['revision'],revision=remote('reports')):
+        raise ValueError('Unpublished conflict evidence')
+    data=remote('read',revision=ref['revision'],path=path)
+    if hashlib.sha256(data).hexdigest()!=ref['sha256']:raise ValueError('Conflict evidence changed')
+    report=json.loads(data)
+    findings=report.get('findings',{})
+    if (report.get('readback')!=snapshot or not isinstance(findings,dict) or
+        set(findings)!=set(snapshot['conflicts']) or
+        not all(isinstance(v,str) and v.strip() for v in findings.values())):
+        raise ValueError('Incomplete reviewed conflict evidence')
+    receipt=json.dumps(review,ensure_ascii=False,allow_nan=False)
+    if remote('head')!=rev:raise ValueError('Published edition changed')
+    with closing(journal()) as db,db:
+        db.execute('BEGIN IMMEDIATE')
+        for key,item in snapshot['conflicts'].items():
+            expected=(key,item['base'],bytes.fromhex(item['body']),item['error'])
+            changed=db.execute('''DELETE FROM pending_edits WHERE stamp=? AND rev=? AND body=? AND error=?
+                AND NOT EXISTS (SELECT 1 FROM pending_viewer WHERE stamp=?)''',(*expected,key)).rowcount
+            if changed!=1:raise ValueError('Conflict changed during review')
+            db.execute('INSERT INTO resolved_conflicts VALUES (?,?,?,?,?,?)',(*expected,rev,receipt))
+    return sorted(snapshot['conflicts'])
+
+
+def resolve_territory_conflict(rev,previous,approved):
+    """Retire only the stale queue pointer after an identical, re-reviewed save."""
+    with closing(journal()) as db:
+        def selected(key,failed):
+            row=db.execute('''SELECT p.rev,p.body FROM pending_edits p
+                JOIN edits e ON e.rev=p.rev AND e.body=p.body
+                WHERE p.stamp=? AND (p.error IS NOT NULL)=?
+                AND NOT EXISTS (SELECT 1 FROM pending_viewer WHERE stamp=p.stamp)''',(key,failed)).fetchone()
+            if not row:raise ValueError('Missing saved territory review')
+            record=json.loads(edit_payloads.read(db,row[1]))
+            check_approval(record,key)
+            return row,record
+        prior,old=selected(previous,True)
+        current,new=selected(approved,False)
+        if (current[0]!=rev or not new['request'].get('territories') or
+            old['request']!=new['request'] or old['ranges']!=new['ranges']):
+            raise ValueError('Changed territory review')
+        # Both bodies remain in immutable history. Compare the queue again
+        # under the writer lock, after decoding the potentially large requests.
+        with db:
+            changed=db.execute('''DELETE FROM pending_edits WHERE stamp=? AND rev=? AND body=? AND error IS NOT NULL
+                AND EXISTS (SELECT 1 FROM pending_edits WHERE stamp=? AND rev=? AND body=? AND error IS NULL)
+                AND NOT EXISTS (SELECT 1 FROM pending_viewer WHERE stamp IN (?,?))''',
+                (previous,*prior,approved,*current,previous,approved)).rowcount
+            if changed!=1:raise ValueError('Review changed while resolving conflict')
 
 
 def cached_catalog(db,root,rev):
@@ -626,17 +742,36 @@ def preview(rev,edits,request):
             raise ValueError('Incomplete shared boundary proof')
     elif 'territories' in request:
         bodies=[]
+        parent=next((t for t in request['territories'] if t.get('partitionParent')),None)
         for row in request['territories']:
+            if row['geometry'] is None:
+                bodies.append((row,None))
+                continue
             poly=sh.geometry.shape(row['geometry'])
             if poly.is_empty or not poly.is_valid:
                 raise ValueError(row['id']+' '+sh.is_valid_reason(poly))
             for prior,peer in bodies:
-                if prior['start']<=row['end'] and row['start']<=prior['end'] and poly.intersection(peer).area>1e-12:
+                if parent is not None and (prior is parent or row is parent):
+                    continue
+                if peer is not None and prior['start']<=row['end'] and row['start']<=prior['end'] and poly.intersection(peer).area>1e-12:
                     raise ValueError('Overlapping replacements '+prior['id']+' '+row['id']+' '+row['start'])
             bodies.append((row,poly))
+        if parent is not None and not sh.geometry.shape(parent['geometry']).equals(
+                sh.union_all([poly for row,poly in bodies if row is not parent])):
+            raise ValueError('Incomplete administrative partition')
+        if any(poly is None for _,poly in bodies):
+            # The face service checks dates and ownership. Verify the whole
+            # footprint independently, including disconnected pieces and holes.
+            prior=call(rev,'drafts',date=bodies[0][0]['start'],ids=[row['id'] for row,_ in bodies],edits=edits)
+            before=sh.union_all([sh.geometry.shape(raw) for _,raw,_ in prior])
+            if not before.equals(sh.union_all([poly for _,poly in bodies if poly is not None])):
+                raise ValueError('Territory partition changed the outer footprint')
         candidate=edits+[dict(request=request,stamp='territory-preview-'+hashlib.sha256(json.dumps(request).encode()).hexdigest())]
         projected=call(rev,'draftTerritories',edits=candidate)
         for (row,poly),raw in zip(bodies,projected,strict=True):
+            if poly is None:
+                if raw is not None:raise ValueError('Partition owner still has visible territory '+row['id'])
+                continue
             actual=sh.geometry.shape(raw)
             if not actual.is_valid or not actual.equals(poly):
                 raise ValueError('Territory projection mismatch '+row['id']+' '+row['start'])
@@ -717,7 +852,13 @@ def dependency_scope(request,record=None,owners=()):
                 # Keep islands separate. A single envelope around Alaska and
                 # the Aleutians would make central Asia depend on US edits.
                 geom=sh.geometry.shape(item['geometry'])
-                for a,b,c,d in sh.bounds(sh.get_parts(geom)):
+                components=sh.get_parts(geom)
+                # The territory writer verifies the unchanged prefix by hash.
+                # Keep the owner dependency, but only additions touch new peers.
+                retained=item.get('retainComponents')
+                if type(retained) is int and 0<retained<len(components):
+                    components=components[retained:]
+                for a,b,c,d in sh.bounds(components):
                     tile=(int(a//5),int(b//5),int(c//5),int(d//5))
                     if tile in tiles:continue
                     tiles.add(tile)
@@ -1107,7 +1248,7 @@ def finish_viewer(db,rev,rows):
                                (key,body,rev)).rowcount
             if removed:
                 db.execute('DELETE FROM pending_edits WHERE stamp=? AND body=?',(key,body))
-                edit_payloads.release(db,body)
+                _release_pending(db,body)
 
 
 def store(rev,publish=False,token=None,*,stamps=None):

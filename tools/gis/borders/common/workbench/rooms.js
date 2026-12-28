@@ -1,110 +1,252 @@
 // Workspace membership is independent of the review selection and map journal.
 const workrooms=(()=>{
  let rooms=[],room,dates=[],requested=sessionStorage.getItem('workroom'),writing=0;
- function notice(message){txt('room-status',message)}
+ const menu=el('rooms-menu'),picker=el('room-picker'),periods=el('periods');
+ const scope=el('scope'),tick=el('ticks'),labels=el('tick-labels');
+ let whole=false,historySource,historyId,timelineSource,timelineId,timelineRoom,requestedDay,slideFrame;
+ const historyRows=new Map();
+ let attachment;
+ function key(){return pinned?'':room?.preview?.digest||''}
+ function replacePeriods(rows,from,to,values){
+  const kept=[];
+  for(const [a,b,...rest] of rows){
+   if(last(b)<from||first(a)>to)kept.push([a,b,...rest]);
+   else{
+    if(first(a)<from)kept.push([a,shift(from,0,0,-1),...rest]);
+    if(last(b)>to)kept.push([shift(to,0,0,1),b,...rest])
+   }
+  }
+  return kept.concat(values).sort((a,b)=>first(a[0]).localeCompare(first(b[0])))
+ }
+ async function project(base){
+  const digest=key();
+  if(!digest)return base;
+  const id=room.id;
+  if(attachment?.digest!==digest||attachment.id!==id){
+   const data=await api('rooms',{action:'preview',id,digest});
+   if(key()!==digest||room?.id!==id)return base;
+   attachment={id,digest,data,index:new Map(),paths:new Map()};
+   el('hierarchy').checked=true
+  }
+  if(cat?.baseCatalog===base&&cat.roomLayer===attachment)return cat;
+  const {periods,definitions,exclude,names}=attachment.data;
+  const rows=new Map(base.rows.map(f=>[f.id,f]));
+  const defs=new Map(definitions.map(f=>[f.id,f]));
+  const samples=new Map();
+  let start='9999-12-31',end='0001-01-01';
+  periods.forEach(([owner,a,b],i)=>{
+   const def=defs.get(owner),hash='room:'+digest+':'+i;
+   attachment.index.set(hash,i);
+   if(def?.sampleGroup){
+    if(!samples.has(def.sampleGroup))samples.set(def.sampleGroup,new Map());
+    const dates=samples.get(def.sampleGroup);
+    for(const day of def.sampleDates??[a]){
+     if(day<a||day>b)continue;
+     if(!dates.has(day))dates.set(day,[]);
+     dates.get(day).push(owner)
+    }
+   }
+   const f=rows.get(owner)||{id:owner,base:def?.name||owner,names:[],life:[],parents:[],geo:[],sources:[],origins:[],occupation:[]};
+   const parents=(def?.parents||[]).map(p=>[p.validFrom,p.validTo,p.parentId]);
+   rows.set(owner,{...f,geo:replacePeriods(f.geo,a,b,[[a,b,hash]]),
+    life:replacePeriods(f.life,a,b,[[a,b]]),parents:parents.length?parents:f.parents});
+   if(a<start)start=a;
+   if(b>end)end=b;
+   roomIds.add(owner)
+  });
+  attachment.samples=samples;
+  for(const interval of exclude){
+   const [owner,from,to]=Array.isArray(interval)?interval:[interval,start,end];
+   const f=rows.get(owner);
+   if(f)rows.set(owner,{...f,geo:replacePeriods(f.geo,from,to,[])})
+  }
+  for(const [owner,change] of Object.entries(names)){
+   const f=rows.get(owner);
+   if(f)rows.set(owner,{...f,base:change.name,names:f.names.map(([a,b])=>[a,b,change.name])})
+  }
+  return {...base,rows:[...rows.values()],baseCatalog:base,roomLayer:attachment}
+ }
  function guarded(action){
-  return async event=>{try{await action(event)}catch(error){notice(error.message);txt('msg',error.message)}};
+  return async event=>{try{await action(event)}catch(error){fail(error)}};
  }
+ function addCountry(id){
+  if(room)return change({action:'add',entity:id});
+  if(!rooms.length)return manage(null,id);
+  txt('add-title',entityName(id)+' 추가');
+  const list=el('destinations');list.replaceChildren();
+  for(const target of rooms){
+   const b=addText(list,'button',target.name);
+   b.disabled=target.ids.includes(id);
+   if(b.disabled)b.textContent+=' ✓';
+   b.onclick=guarded(async()=>{
+    await change({id:target.id,version:target.version,action:'add',entity:id});
+    picker.close();closeSearch();el('pick').value=''
+   })
+  }
+  el('create-for-country').onclick=()=>{picker.close();manage(null,id)};
+  picker.showModal()
+ }
+ el('cancel-add').onclick=()=>picker.close();
+ el('join-room').onclick=guarded(()=>addCountry(picked));
  function bind(row,id){
-  const included=room?.ids.includes(id);
-  const b=addText(row,'button',included?'×':'＋');
+  if(roomIds.has(id)&&!room?.ids.includes(id))return;
+  const included=room?.ids.includes(id),b=addText(row,'button',included?'×':'＋');
   b.title=(included?'작업장에서 빼기 · ':'작업장에 추가 · ')+entityName(id);
+  b.setAttribute('aria-label',b.title);
   b.onclick=guarded(async()=>{
-   if(!room)return manage(null,id);
-   await change({action:included?'remove':'add',entity:id});
+   if(included)await change({action:'remove',entity:id});else await addCountry(id);
    closeSearch();el('pick').value=''
-  });
- }
- function rowFor(host,id){
-  const row=addText(host,'div','');row.className='room-row';
-  const b=addText(row,'button',entityName(id));
-  b.style.setProperty('--swatch',id===picked?'#ffcf72':childColor(id));
-  b.setAttribute('aria-pressed',id===picked);
-  b.onclick=guarded(async()=>{
-   const f=cat.rows.find(v=>v.id===id);
-   if(!f)throw Error('이 판본에 없는 객체입니다.');
-   await openEntity(f)
-  });
-  bind(row,id)
+  })
  }
  function roster(){
-  const box=el('countries');box.replaceChildren();
-  if(!cat)return;
-  const button=el('rooms-button');
-  if(room&&button.parentNode!==el('room-heading'))el('room-heading').prepend(button);
-  if(!room&&button.parentNode===el('room-heading'))el('search-box').after(button);
-  el('roster').hidden=!room;
-  txt('room-size',room?room.ids.length+'개':'');
-  if(room&&!room.ids.length)addText(box,'small','검색 결과에서 ＋로 추가하세요.');
-  for(const id of room?.ids||[])rowFor(box,id);
-  roomIds=new Set(room?.ids||[]);baseMap=lastPaint=null;repaint()
+  const box=el('countries');
+  box.replaceChildren();
+  if(!room)return;
+  if(key()&&cat.roomLayer?.digest===key()){
+   for(const [group,days] of cat.roomLayer.samples){
+    const select=document.createElement('select');
+    select.setAttribute('aria-label',group+' 비교일');
+    select.add(new Option(group+' · 주요 비교일',''));
+    for(const day of [...days.keys()].sort())select.add(new Option(day,day));
+    if(days.has(date))select.value=date;
+    select.onchange=guarded(async()=>{
+     const day=select.value;
+     if(!day||edit)return;
+     menu.hidePopover();
+     picked=days.get(day)[0];initialFocus='';
+     await go(day);
+     if(date!==day||!key())return;
+     const ids=new Set(days.get(day));
+     const parts=active.filter(o=>ids.has(o.id)).flatMap(o=>o.parts);
+     if(parts.length)fitBox(parts.reduce((b,p)=>[Math.min(b[0],p.a),Math.min(b[1],p.b),Math.max(b[2],p.c),Math.max(b[3],p.d)],[Infinity,Infinity,-Infinity,-Infinity]))
+    });
+    box.append(select)
+   }
+  }
+  if(!room.ids.length)addText(box,'small','담은 국가 없음');
+  for(const id of roomIds){
+   const row=addText(box,'div','');row.className='room-row';
+   const b=addText(row,'button',entityName(id));
+   const root=scene(active).roots.get(id);
+   b.style.setProperty('--swatch',root?territoryColor(root,picked):'transparent');
+   b.setAttribute('aria-pressed',id===picked);
+   b.onclick=guarded(async()=>{
+    const f=cat.rows.find(r=>r.id===id);
+    if(!f)throw Error('이 판본에 없는 객체입니다.');
+    menu.hidePopover();await openEntity(f)
+   });
+   bind(row,id)
+  }
+ }
+ function markHistory(day,ref){
+  if(!periods.matches(':popover-open'))return;
+  let selected;
+  for(const [b,p] of historyRows){
+   const here=!!at([p],day),before=ref&&!!at([p],ref);
+   b.setAttribute('aria-pressed',String(here));
+   b.lastElementChild.textContent=here?'✓':before?'기준':'';
+   if(here)selected=b
+  }
+  if(selected){
+   const list=el('history');
+   list.scrollTop+=selected.getBoundingClientRect().top-list.getBoundingClientRect().top-(list.clientHeight-selected.offsetHeight)/2
+  }
+ }
+ const calendar=()=>!picked&&!whole;
+ function drawTicks(day){
+  if(!day)return;
+  const years=calendar(),year=Number(day.slice(0,4)),end=years?Math.max(Number(localDay().slice(0,4)),year):dates.length;
+  const index=years?year-1:Math.max(0,dates.findLastIndex(a=>a<=day)),max=Math.max(0,end-1);
+  tick.max=Math.max(1,max);tick.disabled=!max;tick.value=index;
+  tick.setAttribute('aria-label',years?'연도 이동':'변화 시점 이동');
+  tick.setAttribute('aria-valuetext',day);
+  el('earlier').disabled=years?!index:!dates.some(a=>a<day);
+  el('later').disabled=years?index===max:!dates.some(a=>a>day);
+  labels.style.setProperty('--done',(max?100*index/max:0)+'%');
+  const width=labels.clientWidth,gap=years?72:96;
+  const count=Math.max(1,Math.min(max,Math.floor(width/gap)));
+  const indices=new Set([index,0,max]);
+  if(years){
+   const step=[100,200,250,500,1000,2000,5000,10000].find(n=>n>=max/count);
+   for(let y=step;y<end;y+=step)indices.add(y-1)
+  }else for(let i=1;i<count;i++)indices.add(Math.round(max*i/count));
+  labels.replaceChildren();
+  if(!end)return;
+  const positions=[];
+  for(const i of indices){
+   const frac=max?i/max:0;
+   const x=Math.min(Math.max(0,width-16),Math.max(16,width*frac));
+   const show=positions.every(px=>Math.abs(px-x)>gap-5);
+   const span=addText(labels,'span','');
+   span.style.left=frac*100+'%';
+   if(i===index)span.className='current';
+   if(show){
+    const caption=addText(span,'span',years?String(i+1):dates[i].replaceAll('-','.'));
+    caption.style.left=(x-frac*width)+'px';positions.push(x)
+   }
+  }
  }
  function highlight(d,ref){
-  el('review-day').value=d;
-  const box=el('history');
-  let selected;
-  for(const [b,p] of periods){
-   const here=!!at([p],d),before=ref&&!!at([p],ref);
-   if(here){
-    selected=b;
-    if(picked===historyId)txt('working-day',(p[0]||'…')+' ~ '+(p[1]||'현재'))
-   }
-   if(b.getAttribute('aria-pressed')!==String(here))b.setAttribute('aria-pressed',here);
-   const tag=b.lastElementChild,title=here?'현재':before?'비교':'';
-   if(tag.textContent!==title)tag.textContent=title;
-  }
-  if(!selected&&picked===historyId)txt('working-day','');
-  if(selected){
-   const row=selected.getBoundingClientRect(),view=box.getBoundingClientRect();
-   if(row.top<view.top||row.bottom>view.bottom)box.scrollTop+=row.top-view.top-(view.height-row.height)/2;
-  }
-  const tick=el('ticks');
-  tick.value=Math.max(0,dates.findLastIndex(a=>a<=d));
-  el('earlier').disabled=!dates.some(a=>a<d);el('later').disabled=!dates.some(a=>a>d)
+  if(!d)return;
+  txt('current-day',d);
+  if(!periods.matches(':popover-open'))el('review-day').value=d;
+  markHistory(d,ref);drawTicks(d)
  }
- const periods=new Map();
- let historySource,historyId;
  function timeline(){
   if(!cat)return;
-  el('scope').options[1].disabled=!room;
-  if(!room)el('scope').selectedIndex=0;
-  const ids=el('scope').selectedIndex===1?roomIds:new Set([picked]);
-  const changes=new Set();
-  for(const f of cat.rows)if(ids.has(f.id)){
-   for(const p of reviewPeriods(f,cat)){
-    const start=contextDay(f,p,first(p[0]));
-    if(start)changes.add(start)
+  scope.hidden=!room;
+  scope.options[0].textContent=picked?'선택 국가':'연도';
+  scope.selectedIndex=whole?1:0;
+  const id=whole?'':picked,collection=whole?room:null;
+  if(cat!==timelineSource||id!==timelineId||collection!==timelineRoom){
+   timelineSource=cat;timelineId=id;timelineRoom=collection;
+   const changes=new Set();
+   const rows=whole?cat.rows.filter(f=>roomIds.has(f.id)):cat.rows.filter(f=>f.id===id);
+   for(const f of rows){
+    for(const p of reviewPeriods(f,cat)){
+     const start=contextDay(f,p,first(p[0]));
+     if(start)changes.add(start)
+    }
+    for(const [a,b] of [...f.life,...f.names,...f.parents]){
+     if(a)changes.add(first(a));
+     if(b&&last(b)<'9999-12-31')changes.add(shift(last(b),0,0,1))
+    }
    }
-   for(const [a,b] of [...f.life,...f.names,...f.parents]){
-    if(a)changes.add(first(a));
-    if(b&&last(b)<'9999-12-31')changes.add(shift(last(b),0,0,1))
-   }
+   dates=[...changes].sort()
   }
-  dates=[...changes].sort();
-  const tick=el('ticks');
-  tick.max=Math.max(0,dates.length-1);tick.disabled=!dates.length;
+  for(const [k,label] of [['earlier','이전'],['later','다음']]){
+   const title=label+(calendar()?' 연도':' 변화');
+   el(k).title=title;el(k).setAttribute('aria-label',title)
+  }
   highlight(date,comparing()&&referenceDate)
  }
  function show(){
   if(!cat)return;
-  roster();
+  if(menu.matches(':popover-open'))roster();
   if(!deltaReport)el('restore-controls').hidden=true;
+  el('join-room').hidden=!picked||roomIds.has(picked);
+  el('focus').hidden=!picked;
+  el('date-button').disabled=false;
+  el('shape-history').hidden=!picked;
+  periods.setAttribute('aria-label',picked?'형상 이력':'날짜 선택');
+  if(!picked&&historyId)whole=false;
   if(historySource!==cat||historyId!==picked){
    historySource=cat;historyId=picked;
-   const box=el('history');box.replaceChildren();periods.clear();
+   const box=el('history');box.replaceChildren();historyRows.clear();
    const f=cat.rows.find(r=>r.id===picked);
    for(const p of f?reviewPeriods(f,cat):[]){
-    const day=contextDay(f,p,first(p[0]));
-    if(!day)continue;
-    const b=addText(box,'button',(p[0]||'…')+' ~ '+(p[1]||'현재'));
+    const day=contextDay(f,p,first(p[0]));if(!day)continue;
+    const b=addText(box,'button',(p[0]||'…')+' – '+(p[1]||'현재'));
     addText(b,'small','');
-    b.onclick=()=>go(day);periods.set(b,p)
+    b.onclick=()=>go(day);historyRows.set(b,p)
    }
   }
   timeline()
  }
  function go(day){
+  cancelAnimationFrame(slideFrame);requestedDay='';
   if(!day||edit)return timeline();
+  periods.hidePopover();
   if(autoCompare&&!comparisonRevision){
    const prior=adjacentPeriodFor(picked,-1,day);
    if(prior){compareControls(true);return refresh(day,false,prior)}
@@ -114,16 +256,28 @@ const workrooms=(()=>{
  }
  function activate(id,move){
   room=rooms.find(r=>r.id===id);
-  el('exit-room').hidden=!room;
+  if(!room||room.id!==requested)whole=false;
   requested=room?.id||'';
   sessionStorage.setItem('workroom',requested);
-  if(cat&&move&&room&&!pinned){picked=room.ids[0]||'';go(room.date)}
-  show();
-  txt('rooms-button',room?.name||'작업장');
+  roomIds=new Set(room?.ids);
+  if(key()&&attachment?.digest===key())for(const [owner] of attachment.data.periods)roomIds.add(owner);
+  baseMap=lastPaint=null;
+  el('roster').hidden=!room;
+  el('rooms-button').classList.toggle('active',!!room);
+  txt('room-title-button',key()?room.preview.label+' · '+room.name:room?.name||'작업장');
   el('rooms-button').title=room?room.name+' · 작업장 변경':'작업장 목록';
+  if(cat&&!edit&&!pinned&&(cat.roomLayer?.digest||'')!==key()){
+   picked=room?.ids[0]||'';initialFocus=picked;
+   go(room?.date||date).catch(fail)
+  }else if(cat&&move&&room&&!pinned&&!roomIds.has(picked)){
+   picked=room.ids[0]||'';initialFocus=picked;selectedIssue=null;showAllResults=false;resultFilter='';
+   go(room.date)
+  }
+  show();repaint();
   if(menu.matches(':popover-open'))renderRooms()
  }
- async function load(){
+ async function load(target){
+  if(target)requested=target;
   const token=writing;
   const data=await api('rooms',{action:'list'});
   if(token!==writing||JSON.stringify(data.rooms)===JSON.stringify(rooms))return;
@@ -141,16 +295,16 @@ const workrooms=(()=>{
    if(idx<0)rooms.push(result);else rooms[idx]=result
   }
   activate(q.action==='create'?result.id:requested,false);
-  notice('작업장 저장됨')
  }
- const menu=el('rooms-menu');
  function renderRooms(){
+  roster();
   const list=el('room-list');
   list.replaceChildren();
   if(!rooms.length)addText(list,'p','저장된 작업장이 없습니다.');
   for(const other of rooms){
    const row=addText(list,'div','');
    const open=addText(row,'button',other.name);
+   addText(open,'small',other.date+' · '+other.ids.length+'개국');
    open.setAttribute('aria-pressed',other.id===requested);
    open.title=other.date+' · '+other.ids.length+'개';
    open.onclick=()=>{menu.hidePopover();activate(other.id,true)};
@@ -158,7 +312,6 @@ const workrooms=(()=>{
    addText(row,'button','삭제').onclick=guarded(async()=>{
     if(!confirm('“'+other.name+'” 작업장과 메모를 삭제할까요?'))return;
     await change({action:'delete',id:other.id,version:other.version});
-    notice('작업장 삭제됨')
    })
   }
  }
@@ -179,22 +332,42 @@ const workrooms=(()=>{
  }
  el('cancel-room').onclick=()=>el('room-dialog').close();
  el('new-room').onclick=()=>manage();
- el('exit-room').onclick=()=>{if(!edit)activate('',false)};
- el('scope').onchange=timeline;
- el('review-day').onchange=e=>go(e.target.value);
- el('earlier').onclick=()=>go(dates.findLast(d=>d<(date)));
- el('later').onclick=()=>go(dates.find(d=>d>(date)));
- el('ticks').oninput=e=>go(dates[e.target.value]);
- el('surround').onchange=()=>{baseMap=lastPaint=null;repaint()};
- for(const left of [true,false]){
-  const grip=el(left?'left-edge':'right-edge');
-  grip.onpointerdown=e=>grip.setPointerCapture(e.pointerId);
-  grip.onpointermove=e=>{
-   if(grip.hasPointerCapture(e.pointerId))document.documentElement.style.setProperty(left?'--rail':'--panel-width',Math.max(left?180:280,Math.min(innerWidth*.4,left?e.clientX:innerWidth-e.clientX))+'px')
+ el('exit-room').onclick=()=>{if(!edit){menu.hidePopover();activate('',false)}};
+ scope.onchange=()=>{whole=!!room&&scope.selectedIndex===1;timeline()};
+ periods.addEventListener('toggle',e=>{
+  if(e.newState==='open'){
+   el('review-day').value=date;
+   markHistory(date,comparing()&&referenceDate)
   }
+ });
+ el('direct-date').onsubmit=e=>{e.preventDefault();go(el('review-day').value)};
+ function forYear(day,year){
+  const next=String(year).padStart(4,'0')+day.slice(4);
+  return next.endsWith('02-29')&&shift(next)!==next?next.slice(0,8)+'28':next
  }
+ function move(delta){
+  const day=requestedDay||date;
+  if(!day)return;
+  go(calendar()?forYear(day,Number(day.slice(0,4))+delta):delta<0?dates.findLast(d=>d<day):dates.find(d=>d>day))
+ }
+ el('earlier').onclick=()=>move(-1);
+ el('later').onclick=()=>move(1);
+ tick.oninput=()=>{
+  if(!date||edit)return;
+  requestedDay=calendar()?forYear(date,tick.valueAsNumber+1):dates[tick.valueAsNumber];
+  if(!requestedDay)return;
+  txt('current-day',requestedDay);
+  cancelAnimationFrame(slideFrame);
+  slideFrame=requestAnimationFrame(()=>go(requestedDay))
+ };
+ new ResizeObserver(()=>drawTicks(requestedDay||date)).observe(labels);
+ const grip=el('right-edge');
+ grip.onpointerdown=e=>grip.setPointerCapture(e.pointerId);
+ grip.onpointermove=e=>{
+  if(grip.hasPointerCapture(e.pointerId))document.documentElement.style.setProperty('--panel-width',Math.max(295,Math.min(innerWidth*.48,innerWidth-e.clientX-12))+'px')
+ };
  setInterval(guarded(()=>{if(!edit&&!loading&&!document.hidden&&!el('room-dialog').open)return load()}),5000);
- return {load,show,highlight,bind,go,day:()=>room?.date}
+ return {key,project,load,show,highlight,bind,go,day:()=>room?.date,first:()=>room?.ids[0]}
 })();
 
 const restoreSelection=(()=>{
@@ -223,7 +396,7 @@ const restoreSelection=(()=>{
   if(deltaReport.index>=0)ctx.stroke(deltaReport.areas[deltaReport.locations[deltaReport.index].piece][1]);
   ctx.restore()
  }
- el('restore-start').onclick=()=>openDelta(0);
+ el('restore-start').onclick=()=>{openDelta(0);el('delta-menu').showPopover()}
  el('mark-piece').onclick=()=>{
   const d=deltaReport,k=d.locations[d.index].piece;
   if(selected.has(k))selected.delete(k);else selected.add(k);

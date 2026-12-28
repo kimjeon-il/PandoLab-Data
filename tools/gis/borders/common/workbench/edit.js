@@ -42,7 +42,8 @@ async function openReview(){
 
    }
  }
- await workrooms.load();
+ await workrooms.load(state.room);
+ if(!location.hash&&workrooms.first())initialFocus=picked=workrooms.first();
  await refresh(state.date||workrooms.day()||localDay(),true,state.before||'');
  if(pinned)txt('sync','고정 판본 · '+pinned.slice(0,10));
  status(await api('session'))
@@ -128,7 +129,10 @@ function setTool(tool){
 let inspectionView;
 function editing(next){
  if(next&&!edit)inspectionView={x,y,z,scroll:el('finding').scrollTop,id:picked,date};
- if(next)el('manual').hidePopover();
+ if(next){
+  for(const menu of document.querySelectorAll(':popover-open'))menu.hidePopover();
+  closeSearch()
+ }
  clearTimeout(hoverTimer);edit=next;moving=null;
  el('face-begin').hidden=!!edit||!editable(active.find(o=>o.id===picked));
  announceEdit(next?.q.id?[next.q]:[]).catch(fail);
@@ -136,7 +140,12 @@ function editing(next){
  if(!edit&&inspectionView?.id===picked&&inspectionView.date===date){
    ({x,y,z}=inspectionView);el('finding').scrollTop=inspectionView.scroll
  }
- for(const area of document.querySelectorAll('#more-toggle,#more,#edit-toggle,#exit-room,#comparison,#pick,#latest,#live,#hierarchy,#overlay,#history,#timeline,#new-room,#rooms-button,#roster,#clear'))area.inert=!!edit;
+ if(!picked){
+  document.querySelector('article').hidden=el('detail').hidden=!edit;
+  txt('name',edit?'수정안 확인':'');txt('meta','')
+ }
+ for(const area of document.querySelectorAll('header,#comparison,#timeline,#clear,#join-room'))area.inert=!!edit;
+ el('join-room').hidden=!!edit||!picked||roomIds.has(picked);
  el('targets').replaceChildren();el('save').disabled=true;
  el('reuse-photo').checked=false;el('source-file').value=el('reference-file').value=el('proof').value=el('reason').value='';
  el('boundary-certainty').value='source';el('opposite-side').value='review';
@@ -161,7 +170,9 @@ function renderRepairQueue(){
   repairQueue.length=0;repairRevision='';renderRepairQueue();txt('msg','수정 대기열이 비었습니다.')
  };
  txt('queue-size',String(repairQueue.length));
- el('queue-toggle').disabled=el('unqueue').disabled=el('repair-preview').disabled=!repairQueue.length;
+ el('queue-toggle').classList.toggle('filled',!!repairQueue.length);
+ el('queue-toggle').setAttribute('aria-label','담은 수정안 '+repairQueue.length+'건');
+ el('queue-actions').hidden=el('unqueue').disabled=el('repair-preview').disabled=!repairQueue.length;
  if(!repairQueue.length)el('repair-queue').hidePopover();
  if(el('bulk-actions').hidden)el('batch-menu').hidePopover();
  if(!edit&&selectedIssue&&el('finding-detail'))resultDetail(selectedIssue,true);
@@ -750,8 +761,9 @@ async function announceEdit(targets=[]){
 
 let publishing=false;
 el('open-publish').onclick=async()=>{
- if(publishing||edit||pinned)return txt('msg','현재 판본에서 편집을 마친 후 게시하세요.');
+ if(!cat||publishing||edit||pinned)return txt('msg','현재 판본에서 편집을 마친 후 게시하세요.');
  const box=el('publication'),button=el('release-action'),list=el('publication-list');
+ el('more').hidePopover();
  const revision=cat.rev.split(':')[0];
  button.disabled=true;
  list.replaceChildren();

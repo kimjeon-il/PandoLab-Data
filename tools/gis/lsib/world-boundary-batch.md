@@ -14,7 +14,7 @@ python tools/gis/lsib/world_boundary_batch.py --manifest batch.json --out world-
 | 공통 국경, 역사 국경 또는 지정된 열린 해안 구간 | `case`: `before`, `reference`, `countries`, `owners`, `source`, `profile`, 선택 `fixed`, `protectedWater`, `protectedPoints`, `historicalPeriod`, `unchangedVariants` |
 | 기존 단일 성분 후보 업무의 재현 | `viewer`, `gpkg`, `owner`, `point`, 선택 `compare`, `profile`, `variants` |
 
-단일 성분·열린 해안·공유 경계에도 EPSG:8857, 1:10,000,000, 96 CSS dpi를 적용한다. 원본 국경은 LSIB, 해안은 World Polygons 같은 판본을 쓴다. NE는 밀도 비교에만 쓰며 이 명령이 NE 좌표를 가져오지 않는다. 기존 `modern`, `historical` 유형은 `diagnosticOnly: true`로 명시한 에디션 진단만 지원한다.
+단일 성분·열린 해안·공유 경계에도 EPSG:8857, 1:10,000,000, 96 CSS dpi를 적용한다. 원본 국경은 LSIB, 해안은 World Polygons 같은 판본을 쓴다. 기존 `modern`, `historical` 유형은 `diagnosticOnly: true`로 명시한 에디션 진단만 지원한다.
 
 ## 새 해안 후보
 

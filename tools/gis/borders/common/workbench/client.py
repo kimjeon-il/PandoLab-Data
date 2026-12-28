@@ -8,7 +8,6 @@ import argparse
 import hashlib
 import importlib.util
 import json
-import os
 import subprocess
 import re
 import sys
@@ -21,13 +20,13 @@ from urllib.error import HTTPError
 common = str(Path(__file__).resolve().parents[1])
 if common not in sys.path:
     sys.path.insert(0,common)
+from workbench import endpoint
 
 
 class Workbench:
-    def __init__(self, port=8779, timeout=300):
-        if not 1 <= port <= 65535:
-            raise ValueError("Invalid review workbench port")
-        self.origin = f"http://127.0.0.1:{port}"
+    origin = endpoint.ORIGIN
+
+    def __init__(self, *, timeout=300):
         self.timeout = timeout
 
     def call(self, endpoint, payload=None):
@@ -602,10 +601,9 @@ def main():
                                             "check", "difference", "preview", "save", "toolkit-export",
                                             "toolkit-prepare", "toolkit-preview", "source-plan", "toolkit-stage", "toolkit-run", "source-focus"))
     parser.add_argument("--output",type=Path,help="Store workflow state in a task-owned file instead of printing coordinate arrays")
-    parser.add_argument("--port", type=int, default=int(os.environ.get("PANDO_HISTORY_REVIEW_PORT", "8779")))
     args = parser.parse_args()
     payload = json.load(sys.stdin)
-    client = Workbench(args.port)
+    client = Workbench()
     if args.command == "rooms":
         result = client.call("rooms", payload)
     elif args.command in ("face-publications","face-prepare","face-publish"):

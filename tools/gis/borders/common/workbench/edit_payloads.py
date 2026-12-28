@@ -17,7 +17,7 @@ def initialize(db, *, archive=False):
         for table, field in sources:
             for rid, in db.execute(f'SELECT rowid FROM {table} ORDER BY rowid').fetchall():
                 text, = db.execute(f'SELECT {field} FROM {table} WHERE rowid=?', (rid,)).fetchone()
-                key = store(db, text)
+                key = store(db, prepare(text))
                 if read(db, key) != text.encode('utf-8'):
                     raise ValueError('Cannot verify converted edit')
                 db.execute(f'UPDATE {table} SET {field}=? WHERE rowid=?', (key, rid))
@@ -42,18 +42,38 @@ def chunks(data):
         start = stop
 
 
-def store(db, text):
+def prepare(text):
+    """Compute immutable block contents before acquiring the journal writer."""
+    data = text.encode('utf-8')
+    parts = []
+    packed = {}
+    for chunk in chunks(data):
+        block = sha256(chunk).digest()
+        parts.append(block)
+        if block not in packed:
+            packed[block] = zlib.compress(chunk, 1)
+    return sha256(data).digest(), parts, packed
+
+
+def begin_save(db):
+    # Wait only for admission. Never repeat an edit or a commit after an error.
+    timeout = db.execute('PRAGMA busy_timeout').fetchone()[0]
+    try:
+        db.execute(f'PRAGMA busy_timeout={max(timeout, 90000)}')
+        db.execute('BEGIN IMMEDIATE')
+    finally:
+        db.execute(f'PRAGMA busy_timeout={timeout}')
+
+
+def store(db, prepared):
     if not db.in_transaction:
         raise RuntimeError('Edit blocks must be written in the edit transaction')
-    data = text.encode('utf-8')
-    key = sha256(data).digest()
+    key, parts, packed = prepared
     if db.execute('SELECT 1 FROM edit_parts WHERE body=? LIMIT 1', (key,)).fetchone():
         return key
-    for i, chunk in enumerate(chunks(data)):
-        block = sha256(chunk).digest()
-        if not db.execute('SELECT 1 FROM edit_blocks WHERE key=?', (block,)).fetchone():
-            db.execute('INSERT INTO edit_blocks VALUES (?,?)', (block, zlib.compress(chunk, 1)))
-        db.execute('INSERT INTO edit_parts VALUES (?,?,?)', (key, i, block))
+    db.executemany('INSERT INTO edit_blocks VALUES (?,?) ON CONFLICT(key) DO NOTHING', packed.items())
+    db.executemany('INSERT INTO edit_parts VALUES (?,?,?)',
+                   ((key, i, block) for i, block in enumerate(parts)))
     return key
 
 
@@ -77,6 +97,7 @@ def release(db, key):
 
 
 def queue(db, stamp, rev, text, error=None):
-    db.execute('BEGIN IMMEDIATE')
+    prepared = prepare(text)
+    begin_save(db)
     if not db.execute('SELECT 1 FROM pending_edits WHERE stamp=?', (stamp,)).fetchone():
-        db.execute('INSERT INTO pending_edits VALUES (?,?,?,?)', (stamp, rev, store(db, text), error))
+        db.execute('INSERT INTO pending_edits VALUES (?,?,?,?)', (stamp, rev, store(db, prepared), error))

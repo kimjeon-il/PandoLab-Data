@@ -1,11 +1,19 @@
 from pathlib import Path
+import errno, socket, sys
 import os, base64, functools, gzip, hashlib, json, re, subprocess, threading, time, traceback, sqlite3, struct, zlib, tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+CODE=Path(__file__).resolve().parent
+sys.path.insert(0,str(CODE.parent))
+from workbench import endpoint
+
+if __name__=='__main__' and endpoint.running():
+    raise SystemExit(0)
+
 import numpy as np
 import shapely as sh
 from pyproj import Transformer, __version__ as pyproj_version, proj_version_str
 
-CODE=Path(__file__).resolve().parent
 HERE=Path.home()/'Downloads/PandoLab-coastlines/history-review'
 LIB=str(CODE.parents[4])
 def catalog_root(rev):
@@ -458,16 +466,17 @@ def edition(rev,who,date):
     with reading(rev,assets):
         return original(binding[2])
 
-import sys
 from contextlib import closing, contextmanager
 from types import SimpleNamespace
-sys.path.insert(0,str(CODE.parent))
 import secrets
 TOKEN=secrets.token_hex(32)
 import editing
 import publication
 import history_review as scoped
 import history_sources as sources
+
+# Pin the audit inputs when Python loads the engine, before the first request.
+scoped.audit_recipe(editing.compare.__file__,__file__)
 
 @contextmanager
 def reading(rev,assets):
@@ -527,6 +536,7 @@ def background(index):
 admitted=set()
 
 def request(path,q,progress=None):
+    if path=='/health':return 'text/plain',endpoint.SERVICE
     if path=='/':return 'text/html',(CODE/'index.html').read_bytes()
     if path=='/map.js':return 'text/javascript',(CODE/'map.js').read_bytes()
     if path=='/reference.js':return 'text/javascript',reference_script
@@ -534,6 +544,8 @@ def request(path,q,progress=None):
     if path=='/edit.js':return 'text/javascript',(CODE/'edit.js').read_bytes()
     if path=='/rooms':
         import rooms
+        if q.get('action')=='preview':
+            return rooms.preview(q,sys.modules[__name__])
         return rooms.handle(q)
     if path=='/rooms.js':return 'text/javascript',(CODE/'rooms.js').read_bytes()
     if path=='/session':
@@ -668,7 +680,7 @@ class Handler(BaseHTTPRequestHandler):
     def respond(self,post):
         if self.headers.get('Host')!=f'127.0.0.1:{self.server.server_port}' or self.headers.get('Sec-Fetch-Site')=='cross-site':
             return self.send_error(403)
-        if self.path not in ('/','/rooms','/rooms.js','/map.js','/review','/reference.js','/head','/catalog','/0','/1','/shapes','/faces','/check','/difference','/edit.js','/session','/vertices','/preview','/save','/publications','/release','/presence'):
+        if self.path not in ('/','/health','/rooms','/rooms.js','/map.js','/review','/reference.js','/head','/catalog','/0','/1','/shapes','/faces','/check','/difference','/edit.js','/session','/vertices','/preview','/save','/publications','/release','/presence'):
             return self.send_error(404)
         streaming=False
         def send_row(row):
@@ -696,7 +708,7 @@ class Handler(BaseHTTPRequestHandler):
                 # A closed preview must not cancel a shared audit for another tab.
                 try:send_row(row)
                 except ConnectionError:pass
-            result=request(self.path,body,progress if progressive else None)
+            result=self.server.dispatch(self.path,body,progress if progressive else None)
             if streaming:return send_row(result)
             if isinstance(result,tuple):mime,data=result
             else:mime,data='application/json',json.dumps(result,allow_nan=False).encode()
@@ -714,7 +726,10 @@ class Handler(BaseHTTPRequestHandler):
                 try:send_row({'error':str(e)[:500]})
                 except ConnectionError:pass
                 return
-            data=str(e)[:500].encode()
+            message=str(e)
+            if isinstance(e,sqlite3.Error):
+                message=f"로컬 저장소 오류 [{getattr(e,'sqlite_errorname','SQLite')}] {message}"
+            data=message[:500].encode()
             self.send_response(409)
             self.send_header('Content-Type','text/plain; charset=utf-8')
             self.send_header('Content-Length',str(len(data)))
@@ -726,12 +741,65 @@ class Handler(BaseHTTPRequestHandler):
 class ReviewServer(ThreadingHTTPServer):
     # Each open workbench requests the page, scripts and map in parallel.
     request_queue_size=64
+    allow_reuse_address=os.name!='nt'
+    allow_reuse_port=False
 
+    def __init__(self,*args,**kwargs):
+        self.anchor=None
+        self.anchor_lock=threading.Lock()
+        super().__init__(*args,**kwargs)
 
-if __name__=='__main__':
-    import world_faces
+    def reset_anchor(self,previous):
+        import world_faces
+        with self.anchor_lock:
+            if self.anchor is not previous:return
+            if previous is not None:
+                self.anchor=None
+                previous.close()
+            db=world_faces.journal(check_same_thread=False)
+            try:db.execute('SELECT 1 FROM edit_ranges LIMIT 1').fetchone()
+            except Exception:
+                db.close()
+                raise
+            self.anchor=db
+
+    def server_close(self):
+        super().server_close()
+        with self.anchor_lock:
+            if self.anchor is not None:
+                self.anchor.close()
+                self.anchor=None
+
+    def dispatch(self,path,body,progress):
+        if path not in ('/head','/catalog'):return request(path,body,progress)
+        if self.anchor is None:self.reset_anchor(None)
+        previous=self.anchor
+        try:return request(path,body,progress)
+        except sqlite3.OperationalError as error:
+            if getattr(error,'sqlite_errorcode',0)&255!=sqlite3.SQLITE_IOERR:raise
+        # Drop a stale WAL handle once per failed generation, never replay edits.
+        self.reset_anchor(previous)
+        return request(path,body,progress)
+
+    def server_bind(self):
+        if os.name=='nt':
+            self.socket.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
+        super().server_bind()
+
+def serve():
+    # Two launchers can both pass the initial probe before either binds.
+    try:
+        server=ReviewServer(endpoint.ADDRESS,Handler)
+    except OSError as error:
+        occupied=error.errno in (errno.EADDRINUSE,errno.EACCES) or getattr(error,'winerror',None) in (10048,10013)
+        if occupied and endpoint.running():
+            return
+        raise
     # Keep the WAL open without a transaction. A short-lived catalog reader
     # must not become the last connection and checkpoint other editors' writes.
-    with ReviewServer(('127.0.0.1',int(os.environ.get('PANDO_HISTORY_REVIEW_PORT','8779'))),Handler) as server, closing(world_faces.journal()) as anchor:
-        anchor.execute('SELECT 1 FROM edit_ranges LIMIT 1').fetchone()
+    with server:
+        server.reset_anchor(None)
         server.serve_forever()
+
+if __name__=='__main__':
+    serve()

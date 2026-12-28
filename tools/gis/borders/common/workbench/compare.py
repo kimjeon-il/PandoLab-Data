@@ -322,10 +322,17 @@ def check(rows,q,shape,payload,html,original,*,comparison_paths):
                 others={}
                 for i in live:
                     if i in paths:continue
-                    envelope=raw(i).envelope
+                    candidate=raw(i)
+                    envelope=candidate.envelope
                     if not any(envelope.intersects(box) for box in boxes):continue
-                    if not raw(i).is_valid:invalid.append(envelope)
-                    else:others[i]=comparison_paths(revision,i,d)
+                    if not candidate.is_valid:
+                        invalid.append(envelope)
+                        continue
+                    # A remote mainland or archipelago can span the entire
+                    # query in its bounding box. Only land reaching an opening
+                    # can close it. Keep the final test on exact dated runs.
+                    if any(candidate.intersects(box) for box in boxes):
+                        others[i]=comparison_paths(revision,i,d)
                 if others:
                     _,gaps=_audit_cells({**paths,**others},neighbors)
                 for edges,owners in gaps:

@@ -1,6 +1,7 @@
 """Spatially scoped review for the existing history-review reader, without publishing edits."""
 import json
 import zlib
+from functools import cache
 from datetime import date, timedelta
 from itertools import chain
 from pathlib import Path
@@ -14,6 +15,14 @@ from history_sources import sha, database, index_sources, search, git
 
 def key(data):
     return sha(json.dumps(data,sort_keys=True,ensure_ascii=False).encode())
+
+
+@cache
+def audit_recipe(comparison, reader):
+    # A long-lived server must not sign results from its loaded modules
+    # with replacement files installed by a different server or checkout.
+    return tuple(sha(Path(path).read_bytes()) for path in
+                 (__file__,arcs.__file__,comparison,territorial_faces.__file__,precision.__file__,reader))
 
 
 def projected(r,g):
@@ -259,7 +268,7 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False,repairs_only=False,progres
     rules=[x for x in q.get('rules',[]) if who in (x['owner'],x['peer']) and x['start']<=day<=x['end']]
     reusable=not (rules or q.get('draft') or q.get('fresh'))
     if lookup_only and not reusable:return None
-    recipe=[sha(Path(x).read_bytes()) for x in (__file__,arcs.__file__,compare.__file__,territorial_faces.__file__,precision.__file__,r.__file__)]
+    recipe=audit_recipe(compare.__file__,r.__file__)
     focus=key([h,reference,bool(q.get('changedOnly')),r.PROJECTION_FORMAT,recipe])
     spatial=saved_scope(db,focus,live) if reusable else None
     if spatial is None and lookup_only:return None
@@ -309,7 +318,7 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False,repairs_only=False,progres
             epoch.append((category,start,end,masks))
     dates={i:interval([active(allrows[i]['geo'],day),active(allrows[i]['life'],day)]) for i in selected}
     origins={i:active(allrows[i].get('origins',[]),day) for i in selected}
-    signature=key(['repairable-geometry-issues-v12',focus,who,context,origins,dates,modern,epoch,r.digest,
+    signature=key(['repairable-geometry-issues-v14',focus,who,context,origins,dates,modern,epoch,r.digest,
                    [(i,p['sourceId']) for i in sorted(selected) for p in allrows[i].get('occupation',[]) if p['validFrom']<=day<=p['validTo']],
                    q.get('tol',.1),rules])
     def store_scope():

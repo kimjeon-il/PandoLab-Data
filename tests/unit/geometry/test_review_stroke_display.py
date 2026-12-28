@@ -34,6 +34,66 @@ class ReviewStrokeDisplay(unittest.TestCase):
                                  capture_output=True, encoding='utf-8')
         self.assertEqual(receipt.returncode,0,receipt.stderr)
 
+    def test_child_selection_only_adds_one_dashed_internal_boundary(self):
+        script = r'''
+        const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
+        const file=fs.readFileSync(process.argv[1],'utf8');
+        class Path {
+          constructor(){this.lines=[]}
+          addPath(p){this.lines.push(...p.lines)}
+          moveTo(x,y){this.at=this.first=[x,y]}
+          lineTo(x,y){
+            if(x!==this.at[0]||y!==this.at[1])this.lines.push([this.at,[x,y]].sort().join('|'));
+            this.at=[x,y];
+          }
+          closePath(){this.lineTo(...this.first)}
+        }
+        const lines=[],fills=[],hierarchy={checked:true};
+        const ctx=new Proxy({
+          dash:[],setLineDash(dash){this.dash=dash},
+          stack:[],save(){this.stack.push(this.dash)},restore(){this.dash=this.stack.pop()},
+          fill(){fills.push(this.fillStyle)},
+          stroke(path){
+            for(const edge of path.lines)lines.push([edge,this.lineWidth*2,this.dash.map(d=>d*2).join()]);
+          },
+          isPointInPath(path,x,y){return x>0&&x<8&&y>0&&y<4}
+        },{get:(obj,k)=>obj[k]??(()=>{})});
+        const view={ctx,assert,lines,fills,hierarchy,Path2D:Path,edit:null,x:4,y:2,z:2,W:100,H:100,
+          el:id=>id==='hierarchy'?hierarchy:{checked:false},drawPhoto(){}};
+        const render=file.slice(0,file.indexOf('function repaint('));
+        vm.runInNewContext(render+`
+          const row=(id,parent,...points)=>({id,parent,parts:parse([1,points.length/2,...points])});
+          const parent=row('P','',0,0,4,0,8,0,8,4,4,4,0,4,0,0);
+          const west=row('W','P',4,4,0,4,0,0,4,0,4,4);
+          const east=row('E','P',4,4,8,4,8,0,4,0,4,4);
+          const other=row('F','',8,0,10,0,10,4,8,4,8,0);
+          const rows=[parent,other,west,east];
+          const check=(edge,style)=>assert.equal(JSON.stringify(lines.filter(l=>l[0]===edge).map(l=>l.slice(1))),JSON.stringify(style),edge);
+          const solid=[[.72,'']],dash=[[1.1,'3,2']];
+          roomIds.add('W');paint(rows,'W');
+          assert.equal(new Set(fills).size,1);
+          check('4,0|4,4',dash);
+          check('8,0|8,4',solid);
+          check('0,4|4,4',solid);
+          lines.length=0;hierarchy.checked=false;paint(rows,'');
+          check('4,0|4,4',[]);check('8,0|8,4',solid);
+          lines.length=0;hierarchy.checked=true;
+          const island=row('I','P',11,0,12,0,12,1,11,1,11,0);
+          const inset=row('C','P',1,1,2,1,2,2,1,2,1,1);
+          paint([parent,inset,island],'C');
+          check('1,1|2,1',dash);check('11,0|12,0',solid);
+          lines.length=0;
+          paint([{...west,parent:''},{...east,parent:'W'}],'E');
+          check('4,0|4,4',dash);
+          lines.length=0;
+          paint([{...west,parent:''},{...east,parent:''}],'E');
+          check('4,0|4,4',solid);
+        `,view);
+        '''
+        receipt = subprocess.run(['node','-e',script,str(common / 'workbench/map.js')],
+                                 capture_output=True,encoding='utf-8')
+        self.assertEqual(receipt.returncode,0,receipt.stderr)
+
     def test_selection_reuses_map_and_replaces_changed_territories(self):
         script = r'''
         const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
@@ -128,6 +188,31 @@ class ReviewStrokeDisplay(unittest.TestCase):
         self.assertLess(ink.intersection(unchanged).length, 1e-8)
         self.assertAlmostEqual(ink.intersection(moved).length,moved.length)
         self.assertGreater(answer['lost'], 0)
+
+    def test_gap_review_keeps_real_wedge_without_remote_or_collinear_noise(self):
+        from unittest.mock import patch
+        import shapely as sh
+        # One side has an additional cut on the diagonal. A distant pair
+        # of islands spans the gap's bounds but cannot close the opening.
+        a,b,c=(10,45),(11,46),(12,47)
+        raw={'A':Polygon([a,b,c,(10,47)]),'B':Polygon([a,c,(12,45)]),
+             'C':sh.MultiPolygon([sh.box(1,30,2,31),sh.box(20,50,21,51)])}
+        rows=[dict(id=k,life=[['1900','']],geo=[['1900','',k]],parents=[]) for k in raw]
+        def paths(revision,owner,day):
+            self.assertNotEqual(owner,'C')
+            return [list(raw[owner].exterior.coords)]
+        def inspect():
+            return compare.check(rows,dict(id='A',date='1945-06-08',issues=True),
+                lambda k:(raw[k],None),[],None,raw.get,comparison_paths=paths)
+        with patch.object(compare,'water',sh.STRtree([])),patch.object(compare,'issue_numbers',return_value=['1']):
+            matched=inspect()
+            self.assertEqual((matched['overlaps'],matched['gapRepairs']),([],[]))
+            raw['A']=Polygon([a,(11,46.000000001),c,(10,47)])
+            gap,=inspect()['gapRepairs']
+            self.assertGreater(gap['km2'],0)
+            raw['A']=Polygon([a,(11,45.999999999),c,(10,47)])
+            overlap,=inspect()['overlaps']
+            self.assertGreater(overlap['km2'],0)
 
     def test_exact_delta_rejects_split_noise_but_keeps_a_subpixel_transfer(self):
         a,b,c=(12,46),(13,47),(13,46)

@@ -68,6 +68,56 @@ class ReviewWorkbench(unittest.TestCase):
         thin=sh.box(1.99999999,1,2.00000001,2)
         self.assertTrue(compare.dry_panel(thin,water).equals(thin.difference(lake)))
 
+    def test_registered_outline_does_not_wait_for_busy_inspections(self):
+        import threading,world_faces
+        from concurrent.futures import ThreadPoolExecutor
+        busy=threading.Barrier(3)
+        release=threading.Event()
+        def respond(rev,action,params):
+            if action=='geometry':return params['ref']
+            busy.wait(timeout=3)
+            release.wait(timeout=5)
+        with patch.object(world_faces.FaceWorker,'request',side_effect=respond), ThreadPoolExecutor(3) as pool:
+            checks=[pool.submit(world_faces.call,'rev','comparisonPaths') for _ in range(2)]
+            try:
+                busy.wait(timeout=3)
+                outline=pool.submit(world_faces.call,'rev','geometry',ref='selected')
+                self.assertEqual(outline.result(timeout=2),'selected')
+            finally:release.set()
+            for check in checks:check.result()
+
+    def test_journal_io_retry_only_for_reads(self):
+        import review,sqlite3
+        error=sqlite3.OperationalError('disk I/O error')
+        error.sqlite_errorcode=sqlite3.SQLITE_IOERR_SHMOPEN
+        with review.ReviewServer(('127.0.0.1',0),review.Handler) as server:
+            server.reset_anchor(None)
+            old=server.anchor
+            with patch.object(review,'request',side_effect=[error,{'ok':True}]) as call:
+                self.assertEqual(server.dispatch('/head',{},None),{'ok':True})
+                self.assertEqual(call.call_count,2)
+            with self.assertRaises(sqlite3.ProgrammingError):old.execute('SELECT 1')
+            for path,count in [('/catalog',2),('/save',1),('/release',1)]:
+                with patch.object(review,'request',side_effect=error) as call:
+                    with self.assertRaises(sqlite3.OperationalError):server.dispatch(path,{},None)
+                    self.assertEqual(call.call_count,count)
+
+    def test_concurrent_launch_reuses_the_listening_workbench_offline(self):
+        import review, threading, world_faces
+        with review.ReviewServer(('127.0.0.1',0),review.Handler) as server, \
+             patch.object(review.endpoint,'ADDRESS',server.server_address), \
+             patch.object(review,'heads',side_effect=AssertionError('unexpected remote lookup')), \
+             patch.object(world_faces,'journal',side_effect=AssertionError('second workbench started')):
+            worker=threading.Thread(target=server.serve_forever,kwargs={'poll_interval':.02})
+            worker.start()
+            try:
+                self.assertTrue(review.endpoint.running())
+                review.serve()
+                self.assertTrue(review.endpoint.running())
+            finally:
+                server.shutdown()
+                worker.join()
+
     def test_concurrent_reviews_keep_their_own_edition(self):
         import review
         from concurrent.futures import ThreadPoolExecutor
@@ -207,6 +257,62 @@ class ReviewWorkbench(unittest.TestCase):
             self.assertIsNone(review.cache_get('projected','path'))
             self.assertEqual(review.cache_get('territory-catalog','catalog'),b'current')
 
+    def test_reapproval_retires_only_matching_conflict_and_preserves_history(self):
+        import world_faces as faces
+        from contextlib import closing
+        proof=dict(reference='map',sha256='a'*64)
+        def save(db,rev,key,owner):
+            row=dict(id=owner,start='1960-01-01',end='1961-05-31')
+            record=dict(stamp=key,reason='review',request=dict(territories=[row]),
+                approval=dict(confirmed=True,stamp=key,sources=[proof],reference=proof,visual=proof),
+                ranges=[dict(start=row['start'],end=row['end'],owners=[owner])])
+            self.assertTrue(faces.append_record(db,rev,faces.generation(db,rev),record))
+        with closing(faces.journal()) as db:
+            save(db,'old','stale','A')
+            with db:db.execute("UPDATE pending_edits SET error='changed' WHERE stamp='stale'")
+            save(db,'new','other','B')
+            with self.assertRaisesRegex(ValueError,'Changed territory'):
+                faces.resolve_territory_conflict('new','stale','other')
+            save(db,'new','approved','A')
+            faces.resolve_territory_conflict('new','stale','approved')
+            self.assertEqual([r[0] for r in db.execute('SELECT stamp FROM pending_edits ORDER BY stamp')],['approved','other'])
+            self.assertEqual(faces.records(db,'old')[0]['stamp'],'stale')
+
+    def test_published_conflict_review_preserves_failed_saves_and_checks_evidence(self):
+        import hashlib,json,review,world_faces as faces
+        from contextlib import closing
+        proof=dict(reference='map',sha256='a'*64)
+        def approved(stamp,ref):
+            return dict(stamp=stamp,reason='shoreline comparison',approval=dict(
+                confirmed=True,stamp=stamp,sources=[proof],reference=ref,visual=proof))
+        source=dict(id='A',start='1917-01-01',end='1917-12-31')
+        catalog=dict(rows=[dict(id='A',geo=[['1917-01-01','1917-05-31','a'*64],
+                                          ['1917-06-01','1917-12-31','b'*64]])])
+        self.enterContext(patch.object(review,'base_catalog',return_value=(catalog,{})))
+        def remote(op,**kwargs):
+            if op=='read':return data
+            return {'head':'current','ancestor':True,'reports':'reports-revision'}[op]
+        self.enterContext(patch.object(faces,'remote',side_effect=remote))
+        with closing(faces.journal()) as db:
+            for key in ('first','other'):
+                old=dict(approved(key,proof),request=dict(territories=[source]),
+                         ranges=[dict(start=source['start'],end=source['end'],owners=['A'])])
+                with db:faces.edit_payloads.queue(db,key,'old',json.dumps(old),'changed')
+            rb=faces.conflict_readback('current',['first'])
+            self.assertEqual(len(rb['outlines']),2)
+            data=json.dumps(dict(readback=rb,findings={'first':'both periods reviewed'})).encode()
+            ref=dict(reference='reports/borders/validation/test/readback.json',revision='reports-revision',
+                     sha256=hashlib.sha256(data).hexdigest())
+            approval=approved(faces.digest(rb),ref)
+            data+=b' '
+            with self.assertRaisesRegex(ValueError,'evidence changed'):
+                faces.resolve_published_conflicts('current',['first'],approval)
+            data=data[:-1]
+            faces.resolve_published_conflicts('current',['first'],approval)
+            self.assertEqual(db.execute('SELECT stamp FROM pending_edits').fetchall(),[('other',)])
+            body,=db.execute('SELECT body FROM resolved_conflicts').fetchone()
+            self.assertEqual(json.loads(faces.edit_payloads.read(db,body))['stamp'],'first')
+
     def test_shared_edit_payload_preserves_revisions_and_pending_on_restart(self):
         import json
         import sqlite3
@@ -225,7 +331,7 @@ class ReviewWorkbench(unittest.TestCase):
                                  [(db.execute('SELECT body FROM edits LIMIT 1').fetchone()[0],)])
                 with self.assertRaises(RuntimeError),db:
                     db.execute('BEGIN IMMEDIATE')
-                    faces.edit_payloads.store(db,'interrupted')
+                    faces.edit_payloads.store(db,faces.edit_payloads.prepare('interrupted'))
                     raise RuntimeError('abort')
             with closing(faces.journal()) as db:
                 self.assertEqual(faces.records(db,'old'),[record])
@@ -250,7 +356,7 @@ class ReviewWorkbench(unittest.TestCase):
                 # A missing range entry must be reconstructed from the stored edit.
                 with db:
                     db.execute('BEGIN IMMEDIATE')
-                    key=faces.edit_payloads.store(db,json.dumps(edit('a',['A','B'])))
+                    key=faces.edit_payloads.store(db,faces.edit_payloads.prepare(json.dumps(edit('a',['A','B']))))
                     db.execute('INSERT INTO edits VALUES (?,?,?)',('rev',1,key))
                 self.assertTrue(faces.append_record(db,'other',0,edit('c',['C'])))
                 before=faces.snapshot('rev',True)
@@ -307,6 +413,34 @@ class ReviewWorkbench(unittest.TestCase):
             self.assertEqual(delta['order'],['A','B'])
             self.assertEqual(review.catalog_response(changed,'missing'),changed)
 
+    def test_save_waits_before_append_without_blocking_other_readers(self):
+        import threading,world_faces as faces
+        from concurrent.futures import ThreadPoolExecutor
+        from contextlib import closing
+        waiting=threading.Event()
+        item=dict(stamp='one',ranges=[])
+        def save():
+            with closing(faces.journal()) as db:
+                db.execute('PRAGMA busy_timeout=1')
+                db.set_trace_callback(lambda sql:waiting.set() if sql=='BEGIN IMMEDIATE' else None)
+                compress=faces.edit_payloads.zlib.compress
+                def pack(*args):
+                    self.assertFalse(db.in_transaction)
+                    return compress(*args)
+                with patch.object(faces.edit_payloads.zlib,'compress',side_effect=pack):
+                    self.assertTrue(faces.append_record(db,'rev',0,item))
+                self.assertEqual(db.execute('PRAGMA busy_timeout').fetchone(),(1,))
+        with closing(faces.journal()) as writer,ThreadPoolExecutor(1) as pool:
+            writer.execute('BEGIN IMMEDIATE')
+            task=pool.submit(save)
+            try:
+                self.assertTrue(waiting.wait(3))
+                self.assertEqual(faces.snapshot('rev',False)['generation'],0)
+                self.assertFalse(task.done())
+            finally:writer.rollback()
+            task.result(timeout=3)
+            self.assertEqual(faces.records(writer,'rev'),[item])
+
     def test_workbench_generation_is_revision_scoped_and_append_only(self):
         import tempfile
         import world_faces as faces
@@ -324,6 +458,26 @@ class ReviewWorkbench(unittest.TestCase):
                 self.assertEqual(state['ranges']['B'],state['ranges']['A'])
                 self.assertEqual(state['ranges']['A'][-1],['1900-01-01','1910-01-01',2])
                 self.assertEqual(faces.display(None,'rev','2020-01-01',['B'])['paths'],{})
+
+    def test_partition_checks_footprint_and_empty_projection(self):
+        import shapely as sh, world_faces as faces
+        from shapely.geometry import mapping
+        def box(a,b):return mapping(sh.box(a,0,b,1))
+        rows=[dict(id=key,start='1976-11-10',end='1979-08-14',geometry=g)
+              for key,g in zip('ABC',[box(0,1.5),None,box(1.5,3)])]
+        projected=[row['geometry'] for row in rows]
+        def call(rev,action,**kwargs):
+            if action=='preview':return dict(ranges=[])
+            if action=='drafts':return [(key,box(i,i+1),[]) for i,key in enumerate('ABC')]
+            self.assertEqual(action,'draftTerritories')
+            return projected
+        with patch.object(faces,'call',side_effect=call):
+            request=dict(territories=rows)
+            faces.preview('rev',[],request)
+            projected[1]=box(1,2)
+            with self.assertRaisesRegex(ValueError,'still has visible'):faces.preview('rev',[],request)
+            rows[0]['geometry']=box(0,1)
+            with self.assertRaisesRegex(ValueError,'outer footprint'):faces.preview('rev',[],request)
 
     def test_new_outline_preview_pins_generation_without_manual_hash(self):
         import client
@@ -591,6 +745,19 @@ class ReviewWorkbench(unittest.TestCase):
                     reply=faces.display(SimpleNamespace(PROJECTION_FORMAT='fixture'),'test',day,['A'])
                     self.assertEqual(reply['generation'],4)
                     self.assertEqual([e['stamp'] for e in call.call_args.kwargs['edits']],['ancestor','shared'])
+
+    def test_island_addition_preserves_owner_without_touching_retained_peers(self):
+        import world_faces as faces
+        def island(x):
+            return [[[x,12],[x+1,12],[x,13],[x,12]]]
+        def scope(owner,*values,keep=None):
+            return faces.dependency_scope(dict(territories=[dict(id=owner,retainComponents=keep,
+                geometry=dict(type='MultiPolygon',coordinates=[island(x) for x in values]))]))
+        added=scope('A',-70,43,keep=1)
+        self.assertFalse(faces.related(scope('B',-70),added))
+        self.assertTrue(faces.related(scope('B',43),added))
+        self.assertTrue(faces.related(scope('A',-70),added))
+        self.assertTrue(faces.related(scope('B',-70),scope('A',-70,43,keep=True)))
 
     def test_frontier_dependencies_include_both_owners_anchors_and_donor_edges(self):
         import world_faces as faces
