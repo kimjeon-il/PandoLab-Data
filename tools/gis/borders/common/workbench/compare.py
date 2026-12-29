@@ -298,10 +298,12 @@ def check(rows,q,shape,payload,html,original,*,comparison_paths):
             for p in polygons(geom):
                 if p.area<=0:continue
                 result['areas'].append([k,s.geometry.mapping(p)['coordinates']])
+        owner_paths=comparison_paths(revision,who,d)
+        result['interiorLines']=interior_lines(owner_paths,source) if source_valid else []
         if source_valid and result['neighbors']:
             def raw(i):return original(active(live[i]['geo'],d)[2])
             neighbors={i for i in result['neighbors'] if raw(i).is_valid}
-            paths={i:comparison_paths(revision,i,d) for i in [who,*result['neighbors']] if i==who or i in neighbors}
+            paths={who:owner_paths,**{i:comparison_paths(revision,i,d) for i in result['neighbors'] if i in neighbors}}
             overlaps,gaps=_audit_cells(paths,neighbors)
             for name,edges in overlaps:
                 reason=occupation_reason(name)
@@ -414,6 +416,30 @@ def _surface_area(piece):
             total+=w*(x[:-1]+dx*u)*density
         return abs(fsum(total*dy))
     return (ring_area(piece.exterior)-fsum(map(ring_area,piece.interiors)))*_earth.a**2*(1-_earth.es)
+
+
+def interior_lines(paths,source):
+    """Inspect exterior incidences before parity erases duplicated segments."""
+    seen=set()
+    repeated=set()
+    for path in paths:
+        points=[tuple(Fraction(c) if isinstance(c,str) else c for c in p) for p in path]
+        for a,b in zip(points,points[1:]):
+            if a==b:continue
+            key=(a,b) if a<b else (b,a)
+            if key in seen:repeated.add(key)
+            seen.add(key)
+    if not repeated:return []
+    lines=s.line_merge(_lines(sorted(repeated)))
+    findings=[]
+    for part in s.get_parts(lines):
+        if not part.length or not source.contains(part):continue
+        panel=_panel(part)
+        findings.append(dict(kind='interior-line',label='내부 중복 외곽선',peer='',
+            bounds=list(panel.bounds),line=list(panel.coords),meters=_earth.geometry_length(part),
+            focusPoint=list(panel.interpolate(.5,normalized=True).coords[0]),
+            reason='양쪽 면의 귀속을 확인하고 중복 외곽선을 공유경계로 연결하세요.'))
+    return findings
 
 
 def _coverage_edges(groups):

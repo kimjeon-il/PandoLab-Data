@@ -20,6 +20,17 @@ def fixture_paths(raw):
 
 
 class ReviewWorkbench(unittest.TestCase):
+    def test_interior_outline_before_area_cancellation(self):
+        import compare
+        shape=Polygon([(0,0),(2,0),(2,2),(0,2)])
+        coast=[(0,0),(2,0)]
+        seam=[(1,0),(1,'1/3'),(1,2)]
+        self.assertFalse(compare.interior_lines([coast,coast,seam],shape))
+        issue,=compare.interior_lines([coast,seam,seam[::-1]],shape)
+        self.assertEqual(issue['kind'],'interior-line')
+        self.assertEqual(len(issue['line']),3)
+        self.assertGreater(issue['meters'],200000)
+
     def setUp(self):
         import tempfile, world_faces
         temp=tempfile.TemporaryDirectory()

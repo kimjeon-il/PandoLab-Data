@@ -318,7 +318,7 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False,repairs_only=False,progres
             epoch.append((category,start,end,masks))
     dates={i:interval([active(allrows[i]['geo'],day),active(allrows[i]['life'],day)]) for i in selected}
     origins={i:active(allrows[i].get('origins',[]),day) for i in selected}
-    signature=key(['repairable-geometry-issues-v15',focus,who,context,origins,dates,modern,epoch,r.digest,
+    signature=key(['repairable-geometry-issues-v16',q.get('topologyTree'),focus,who,context,origins,dates,modern,epoch,r.digest,
                    [(i,p['sourceId']) for i in sorted(selected) for p in allrows[i].get('occupation',[]) if p['validFrom']<=day<=p['validTo']],
                    q.get('tol',.1),rules])
     def store_scope():
@@ -370,6 +370,8 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False,repairs_only=False,progres
                     bounds=entry['bounds'],km2=entry['km2'],polygons=entry['polygons'],issueNumber=entry['issueNumber'],focusPoint=entry['focusPoint'],focusRadius=entry['focusRadius'])
         if entry['reason']:detail['reason']=entry['reason']
         (exceptions if entry['kind']==5 else issues).append(detail)
+    for finding in result.get('interiorLines',[]):
+        if roi is None or roi.intersects(sh.LineString(finding['line'])):issues.append(finding)
     for finding in result['precision']:
         if roi is not None and not sh.box(*finding['bounds']).intersects(roi):continue
         kind=finding['kind']

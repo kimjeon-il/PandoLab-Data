@@ -497,9 +497,9 @@ def comparison_paths(rev,owner,day):
 def cached_review(rev,rows,q):
     # This path must never depend on the mutable Git reader, active assets
     # or the writer's lock. Approval registration stays on the full path.
-    import compare
+    import compare,world_faces
     module=sys.modules[__name__]
-    query=dict(q,referenceRevision=reference_revision(rev,q.get('referenceRevision')),
+    query=dict(q,topologyTree=world_faces.topology_tree(rev),referenceRevision=reference_revision(rev,q.get('referenceRevision')),
                rules=scoped.read_rules(module))
     try:
         conn=sources.audit_reader()
@@ -515,7 +515,7 @@ def cached_review(rev,rows,q):
 
 
 def analysis_request(rev,rows,q,progress=None):
-    import compare
+    import compare,world_faces
     q=dict(q)
     q['referenceRevision']=reference_revision(rev,q.get('referenceRevision'))
     if q.get('mode') in ('repair-batch','repair-recommendation'):
@@ -526,6 +526,7 @@ def analysis_request(rev,rows,q,progress=None):
         q['rules']=scoped.load_rules(module,conn)
         if q.get('mode')=='changes':return scoped.edits(module,compare,rev,rows,q,conn)
         if q.get('mode')=='arcs':return scoped.related(conn,q['id'],q['peer'],q['date'])
+        q['topologyTree']=world_faces.topology_tree(rev)
         result=scoped.query(module,compare,rev,rows,q,conn,progress=progress)
         return scoped.short(result) if q.get('compact') else result
 
