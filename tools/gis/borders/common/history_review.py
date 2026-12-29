@@ -318,7 +318,7 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False,repairs_only=False,progres
             epoch.append((category,start,end,masks))
     dates={i:interval([active(allrows[i]['geo'],day),active(allrows[i]['life'],day)]) for i in selected}
     origins={i:active(allrows[i].get('origins',[]),day) for i in selected}
-    signature=key(['repairable-geometry-issues-v14',focus,who,context,origins,dates,modern,epoch,r.digest,
+    signature=key(['repairable-geometry-issues-v15',focus,who,context,origins,dates,modern,epoch,r.digest,
                    [(i,p['sourceId']) for i in sorted(selected) for p in allrows[i].get('occupation',[]) if p['validFrom']<=day<=p['validTo']],
                    q.get('tol',.1),rules])
     def store_scope():
@@ -383,7 +383,7 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False,repairs_only=False,progres
         if roi is not None and not screen.intersects(roi):continue
         issues.append(dict(kind='collapsed-component',label='숫자 오차로 붕괴한 왕복 잔선',peer=who,
                            bounds=list(screen.bounds),issueNumber=compare.issue_number(part),
-                           km2=0,**compare.issue_focus(screen)))
+                           km2=compare._surface_area(part)/1e6,**compare.issue_focus(screen)))
     if progress and issues:
         progress(dict(issues=issues,exceptions=exceptions,neighbors=peers,arcs=[],partial=True))
     # Compare which side of a boundary is owned, not the arbitrary winding of

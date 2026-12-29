@@ -238,6 +238,7 @@ const workrooms=(()=>{
     const day=contextDay(f,p,first(p[0]));if(!day)continue;
     const b=addText(box,'button',(p[0]||'…')+' – '+(p[1]||'현재'));
     addText(b,'small','');
+    b.onpointerenter=b.onfocus=()=>prepareDates(day);
     b.onclick=()=>go(day);historyRows.set(b,p)
    }
   }
@@ -341,17 +342,20 @@ const workrooms=(()=>{
   }
  });
  el('direct-date').onsubmit=e=>{e.preventDefault();go(el('review-day').value)};
+ el('review-day').oninput=e=>{if(e.target.value)prepareDates(e.target.value)};
  function forYear(day,year){
   const next=String(year).padStart(4,'0')+day.slice(4);
   return next.endsWith('02-29')&&shift(next)!==next?next.slice(0,8)+'28':next
  }
- function move(delta){
+ function destination(delta){
   const day=requestedDay||date;
   if(!day)return;
-  go(calendar()?forYear(day,Number(day.slice(0,4))+delta):delta<0?dates.findLast(d=>d<day):dates.find(d=>d>day))
+  return calendar()?forYear(day,Number(day.slice(0,4))+delta):delta<0?dates.findLast(d=>d<day):dates.find(d=>d>day)
  }
- el('earlier').onclick=()=>move(-1);
- el('later').onclick=()=>move(1);
+ for(const [id,delta] of [['earlier',-1],['later',1]]){
+  el(id).onpointerenter=el(id).onfocus=()=>prepareDates(destination(delta));
+  el(id).onclick=()=>go(destination(delta))
+ }
  tick.oninput=()=>{
   if(!date||edit)return;
   requestedDay=calendar()?forYear(date,tick.valueAsNumber+1):dates[tick.valueAsNumber];
@@ -367,7 +371,7 @@ const workrooms=(()=>{
   if(grip.hasPointerCapture(e.pointerId))document.documentElement.style.setProperty('--panel-width',Math.max(295,Math.min(innerWidth*.48,innerWidth-e.clientX-12))+'px')
  };
  setInterval(guarded(()=>{if(!edit&&!loading&&!document.hidden&&!el('room-dialog').open)return load()}),5000);
- return {key,project,load,show,highlight,bind,go,day:()=>room?.date,first:()=>room?.ids[0]}
+ return {key,project,load,show,highlight,bind,go,destination,day:()=>room?.date,first:()=>room?.ids[0]}
 })();
 
 const restoreSelection=(()=>{

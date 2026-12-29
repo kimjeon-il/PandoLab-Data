@@ -30,20 +30,50 @@ def same_display_boundary_at(r, before, after, position):
     return not left.is_empty and left.equals(right)
 
 
+def return_vertices(coords, *, projected=False):
+    """Indices of turnbacks with two nonzero arms, including a folded seam."""
+    points = np.asarray(coords, dtype=float)
+    if len(points) < 3:
+        return np.empty(0, dtype=int)
+    left = np.roll(points, 1, axis=0) - points
+    right = np.roll(points, -1, axis=0) - points
+    span = np.maximum(np.abs(left), np.abs(right)).max(axis=1)
+    cross = np.abs(left[:,0]*right[:,1] - left[:,1]*right[:,0])
+    returning = (left*right).sum(axis=1) > 0
+    if projected:
+        return np.flatnonzero(returning & (cross == 0))
+    # A junction separated by rounding alone is not a return leg.
+    arms = np.minimum(np.abs(left).max(axis=1), np.abs(right).max(axis=1))
+    return np.flatnonzero(returning & (arms > 1e-10) & (cross <= 2e-12) &
+                          (cross <= span*1e-10))
+
+
+def return_candidates(r, geometry):
+    """Screen and source candidates. A projected hit alone never authorizes a source edit."""
+    for n, ring in enumerate(sh.get_rings(sh.get_parts(geometry))):
+        xy = sh.get_coordinates(ring)[:-1]
+        if len(xy) < 2:
+            continue
+        area = Polygon(ring).area
+        if area <= 1e-12 and 2*area <= ring.length*1e-10:
+            yield n, 'ring', xy
+            continue
+        for i in return_vertices(xy):
+            yield n, 'source', xy[[i-1,i,(i+1)%len(xy)]]
+        screen = np.column_stack(r.proj.transform(*xy.T)).astype(float)/r.U
+        screen = screen.astype('f')
+        indices = np.flatnonzero((screen != np.roll(screen,1,axis=0)).any(axis=1))
+        for k in return_vertices(screen[indices], projected=True):
+            yield n, 'projection', xy[indices[[k-1,k,(k+1)%len(indices)]]]
+
+
 def exterior_returns(geometry):
     """Find near-zero-width out-and-back exterior excursions."""
     for part_index, part in enumerate(sh.get_parts(geometry)):
         coords = np.asarray(part.exterior.coords[:-1])
         previous = np.roll(coords, 1, axis=0)
         following = np.roll(coords, -1, axis=0)
-        base = following - previous
-        offset = coords - previous
-        length = np.linalg.norm(base, axis=1)
-        cross = np.abs(base[:, 0] * offset[:, 1] - base[:, 1] * offset[:, 0])
-        along = np.sum(base * offset, axis=1)
-        indices = np.flatnonzero((length > 1e-10) & (cross <= 2e-12) &
-                                 (cross <= length * 1e-10) &
-                                 ((along < 0) | (along > length * length)))
+        indices = return_vertices(coords)
         for index in indices:
             piece = Polygon([previous[index], coords[index], following[index]])
             if piece.is_valid and 0 < piece.area <= 1e-12 and len(coords)>3:

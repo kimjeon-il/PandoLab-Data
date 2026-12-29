@@ -756,9 +756,16 @@ def preview(rev,edits,request):
                 if peer is not None and prior['start']<=row['end'] and row['start']<=prior['end'] and poly.intersection(peer).area>1e-12:
                     raise ValueError('Overlapping replacements '+prior['id']+' '+row['id']+' '+row['start'])
             bodies.append((row,poly))
-        if parent is not None and not sh.geometry.shape(parent['geometry']).equals(
-                sh.union_all([poly for row,poly in bodies if row is not parent])):
-            raise ValueError('Incomplete administrative partition')
+        if parent is not None:
+            parts=[poly for row,poly in bodies if row is not parent]
+            if parent.get('remainder') is not None:
+                remainder=sh.geometry.shape(parent['remainder'])
+                if (parent['partitionParent']!='restore' or remainder.is_empty or not remainder.is_valid
+                        or any(remainder.intersection(poly).area>0 for poly in parts)):
+                    raise ValueError('Invalid directly administered area')
+                parts.append(remainder)
+            if not sh.geometry.shape(parent['geometry']).equals(sh.union_all(parts)):
+                raise ValueError('Incomplete administrative partition')
         if any(poly is None for _,poly in bodies):
             # The face service checks dates and ownership. Verify the whole
             # footprint independently, including disconnected pieces and holes.
@@ -1170,15 +1177,43 @@ def publication_selection(db,rev,stamps,token=None):
     edits=load_selected(db,rev,[(n-1,body) for n,key,body in rows])
     omitted=[(n,key,body) for n,key,body,*rest in pending if key not in keys]
     missing=set()
-    for (n,key,_),record in zip(rows,edits,strict=True):
+    for index,((n,key,_),record) in enumerate(zip(rows,edits,strict=True)):
         if record['stamp']!=key:raise ValueError('편집 승인 기록이 일치하지 않습니다.')
         if not omitted or omitted[0][0]>=n:continue
         request=record['request']
         target=query_scope(db,rev,request,record,interval=request.get('periodRange'))
+        # Coarse grid cells can span several countries. A source-only walk
+        # cannot introduce new sides. Prove its approval still matches on
+        # the selected prefix before discounting a spatial-only dependency.
+        walk=(set(request)<=set(('territories','definitions')) and not request.get('definitions')
+              and request.get('territories') and all(
+                  t.get('retainSourceWalk') is True and set(t)=={'id','start','end','geometry','retainSourceWalk'}
+                  for t in request['territories']))
+        complete=(not request.get('definitions') and set(request)<={'territories','definitions'}
+                  and request.get('territories') and all(t.get('geometry') and set(t)<={
+                      'id','start','end','geometry','partitionParent','remainder','reviewedFragments'}
+                      for t in request['territories']))
+        outlines=None
+        checked=False
         for generation_no,other,body in omitted:
             if generation_no>=n:break
-            if other not in missing and publication_dependency(db,body,indexed_scope(db,body),target):
-                missing.add(other)
+            if other in missing:continue
+            scope=indexed_scope(db,body)
+            if not publication_dependency(db,body,scope,target):continue
+            if (walk or complete) and scope['dates'] and target['dates'] and not related(scope,dict(target,boxes=[])):
+                # Replaying checks the original side of a replacement. Also
+                # exclude any new contact with an omitted edit's real extent.
+                if not walk:
+                    if outlines is None:
+                        outlines=[sh.geometry.shape(t['geometry']) for t in request['territories']]
+                    if any(poly.distance(sh.box(*box))<=1e-10 for box in scope['boxes'] for poly in outlines):
+                        missing.add(other)
+                        continue
+                if not checked:
+                    replay(rev,edits[:index],record)
+                    checked=True
+                continue
+            missing.add(other)
     if missing:
         raise ValueError('필수 선행 편집이 선택되지 않아 게시 보류 · '+', '.join(sorted(missing)))
     return rows,edits
@@ -1251,6 +1286,33 @@ def finish_viewer(db,rev,rows):
                 _release_pending(db,body)
 
 
+def verify_prepared_territories(revision,edits):
+    """Check every stored period covered by a complete outline approval."""
+    # A later replacement supersedes only its own interval. Boundary patches
+    # and individual source faces do not supply a complete approved outline.
+    covered={}
+    for edit in reversed(edits):
+        for row in edit['request'].get('territories',()):
+            owner=row['id']
+            start,end=row['start'],row['end']
+            later=covered.setdefault(owner,[])
+            if row.get('geometry') is not None and 'sourceFace' not in row:
+                expected=sh.geometry.shape(row['geometry'])
+                day=start
+                while day<=end:
+                    stop=max((b for a,b in later if a<=day<=b),default=None)
+                    if stop is None:
+                        [(name,body,(first,stop))]=call(revision,'drafts',edits=[],
+                            ids=[owner],date=day,sharedRuns=True)
+                        actual=sh.geometry.shape(body)
+                        if (name!=owner or first>day or stop<day or actual.is_empty or
+                                not actual.is_valid or not actual.equals(expected)):
+                            raise ValueError(f'저장된 정본과 승인 외곽 불일치 · {owner} · {day} · {sh.is_valid_reason(actual)}')
+                    if stop>=end:break
+                    day=(date.fromisoformat(stop)+timedelta(days=1)).isoformat()
+            if 'sourceFace' not in row:later.append((start,end))
+
+
 def store(rev,publish=False,token=None,*,stamps=None):
     if stamps is None and token is None:
         raise ValueError('게시할 편집 stamp 목록 또는 확인한 게시 목록이 필요합니다.')
@@ -1265,6 +1327,7 @@ def store(rev,publish=False,token=None,*,stamps=None):
         base,edits=rev,selected
         for attempt in range(4):
             candidate=call(base,'prepare',edits=edits)
+            verify_prepared_territories(candidate['revision'],edits)
             if not publish or not edits:return candidate
             # A concurrent carry may move a selected approval while preparing.
             # New, unrelated approvals never join this immutable selection.

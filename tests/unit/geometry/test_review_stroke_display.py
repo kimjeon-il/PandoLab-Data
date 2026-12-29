@@ -13,6 +13,39 @@ from history_review import return_spur_edges, visible_stroke_changes
 
 
 class ReviewStrokeDisplay(unittest.TestCase):
+    def test_date_switch_joins_only_current_batches(self):
+        script = r'''
+        const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+        const src=fs.readFileSync(process.argv[1],'utf8');
+        let release;
+        const gate=new Promise(resolve=>{release=resolve}),groups=[];
+        const ctx={seq:1,cache:new Map(),inflight:new Map(),restorePaths:async()=>{},
+          persist:async()=>{},parse:()=>[1],api:async(_,{ids})=>{
+            groups.push(ids);
+            await gate;
+            const buf=new ArrayBuffer(8*ids.length),v=new DataView(buf);
+            ids.forEach((_,i)=>v.setUint32(i*8,4,true));
+            return buf;
+          }};
+        const load=vm.runInNewContext(src.slice(src.indexOf('async function fetchPaths('),
+          src.indexOf('// Rank immutable paths'))+'\nloadShapes',ctx);
+        (async()=>{
+          const rows=Array.from({length:30},(_,i)=>({h:'x'+i}));
+          const old=load(rows,{},()=>{});
+          await new Promise(setImmediate);
+          ctx.seq++;
+          const next=[rows[0],{h:'draft',draft:true}];
+          const current=load(next,{},()=>{});
+          release();
+          await Promise.all([old,current]);
+          await load(next,{},()=>{});
+          assert.equal(groups.length,1);
+          assert(ctx.cache.has('x0')&&!ctx.cache.has('x29')&&!ctx.cache.has('draft'));
+          assert.equal(ctx.inflight.size,0);
+        })().catch(error=>{console.error(error);process.exitCode=1});
+        '''
+        subprocess.run(['node','-e',script,str(common / 'workbench/map.js')],check=True)
+
     def test_workbench_only_strokes_the_boundary_not_a_returning_spur(self):
         script = r'''
         const fs = require('node:fs');

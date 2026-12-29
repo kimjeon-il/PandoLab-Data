@@ -39,7 +39,7 @@ function parse(A){
    }
   }
   B.push({a,b,c,d,path,outline,strokeRings,rings:rings.map(({begin,t})=>A.slice(begin,begin+t*2))})
- }return B
+ }B.coordinateBytes=A.byteLength;return B
 }
 
 let comparisonEnabled=false,autoCompare=true;
@@ -582,6 +582,20 @@ function dateRows(c,d){
 // Only immutable projected paths cross a page reload. Drafts, permissions,
 // dates, and generation numbers belong to this live review.
 const requests=new Map();
+// Keep the current display pinned. Path2D and picking both keep coordinates.
+const pathBudget=(navigator.deviceMemory<=2?24:navigator.deviceMemory<=4?48:128)*1024*1024;
+function pathUsage(){
+ let bytes=0;
+ for(const parts of cache.values())bytes+=parts.coordinateBytes;
+ return bytes
+}
+function trimPaths(used,limit){
+ let bytes=pathUsage();
+ for(const [k,parts] of cache){
+  if(bytes<=limit)break;
+  if(!used.has(k)){cache.delete(k);bytes-=parts.coordinateBytes}
+ }
+}
 const pathDB=new Promise((resolve,reject)=>{
  const open=indexedDB.open('review-paths',1);
  open.onupgradeneeded=()=>{
@@ -617,7 +631,7 @@ async function persist(projection,entries){
   let total=0;
   for(const row of all.result.sort((a,b)=>b.time-a.time)){
    total+=row.bytes;
-   if(total>64*1024*1024){sizes.delete(row.key);shapes.delete(row.key)}
+   if(total>Math.max(64*1024*1024,pathBudget*2)){sizes.delete(row.key);shapes.delete(row.key)}
   }
  };
  await finished;
@@ -628,17 +642,10 @@ async function restorePaths(ids,projection,cache){
  const store=db.transaction('shapes').objectStore('shapes');
  await Promise.all(ids.map(async id=>{
   const row=await dbResult(store.get(projection+id));
-  if(row&&row.hash===await checksum(row.data))cache.set(id,parse(new Float32Array(row.data)));
+  if(row&&row.hash===await checksum(row.data)&&!cache.has(id))cache.set(id,parse(new Float32Array(row.data)));
  }));
 }
-async function fetchPaths(ids,source,ready,cache){
- try{await restorePaths(ids,source.projection,cache)}catch(error){console.warn('Projection cache read failed',error)}
- const missing=ids.filter(id=>!cache.has(id));
- if(!missing.length)return;
- if(missing.length<ids.length)ready();
- const prepared=new Set(source.prepared);
- async function batch(group){
-  if(!group.length)return;
+async function fetchPaths(group,source,cache){
   const buf=await api('shapes',{ids:group,rev:source.rev},true),rows=[];
   let i=0;
   for(const id of group){
@@ -649,29 +656,108 @@ async function fetchPaths(ids,source,ready,cache){
   }
   if(i!==buf.byteLength)throw Error('Unexpected projection bytes');
   persist(source.projection,rows).catch(error=>console.warn('Projection cache write failed',error));
- }
- const fast=source.prepared?missing.filter(h=>prepared.has(h)):missing;
- const slow=source.prepared?missing.filter(h=>!prepared.has(h)):[];
- if(fast.length){await batch(fast);if(slow.length)ready()}
- for(let i=0;i<slow.length;i+=16){
-  await batch(slow.slice(i,i+16));
-  if(i+16<slow.length)ready();
- }
 }
-async function loadShapes(rows,source,ready){
- const flights=inflight,ids=[],wait=new Set();
+async function loadShapes(rows,source,ready,valid){
+ const generation=seq;
+ valid??=()=>generation===seq;
+ const flights=inflight,paths=cache,ids=[],wait=new Set();
  for(const id of new Set(rows.filter(o=>!o.draft).map(o=>o.h))){
   if(cache.has(id)){const parts=cache.get(id);cache.delete(id);cache.set(id,parts)}
   else if(flights.has(id))wait.add(flights.get(id));
   else ids.push(id);
  }
- if(ids.length){
-  const task=fetchPaths(ids,source,ready,cache).finally(()=>{for(const id of ids)flights.delete(id)});
-  for(const id of ids)flights.set(id,task);
-  wait.add(task);
+ // A newer date can join just the batches it needs. Do not queue the
+ // rest of a superseded date behind one shared promise.
+ const pending=Promise.all(wait);
+ async function fill(){
+  if(!ids.length)return;
+  try{await restorePaths(ids,source.projection,paths)}catch(error){console.warn('Projection cache read failed',error)}
+  if(!valid()||paths!==cache)return;
+  const missing=ids.filter(id=>!paths.has(id));
+  if(!missing.length)return;
+  if(missing.length<ids.length)ready();
+  const prepared=new Set(source.prepared);
+  const fast=missing.filter(id=>prepared.has(id)),slow=missing.filter(id=>!prepared.has(id));
+  async function batch(group){
+   const fresh=[],tasks=new Set();
+   for(const id of group){
+    if(paths.has(id))continue;
+    if(flights.has(id))tasks.add(flights.get(id));
+    else fresh.push(id)
+   }
+   if(fresh.length){
+    const task=fetchPaths(fresh,source,paths).finally(()=>{for(const id of fresh)flights.delete(id)});
+    for(const id of fresh)flights.set(id,task);
+    tasks.add(task)
+   }
+   await Promise.all(tasks)
+  }
+  if(fast.length){await batch(fast);if(slow.length&&valid())ready()}
+  for(let i=0;i<slow.length&&valid()&&paths===cache;i+=8){
+   await batch(slow.slice(i,i+8));
+   if(i+8<slow.length&&valid())ready()
+  }
  }
- await Promise.all(wait);
+ await Promise.all([pending,fill()]);
 }
+// Rank immutable paths by navigation intent, then by reuse across years.
+// One idle batch at a time, with no draft replay, audit or selection changes.
+let warmTimer,warmVersion=0,warming=false;
+function prepareDates(hint){
+ const version=++warmVersion,source=cat,day=date;
+ clearTimeout(warmTimer);
+ if(!source?.faceState||!source.projection)return;
+ const valid=()=>version===warmVersion&&cat===source&&!loading&&!edit&&!document.hidden;
+ const queue=[],wanted=new Set();
+ function plan(){
+  const prepared=new Set(source.prepared),scores=new Map();
+  function add(h,score){
+   if(!h||cache.has(h)||source.roomLayer?.index.has(h))return;
+   scores.set(h,(scores.get(h)||0)+score)
+  }
+  const nearby=new Set([workrooms.destination(-1),workrooms.destination(1),shift(day,-1),shift(day,1)].filter(Boolean));
+  const lo=shift(day,-1),hi=shift(day,1);
+  for(const row of source.rows){
+   if(hint){
+    const h=current(row,hint);
+    if(h)wanted.add(h);
+    add(h,100000)
+   }
+   for(const d of nearby)add(current(row,d),10000);
+   for(const [a,b,h] of row.geo){
+    const start=first(a),end=last(b),years=Number(end.slice(0,4))-Number(start.slice(0,4));
+    if(start<=hi&&end>=lo)add(h,1000);
+    else if(prepared.has(h))add(h,500+Math.min(400,years));
+    else if(years>=10)add(h,Math.min(400,years))
+   }
+  }
+  const ranked=[...scores].sort((a,b)=>b[1]-a[1]);
+  for(const [h] of ranked)queue.push({h,prepared:prepared.has(h)})
+ }
+ async function step(){
+  if(!valid())return;
+  if(warming){schedule(100);return}
+  if(!queue.length)plan();
+  if(!queue.length)return;
+  if(wanted.has(queue[0].h)&&pathUsage()>=pathBudget*.9){
+   const keep=new Set([...active,...referenceActive,...modernShapes].map(row=>row.h));
+   for(const h of wanted)keep.add(h);
+   trimPaths(keep,pathBudget*.8)
+  }
+  if(pathUsage()>=pathBudget*.9)return;
+  const fast=queue[0].prepared,group=[];
+  while(queue.length&&queue[0].prepared===fast&&group.length<(fast?24:3))group.push(queue.shift());
+  warming=true;
+  try{await loadShapes(group,source,()=>{},valid)}
+  finally{warming=false}
+  if(valid()&&queue.length)schedule(fast?16:80)
+ }
+ function schedule(delay){
+  warmTimer=setTimeout(()=>step().catch(error=>console.warn('Date preview unavailable',error)),delay)
+ }
+ schedule(hint?70:350)
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!loading)prepareDates()});
 async function loadCatalog(revision,previous){
  const data=await api('catalog',{revision,knownCatalogId:previous?.catalogId,knownProjection:previous?.projection});
  if(!data.baseCatalogId)return data;
@@ -765,6 +851,7 @@ function refresh(d,update=false,compareDate=referenceDate){
  return task;
 }
 async function displayDate(d,update,compareDate,carried){
+ ++warmVersion;clearTimeout(warmTimer);
  const started=performance.now();
  ++analysis;const token=++seq;loading=true;el('tip').hidden=true;el('copy').disabled=true;
  let presented=false;
@@ -867,13 +954,13 @@ async function displayDate(d,update,compareDate,carried){
  loading=false;
  publish(true);
  const used=new Set([...all,...modernRows].map(o=>o.h));
- const budget=Math.max(560,used.size+50);
- for(const k of cache.keys()){if(cache.size<=budget)break;if(!used.has(k))cache.delete(k)}
+ trimPaths(used,pathBudget);
  txt('msg','');
  const row=active.find(o=>o.id===picked);
  el('begin').disabled=!editable(row);el('face-begin').hidden=!editable(row);
  el('edit-toggle').disabled=!!pinned||!!row?.roomPreview||!picked;
  if(scopedResult)renderResults();
+ prepareDates();
  }catch(e){if(token===seq){
   if(presented&&displayToken===token){
    displayToken=0;txt('msg','주변 형상 대기 중 · '+e.message)

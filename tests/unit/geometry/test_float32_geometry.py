@@ -119,6 +119,20 @@ class Float32GeometryTests(unittest.TestCase):
         self.assertTrue(repaired.equals_exact(Polygon(outer,[lake]),0))
         self.assertIsNone(precision.issue(self.reader,repaired))
 
+    def test_rounding_at_a_junction_is_not_a_second_arm(self):
+        path=[(20,48),(20.04,48),(20.04-1e-14,48+1e-14),(20.04,49),(20,49)]
+        self.assertEqual(list(precision.exterior_returns(Polygon(path))),[])
+        folded=[(20.04,48),(20,48),(20,49),(19,49),(20,48)]
+        self.assertIn(0,precision.return_vertices(folded))
+
+    def test_projection_only_turn_does_not_authorize_source_removal(self):
+        reader=SimpleNamespace(proj=Transformer.from_crs(4326,4326,always_xy=True),U=1)
+        path=[(4,1),(5,1),(4,1+1e-8),(4,4),(0,4),(0,0),(4,0)]
+        polygon=Polygon(path)
+        hits=list(precision.return_candidates(reader,polygon))
+        self.assertEqual([kind for _,kind,_ in hits],['projection'])
+        self.assertFalse(precision.collapsed_components(reader,polygon))
+
     def test_numeric_exterior_return_preserves_neighboring_vertices(self):
         a=(114.14162063508454,40.71794485130662)
         b=(114.21878489980341,40.71737322889156)

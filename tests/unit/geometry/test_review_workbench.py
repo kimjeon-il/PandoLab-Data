@@ -554,6 +554,23 @@ class ReviewWorkbench(unittest.TestCase):
             with patch.object(faces,'remote',side_effect=AssertionError('catalog reread')):
                 self.assertEqual(faces.catalog_objects(str(faces.JOURNAL.parent.parent),first)[2],first)
 
+    def test_prepared_territory_checks_the_later_leaf_and_keeps_superseding_dates(self):
+        import world_faces as faces
+        first='1815-01-01'
+        second='1815-06-09'
+        end='1815-12-31'
+        whole=Polygon([(0,0),(2,0),(2,1),(0,1)]).__geo_interface__
+        lost=Polygon([(0,0),(1,0),(1,1),(0,1)]).__geo_interface__
+        def approval(start,g):
+            return dict(request=dict(territories=[dict(id='AUT',start=start,end=end,geometry=g)]))
+        def read(rev,action,*,edits,ids,date,sharedRuns):
+            self.assertEqual((rev,action,edits,ids,sharedRuns),('stored','drafts',[],['AUT'],True))
+            return [('AUT',whole,(first,'1815-06-08'))] if date==first else [('AUT',lost,(second,end))]
+        with patch.object(faces,'call',side_effect=read):
+            with self.assertRaisesRegex(ValueError,'AUT.*1815-06-09'):
+                faces.verify_prepared_territories('stored',[approval(first,whole)])
+            faces.verify_prepared_territories('stored',[approval(first,whole),approval(second,lost)])
+
     def test_publish_snapshot_keeps_later_edits_pending(self):
         import world_faces as faces
         from contextlib import closing
@@ -645,6 +662,26 @@ class ReviewWorkbench(unittest.TestCase):
             call.assert_called_once_with(rev,'prepare',edits=[rows[1],rows[3]])
             with self.assertRaises(ValueError):review.request('/release',release)
             self.assertEqual([e['stamp'] for e in faces.publication_list(rev)['items']],['old','other','issued','uses-issued'])
+
+    def test_publication_rechecks_source_walk_in_same_grid_cell(self):
+        import world_faces as faces
+        from contextlib import closing
+        day='1917-01-01'
+        def row(owner,x):
+            geometry=dict(type='Polygon',coordinates=[[[x,1],[x+1,1],[x,2],[x,1]]])
+            t=dict(id=owner,start=day,end=day,geometry=geometry,retainSourceWalk=True)
+            return dict(stamp=owner,request=dict(territories=[t]),
+                        ranges=[dict(start=day,end=day,owners=[owner])])
+        with closing(faces.journal()) as db:
+            a,b=row('a',1),row('b',3)
+            for i,r in enumerate((a,b)):self.assertTrue(faces.append_record(db,'base',i,r))
+            with patch.object(faces,'preview',return_value=({},'changed')):
+                with self.assertRaisesRegex(ValueError,'공유 국경'):
+                    faces.publication_selection(db,'base',['b'])
+            with patch.object(faces,'preview',return_value=({},'b')) as preview:
+                _,selected=faces.publication_selection(db,'base',['b'])
+                self.assertEqual(selected,[b])
+                preview.assert_called_once_with('base',[],b['request'])
 
     def test_sparse_carry_reuses_only_identical_dependencies(self):
         import world_faces as faces
