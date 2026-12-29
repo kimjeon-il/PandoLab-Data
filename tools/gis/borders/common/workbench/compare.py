@@ -298,8 +298,15 @@ def check(rows,q,shape,payload,html,original,*,comparison_paths):
             for p in polygons(geom):
                 if p.area<=0:continue
                 result['areas'].append([k,s.geometry.mapping(p)['coordinates']])
-        owner_paths=comparison_paths(revision,who,d)
+        owner_paths=comparison_paths(revision,who,d) if source_valid else []
         result['interiorLines']=interior_lines(owner_paths,source) if source_valid else []
+        if result['interiorLines']:
+            children={i:get(i).boundary for i in live if i!=who and who in ancestors(i)}
+            start,end=active(live[who]['geo'],d)[:2]
+            for finding in result['interiorLines']:
+                line=s.LineString(finding['line'])
+                finding['owners']=[who,*sorted(i for i,b in children.items() if line.intersection(b).length>0)]
+                finding['reason']=f"형상 구간 {start} ~ {end or '현재'} · "+finding['reason']
         if source_valid and result['neighbors']:
             def raw(i):return original(active(live[i]['geo'],d)[2])
             neighbors={i for i in result['neighbors'] if raw(i).is_valid}
