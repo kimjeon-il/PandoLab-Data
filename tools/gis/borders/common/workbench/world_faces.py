@@ -18,6 +18,7 @@ import shapely as sh
 from pyproj.enums import TransformDirection
 
 from editing import APP
+from storage_limits import cache_bytes, opening_journal
 from workbench.source_cut import source_tokens
 from workbench.boundary_restore import display_coordinates
 from workbench import edit_payloads
@@ -106,9 +107,12 @@ _schema_lock=threading.Lock()
 
 def journal(*,check_same_thread=True):
     JOURNAL.parent.mkdir(exist_ok=True,parents=True)
-    db=sqlite3.connect(JOURNAL,timeout=15,check_same_thread=check_same_thread)
+    with opening_journal(JOURNAL):
+        db=sqlite3.connect(JOURNAL,timeout=15,check_same_thread=check_same_thread)
     try:
         db.execute('PRAGMA journal_size_limit=8388608')
+        if not db.execute('PRAGMA page_count').fetchone()[0]:
+            db.execute('PRAGMA auto_vacuum=INCREMENTAL')
         # A concurrent candidate can exceed SQLite's default 1000-page
         # trigger. Let its publisher checkpoint after the durable response
         # instead of making the next small interactive save do that work.
@@ -263,7 +267,7 @@ def _store_paths(db,rows):
             db.executemany('INSERT OR REPLACE INTO draft_paths VALUES(?,?,?,?,?,?)',rows)
             db.execute("""DELETE FROM draft_paths WHERE rowid IN
                 (SELECT id FROM (SELECT rowid id,sum(size) OVER (ORDER BY rowid DESC) total
-                                 FROM draft_paths) WHERE total>134217728)""")
+                                 FROM draft_paths) WHERE total>?)""",(cache_bytes['draftPaths'],))
     except sqlite3.OperationalError as error:
         if (error.sqlite_errorcode & 255) not in (sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED):raise
     finally:db.execute(f'PRAGMA busy_timeout={timeout}')
@@ -617,12 +621,12 @@ def has_stamp(db,rev,key,end,after=0):
 _carry_lock=threading.Lock()
 
 
-def current_generation(db,rev,*,target=None,interval=None):
+def current_generation(db,rev,*,target=None,interval=None,recheck=frozenset()):
     if not db.execute('SELECT 1 FROM pending_edits WHERE rev<>? AND error IS NULL LIMIT 1',(rev,)).fetchone():
         return generation(db,rev)
     # Serialize carries, never decompress unrelated bodies just to get the cursor.
     with _carry_lock:
-        return _carry_records(db,rev,target=target,interval=interval)
+        return _carry_records(db,rev,target=target,interval=interval,recheck=recheck)
 
 
 def current_records(db,rev,*,target=None,interval=None):
@@ -630,7 +634,7 @@ def current_records(db,rev,*,target=None,interval=None):
     return records(db,rev)[:end]
 
 
-def _carry_records(db,rev,attempt=0,*,target=None,interval=None):
+def _carry_records(db,rev,attempt=0,*,target=None,interval=None,recheck=frozenset()):
     """Carry unpublished approvals forward when a different chat advances the head."""
     end=generation(db,rev)
     if target:
@@ -652,7 +656,9 @@ def _carry_records(db,rev,attempt=0,*,target=None,interval=None):
         record=json.loads(edit_payloads.read(db,row[0]))
         original=db.execute('SELECT generation FROM edit_ranges_rows WHERE rev=? AND stamp=? ORDER BY generation DESC LIMIT 1',(base,key)).fetchone()
         identical=False
-        if original and topology_tree(base)==topology_tree(rev):
+        # A corrected workspace cache can change a dependent preview even
+        # with identical edition bytes. Explicitly replay the selected stamps.
+        if original and key not in recheck and topology_tree(base)==topology_tree(rev):
             # A selective carry may renumber generations. Compare immutable
             # inputs in dependency order, never just the cursor or the count.
             request=record['request']
@@ -678,7 +684,7 @@ def _carry_records(db,rev,attempt=0,*,target=None,interval=None):
             continue
         if not append_record(db,rev,end,moved,expected=base):
             if attempt>=3:raise ValueError('편집 내역이 변경 중입니다. 다시 시도하세요.')
-            return _carry_records(db,rev,attempt+1,target=target,interval=interval)
+            return _carry_records(db,rev,attempt+1,target=target,interval=interval,recheck=recheck)
         end+=1
     return end
 
@@ -688,6 +694,35 @@ def cached_preview(rev,inputs,request_json):
     # Only immutable journal bodies used by this preview participate in its key.
     prior=[dict(stamp=stamp,journalBody=body) for stamp,body in inputs]
     return preview(rev,prior,json.loads(request_json))
+
+
+def verify_aggregate_coverage(rev,edits,row,*,prepared=None):
+    """No point of a retired aggregate may lose its local administration."""
+    ids=[row['id'],*row['retireAggregate']]
+    cursor=row['start']
+    while cursor<=row['end']:
+        def read(source,prior,owners):
+            return call(source,'drafts',ids=owners,date=cursor,edits=prior,
+                        sharedRuns=True,aggregateCoverage=True)
+        if prepared is None:
+            parts=read(rev,edits,ids)
+        else:
+            parts=read(rev,edits,ids[:1])
+            after=read(prepared,[],ids)
+            if after[0][1] is not None or after[0][2][1]<row['end']:
+                raise ValueError('Aggregate still mapped '+row['id']+' '+cursor)
+            parts.extend(after[1:])
+        if ([k for k,_,_ in parts]!=ids or parts[0][1] is None or
+                any(not start<=cursor<=end for _,_,(start,end) in parts)):
+            raise ValueError('Missing aggregate coverage period '+cursor)
+        parent=sh.geometry.shape(parts[0][1])
+        children=[sh.geometry.shape(body) for _,body,_ in parts[1:] if body is not None]
+        if (len(children)<2 or any(g.is_empty or not g.is_valid for g in [parent,*children])
+                or not parent.difference(sh.union_all(children)).is_empty):
+            raise ValueError('Incomplete aggregate replacement '+row['id']+' '+cursor)
+        until=min(end for _,_,(_,end) in parts)
+        if until>=row['end']:break
+        cursor=(date.fromisoformat(until)+timedelta(days=1)).isoformat()
 
 
 def preview(rev,edits,request):
@@ -766,7 +801,9 @@ def preview(rev,edits,request):
                 parts.append(remainder)
             if not sh.geometry.shape(parent['geometry']).equals(sh.union_all(parts)):
                 raise ValueError('Incomplete administrative partition')
-        if any(poly is None for _,poly in bodies):
+        if bodies and all(row.get('retireAggregate') and poly is None for row,poly in bodies):
+            for row,_ in bodies:verify_aggregate_coverage(rev,edits,row)
+        elif any(poly is None for _,poly in bodies):
             # The face service checks dates and ownership. Verify the whole
             # footprint independently, including disconnected pieces and holes.
             prior=call(rev,'drafts',date=bodies[0][0]['start'],ids=[row['id'] for row,_ in bodies],edits=edits)
@@ -847,6 +884,7 @@ def dependency_scope(request,record=None,owners=()):
         for field in ('id','parent','owner'):
             if isinstance(row.get(field),str):names.add(row[field])
         names.update(row.get('members') or [])
+        names.update(row.get('retireAggregate') or [])
         numbers['edge'].update(abs(n) for n in row.get('peerArcs',[]))
         selection=row.get('selection') or {}
         patches=[p.get('sourceFace') for p in selection.get('patches',[])]
@@ -1153,7 +1191,51 @@ def publication_dependency(db,body,scope,target):
                for a,b in target['refs'][kind])
 
 
-def publication_selection(db,rev,stamps,token=None):
+def independent_selection(rev,prefix,record,boundary):
+    """Prove that an unselected, detached boundary commutes with a face selection."""
+    req=record['request']
+    if (set(req)!={'territories','definitions'} or req['definitions'] or not req['territories']
+            or 'boundary' not in boundary['request'] or not boundary.get('bounds')
+            or not boundary.get('ranges') or any(not b.get('face') for b in boundary['ranges'])):
+        return None
+    faces={b['face'] for b in boundary['ranges']}
+    for t in req['territories']:
+        s=t.get('selection') or {}
+        if (set(t)!={'id','start','end','geometry','selection'} or set(s)!={'faces','replacement'}
+                or not s['faces'] or faces.intersection(s['faces'])):
+            return None
+    check_approval(boundary,boundary['stamp'])
+    # Both original approvals must still pass, in their original context.
+    replay(rev,prefix,boundary)
+    replay(rev,[*prefix,boundary],record)
+    replay(rev,[*prefix,record],boundary)
+    def outline(edits,t):
+        [(owner,raw,(start,end))]=call(rev,'drafts',ids=[t['id']],date=t['start'],
+                                      sharedRuns=True,edits=edits)
+        if owner!=t['id'] or start>t['start'] or end<t['end']:
+            raise ValueError('Split the detached selection at each existing boundary change')
+        g=sh.geometry.shape(raw)
+        if not g.is_valid or g.is_empty:raise ValueError('Invalid detached outline')
+        return g
+    standalone={}
+    for t in req['territories']:
+        before=outline(prefix,t)
+        with_boundary=outline([*prefix,boundary],t)
+        after=outline([*prefix,record],t)
+        approved=sh.geometry.shape(t['geometry'])
+        if not outline([*prefix,record,boundary],t).equals(approved):return None
+        change=before.symmetric_difference(after)
+        # A difference in any selected component, shared endpoint, or
+        # effective date keeps the dependency mandatory.
+        if (change.is_empty or not change.equals(with_boundary.symmetric_difference(approved))
+                or change.distance(before.symmetric_difference(with_boundary))<=1e-10
+                or not before.symmetric_difference(with_boundary).equals(after.symmetric_difference(approved))):
+            return None
+        standalone[(t['id'],t['start'],t['end'])]=after
+    return standalone
+
+
+def publication_selection(db,rev,stamps,token=None,*,independent=None):
     wanted=None if stamps is None else selected_stamps(stamps)
     if token is not None:
         try:
@@ -1195,6 +1277,7 @@ def publication_selection(db,rev,stamps,token=None):
                       for t in request['territories']))
         outlines=None
         checked=False
+        detached=False
         for generation_no,other,body in omitted:
             if generation_no>=n:break
             if other in missing:continue
@@ -1213,6 +1296,12 @@ def publication_selection(db,rev,stamps,token=None):
                     replay(rev,edits[:index],record)
                     checked=True
                 continue
+            if not detached and request.get('territories') and all(t.get('selection') for t in request['territories']):
+                proof=independent_selection(rev,edits[:index],record,json.loads(edit_payloads.read(db,body)))
+                if proof:
+                    if independent is not None:independent[key]=proof
+                    detached=True
+                    continue
             missing.add(other)
     if missing:
         raise ValueError('필수 선행 편집이 선택되지 않아 게시 보류 · '+', '.join(sorted(missing)))
@@ -1286,31 +1375,81 @@ def finish_viewer(db,rev,rows):
                 _release_pending(db,body)
 
 
-def verify_prepared_territories(revision,edits):
+def verify_prepared_territories(revision,edits,*,base=None,independent=None):
     """Check every stored period covered by a complete outline approval."""
-    # A later replacement supersedes only its own interval. Boundary patches
-    # and individual source faces do not supply a complete approved outline.
+    def outline(source,batch,owner,day):
+        [(name,body,(first,stop))]=call(source,'drafts',edits=batch,
+            ids=[owner],date=day,sharedRuns=True)
+        if name!=owner or not first<=day<=stop or body is None:
+            raise ValueError(f'승인 외곽 적용 기간 불일치 · {owner} · {day}')
+        geometry=sh.geometry.shape(body)
+        if geometry.is_empty or not geometry.is_valid:
+            raise ValueError(f'잘못된 외곽 · {owner} · {day} · {sh.is_valid_reason(geometry)}')
+        return geometry,stop
+
+    # Later replacements supersede an interval. Later shared lines instead
+    # require checking both the original approval and the composed outline.
     covered={}
-    for edit in reversed(edits):
+    boundaries={}
+    for i in reversed(range(len(edits))):
+        edit=edits[i]
+        if 'boundary' in edit['request']:
+            for span in edit['ranges']:
+                for owner in span['owners']:
+                    boundaries.setdefault(owner,[]).append((span['start'],span['end']))
         for row in edit['request'].get('territories',()):
             owner=row['id']
             start,end=row['start'],row['end']
             later=covered.setdefault(owner,[])
+            if row.get('retireAggregate'):
+                if base is None:raise ValueError('Missing aggregate source edition')
+                verify_aggregate_coverage(base,edits[:i],row,prepared=revision)
             if row.get('geometry') is not None and 'sourceFace' not in row:
-                expected=sh.geometry.shape(row['geometry'])
+                approved=sh.geometry.shape(row['geometry'])
+                if independent and edit['stamp'] in independent:
+                    approved=independent[edit['stamp']][owner,start,end]
+                patches=[(a,b) for a,b in boundaries.get(owner,[]) if a<=end and start<=b]
                 day=start
                 while day<=end:
                     stop=max((b for a,b in later if a<=day<=b),default=None)
                     if stop is None:
-                        [(name,body,(first,stop))]=call(revision,'drafts',edits=[],
-                            ids=[owner],date=day,sharedRuns=True)
-                        actual=sh.geometry.shape(body)
-                        if (name!=owner or first>day or stop<day or actual.is_empty or
-                                not actual.is_valid or not actual.equals(expected)):
+                        actual,stop=outline(revision,[],owner,day)
+                        expected=approved
+                        if any(a<=day<=b for a,b in patches):
+                            if base is None:raise ValueError('공유선 검증 기준 판본이 필요합니다.')
+                            original,prior_end=outline(base,edits[:i+1],owner,day)
+                            if not original.equals(approved):
+                                raise ValueError(f'공유선 수정 전 승인 외곽 불일치 · {owner} · {day}')
+                            expected,final_end=outline(base,edits,owner,day)
+                            stop=min(stop,prior_end,final_end)
+                        if not actual.equals(expected):
                             raise ValueError(f'저장된 정본과 승인 외곽 불일치 · {owner} · {day} · {sh.is_valid_reason(actual)}')
+                        for a,b in patches:
+                            if day<a<=stop:stop=(date.fromisoformat(a)-timedelta(days=1)).isoformat()
+                            elif day<=b<stop:stop=b
                     if stop>=end:break
                     day=(date.fromisoformat(stop)+timedelta(days=1)).isoformat()
             if 'sourceFace' not in row:later.append((start,end))
+
+
+def _publication_queue_revision(db,rev,rows):
+    """Accept an identical carry, never a changed or partially moved selection."""
+    moved=set()
+    for _,key,body in rows:
+        row=db.execute('SELECT rev FROM pending_edits WHERE stamp=? AND body=? AND error IS NULL',
+                       (key,body)).fetchone()
+        if row:moved.add(row[0])
+        if not row or len(moved)!=1:
+            raise ValueError('게시 준비 중 선택한 편집이 변경되었습니다. 게시 목록을 다시 확인하세요.')
+    if rev in moved:return rev
+    current,=moved
+    tree=topology_tree(rev)
+    if tree and tree==topology_tree(current):
+        # Re-run dependency checks against the new queue. Generation numbers
+        # can differ, but selected immutable bodies and order must not.
+        verified,_=publication_selection(db,current,[key for _,key,_ in rows])
+        if [r[1:] for r in verified]==[r[1:] for r in rows]:return current
+    raise ValueError('게시 준비 중 선택한 편집이 변경되었습니다. 게시 목록을 다시 확인하세요.')
 
 
 def store(rev,publish=False,token=None,*,stamps=None):
@@ -1322,24 +1461,23 @@ def store(rev,publish=False,token=None,*,stamps=None):
             if not publish or not rows or token!='viewer:'+publication_token(rev,rows):
                 raise ValueError('Viewer 연결 대기 목록을 다시 확인하세요.')
             return resume_viewer(db,rev,rows)
-        rows,selected=publication_selection(db,rev,stamps,token)
+        independent={}
+        rows,selected=publication_selection(db,rev,stamps,token,independent=independent)
         for e in selected:check_approval(e,e['stamp'])
         base,edits=rev,selected
         for attempt in range(4):
             candidate=call(base,'prepare',edits=edits)
-            verify_prepared_territories(candidate['revision'],edits)
+            verify_prepared_territories(candidate['revision'],edits,base=base,independent=independent)
             if not publish or not edits:return candidate
             # A concurrent carry may move a selected approval while preparing.
             # New, unrelated approvals never join this immutable selection.
-            for _,key,body in rows:
-                if not db.execute('SELECT 1 FROM pending_edits WHERE stamp=? AND rev=? AND body=? AND error IS NULL',
-                                  (key,rev,body)).fetchone():
-                    raise ValueError('게시 준비 중 선택한 편집이 변경되었습니다. 게시 목록을 다시 확인하세요.')
+            queue_revision=_publication_queue_revision(db,rev,rows)
             result=publish_candidate(base,candidate['revision'])
             if 'retryBase' not in result:break
             if attempt==3:
                 raise ValueError('원격 판본이 계속 변경되어 게시를 보류했습니다. 저장한 변경은 유지됩니다.')
             base=result['retryBase']
+            independent.clear()
             published=set(call(base,'publishedStamps'))
             edits=[]
             for record in selected:
@@ -1352,7 +1490,7 @@ def store(rev,publish=False,token=None,*,stamps=None):
                 return resume_viewer(db,base,rows)
         with db:
             db.executemany('DELETE FROM pending_edits WHERE stamp=? AND rev=? AND body=? AND error IS NULL',
-                           [(key,rev,body) for _,key,body in rows])
+                           [(key,queue_revision,body) for _,key,body in rows])
         # A parallel reader may have observed the channel before the pin.
         finish_viewer(db,result['revision'],rows)
         return dict(result,retries=attempt+int(bool(result.get('duplicate'))))

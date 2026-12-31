@@ -46,9 +46,10 @@ const workrooms=(()=>{
      dates.get(day).push(owner)
     }
    }
-   const f=rows.get(owner)||{id:owner,base:def?.name||owner,names:[],life:[],parents:[],geo:[],sources:[],origins:[],occupation:[]};
+   const f=rows.get(owner)||{id:owner,base:def?.name||owner,names:[],life:[],parents:[],geo:[],sources:[],origins:[],occupation:def?.occupation??[]};
+   const occupation=def?.occupation?.some(p=>p.regionalOwners?.length)?def.occupation:f.occupation;
    const parents=(def?.parents||[]).map(p=>[p.validFrom,p.validTo,p.parentId]);
-   rows.set(owner,{...f,geo:replacePeriods(f.geo,a,b,[[a,b,hash]]),
+   rows.set(owner,{...f,occupation,geo:replacePeriods(f.geo,a,b,[[a,b,hash]]),
     life:replacePeriods(f.life,a,b,[[a,b]]),parents:parents.length?parents:f.parents});
    if(a<start)start=a;
    if(b>end)end=b;
@@ -103,6 +104,21 @@ const workrooms=(()=>{
   box.replaceChildren();
   if(!room)return;
   if(key()&&cat.roomLayer?.digest===key()){
+   const notes=cat.roomLayer.data.definitions.filter(d=>d.notes);
+   if(notes.length){
+    const group=addText(box,'details','');
+    addText(group,'summary','정권·관할 기록 · '+notes.length+'건');
+    for(const d of notes){
+     const item=addText(group,'details','');
+     const title=d.name||entityName(d.id);
+     addText(item,'summary',d.status==='unmapped-review'?title+' · 영토 미확정':title);
+     if(d.start||d.formationMonth){
+      const start=d.start||d.formationMonth;
+      addText(item,'small',d.end?start+' ~ '+d.end:start+'부터')
+     }
+     addText(item,'p',d.notes)
+    }
+   }
    for(const [group,days] of cat.roomLayer.samples){
     const select=document.createElement('select');
     select.setAttribute('aria-label',group+' 비교일');
@@ -207,7 +223,8 @@ const workrooms=(()=>{
      const start=contextDay(f,p,first(p[0]));
      if(start)changes.add(start)
     }
-    for(const [a,b] of [...f.life,...f.names,...f.parents]){
+    const regions=(f.occupation??[]).flatMap(period=>(period.regionalOwners??[]).map(r=>[r.validFrom,r.validTo]));
+    for(const [a,b] of [...f.life,...f.names,...f.parents,...regions]){
      if(a)changes.add(first(a));
      if(b&&last(b)<'9999-12-31')changes.add(shift(last(b),0,0,1))
     }

@@ -29,6 +29,7 @@ def attach_preview(room_id, version, filename, label, revision, stamp):
     packet = _packet(key, digest)
     if packet['stamp'] != stamp or packet['faceAction'] != 'territories':
         raise ValueError('검수 결과 불일치')
+    check_regional_occupations(packet)
     with closing(sqlite3.connect(STORE, timeout=5)) as db, db:
         db.execute('BEGIN IMMEDIATE')
         room = json.loads(db.execute('SELECT data FROM rooms WHERE id=?', (room_id,)).fetchone()[0])
@@ -38,6 +39,74 @@ def attach_preview(room_id, version, filename, label, revision, stamp):
         room['version'] += 1
         db.execute('UPDATE rooms SET data=? WHERE id=?', (json.dumps(room, ensure_ascii=False), room_id))
         return room['version']
+
+
+def check_regional_occupations(packet):
+    """Only approve a dated overlap where both participants have real area."""
+    from datetime import timedelta
+    import shapely as sh
+    links = []
+    for admin in packet.get('definitions', []):
+        for period in admin.get('occupation', []):
+            if 'regionalOwners' in period and not period['regionalOwners']:
+                raise ValueError('지역별 귀속 목록이 비었습니다.')
+            for region in period.get('regionalOwners', []):
+                start, end = region['validFrom'], region['validTo']
+                target = region['territorialOwnerId']
+                if (period['phase'] != 'wartime' or not region.get('sourceId') or
+                    not region.get('owner', {}).get('name') or
+                    target in (admin['id'], period['territorialOwnerId'], period['occupierId']) or
+                    not period['validFrom'] <= start <= end <= (period['validTo'] or '9999-12-31')):
+                    raise ValueError('지역별 점령 관계 또는 적용일 오류')
+                date.fromisoformat(start)
+                date.fromisoformat(end)
+                links.append((admin['id'], target, start, end))
+    if not links:
+        return
+    ids = {x for a,b,_,_ in links for x in (a,b)}
+    rows = [t for t in packet['territories'] if t['id'] in ids]
+    geometry = {}
+    def polygon(row):
+        key = id(row)
+        if key not in geometry:
+            value = sh.geometry.shape(row['geometry'])
+            if value.is_empty or not value.is_valid or value.geom_type not in ('MultiPolygon','Polygon'):
+                raise ValueError('Invalid regional territory '+row['id'])
+            geometry[key] = value
+        return geometry[key]
+    # Visit every change in either geometry or permission, including a
+    # continuing overlap on the day after a regional permission expires.
+    pairs = {(a, b) for a, b, _, _ in links}
+    dates = set()
+    spans = [(t['start'], t['end']) for t in rows] + [(s,e) for _,_,s,e in links]
+    for start, end in spans:
+        dates.add(start)
+        if end < '9999-12-31':
+            dates.add((date.fromisoformat(end) + timedelta(days=1)).isoformat())
+    for day in sorted(dates):
+        active = {}
+        for row in rows:
+            if row['start'] <= day <= row['end']:
+                active.setdefault(row['id'], []).append(row)
+        intersections = {}
+        for admin, target in sorted(pairs):
+            allowed = sum(a == admin and b == target and s <= day <= e for a,b,s,e in links)
+            if not allowed and (admin not in active or target not in active):
+                continue
+            for owner in (admin, target):
+                if len(active.get(owner, [])) != 1:
+                    raise ValueError('Missing or duplicate coverage '+owner+' '+day)
+            local = polygon(active[admin][0]).intersection(polygon(active[target][0]))
+            if not allowed:
+                if local.area:
+                    raise ValueError('Undeclared occupation intersection '+target+' '+day)
+                continue
+            if not local.area:
+                raise ValueError('Empty occupation intersection '+target+' '+day)
+            peers = intersections.setdefault(admin, [])
+            if allowed != 1 or any(local.intersection(peer).area for peer in peers):
+                raise ValueError('Conflicting regional ownership '+admin+' '+day)
+            peers.append(local)
 
 
 @lru_cache(maxsize=1)

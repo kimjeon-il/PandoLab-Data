@@ -20,6 +20,55 @@ def fixture_paths(raw):
 
 
 class ReviewWorkbench(unittest.TestCase):
+    def test_retention_snapshot_replays_concurrent_journal_and_only_evicts_verified_blocks(self):
+        import hashlib, sqlite3
+        from contextlib import closing
+        from tempfile import TemporaryDirectory
+        import territory_retention as retention
+        with TemporaryDirectory() as directory, closing(sqlite3.connect(':memory:')) as src:
+            target = Path(directory)/'snapshot.sqlite'
+            src.executescript("""
+                CREATE TABLE block(id INTEGER PRIMARY KEY,sha,size,packed,body);
+                CREATE TABLE edge(block,number,l,r,refs);
+                CREATE TABLE ownership(block,face,first,last,chain);
+                CREATE TABLE archived_block(block INTEGER PRIMARY KEY REFERENCES block);
+                CREATE TABLE block_restore(sha PRIMARY KEY,size,encoding,verified,source,object,offset,length);
+                CREATE TABLE encoded_restore(sha PRIMARY KEY,encoded);
+                CREATE TABLE prepared_slice(edition,object,offset,block);
+                CREATE TABLE prepared_pack(edition,object,body,PRIMARY KEY(edition,object));
+                CREATE TABLE pending_edits(stamp PRIMARY KEY,rev,body,error);
+                CREATE TABLE edition(id INTEGER PRIMARY KEY,revision,created);
+                INSERT INTO edition VALUES(1,'work','today');
+                INSERT INTO pending_edits(rowid,stamp,rev,body) VALUES(9,'old','work',x'01');
+                INSERT INTO prepared_slice VALUES(1,'exact',0,4);
+            """)
+            for block in range(1,5):
+                payload=bytes([block])
+                digest=hashlib.sha256(payload).hexdigest()
+                src.execute('INSERT INTO block VALUES(?,?,?,?,?)',(block,digest,1,0,payload))
+                src.execute("INSERT INTO edge VALUES(?,1,2,3,'[]')",(block,))
+                if block!=3:
+                    src.execute("INSERT INTO block_restore VALUES(?,?,?,1,'recovery','pack',0,1)",
+                                (digest,1,'gzip' if block==4 else 'identity'))
+            src.commit()
+            schema=retention.catalog(src)
+            tables={name:sql for kind,name,_,sql in schema if kind=='table'}
+            retention.tracker(src,tables,True)
+            with closing(sqlite3.connect(target)) as out,out:
+                cold=retention.copy_snapshot(src,out,schema,dict(blocks=[1],editions=[1]))
+                self.assertEqual(cold,{2})
+                self.assertEqual(list(out.execute('SELECT block FROM edge')),[(1,),(3,),(4,)])
+            src.execute("INSERT INTO pending_edits VALUES('new','work',x'02','conflict')")
+            src.commit()
+            retention.refresh(src,target,tables,cold)
+            retention.repin(src,target,cold,dict(blocks=[1,2]))
+            with closing(sqlite3.connect(target)) as out:
+                self.assertEqual(list(out.execute('SELECT rowid,* FROM pending_edits ORDER BY rowid')),
+                                 list(src.execute('SELECT rowid,* FROM pending_edits ORDER BY rowid')))
+                self.assertEqual(out.execute('SELECT count(*) FROM archived_block').fetchone(),(0,))
+                self.assertEqual(out.execute('SELECT body FROM block WHERE id=2').fetchone(),(b'\x02',))
+            retention.tracker(src,tables,False)
+
     def test_interior_outline_before_area_cancellation(self):
         import compare
         shape=Polygon([(0,0),(2,0),(2,2),(0,2)])
@@ -30,6 +79,43 @@ class ReviewWorkbench(unittest.TestCase):
         self.assertEqual(issue['kind'],'interior-line')
         self.assertEqual(len(issue['line']),3)
         self.assertGreater(issue['meters'],200000)
+
+    @unittest.skipUnless(sys.platform == 'win32', 'Windows SQLite handles')
+    def test_journal_switch_preserves_concurrent_saves(self):
+        from contextlib import closing
+        import sqlite3, storage_limits as limits
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as directory:
+            path = Path(directory)/'.pando-store'/'world-face-edits.sqlite'
+            path.parent.mkdir()
+            with closing(sqlite3.connect(path)) as db:
+                db.executescript("""
+                    PRAGMA journal_mode=WAL;
+                    CREATE TABLE edition(id,revision);
+                    CREATE TABLE active(edition);
+                    CREATE TABLE pending_edits(stamp PRIMARY KEY,rev,body,error);
+                    CREATE TABLE edits(rev,generation);
+                    CREATE TABLE pending_viewer(stamp TEXT PRIMARY KEY,body BLOB NOT NULL,edition TEXT NOT NULL) WITHOUT ROWID;
+                    INSERT INTO pending_viewer VALUES('awaiting',x'02','base');
+                    CREATE TABLE counter(id);
+                    INSERT INTO pending_edits VALUES('first','base',x'01',NULL);
+                    CREATE TABLE cache(body);
+                    INSERT INTO cache VALUES(zeroblob(262144));
+                    DELETE FROM cache;
+                """)
+                self.assertIn('deferred',limits.compact_journal(path,min_free=1))
+            original=limits._receipt
+            def concurrent(db):
+                with closing(sqlite3.connect(path)) as other, other:
+                    other.execute("INSERT OR IGNORE INTO pending_edits VALUES('second','base',x'02',NULL)")
+                return original(db)
+            with patch.object(limits,'_receipt',concurrent):
+                self.assertIn('deferred',limits.compact_journal(path,min_free=1))
+            self.assertEqual(limits.compact_journal(path,min_free=1),'compacted')
+            with closing(sqlite3.connect(path)) as db:
+                self.assertEqual(db.execute('SELECT stamp,body FROM pending_edits ORDER BY rowid').fetchall(),
+                                 [('first',b'\x01'),('second',b'\x02')])
+                self.assertEqual(db.execute('PRAGMA auto_vacuum').fetchone()[0],2)
 
     def setUp(self):
         import tempfile, world_faces
@@ -582,6 +668,32 @@ class ReviewWorkbench(unittest.TestCase):
                 faces.verify_prepared_territories('stored',[approval(first,whole)])
             faces.verify_prepared_territories('stored',[approval(first,whole),approval(second,lost)])
 
+    def test_stored_outline_includes_only_the_dated_followup_boundary(self):
+        import world_faces as faces
+        start,change,end='1912-03-15','1912-03-16','1912-03-17'
+        original=Polygon([(0,0),(1,0),(1,1),(0,1)]).__geo_interface__
+        revised=Polygon([(0,0),(2,0),(1,1),(0,1)]).__geo_interface__
+        batch=[dict(request=dict(territories=[dict(id='A',start=start,end=end,geometry=original)]))]
+        batch.extend(dict(request=dict(boundary={'edge':edge}),
+                          ranges=[dict(start=change,end=change,owners=['A'])])
+                     for edge in ('1','2','3'))
+        intermediate=original
+        stored={start:original,change:revised,end:original}
+        def read(rev,action,*,edits,ids,date,sharedRuns):
+            if rev=='base':
+                geom=revised if edits==batch and date==change else intermediate
+                return [('A',geom,(date,date))]
+            return [('A',stored[date],(start,end))]
+        with patch.object(faces,'call',side_effect=read):
+            faces.verify_prepared_territories('stored',batch,base='base')
+            for day,bad in [(change,original),(end,revised)]:
+                with patch.dict(stored,{day:bad}),self.assertRaisesRegex(ValueError,day):
+                    faces.verify_prepared_territories('stored',batch,base='base')
+            # A matching final boundary cannot excuse a different initial approval.
+            intermediate=revised
+            with self.assertRaisesRegex(ValueError,change):
+                faces.verify_prepared_territories('stored',batch,base='base')
+
     def test_publish_snapshot_keeps_later_edits_pending(self):
         import world_faces as faces
         from contextlib import closing
@@ -609,6 +721,33 @@ class ReviewWorkbench(unittest.TestCase):
             with closing(faces.journal()) as db:
                 self.assertEqual(db.execute('SELECT stamp FROM pending_edits ORDER BY stamp').fetchall(),
                                  [('B',),('C',)])
+
+    def test_publish_accepts_only_identical_carry_during_preparation(self):
+        from contextlib import closing
+        import world_faces as faces
+        proof=dict(reference='fixture',sha256='b'*64)
+        def record(key):
+            return dict(reason=key,stamp=key,request=dict(id=key),ranges=[],
+                        approval=dict(confirmed=True,stamp=key,visual=proof,reference=proof,sources=[proof]))
+        with closing(faces.journal()) as db:
+            for i,key in enumerate('AB'):
+                self.assertTrue(faces.append_record(db,'base',i,record(key)))
+            token=faces.publication_list('base')['token']
+            rows,_=faces.publication_selection(db,'base',['A','B'])
+            def prepare(base,action,edits):
+                self.assertEqual((base,action,edits),('base','prepare',[record('A'),record('B')]))
+                self.assertTrue(faces.append_record(db,'places',0,record('A'),expected='base'))
+                with self.assertRaises(ValueError):faces._publication_queue_revision(db,'base',rows)
+                self.assertTrue(faces.append_record(db,'places',1,record('B'),expected='base'))
+                with patch.object(faces,'topology_tree',side_effect=lambda rev:rev):
+                    with self.assertRaises(ValueError):faces._publication_queue_revision(db,'base',rows)
+                with self.assertRaises(ValueError):faces._publication_queue_revision(db,'base',rows[::-1])
+                return dict(revision='candidate')
+            with patch.object(faces,'call',side_effect=prepare),patch.object(faces,'topology_tree',return_value='same'),patch.object(
+                    faces,'publish_candidate',return_value=dict(revision='published')) as publish:
+                faces.store('base',True,token)
+                publish.assert_called_once_with('base','candidate')
+            self.assertFalse(db.execute('SELECT 1 FROM pending_edits').fetchone())
 
     def test_viewer_pin_failure_keeps_the_published_edit_until_verified_retry(self):
         import world_faces as faces
@@ -673,6 +812,43 @@ class ReviewWorkbench(unittest.TestCase):
             call.assert_called_once_with(rev,'prepare',edits=[rows[1],rows[3]])
             with self.assertRaises(ValueError):review.request('/release',release)
             self.assertEqual([e['stamp'] for e in faces.publication_list(rev)['items']],['old','other','issued','uses-issued'])
+
+    def test_partial_selection_must_preserve_omitted_boundary_and_exact_area_change(self):
+        import shapely as sh
+        import world_faces as faces
+        day='1800-01-01'
+        def geometry(a,b):
+            return sh.MultiPolygon([sh.box(0,0,a,1),sh.box(6,0,b,1)]).__geo_interface__
+        t=dict(id='A',start=day,end=day,geometry=geometry(2,8),
+               selection=dict(faces=[1],replacement=sh.box(0,0,2,1).__geo_interface__))
+        selected=dict(request=dict(territories=[t],definitions=[]))
+        proof=dict(reference='fixture',sha256='a'*64)
+        prior=dict(request=dict(boundary=dict(edge='4')),ranges=[dict(face=2)],bounds=[7,0,8,1],
+                   reason='fixture',stamp='prior',approval=dict(confirmed=True,stamp='prior',
+                   visual=proof,reference=proof,sources=[proof]))
+        def read(source,action,*,edits,**kw):
+            g=geometry(2 if selected in edits else 1,8 if prior in edits else 7)
+            return [('A',g,(day,day))]
+        with patch.object(faces,'call',side_effect=read),patch.object(faces,'replay'):
+            result=faces.independent_selection('base',[],selected,prior)
+            self.assertTrue(result['A',day,day].equals(shape(geometry(2,7))))
+            t['geometry']=geometry(2,7)
+            self.assertIsNone(faces.independent_selection('base',[],selected,prior))
+            t.update(geometry=geometry(2,8))
+            t['selection']['faces']=[2]
+            self.assertIsNone(faces.independent_selection('base',[],selected,prior))
+
+    def test_retired_aggregate_requires_local_coverage_after_every_handover(self):
+        import shapely as sh
+        import world_faces as faces
+        start,end='1910-01-01','1910-01-02'
+        row=dict(id='A',start=start,end=end,retireAggregate=['B','C'])
+        def read(source,action,*,date,ids,**kw):
+            shapes=dict(A=sh.box(0,0,2,1),B=sh.box(0,0,1,1),C=sh.box(1,0,2 if date==start else 1.5,1))
+            return [(k,shapes[k].__geo_interface__,(date,date)) for k in ids]
+        with patch.object(faces,'call',side_effect=read):
+            with self.assertRaisesRegex(ValueError,end):
+                faces.verify_aggregate_coverage('base',[],row)
 
     def test_publication_rechecks_source_walk_in_same_grid_cell(self):
         import world_faces as faces

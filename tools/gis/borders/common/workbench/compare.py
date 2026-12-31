@@ -6,6 +6,18 @@ import shapely as s
 from history_review import visible_stroke_changes
 U=254000/96
 
+def occupation_link(admin, owner, day):
+    """Classify just the active intersection of this administration and owner."""
+    for period in admin.get('occupation', []):
+        if period['phase']!='wartime' or not period['validFrom']<=day<=(period['validTo'] or '9999-12-31'):
+            continue
+        for region in period.get('regionalOwners', []):
+            if region['territorialOwnerId']==owner['id'] and region['validFrom']<=day<=region['validTo']:
+                return region
+        if period['territorialOwnerId'] in (owner['id'],(active(owner.get('origins',[]),day) or ['','',''])[2]):
+            return period
+    return None
+
 def rings(blob):
     data=np.frombuffer(gzip.decompress(blob),'<f4')
     i=0
@@ -284,10 +296,9 @@ def check(rows,q,shape,payload,html,original,*,comparison_paths):
         result['diagnostics']=[]
         def occupation_reason(owner):
             for admin,base in ((who,owner),(owner,who)):
-                for period in live[admin].get('occupation',[]):
-                    if (period['phase']=='wartime' and period['territorialOwnerId'] in (base,(active(live[base].get('origins',[]),d) or ['','',''])[2])
-                        and period['validFrom']<=d<=period['validTo']):
-                        return live[admin]['base']+' · 전시 점령행정 · '+period['sourceId']
+                link=occupation_link(live[admin],live[base],d)
+                if link:
+                    return live[admin]['base']+' · 전시 점령행정 · '+link['sourceId']
             return ''
         def add_gap(geom):
             if geom.is_empty:return

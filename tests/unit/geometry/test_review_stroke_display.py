@@ -19,8 +19,8 @@ class ReviewStrokeDisplay(unittest.TestCase):
         const src=fs.readFileSync(process.argv[1],'utf8');
         let release;
         const gate=new Promise(resolve=>{release=resolve}),groups=[];
-        const ctx={seq:1,cache:new Map(),inflight:new Map(),restorePaths:async()=>{},
-          persist:async()=>{},parse:()=>[1],api:async(_,{ids})=>{
+        const ctx={seq:1,cache:new Map(),inflight:new Map(),
+          parse:()=>[1],api:async(_,{ids})=>{
             groups.push(ids);
             await gate;
             const buf=new ArrayBuffer(8*ids.length),v=new DataView(buf);
@@ -62,6 +62,14 @@ class ReviewStrokeDisplay(unittest.TestCase):
         if(!result.path.points.some(([x,y])=>x===5&&y===1))throw Error('fill geometry was modified');
         if((result.outline||result.path).points.some(([x,y])=>x===5&&y===1))throw Error('out-and-back spike remained in the outline');
         if(!(result.outline||result.path).points.some(([x,y])=>x===4&&y===1))throw Error('shared attachment point was removed');
+        for(const xy of [[0,0, 6,0, 6,0, 4,0, 4,4, 0,4, 0,0],
+                         [6,0, 4,0, 4,4, 0,4, 0,0, 6,0],
+                         [0,0, 4,0, 5,1, 6,2, 5,1, 4,0, 4,4, 0,4, 0,0]]){
+          const p=vm.runInNewContext(fn+'parse(input)[0]',{Path2D:Path,input:new Float32Array([1,xy.length/2,...xy])});
+          if(p.outline.points.some(([x])=>x>4)||!p.path.points.some(([x])=>x>4))throw Error('projected fold');
+        }
+        const thin=vm.runInNewContext(fn+'parse([1,6,0,0,6,0,4,0.00001,4,4,0,4,0,0])[0]',{Path2D:Path});
+        if(thin.outline)throw Error('real narrow corner removed');
         '''
         receipt = subprocess.run(['node', '-e', script, str(common / 'workbench/map.js')],
                                  capture_output=True, encoding='utf-8')

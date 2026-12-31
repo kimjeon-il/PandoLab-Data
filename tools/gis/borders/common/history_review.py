@@ -319,7 +319,8 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False,repairs_only=False,progres
     dates={i:interval([active(allrows[i]['geo'],day),active(allrows[i]['life'],day)]) for i in selected}
     origins={i:active(allrows[i].get('origins',[]),day) for i in selected}
     signature=key(['repairable-geometry-issues-v16',q.get('topologyTree'),focus,who,context,origins,dates,modern,epoch,r.digest,
-                   [(i,p['sourceId']) for i in sorted(selected) for p in allrows[i].get('occupation',[]) if p['validFrom']<=day<=p['validTo']],
+                   [(i,link['sourceId']) for i in sorted(selected) for p in allrows[i].get('occupation',[])
+                    for link in (p,*p.get('regionalOwners',[])) if link['validFrom']<=day<=(link['validTo'] or '9999-12-31')],
                    q.get('tol',.1),rules])
     def store_scope():
         if pending is not None:

@@ -842,8 +842,7 @@ def subtraction_plan(r,rows,q,g,rev,cache=None):
     if peer['id'] in ancestor_ids(owner) or owner['id'] in ancestor_ids(peer):
         raise ValueError('상하위 객체의 의도된 중첩은 차감할 수 없습니다.')
     for a,b in ((owner,peer),(peer,owner)):
-        origin=(compare.active(b.get('origins',[]),q['date']) or ['','',''])[2]
-        if any(p['phase']=='wartime' and p['territorialOwnerId'] in (b['id'],origin) and p['validFrom']<=q['date']<=p['validTo'] for p in a.get('occupation',[])):
+        if compare.occupation_link(a,b,q['date']):
             raise ValueError('점령 행정 표시의 의도된 중첩입니다.')
     if not g.is_valid or not r.original(other[2]).is_valid:raise ValueError('원본 형상 유효성을 먼저 확인하세요.')
     pieces=reviewed_pieces(r,rows,rev,q.get('source',q['id']),q['date'],{} if cache is None else cache)

@@ -46,7 +46,19 @@ if (HERE/'review-objects').is_dir():
 git=['git','-C',LIB]
 LOCAL=Path(os.environ.get('PANDO_REVIEW_DATA', 'D:/dev/worktrees/PandoLab-review-data'))
 SOURCE_CACHE=LOCAL/'sources'
-CACHE_LIMIT=512*1024*1024
+from storage_limits import cache_bytes
+CACHE_LIMIT=cache_bytes['review']*3//4
+
+def cache_connection(db):
+    # Reserve room for page headers, the WAL and its shared index.
+    if not db.execute('PRAGMA page_count').fetchone()[0]:
+        db.execute('PRAGMA auto_vacuum=INCREMENTAL')
+    db.execute('PRAGMA journal_mode=WAL')
+    db.execute('PRAGMA synchronous=NORMAL')
+    db.execute('PRAGMA wal_autocheckpoint=1024')
+    db.execute('PRAGMA journal_size_limit=8388608')
+    pages=(cache_bytes['review']-64*1024**2)//db.execute('PRAGMA page_size').fetchone()[0]
+    db.execute(f'PRAGMA max_page_count={pages}')
 
 # Metadata readers must not queue behind projection I/O or cache maintenance.
 class PreparedReader:
@@ -61,13 +73,12 @@ class PreparedReader:
                     if self.db is None:
                         LOCAL.mkdir(parents=True,exist_ok=True)
                         self.db=sqlite3.connect(LOCAL/'prepared.sqlite',timeout=1,check_same_thread=False,isolation_level=None)
-                        self.db.execute('PRAGMA journal_mode=WAL')
-                        self.db.execute('PRAGMA synchronous=NORMAL')
+                        cache_connection(self.db)
                         self.db.execute('CREATE TABLE IF NOT EXISTS prepared (kind TEXT, hash TEXT, body BLOB NOT NULL, used INTEGER NOT NULL, PRIMARY KEY(kind,hash))')
                     return operation(self.db)
                 except sqlite3.OperationalError as error:
                     code=getattr(error,'sqlite_errorcode',0)&255
-                    if code not in (sqlite3.SQLITE_IOERR,sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED):raise
+                    if code not in (sqlite3.SQLITE_IOERR,sqlite3.SQLITE_BUSY,sqlite3.SQLITE_LOCKED,sqlite3.SQLITE_FULL):raise
                     if self.db is not None:
                         try:self.db.close()
                         except sqlite3.Error:pass
@@ -83,6 +94,7 @@ _trim_running=False
 _trim_added=0
 _trim_remaining=0
 _recent={}
+_foreground=0
 
 
 def cache_store(kind):
@@ -111,6 +123,14 @@ def cache_keys(kind):
 def cache_put(kind,h,body):
     global _trim_added
     compressed=zlib.compress(body,1)
+    if len(compressed)>16*1024**2:return
+    wal=LOCAL/'prepared.sqlite-wal'
+    try:
+        if wal.stat().st_size>32*1024**2:
+            with _trim_lock:_trim_added+=1
+            trim_cache()
+            return
+    except FileNotFoundError:pass
     key=PREPARED[kind],h
     cache_store(kind).run(lambda db:db.execute('INSERT OR REPLACE INTO prepared VALUES (?,?,?,?)',(*key,compressed,time.time_ns())))
     with _trim_lock:_trim_added+=len(compressed)
@@ -119,32 +139,41 @@ def cache_put(kind,h,body):
 def _trim_prepared():
     global _trim_running,_trim_remaining,_trim_added
     with _trim_lock:
-        touched=tuple(_recent.items())
-        _recent.clear()
+        touched=dict(_recent)
         added=_trim_added
         _trim_added=0
     try:
-        with closing(sqlite3.connect(LOCAL/'prepared.sqlite',timeout=5)) as db:
-            db.execute('PRAGMA synchronous=NORMAL')
-            # Use one bounded transaction per batch, not one fsync per victim.
-            for at in range(0,len(touched),128):
-                with db:
-                    db.executemany('UPDATE prepared SET used=? WHERE kind=? AND hash=? AND used<?',
-                        [(now,*key,now) for key,now in touched[at:at+128]])
+        with closing(sqlite3.connect(LOCAL/'prepared.sqlite',timeout=.1)) as db:
+            cache_connection(db)
+            # Updating "used" rewrote the whole geometry BLOB on a cache hit.
+            # Keep session recency in memory and never queue behind a foreground request.
+            if (LOCAL/'prepared.sqlite-wal').stat().st_size>32*1024**2:
+                db.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()
             if not added:return
             if _trim_remaining>added:
                 _trim_remaining-=added
                 return
-            size=db.execute('SELECT coalesce(sum(length(body)),0) FROM prepared').fetchone()[0]
+            size=(db.execute('PRAGMA page_count').fetchone()[0]-db.execute('PRAGMA freelist_count').fetchone()[0])*db.execute('PRAGMA page_size').fetchone()[0]
             if size>CACHE_LIMIT:
                 victims=[]
-                for kind,h,n,used in db.execute('SELECT kind,hash,length(body),used FROM prepared ORDER BY used'):
+                rows=db.execute('SELECT kind,hash,length(body),used FROM prepared').fetchall()
+                size=sum(row[2] for row in rows)
+                rows.sort(key=lambda row:max(row[3],touched.get(row[:2],0)))
+                for kind,h,n,used in rows:
+                    if size<=CACHE_LIMIT*.85:break
                     victims.append((kind,h,used))
                     size-=n
-                    if size<=CACHE_LIMIT*0.85:break
-                for at in range(0,len(victims),64):
+                for at in range(0,len(victims),4):
+                    with _trim_lock:
+                        if _foreground:
+                            _trim_added+=added
+                            return
+                        batch=[v for v in victims[at:at+4] if _recent.get(v[:2])==touched.get(v[:2])]
+                        for v in batch:_recent.pop(v[:2],None)
                     with db:
-                        db.executemany('DELETE FROM prepared WHERE kind=? AND hash=? AND used=?',victims[at:at+64])
+                        db.executemany('DELETE FROM prepared WHERE kind=? AND hash=? AND used=?',batch)
+            db.execute('PRAGMA incremental_vacuum(512)').fetchall()
+            db.execute('PRAGMA wal_checkpoint(PASSIVE)').fetchone()
             # Periodically reconcile growth from other processes too.
             _trim_remaining=min(max(0,CACHE_LIMIT-size),CACHE_LIMIT//32)
     except sqlite3.OperationalError as error:
@@ -157,7 +186,7 @@ def _trim_prepared():
 def trim_cache():
     global _trim_running
     with _trim_lock:
-        if _trim_running or not (_trim_added or _recent):return
+        if _trim_running or _foreground or not _trim_added:return
         _trim_running=True
     threading.Thread(target=_trim_prepared,daemon=True,name='review-cache-trim').start()
 
@@ -679,6 +708,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.respond(True)
     def respond(self,post):
+        global _foreground
+        with _trim_lock:_foreground+=1
+        try:return self._respond(post)
+        finally:
+            with _trim_lock:_foreground-=1
+            trim_cache()
+    def _respond(self,post):
         if self.headers.get('Host')!=f'127.0.0.1:{self.server.server_port}' or self.headers.get('Sec-Fetch-Site')=='cross-site':
             return self.send_error(403)
         if self.path not in ('/','/health','/rooms','/rooms.js','/map.js','/review','/reference.js','/head','/catalog','/0','/1','/shapes','/faces','/check','/difference','/edit.js','/session','/vertices','/preview','/save','/publications','/release','/presence'):
@@ -748,6 +784,8 @@ class ReviewServer(ThreadingHTTPServer):
     def __init__(self,*args,**kwargs):
         self.anchor=None
         self.anchor_lock=threading.Lock()
+        self.maintenance=None
+        self.next_maintenance=time.monotonic()+120
         super().__init__(*args,**kwargs)
 
     def reset_anchor(self,previous):
@@ -764,12 +802,39 @@ class ReviewServer(ThreadingHTTPServer):
                 raise
             self.anchor=db
 
-    def server_close(self):
-        super().server_close()
+    def service_actions(self):
+        super().service_actions()
+        if self.anchor is not None:
+            import world_faces
+            if Path(str(world_faces.JOURNAL)+'.drain').exists():
+                self.release_anchor()
+                return
+            now=time.monotonic()
+            if _foreground:
+                self.next_maintenance=max(self.next_maintenance,now+30)
+            if now>=self.next_maintenance and not os.environ.get('PANDO_REVIEW_TEST_BRANCH'):
+                self.next_maintenance=now+600
+                if self.maintenance is not None and self.maintenance.poll() is None:return
+                from editing import APP
+                tool=APP/'tools/data/territory-maintenance.mjs'
+                if not tool.is_file() or any(Path(str(world_faces.JOURNAL)+s).exists()
+                                            for s in ('.retained','.rollback','.compact')):return
+                try:
+                    self.maintenance=subprocess.Popen(['node',str(tool),'idle',LIB,str(APP)],cwd=APP,
+                        stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
+                        creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                except OSError as exc:
+                    print('Territory maintenance pending:',exc,file=sys.stderr)
+
+    def release_anchor(self):
         with self.anchor_lock:
             if self.anchor is not None:
                 self.anchor.close()
                 self.anchor=None
+
+    def server_close(self):
+        super().server_close()
+        self.release_anchor()
 
     def dispatch(self,path,body,progress):
         if path not in ('/head','/catalog'):return request(path,body,progress)

@@ -15,27 +15,48 @@ function parse(A){
    for(let j=0;j<t;j++){
     const u=A[i++],v=A[i++];a=Math.min(a,u);b=Math.min(b,v);c=Math.max(c,u);d=Math.max(d,v);
     if(j)path.lineTo(u,v);else path.moveTo(u,v);
-    if(j>=2&&u===A[i-6]&&v===A[i-5])returning=true;
    }
-   path.closePath();rings.push({begin,t,returning});
-  }
-  if(rings.some(r=>r.returning)){
-   // A -> B -> A adds no territory but Canvas draws a spurious branch.
-   // Keep the original ring for fill, picking, and validity inspection.
-   outline=new Path2D();strokeRings=[];
-   for(const {begin,t,returning} of rings){
+   path.closePath();
+   const end=i-2;
+   const equal=(x,y)=>A[x]===A[y]&&A[x+1]===A[y+1];
+   const fold=(x,y,z)=>{
+    const dx=A[x]-A[y],dy=A[x+1]-A[y+1],ex=A[z]-A[y],ey=A[z+1]-A[y+1];
+    return dx*ey===dy*ex&&dx*ex+dy*ey>0;
+   };
+   // Test exact projected backtracking, including partial returns across the seam.
+   const last=end>begin&&equal(begin,end)?end-2:end;
+   for(let k=begin;k<=last;k+=2){
+    const prev=k===begin?last:k-2;
+    if(equal(prev,k)||fold(prev,k,k===last?begin:k+2)){returning=true;break}
+   }
+   let clean;
+   if(returning){
     const points=[];
-    for(let j=0;j<t;j++){
-     const k=begin+j*2,previous=points.at(-2);
-     if(returning&&previous!==undefined&&A[k]===A[previous]&&A[k+1]===A[previous+1])points.pop();
-     else points.push(k);
+    for(let k=begin;k<=last;k+=2){
+     while(points.length>=2&&fold(points.at(-2),points.at(-1),k))points.pop();
+     if(!points.length||!equal(points.at(-1),k))points.push(k);
     }
-    const kept=points.length>=4?points:Array.from({length:t},(_,s)=>begin+s*2);
+    let first=0;
+    while(points.length-first>=3){
+     if(equal(points[first],points.at(-1))||fold(points.at(-2),points.at(-1),points[first]))points.pop();
+     else if(fold(points.at(-1),points[first],points[first+1]))first++;
+     else break;
+    }
+    clean=points.length-first>=3?points.slice(first):[];
+    if(clean.length)clean.push(clean[0]);
+   }
+   rings.push({begin,t,clean});
+  }
+  // Fill and picking retain the original projected ring.
+  if(rings.some(r=>r.clean)){
+   outline=new Path2D();strokeRings=[];
+   for(const {begin,t,clean} of rings){
+    const kept=clean??Array.from({length:t},(_,s)=>begin+s*2);
     strokeRings.push(kept.flatMap(k=>[A[k],A[k+1]]));
     for(const [j,k] of kept.entries()){
      if(j)outline.lineTo(A[k],A[k+1]);else outline.moveTo(A[k],A[k+1]);
     }
-    outline.closePath();
+    if(kept.length)outline.closePath();
    }
   }
   B.push({a,b,c,d,path,outline,strokeRings,rings:rings.map(({begin,t})=>A.slice(begin,begin+t*2))})
@@ -131,6 +152,7 @@ function ringRoles(item,r,hole){
    const earlier=other.order<item.order,same=other.root===item.root;
    if(same&&item.owner!==item.root&&other.owner!==item.owner)covers.push(other.part);
    for(const [k,s] of (other.part.strokeRings??other.part.rings).entries()){
+     if(!s.length)continue;
      const sameWinding=step===ringStep(s,k);
      sharedEdges(r,s,(i,j,reverse)=>{
        if(earlier)roles[i/2]|=OMIT;
@@ -159,6 +181,7 @@ function outlinePaths(item){
  if(!item.neighbors.length)return [null,p.outline??p.path];
  const paths=[null,null,null];
  for(const [hole,r] of (p.strokeRings??p.rings).entries()){
+   if(!r.length)continue;
    const roles=ringRoles(item,r,hole);
    // Keep each run continuous through the ring seam, including its dash phase.
    const first=boundaryRole(roles[0]);
@@ -240,11 +263,15 @@ function shown(rows){
 }
 const territoryPalette=['#b5d8dc','#d9cbb1','#c6d9ae','#d8bdd0','#c8cce9','#e6c0a5','#c3d5c6','#dbcfa1','#bcd4eb','#d9c4bc','#c8d6a8','#dbc5e1'];
 function territoryColor(root,selection,neighbors){
- if(root.admin)return root.admin.owner.color;
+ if(root.admin)return root.admin.owner.color||paletteFor(root.admin.territorialOwnerId);
+ if(root.nominalColor)return root.nominalColor;
  if(root.id===selection)return '#ffdf99';
  if(!roomIds.size)return neighbors?.includes(root.id)?'#c3dfce':'#ecefee';
  if(!roomIds.has(root.id))return '#ecefee';
- let value=0;for(const c of root.id)value=(value*31+c.charCodeAt(0))>>>0;
+ return paletteFor(root.id)
+}
+function paletteFor(id){
+ let value=0;for(const c of id)value=(value*31+c.charCodeAt(0))>>>0;
  return territoryPalette[value%territoryPalette.length]
 }
 function paintArea(areas,colors){
@@ -277,8 +304,15 @@ function paint(rows,selection,neighbors,region){
      ctx.fill(p.path,'evenodd');
      if(!o.admin)continue;
      ctx.save();ctx.clip(p.path,'evenodd');
+     // A regional owner may extend outside this administration. Only the
+     // intersection gets the occupation fill and the occupier's stripes.
+     for(const region of o.regions??[]){
+       ctx.fillStyle=territoryColor(region.row,selection,neighbors);
+       for(const part of region.row.parts)if(visible(part)&&part.a<=p.c&&part.c>=p.a&&part.b<=p.d&&part.d>=p.b)
+         ctx.fill(part.path,'evenodd')
+     }
      const scale=devicePixelRatio;ctx.setTransform(scale,0,0,scale,0,0);
-     ctx.strokeStyle=o.admin.occupier.color;ctx.lineWidth=2.6;ctx.beginPath();
+     ctx.strokeStyle=o.admin.occupier.color||paletteFor(o.admin.occupierId);ctx.lineWidth=2.6;ctx.beginPath();
      for(let i=0;i<W+H;i+=9*Math.SQRT2){ctx.moveTo(i,0);ctx.lineTo(i-H,H)}
      ctx.stroke();ctx.restore();
    }
@@ -430,7 +464,7 @@ function sameTerritories(previous,rows){
    const old=previous[i];
    return old.id===o.id&&old.parent===o.parent&&old.h===o.h&&
      old.draft===o.draft&&(!o.draft||old.parts===o.parts)&&
-     old.admin?.owner.color===o.admin?.owner.color&&old.admin?.occupier.color===o.admin?.occupier.color
+     old.admin===o.admin&&old.regions===o.regions&&old.nominalColor===o.nominalColor
  })
 }
 function paintSelection(rows,dp,resized){
@@ -556,7 +590,7 @@ async function api(url,q,bin=false,progress=null){
   throw Object.assign(error,{connectionFailed:true})
  });
  if(res.status===403)reviewToken=null;
- if(!res.ok)throw Error((await res.text()).slice(0,450));
+ if(!res.ok)throw Object.assign(Error((await res.text()).slice(0,450)),{status:res.status});
  if(url==='session'){const session=await res.json();reviewToken=session.token;return session}
  if(progress&&res.headers.get('Content-Type')==='application/x-ndjson'){
   const reader=res.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -581,6 +615,14 @@ function describe(f,d){return at(f.names,d)?.[2]||f.base||f.names.find(n=>n[2])?
 function dateRows(c,d){
  const rows=c.rows.filter(f=>current(f,d)).map(f=>({...f,admin:f.occupation?.find(r=>r.phase==='wartime'&&r.validFrom<=d&&d<=r.validTo),h:current(f,d),name:describe(f,d),parent:at(f.parents,d)?.[2]}));
  const byId=new Map(rows.map(o=>[o.id,o]));
+ for(const row of rows)if(row.admin?.regionalOwners&&!c.outlineOnly){
+   row.regions=row.admin.regionalOwners.filter(r=>r.validFrom<=d&&d<=r.validTo).map(r=>{
+     const target=byId.get(r.territorialOwnerId);
+     if(!target)throw Error('지역별 귀속 대상의 형상이 없습니다. '+r.territorialOwnerId);
+     target.nominalColor=r.owner.color||paletteFor(target.id);
+     return {...r,row:target}
+   })
+ }
  function depth(o,seen=new Set()){if(!o||seen.has(o.id))return 0;seen.add(o.id);return 1+depth(byId.get(o.parent),seen)}
  return rows.sort((a,b)=>depth(a)-depth(b));
 }
@@ -601,66 +643,17 @@ function trimPaths(used,limit){
   if(!used.has(k)){cache.delete(k);bytes-=parts.coordinateBytes}
  }
 }
-const pathDB=new Promise((resolve,reject)=>{
- const open=indexedDB.open('review-paths',1);
- open.onupgradeneeded=()=>{
-  open.result.createObjectStore('shapes');
-  open.result.createObjectStore('sizes');
- };
- open.onsuccess=()=>resolve(open.result);
- open.onerror=()=>reject(open.error);
-}).catch(error=>{console.warn('Projection cache unavailable',error);return null});
-function dbResult(req){
- return new Promise((resolve,reject)=>{
-  req.onsuccess=()=>resolve(req.result);
-  req.onerror=()=>reject(req.error);
- });
-}
-async function checksum(bytes){
- const digest=await crypto.subtle.digest('SHA-256',bytes);
- return Array.from(new Uint8Array(digest)).join('.');
-}
-async function persist(projection,entries){
- const db=await pathDB;
- if(!db||!projection)return;
- const prepared=await Promise.all(entries.map(async ([id,data])=>[projection+id,{data,hash:await checksum(data)}]));
- const tx=db.transaction(['shapes','sizes'],'readwrite');
- const finished=new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)});
- const sizes=tx.objectStore('sizes'),shapes=tx.objectStore('shapes');
- for(const [key,row]of prepared){
-  shapes.put(row,key);
-  sizes.put({key,bytes:row.data.byteLength,time:Date.now()},key);
- }
- const all=sizes.getAll();
- all.onsuccess=()=>{
-  let total=0;
-  for(const row of all.result.sort((a,b)=>b.time-a.time)){
-   total+=row.bytes;
-   if(total>Math.max(64*1024*1024,pathBudget*2)){sizes.delete(row.key);shapes.delete(row.key)}
-  }
- };
- await finished;
-}
-async function restorePaths(ids,projection,cache){
- const db=await pathDB;
- if(!db||!projection)return;
- const store=db.transaction('shapes').objectStore('shapes');
- await Promise.all(ids.map(async id=>{
-  const row=await dbResult(store.get(projection+id));
-  if(row&&row.hash===await checksum(row.data)&&!cache.has(id))cache.set(id,parse(new Float32Array(row.data)));
- }));
-}
+// The shared projection store already verifies and persists these bytes.
 async function fetchPaths(group,source,cache){
-  const buf=await api('shapes',{ids:group,rev:source.rev},true),rows=[];
+  const buf=await api('shapes',{ids:group,rev:source.rev},true);
   let i=0;
   for(const id of group){
    const n=new DataView(buf,i,4).getUint32(0,true);i+=4;
    if(!n||n%4||i+n>buf.byteLength)throw Error('Invalid projection length');
    cache.set(id,parse(new Float32Array(buf,i,n/4)));
-   rows.push([id,buf.slice(i,i+n)]);i+=n;
+   i+=n;
   }
   if(i!==buf.byteLength)throw Error('Unexpected projection bytes');
-  persist(source.projection,rows).catch(error=>console.warn('Projection cache write failed',error));
 }
 async function loadShapes(rows,source,ready,valid){
  const generation=seq;
@@ -676,7 +669,6 @@ async function loadShapes(rows,source,ready,valid){
  const pending=Promise.all(wait);
  async function fill(){
   if(!ids.length)return;
-  try{await restorePaths(ids,source.projection,paths)}catch(error){console.warn('Projection cache read failed',error)}
   if(!valid()||paths!==cache)return;
   const missing=ids.filter(id=>!paths.has(id));
   if(!missing.length)return;
@@ -888,23 +880,35 @@ async function displayDate(d,update,compareDate,carried){
  }))):[];
  draftRows(next,c,d);
 
+ // A read-only room must not trigger a save or retry of another room's
+ // pending changes. Never substitute an older published outline for them.
+ const deferred=new Set(),outside=new Set();
+ let backgroundError='';
+ if(c.roomLayer&&roomIds.has(selected)&&next.some(o=>o.roomPreview)){
+  const required=new Set(roomIds);
+  for(const row of next)for(const region of row.regions??[])required.add(region.row.id);
+  for(const row of next)if(row.draft&&!row.parts&&!required.has(row.id)){
+   if(row.waiting)deferred.add(row);
+   else outside.add(row)
+  }
+ }
  const groups=[[next,c,d]];
 
  const rc=multi&&selectedRev&&selectedRev!==c.rev.split(':')[0]?
   (referenceCatalog?.rev.startsWith(selectedRev+':')&&!update?referenceCatalog:await loadCatalog(selectedRev,referenceCatalog?.baseCatalog??referenceCatalog)):c;
  if(token!==seq)return;
- const before=multi?dateRows({rows:rc.rows.filter(o=>o.id===selected)},ref):[];
+ const before=multi?dateRows({rows:rc.rows.filter(o=>o.id===selected),outlineOnly:true},ref):[];
  if(before.length){draftRows(before,rc,ref);groups.push([before,rc,ref])}
  const all=[...next,...before];
  function publish(final=false){
   if(token!==seq||edit)return;
   for(const row of all)if(!row.draft)row.parts=cache.get(row.h);
-  const pending=all.filter(o=>!o.parts);
+  const pending=all.filter(o=>!o.parts&&!deferred.has(o));
   if(final&&pending.length)throw Error('표시 형상이 누락되었습니다.');
   if(!final&&!pending.length&&presented)return;
   if(!final&&!all.some(o=>o.parts)&&!cat)return;
   if(c!==cat)syncLabel(c.sync);
-  const ready=rows=>rows.filter(o=>o.parts);
+  const ready=rows=>rows.filter(o=>o.parts&&!o.regions?.some(r=>!r.row.parts));
   active=ready(next);referenceActive=ready(before);
   referenceDate=ref;referenceCatalog=rc;
   cat=c;date=d;displayToken=token;
@@ -924,12 +928,20 @@ async function displayDate(d,update,compareDate,carried){
  if(c.faceState)partial();
  // Publish available paths immediately. Resolve carry only when a visible
  // owner and date actually intersect a pending approval.
- const waiting=groups.filter(([rows])=>rows.some(row=>row.waiting));
+ const needsCarry=row=>row.waiting&&!deferred.has(row);
+ const waiting=groups.filter(([rows])=>rows.some(needsCarry));
  if(waiting.length){
+  // Room outlines belong to the verified attachment and do not depend on
+  // pending edits in other regions. Publish them before retrying a carry.
+  if(c.roomLayer){
+   await Promise.all(groups.map(([rows,source,day])=>loadDrafts(rows.filter(o=>o.roomPreview),source,day)));
+   if(token!==seq)return;
+   partial();
+  }
   const key=JSON.stringify(waiting.map(([,source])=>[source.rev,source.faceState.pendingKey]));
   if(key===carried)throw Error('편집 반영 대기 중');
   await Promise.all([
-   ...waiting.map(([rows,source,day])=>api('faces',{rev:source.rev,date:day,ids:rows.filter(row=>row.waiting).map(row=>row.id)})),
+   ...waiting.map(([rows,source,day])=>api('faces',{rev:source.rev,date:day,ids:rows.filter(needsCarry).map(row=>row.id)})),
    loadShapes([...next,...modernRows],c,partial).then(partial),
    ...(before.length?[loadShapes(before,rc,partial).then(partial)]:[])
   ]);
@@ -947,10 +959,15 @@ async function displayDate(d,update,compareDate,carried){
   partial()
  });
  for(const [rows,source,day] of groups)jobs.push((async()=>{
-  await loadDrafts(rows.filter(o=>o.id!==selected),source,day);
+  await loadDrafts(rows.filter(o=>o.id!==selected&&!deferred.has(o)&&!outside.has(o)),source,day);
   if(!source.faceState)await loadShapes(rows,source,partial);
   else if(rows.some(o=>o.draft))partial();
  })());
+ if(outside.size)jobs.push(loadDrafts([...outside],c,d).catch(error=>{
+  if(error.status!==409)throw error;
+  backgroundError=error.message;
+  for(const row of outside)deferred.add(row)
+ }));
  jobs.push(loadShapes([...next,...modernRows],c,partial).then(partial));
  if(before.length)jobs.push(loadShapes(before,rc,partial).then(partial));
  await Promise.all(jobs);
@@ -960,7 +977,8 @@ async function displayDate(d,update,compareDate,carried){
  publish(true);
  const used=new Set([...all,...modernRows].map(o=>o.h));
  trimPaths(used,pathBudget);
- txt('msg','');
+ const names=[...deferred].map(row=>row.name);
+ txt('msg',names.length?'작업장 밖 편집 반영 대기 · '+names.slice(0,3).join(', ')+(names.length>3?' 외 '+(names.length-3)+'곳':'')+(backgroundError?' · '+backgroundError:''):'');
  const row=active.find(o=>o.id===picked);
  el('begin').disabled=!editable(row);el('face-begin').hidden=!editable(row);
  el('edit-toggle').disabled=!!pinned||!!row?.roomPreview||!picked;
@@ -1385,7 +1403,7 @@ function select(id,move=false,rows=active,started=performance.now()){
  if(f){
   txt('name',describe(f,date));
   const parent=cat.rows.find(g=>g.id===o?.parent);
-  txt('meta',!o?'이 날짜에 형상 없음':parent?'상위 '+describe(parent,date):'');
+  txt('meta',!o?'이 날짜에 형상 없음':o.regions?.length?'지역별 귀속 · '+o.regions.map(r=>r.owner.name).join(', ')+' / 나머지 · '+o.admin.owner.name:parent?'상위 '+describe(parent,date):'');
   const prior=adjacentPeriodFor(id,-1),next=adjacentPeriodFor(id,1);
   shapeOptions('period',referenceCatalog?.rows.find(v=>v.id===id)??f,comparing()?referenceDate:prior||next);
   el('previous-shape').disabled=!prior;
@@ -1507,7 +1525,11 @@ async function inspectDifference(id,token){
 }
 function point(e){return [x+(e.offsetX-W/2)/z,y-(e.offsetY-H/2)/z]}
 function hit(a,b,rows=active){
- return shown(rows).findLast(o=>o.parts.some(p=>a>=p.a&&a<=p.c&&b>=p.b&&b<=p.d&&ctx.isPointInPath(p.path,a*devicePixelRatio,b*devicePixelRatio,'evenodd')))
+ const covers=o=>o.parts.some(p=>a>=p.a&&a<=p.c&&b>=p.b&&b<=p.d&&ctx.isPointInPath(p.path,a*devicePixelRatio,b*devicePixelRatio,'evenodd'));
+ const o=shown(rows).findLast(covers);
+ if(!o?.regions?.length)return o;
+ const region=o.regions.find(r=>covers(r.row));
+ return {...o,name:o.name+' · '+(region?.owner??o.admin.owner).name,regionalId:region?.territorialOwnerId}
 }
 cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0016),e.offsetX-W/2,e.offsetY-H/2)};
 const touchPoints=new Map();
@@ -1569,7 +1591,11 @@ cv.onpointerup=e=>{
     if(Math.hypot(e.offsetX-pin.px,e.offsetY-pin.py)>pin.radius+3)return false;
     pin.open();return true
    })){drag=null;repaint();return}
-   else {selectedIssue=null;select((hit(...p,active)||hit(...p,referenceActive))?.id||'',true)}
+   else {
+     const target=hit(...p,active)||hit(...p,referenceActive);
+     selectedIssue=null;
+     select(target?.regionalId&&picked===target.id?target.regionalId:target?.id||'',true)
+   }
  }
  drag=null;repaint()
 };
