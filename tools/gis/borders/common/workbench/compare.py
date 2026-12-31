@@ -114,17 +114,16 @@ water=None
 # intersection is exempt; missing footprints leave the candidate unresolved.
 from pyproj import Transformer, Geod
 _projection=Transformer.from_crs(4326,8857,always_xy=True)
-_EMPIRE='state:russian-empire'
-_AH='state:austro-hungarian-empire'
-_SU='state:soviet-union'
+_AH='AHE'
+_SU='SUN'
 _issue_labels={0:'실제 영토 겹침',1:'틈 후보',4:'의도된 공백',5:'점령 행정 중첩',6:'수역',7:'역사 형상 누락 후보',8:'귀속 미확인'}
 # (kind, start, end, participating entities, pinned sources, control point, explanation)
 _zones=[
  (4,'1947-08-15','1984-04-12',{'IND','PAK','CHN'},
   [('IND','1984-04-12'),('PAK','1984-04-12'),('CHN','1984-04-12')],(77.1663,35.3672),
   '시아첸 · 실효 지배 표시 전 미획정지'),
- (6,'1917-01-01','1929-12-31',{_EMPIRE,'RUS',_SU,'IRN','TKM','AZE','KAZ'},
-  [(_EMPIRE,'1917-03-01'),('IRN','1917-03-01')],(50.45,41.91),
+ (6,'1917-01-01','1929-12-31',{'RUS',_SU,'IRN','TKM','AZE','KAZ'},
+  [('RUS','1917-03-01'),('IRN','1917-03-01')],(50.45,41.91),
   '카스피해 · 1930년 이전 수역 · ussr-1922-caspian-application')]
 @functools.lru_cache(12)
 def _review_mask(index,revision,load):

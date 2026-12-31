@@ -17,7 +17,7 @@ const geometry = artifact.features[0].geometry;
 if (geometry.type !== 'MultiPolygon' || validateGeometry(artifact.features[0]).length) throw new Error('Invalid reviewed geometry');
 const canonicalHash = hash(fs.readFileSync(path.join(root, 'assets/data/countries-ne-5.1.1.geojson')));
 if (canonicalHash !== audit.canonical_sha256) throw new Error('Canonical geometry has changed; reconcile again before importing');
-const entity = updateTerritorialSource('state:east-prussia', entity => {
+const entity = updateTerritorialSource('source:east-prussia', entity => {
 if (!entity || entity.geometryVersions.length !== 1) throw new Error('Unexpected East Prussia library structure');
 const version = entity.geometryVersions[0];
 Object.assign(version, {

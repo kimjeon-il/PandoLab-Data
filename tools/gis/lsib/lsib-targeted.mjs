@@ -48,7 +48,7 @@ export async function buildLSIBTargetedCandidate({root,targets,referenceManifest
   const view=await readJSON(resolve(source,'views/world.json')),selections=new Map(view.selections.map(row=>[row.entityId,row.geometryVersionId]));
   const entities={},versions={},geometries={},hashes={};
   for(const code of [...codes].sort()){
-    signal?.throwIfAborted();const bytes=await readFile(resolve(source,'countries',`state-${code}.json`)),entity=readTerritorialSource('state:'+code,source);
+    signal?.throwIfAborted();const bytes=await readFile(resolve(source,'countries',`source-${code}.json`)),entity=readTerritorialSource('source:'+code,source);
     const version=entity.geometryVersions.find(value=>value.versionId===selections.get(entity.entityId));
     if(entity.sourceInfo?.featureId!==code||!version||version.validTo!=null)throw Error(`Historical or mismatched source must not be overwritten: ${code}`);
     entities[code]=entity;versions[code]=version;geometries[code]=version.geometry;hashes[code]=sha(bytes);

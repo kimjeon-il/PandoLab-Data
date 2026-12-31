@@ -156,7 +156,7 @@ export async function runLSIBUntargeted(request,options={}){
   const entities={},versions={},geometries={},inputHashes={};
   for(const selection of view.selections){
     options.signal?.throwIfAborted();
-    if(typeof selection.entityId!=='string'||!/^state:[A-Z]{3}$/.test(selection.entityId))
+    if(typeof selection.entityId!=='string'||!/^source:[A-Z]{3}$/.test(selection.entityId))
       throw Error('Invalid current country identity');
     const bytes=await readFile(join(source,'countries',selection.entityId.replaceAll(':','-')+'.json'));
     const entity=readTerritorialSource(selection.entityId,source),version=entity.geometryVersions.find(value=>value.versionId===selection.geometryVersionId);

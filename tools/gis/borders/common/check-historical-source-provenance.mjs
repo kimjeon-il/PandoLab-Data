@@ -5,7 +5,7 @@ import {gunzipSync} from 'node:zlib';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-export const ENTITY='assets/data/territorial-entities/source/countries/state-east-prussia.json';
+export const ENTITY='assets/data/territorial-entities/source/countries/source-east-prussia.json';
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 const failure=(ok,msg)=>{if(!ok)throw Error(msg);};
 export function archiveSourceBytes(index,logicalPath,stored){
@@ -24,7 +24,7 @@ export function archiveSourceBytes(index,logicalPath,stored){
 }
 export function historicSourceRecord(bytes,revision){
   const data=JSON.parse(Buffer.from(bytes).toString('utf8'));
-  failure(data.entityId==='state:east-prussia','Wrong historical entity in archive');
+  failure(data.entityId==='source:east-prussia','Wrong historical entity in archive');
   const version=data.geometryVersions?.find(v=>v.versionId==='ostpreussen-1878-1920-r3');
   failure(version?.geometry?.type==='MultiPolygon','Missing approved East Prussia r3');
   const polygon=version.geometry.coordinates;

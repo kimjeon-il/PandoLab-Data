@@ -7,7 +7,7 @@ import {readTerritorialSources,readTerritorialLineages,territorialSourceRoot,ent
 import {writeLibraryOutput} from "pando:tools/data/library-runtime.mjs";
 import {normalizeTerritorialLibraryEntity,normalizeTerritorialLineage} from 'pando:tools/gis/territorial-library.js';
 
-const ids={untaet:'state:untaet-east-timor',unmik:'state:unmik-kosovo'};
+const ids={untaet:'source:untaet-east-timor',unmik:'source:unmik-kosovo'};
 const sha=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const requireFact=(yes,why)=>{if(!yes)throw Error('POST2000_COUNTRY: '+why);};
 const reusable=(e,id)=>{const v=e.geometryVersions.find(x=>x.versionId===id);requireFact(!!v,'Missing geometry '+id);return v;};
@@ -37,26 +37,26 @@ function transitional(id,lineageId,ko,en,origin,original,from,to,authority,evide
 
 export function planPost2000CountryLinks(sources,lineages,policy){
  const byId=new Map(sources.map(x=>[x.entityId,x]));
- const get=id=>{requireFact(byId.has('state:'+id),'Missing state:'+id);return byId.get('state:'+id);};
+ const get=id=>{requireFact(byId.has('source:'+id),'Missing source:'+id);return byId.get('source:'+id);};
  const yugo=get('yugoslavia'),tls=get('TLS'),kos=get('KOS'),srb=get('SRB'),mne=get('MNE'),
   sd=get('SDN'),ss=get('SDS');
- const already=byId.has(ids.untaet)||byId.has(ids.unmik)||yugo.geometryVersions.some(x=>x.versionId==='state:serbia-montenegro:2003-2006-r1');
+ const already=byId.has(ids.untaet)||byId.has(ids.unmik)||yugo.geometryVersions.some(x=>x.versionId==='source:serbia-montenegro:2003-2006-r1');
  if(already){
-  requireFact(byId.has(ids.untaet)&&byId.has(ids.unmik)&&yugo.geometryVersions.some(x=>x.versionId==='state:serbia-montenegro:2003-2006-r1'),
+  requireFact(byId.has(ids.untaet)&&byId.has(ids.unmik)&&yugo.geometryVersions.some(x=>x.versionId==='source:serbia-montenegro:2003-2006-r1'),
    'Partial prior application: manual reconciliation required');
   return {already:true,updated:[],created:[],lineages:[],policy};
  }
- const fry=reusable(yugo,'state:federal-republic-of-yugoslavia:1992-2003-r1');
- const tlsOriginal=reusable(tls,'state:TLS:2002-2026-independence-r1');
+ const fry=reusable(yugo,'source:federal-republic-of-yugoslavia:1992-2003-r1');
+ const tlsOriginal=reusable(tls,'source:TLS:2002-2026-independence-r1');
  const kosOriginal=kos.geometryVersions[0];
  requireFact(fry.validTo==='2003-02-04','FRY source interval changed');
  requireFact(tls.lifetime.validFrom==='2002-05-20'&&kos.lifetime.validFrom==='2008-02-17','Independent-state start dates changed');
  requireFact(srb.lifetime.validFrom==='2006-06-05'&&mne.lifetime.validFrom==='2006-06-03','User-approved Serbia/Montenegro dates changed');
- requireFact(reusable(sd,'state:sudan:1956-2011-r1').validTo==='2011-07-08'
-  && reusable(ss,'state:SDS:2011-07-09-independence-r1').validFrom==='2011-07-09','Sudan split no longer matches existing source');
+ requireFact(reusable(sd,'source:sudan:1956-2011-r1').validTo==='2011-07-08'
+  && reusable(ss,'source:SDS:2011-07-09-independence-r1').validFrom==='2011-07-09','Sudan split no longer matches existing source');
  const changed=structuredClone(yugo),old=reusable(changed,fry.versionId);
  old.validTo='2003-02-03';
- const union={...structuredClone(fry),versionId:'state:serbia-montenegro:2003-2006-r1',
+ const union={...structuredClone(fry),versionId:'source:serbia-montenegro:2003-2006-r1',
   validFrom:'2003-02-04',validTo:'2006-06-02',notes:'Serbia and Montenegro state union; exact reuse of FRY country outline.',
   historicalProvenance:{sourceEntityId:yugo.entityId,sourceGeometryVersionId:fry.versionId,
    verifiedHistoricalGeometry:false,evidence:['https://unmik.unmissions.org/en/united-nations-resolution-1244']}};
@@ -85,7 +85,7 @@ export function planPost2000CountryLinks(sources,lineages,policy){
    ['https://unmik.unmissions.org/en/united-nations-resolution-1244'])
  ];
  const nextLineages=structuredClone(lineages).filter(x=>x.lineageId==='tls'||x.lineageId==='kos');
- for(const [lineageId,newId,successor] of [['tls',ids.untaet,'state:TLS'],['kos',ids.unmik,'state:KOS']]){
+ for(const [lineageId,newId,successor] of [['tls',ids.untaet,'source:TLS'],['kos',ids.unmik,'source:KOS']]){
   const l=nextLineages.find(x=>x.lineageId===lineageId);
   requireFact(l&&l.entityRefs.length===1&&l.entityRefs[0]===successor,'Lineage changed: '+lineageId);
   l.entityRefs.unshift(newId);l.relations.push({type:'successor',from:newId,to:successor});
@@ -93,7 +93,7 @@ export function planPost2000CountryLinks(sources,lineages,policy){
  }
  requireFact(policy.schemaVersion===1&&Array.isArray(policy.replacements),'Invalid territorial policy');
  const updatedPolicy=structuredClone(policy);
- updatedPolicy.replacements.push({targetEntityId:'state:yugoslavia',priorityEntityId:ids.unmik,
+ updatedPolicy.replacements.push({targetEntityId:'source:yugoslavia',priorityEntityId:ids.unmik,
   validFrom:'1999-06-10',validTo:'2006-06-02',
   basis:{sourceEntityId:ids.unmik,scope:'Interim administration, not a sovereignty transfer'}});
  for(const entity of [changed,...created])normalizeTerritorialLibraryEntity(entity);
@@ -101,7 +101,7 @@ export function planPost2000CountryLinks(sources,lineages,policy){
  requireFact(sha(created[0].geometryVersions[0].geometry)===sha(tlsOriginal.geometry),'Timor geometry changed');
  requireFact(sha(created[1].geometryVersions[0].geometry)===sha(kosOriginal.geometry),'Kosovo geometry changed');
  return {already:false,updated:[changed],created,lineages:nextLineages,policy:updatedPolicy,
-  unchangedSourceIds:['state:TLS','state:KOS','state:SRB','state:MNE','state:SDN','state:SDS'],
+  unchangedSourceIds:['source:TLS','source:KOS','source:SRB','source:MNE','source:SDN','source:SDS'],
   sourceCoordinatesReused:3};
 }
 

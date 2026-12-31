@@ -10,11 +10,11 @@ import {normalizeTerritorialLibraryEntity} from 'pando:tools/gis/territorial-lib
 export const SOURCE_REFERENCE_DATE='2026-10-06';
 const PRIOR_DAY='2026-10-05';
 export const SOURCE_CUTS=Object.freeze([
- {id:'state:IDN',history:'state:IDN:1999-2026-after-east-timor-r1',first:'1999-10-25'},
- {id:'state:UKR',history:'state:UKR:2014-03-18-post-crimea-r1',first:'2014-03-18'},
- {id:'state:SDN',history:'state:SDN:2011-07-09-post-secession-r1',first:'2011-07-09'},
- {id:'state:SDS',history:'state:SDS:2011-07-09-independence-r1',first:'2011-07-09'},
- {id:'state:TLS',history:'state:TLS:2002-2026-independence-r1',first:'2002-05-20'},
+ {id:'source:IDN',history:'source:IDN:1999-2026-after-east-timor-r1',first:'1999-10-25'},
+ {id:'source:UKR',history:'source:UKR:2014-03-18-post-crimea-r1',first:'2014-03-18'},
+ {id:'source:SDN',history:'source:SDN:2011-07-09-post-secession-r1',first:'2011-07-09'},
+ {id:'source:SDS',history:'source:SDS:2011-07-09-independence-r1',first:'2011-07-09'},
+ {id:'source:TLS',history:'source:TLS:2002-2026-independence-r1',first:'2002-05-20'},
 ].map(row=>Object.freeze({...row,modern:row.id+':natural-earth-5.1.1'})));
 const sha=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const fail=(yes,message)=>{if(!yes)throw Error('FALSE_SOURCE_DATE_CUT: '+message);};

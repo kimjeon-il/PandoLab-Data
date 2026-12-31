@@ -61,10 +61,10 @@ def source_owner(owner, entities):
     if not owner:
         return None
     ids = entities[owner].get('ids')
-    code = owner.removeprefix('state:')
+    code = owner
     if ids is None:
         return code if re.fullmatch('[A-Z]{3}', code) else None
-    states = {value[6:] for value in ids if re.fullmatch('state:[A-Z]{3}', value)}
+    states = {value.removeprefix('source:') for value in ids if re.fullmatch('source:[A-Z]{3}', value)}
     if code in states:
         return code
     return next(iter(states)) if len(states) == 1 else None

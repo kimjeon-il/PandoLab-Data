@@ -90,7 +90,7 @@ export function makeBaikonurIndependentCandidate({bankFeatures,sourceRevision}){
  ensure(exclusions.features.length===4&&exclusions.properties.unresolvedPlots.length===0,
    '2019 official geometry exceptions are missing');
  const geom={type:'Polygon',coordinates:[ring]};
- const feature={type:'Feature',id:'state:KAB:independent-treaty-plot1-candidate',
+ const feature={type:'Feature',id:'source:KAB:independent-treaty-plot1-candidate',
    properties:{
      sourceClass:'treaty-official-anchors-and-independent-USGS-raster-banklines',
      sourceRevision,sourceUrls:[

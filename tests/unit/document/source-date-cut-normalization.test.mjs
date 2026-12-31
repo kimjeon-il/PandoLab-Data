@@ -59,7 +59,7 @@ test('published world retains uninterrupted source geometry through October 2026
  const selected=new Set(selectBuiltinCountries(index,'2026-10').map(row=>row.entityId));
  const selectedPrevious=new Set(selectBuiltinCountries(index,'2026-09').map(row=>row.entityId));
  for(const rule of SOURCE_CUTS){
-  const projectId=rule.id.slice('state:'.length);
+  const projectId=rule.id.slice('source:'.length);
   assert.ok(selected.has(projectId),projectId+' missing in October');
   assert.ok(selectedPrevious.has(projectId),projectId+' missing in September');
   const record=entries.get(projectId);

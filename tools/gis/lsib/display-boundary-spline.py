@@ -209,8 +209,6 @@ def line_parts(geom):
 
 
 def source_code(identifier):
-    if identifier.startswith('d34b00a1-'):
-        return bytes.fromhex(identifier[-6:]).decode('ascii')
     return {'KOS': 'XKS', 'SDS': 'SSD', 'KAS': 'XSQ'}.get(identifier, identifier)
 
 

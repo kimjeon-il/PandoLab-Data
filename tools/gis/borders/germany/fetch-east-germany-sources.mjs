@@ -248,7 +248,7 @@ export async function main(argv = process.argv.slice(2), { fetcher = fetch } = {
     ? JSON.parse(readFileSync(capturePath, 'utf8'))
     : approvedVG25Capture(await fetchSourceJSON(wfsUrl(VG25_WFS,
       'vg25:vg25_lan', 'EPSG:25832', "ags IN ('12','13','14','15','16')"), { fetcher }));
-  const german = readTerritorialSource('state:DEU',join(ROOT,'assets/data/territorial-entities/source'));
+  const german = readTerritorialSource('source:DEU',join(ROOT,'assets/data/territorial-entities/source'));
   const worldView = JSON.parse(readFileSync(join(ROOT,
     'assets/data/territorial-entities/source/views/world.json'), 'utf8'));
   const capturedAt = captured ? statSync(capturePath).mtime.toISOString()

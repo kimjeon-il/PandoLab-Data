@@ -250,7 +250,7 @@ def query(r,compare,rev,rows,q,db,*,lookup_only=False,repairs_only=False,progres
         return {'summary':'형상 누락' if who in allrows and active(allrows[who]['life'],day) else '존속기간 밖','issues':[]}
     if q.get('mode')=='sources':
         status=index_sources(db,rev)
-        terms=[q['term']] if q.get('term') else [who.removeprefix('state:').replace('-',' '),who,allrows[who]['base']]
+        terms=[q['term']] if q.get('term') else [who,allrows[who]['base']]
         if not q.get('term'):
             terms.extend(v for a,b,v in allrows[who]['names'] if v)
             terms.extend((active(allrows[who]['sources'],day) or ['','',''])[2].split(':')[1:-1])

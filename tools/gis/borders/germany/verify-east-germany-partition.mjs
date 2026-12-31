@@ -11,7 +11,7 @@ import {createHash} from 'node:crypto';
 import {decodeTerritorialSource} from 'pando:tools/data/territorial-source-codec.mjs';
 
 export const ROOT=process.env.PANDO_CONSUMER_ROOT;
-export const DDR=resolve(ROOT,'assets/data/territorial-entities/source/countries/state-deutsche-demokratische-republik.json');
+export const DDR=resolve(ROOT,'assets/data/territorial-entities/source/countries/source-deutsche-demokratische-republik.json');
 export const CANONICAL=resolve(ROOT,'assets/data/countries-ne-5.1.1.geojson');
 export const LIMITS=Object.freeze({
   minimumAreaKm2:108000,maximumAreaKm2:109000,
@@ -22,7 +22,7 @@ export const LIMITS=Object.freeze({
 const requireValue=(value,message)=>{if(!value)throw Error(message);};
 const sha256=buffer=>createHash('sha256').update(buffer).digest('hex');
 export function immutableDDRRecord(data){
-  requireValue(data?.entityId==='state:deutsche-demokratische-republik',
+  requireValue(data?.entityId==='source:deutsche-demokratische-republik',
     'Unexpected historical entity ID');
   requireValue(data.names?.en==='German Democratic Republic'
     &&data.names?.ko==='독일 민주공화국'
@@ -95,7 +95,7 @@ export function verifyNativeEastGermanyPartition({
       &&sha256(readFileSync(canonical))===canonicalSha,
       'Source geometry changed during GEOS partition verification');
     return {schema:'pando-historical-ddr-geos-canonical-v1',
-      historicEntityId:'state:deutsche-demokratische-republik',
+      historicEntityId:'source:deutsche-demokratische-republik',
       referenceDate:'1989-04-25',
       sourceSha256:originalSha,canonicalSha256:canonicalSha,
       metrics,sourceBytesUnchanged:true,

@@ -22,7 +22,7 @@ export function planSovietTransitions(input,transitions){
  const sourceShapes=new Set(input.flatMap(entity=>entity.geometryVersions.map(version=>hash(version.geometry))));
  for(const row of transitions.rows){
   const republic=entities.get(row.republicId),independent=entities.get(row.independentId);
-  if(!republic||!independent||republic.parentEntityId!=='state:soviet-union'||independent.parentEntityId)throw new Error('Unexpected transition identity: '+row.independentId);
+  if(!republic||!independent||republic.parentEntityId!=='source:soviet-union'||independent.parentEntityId)throw new Error('Unexpected transition identity: '+row.independentId);
   if(independent.lifetime.validFrom&&independent.lifetime.validFrom!==row.day)throw new Error('An existing independent period must be reviewed: '+row.independentId);
   const end=previousDay(row.day);
   republic.lifetime.validTo=end;independent.lifetime.validFrom=row.day;
@@ -30,7 +30,7 @@ export function planSovietTransitions(input,transitions){
   if(!late)throw new Error('Missing existing late-Soviet coordinates: '+row.republicId);
   // Reuse the existing approximation for the1990 transition reference year,
   // not for the entire SSR lifetime. Year precision is in the endpoint itself.
-  if(row.independentId==='state:LTU'){
+  if(row.independentId==='source:LTU'){
    late.validFrom='1990';
    appendNote(late,'Existing1991 approximation reused for the1990 transition reference year, ending1990-03-10. The year endpoint describes admitted approximate coverage, not a border-creation event or a reconstruction of the entire SSR era.');
   }
@@ -44,13 +44,13 @@ export function planSovietTransitions(input,transitions){
   republic.sourceInfo.periodTransition=meaning;independent.sourceInfo.periodTransition=meaning;
   const selected=independent.geometryVersions.find(version=>version.versionId===independent.metadata.representativeGeometryVersionId);
   if(!selected)throw new Error('Missing representative coordinates: '+row.independentId);
-  if(row.independentId==='state:RUS'||row.independentId==='state:KAZ'){
-   const event=row.independentId==='state:RUS'?transitions.crimea:transitions.baikonur;
+  if(row.independentId==='source:RUS'||row.independentId==='source:KAZ'){
+   const event=row.independentId==='source:RUS'?transitions.crimea:transitions.baikonur;
    selected.validFrom=event.day;
    if(selected.certainty==='high')selected.certainty='medium';
    appendNote(selected,'Existing coordinates reused from this macro display transition; later survey-level boundary detail is not independently established here.');
    selected.historicalProvenance={...selected.historicalProvenance,periodSources:event.sources,
-    scope:row.independentId==='state:RUS'?'Existing Crimea display convention; no determination of internationally recognised sovereignty.':'Lease display subdivision; Kazakhstan sovereignty is unchanged. Existing modern lease outline remains approximate for the treaty era.'};
+    scope:row.independentId==='source:RUS'?'Existing Crimea display convention; no determination of internationally recognised sovereignty.':'Lease display subdivision; Kazakhstan sovereignty is unchanged. Existing modern lease outline remains approximate for the treaty era.'};
    const versionId=row.independentId+':post-soviet-existing-coordinates';
    const before={...structuredClone(late),versionId,validFrom:row.day,validTo:previousDay(event.day),
     notes:'Existing late-Soviet coordinates reused for the post-transition macro outline; no coordinate reconstruction performed.',
@@ -66,7 +66,7 @@ export function planSovietTransitions(input,transitions){
     scope:'Existing Natural Earth-derived macro outline reused after the approved political transition; not an independent survey of every historical border or coast.'};
   }
  }
- const lease=entities.get('state:KAB');
+ const lease=entities.get('source:KAB');
  for(const version of lease.geometryVersions)if(!version.validFrom)version.validFrom=transitions.baikonur.day;
  lease.sourceInfo.periodTransition={date:transitions.baikonur.day,criterion:'Baikonur lease entry into force; geometry/lease representation only, not independence or a sovereignty transfer.',sources:transitions.baikonur.sources};
  for(const entity of entities.values()){
@@ -93,17 +93,17 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
  const policy=JSON.parse(fs.readFileSync(policyPath));
  for(const row of transitions.rows){
   const independent=after.find(entity=>entity.entityId===row.independentId);
-  const rule={targetEntityId:'state:soviet-union',priorityEntityId:row.independentId,
+  const rule={targetEntityId:'source:soviet-union',priorityEntityId:row.independentId,
    validFrom:row.day,validTo:'1991',basis:{sourceEntityId:row.independentId,geometryVersionIds:independent.geometryVersions.map(version=>version.versionId)}};
   const at=policy.replacements.findIndex(previous=>previous.targetEntityId===rule.targetEntityId&&previous.priorityEntityId===rule.priorityEntityId);
   if(at<0)policy.replacements.push(rule);else policy.replacements[at]=rule;
  }
  // Preserve the already adopted Karabakh display convention when its former
  // union parent is replaced by the independent Azerbaijan phase.
- const karabakh=policy.replacements.find(rule=>rule.targetEntityId==='state:soviet-union'&&rule.priorityEntityId==='state:nagorno-karabakh');
+ const karabakh=policy.replacements.find(rule=>rule.targetEntityId==='source:soviet-union'&&rule.priorityEntityId==='source:nagorno-karabakh');
  if(!karabakh)throw new Error('Existing Karabakh display policy must be reviewed before applying transitions');
- const inherited={...structuredClone(karabakh),targetEntityId:'state:AZE',
-  validFrom:transitions.rows.find(row=>row.independentId==='state:AZE').day};
+ const inherited={...structuredClone(karabakh),targetEntityId:'source:AZE',
+  validFrom:transitions.rows.find(row=>row.independentId==='source:AZE').day};
  const inheritedAt=policy.replacements.findIndex(rule=>rule.targetEntityId===inherited.targetEntityId&&rule.priorityEntityId===inherited.priorityEntityId);
  if(inheritedAt<0)policy.replacements.push(inherited);else policy.replacements[inheritedAt]=inherited;
  // Apply this candidate through the existing library storage owner's writer;

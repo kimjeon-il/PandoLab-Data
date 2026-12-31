@@ -85,7 +85,7 @@ export async function runLSIBScreen(values,{root=defaultRoot,binary,ogrBinary,si
     const code=entry.segments.some(segment=>segment.closedRing)?entry.segments[0].enclave:entry.countries[0];
     if(typeof code!=='string'||!/^[A-Z0-9_-]+$/.test(code))throw Error('Invalid LSIB country identifier');
     if(!Object.hasOwn(entities,code)){
-      const entity=readTerritorialSource('state:'+code,resolve(root,'assets/data/territorial-entities/source'));
+      const entity=readTerritorialSource('source:'+code,resolve(root,'assets/data/territorial-entities/source'));
       const version=entity.geometryVersions?.find(item=>item.versionId===entity.metadata?.representativeGeometryVersionId);
       if(!version?.geometry)throw Error('LSIB display geometry version missing: '+code);entities[code]=version.geometry;
     }

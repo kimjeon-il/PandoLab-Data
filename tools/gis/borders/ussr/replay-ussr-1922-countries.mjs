@@ -21,11 +21,11 @@ export const MEMBER_HASHES=Object.freeze({
   [DISPLAY]:'09016e357ef96f2e1d8f6d130ff8ae8ccd8cc9ebb8bca6befced785905d173c2',
 });
 export const FOUNDER_IDS=Object.freeze([
-  'state:soviet-union',
-  'state:soviet-union-russian-sfsr',
-  'state:soviet-union-ukrainian-ssr',
-  'state:soviet-union-byelorussian-ssr',
-  'state:soviet-union-transcaucasian-sfsr',
+  'source:soviet-union',
+  'source:soviet-union-russian-sfsr',
+  'source:soviet-union-ukrainian-ssr',
+  'source:soviet-union-byelorussian-ssr',
+  'source:soviet-union-transcaucasian-sfsr',
 ]);
 const SNAPSHOT='ussr-1922-12-30-reviewed-v2';
 const VALID_FROM='1922-12-30',VALID_TO='1925-05-12';
@@ -60,7 +60,7 @@ const geometryDiscrepancy=(left,right)=>{
   visit(left,right,'geometry');
   return {mismatches,shapeMismatches,maximumDegrees,first};
 };
-const validId=id=>typeof id==='string' && /^state:[a-z0-9-]+$/.test(id);
+const validId=id=>typeof id==='string' && /^source:[a-z0-9-]+$/.test(id);
 
 export async function loadApprovedUSSR(zip,{
   expectedZipSha=USSR_ZIP_SHA, memberHashes=MEMBER_HASHES,
@@ -120,7 +120,7 @@ export function newTranscaucasianFoundingEntity(){
       en:'Transcaucasian Socialist Federative Soviet Republic'},
     alternateNames:['TSFSR','ZSFSR','자캅카스 SFSR'],
     lifetime:{validFrom:VALID_FROM,validTo:'1936-12-04'},
-    parentEntityId:'state:soviet-union',
+    parentEntityId:'source:soviet-union',
     instantiation:{mode:'independent',countryUpdates:{}},
     metadata:{constituentRepublic:true,approximateGeometry:true,
       referenceDate:VALID_FROM,

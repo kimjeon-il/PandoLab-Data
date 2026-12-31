@@ -2,7 +2,7 @@
 from contextlib import closing
 import sqlite3
 
-USSR = 'state:soviet-union'
+USSR = 'SUN'
 
 
 def endpoints(recipe):
