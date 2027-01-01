@@ -1,3 +1,4 @@
+import {withLakeHistory} from './water-object-catalog.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -69,8 +70,19 @@ export async function prepareWaterObjectHistory({root,approvedManifest}) {
       reconstruction:'Multi-period cartographic approximation around 1922, not an exact 1922 survey.',notCoast:'Source NOT_COAST partitions remain water limits, not coast/land/banks.',
       restoredDisplaySha256:reviewed.water.sha256,existingLandSha256:approved.asset.sha256}});
   const modernWater=encodedAsset('assets/data/physical-land/v1/caspian-modern-water.json.gz',modern);
-  const manifest={schema:'pando-physical-land-v2',sourceSha256:approved.sourceSha256,asset:approved.asset,
-    waterObjects:waterObjectCatalog(entity,{modernWater:modernWater.spec,modernLand:approved.asset,restoredWater:reviewed.water,restoredLand:reviewed.land})};
+  const currentPath=path.join(physical,'manifest.json');
+  const current=fs.existsSync(currentPath)?JSON.parse(fs.readFileSync(currentPath)):approved;
+  const incoming=waterObjectCatalog(entity,{modernWater:modernWater.spec,modernLand:approved.asset,restoredWater:reviewed.water,restoredLand:reviewed.land});
+  const catalogBefore=current.waterObjects;
+  const bindings=incoming.timelineRecords.geometryBindings;
+  if (current.asset.sha256!==approved.asset.sha256 || catalogBefore?.timelineRecords.geometryBindings.some(
+    row=>row.objectRef.id===id && !bindings.some(b=>b.id===row.id && b.validFrom===row.validFrom && b.validTo===row.validTo)))
+    throw Error('Historical seed would replace a reviewed coastline or later lake history');
+  const waterObjects=catalogBefore?withLakeHistory(catalogBefore,{
+    identity:incoming.identities[0],lifetime:incoming.timelineRecords.lifetimes[0],bindings,geometries:incoming.geometries
+  }):incoming;
+  const manifest=catalogBefore?{...current,waterObjects}:
+    {schema:'pando-physical-land-v2',sourceSha256:approved.sourceSha256,asset:approved.asset,waterObjects};
   const source=json(entity),stored=gzipSync(source,{level:9}),indexPath=path.resolve(territorial,'../territories/index.json'),catalog=JSON.parse(fs.readFileSync(indexPath)),index=catalog.sourceCatalog;
   const entry=territorialIndexEntry(entity,{sha256:sha(stored),compressedBytes:stored.length,decodedBytes:source.length});
   index.entities=index.entities.filter(row=>row.entityId!==id).concat(entry);
