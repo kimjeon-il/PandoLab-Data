@@ -208,6 +208,12 @@ def heads():
     global _remote_revision,last_fetch,sync_error
     import world_faces
     with remote_lock:
+        local = world_faces.remote('local-status')
+        if local:
+            if local['pending']:
+                world_faces.map_sync.resume_world()
+            sync_error = world_faces.map_sync.world_error()
+            return local['local'], local
         if time.monotonic()-last_fetch>=25 or not _remote_revision:
             try:
                 _remote_revision=world_faces.remote('head')

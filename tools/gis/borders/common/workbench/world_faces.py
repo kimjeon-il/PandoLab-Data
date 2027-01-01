@@ -175,6 +175,9 @@ def generation(db,rev):
 
 def restore_needed():
     if not map_sync.WORK:return False
+    # A local work session may be created offline. Remote restoration remains
+    # explicit when a resident world is available.
+    if remote('local-status'):return False
     with closing(journal()) as db:
         return db.execute('SELECT 1 FROM restored_work WHERE name=?',(map_sync.WORK,)).fetchone() is None
 
@@ -1122,7 +1125,7 @@ def query_scope(db,rev,request,record=None,owners=(),interval=None):
     # Read only incident faces of this immutable edition, including ancestors.
     boundary=request.get('boundary')
     if not isinstance(boundary,dict) or not boundary.get('edge'):return target
-    if map_sync.WORK:
+    if map_sync.WORK or remote('local-status'):
         names=set()
         for side in call(rev,'incidentOwners',edge=int(boundary['edge']),interval=interval):
             face=side['face']
@@ -1501,9 +1504,10 @@ def publish_candidate(base,source):
     proc=subprocess.run(['node','tools/data/face-edition.mjs'],cwd=APP,input=payload,
         stdout=subprocess.PIPE,check=True,creationflags=subprocess.CREATE_NO_WINDOW)
     result=json.loads(proc.stdout.splitlines()[-1])
-    if 'retryBase' not in result and not result.get('viewerRevision') and not (
-            os.environ.get('PANDO_REVIEW_TEST_BRANCH') and result.get('verification')):
-        raise ValueError('Viewer 연결 확인이 누락되었습니다.')
+    if result.get('local'):
+        map_sync.resume_world()
+    if 'retryBase' not in result and result.get('revision') != source and not result.get('duplicate'):
+        raise ValueError('Unexpected confirmed edition')
     return result
 
 

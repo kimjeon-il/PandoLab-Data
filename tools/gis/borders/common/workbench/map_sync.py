@@ -81,6 +81,41 @@ def resume(delay=0):
         _timer.start()
 
 
+# A workbench can restart with verified local commits still in the outbox.
+# The application reads the queue, so no journal or geometry is copied here.
+_world_timer = None
+_world_error = None
+
+
+def world_error():
+    return _world_error
+
+
+def resume_world(delay=0):
+    global _world_timer
+    with _lock:
+        if _world_timer is not None:
+            return
+        _world_timer = threading.Timer(delay, _sync_world)
+        _world_timer.daemon = True
+        _world_timer.start()
+
+
+def _sync_world():
+    global _world_error, _world_timer
+    try:
+        result = subprocess.run(['node', 'tools/data/world-workspace.mjs', 'sync'],
+                                cwd=APP, capture_output=True, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        _world_error = result.stderr.decode(errors='replace')[-1200:] if result.returncode else None
+    except OSError as exc:
+        _world_error = str(exc)
+    finally:
+        with _lock:
+            _world_timer = None
+    if _world_error:
+        resume_world(30)
+
+
 def _sync():
     global _timer, _error, _related, _warning, _confirmed
     try:
