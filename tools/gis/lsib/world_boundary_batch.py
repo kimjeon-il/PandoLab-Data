@@ -16,10 +16,12 @@ from _coast_component import run_candidate as component_worker
 from _boundary_reach import run_candidate as reach_worker
 from display_coast_screen import run_coast_coverage
 from _world_polygons import GPKG_SHA, ZIP_SHA, WorldPolygons
+from workspace_storage import reserve_space
 
 ROOT=Path(__file__).resolve().parent
 SCRIPTS=("world_boundary_batch.py","_coast_component.py","_boundary_reach.py",
-         "display_coast_screen.py","display-boundary-spline.py","boundary-edition.py",
+         "display_coast_screen.py","display-boundary-spline.py")
+DIAGNOSTIC_SCRIPTS=("boundary-edition.py",
          "boundary-edition-geometry.py","historical-display-edition.py",
          "lsib-ne-alignment.py","ne-regional-reference.py")
 
@@ -135,12 +137,15 @@ def prepare(manifest):
             args=["boundary-edition.py","inventory","--manifest",str(p)]
         else:
             raise ValueError("Unknown task kind")
-        sig=sha256(canonical(dict(row=row,sources=source_files,tools=tools)).encode()).hexdigest()
+        dependencies = tools
+        if kind in ("historical","modern"):
+            dependencies = {**tools, **{p:h(ROOT/p) for p in DIAGNOSTIC_SCRIPTS}}
+        sig=sha256(canonical(dict(row=row,sources=source_files,tools=dependencies)).encode()).hexdigest()
         jobs.append((ident,kind,args,sig))
     return jobs
 
 
-def run(job,out,world=None):
+def run(job,out,world=None,peak=64*1024**2):
     ident,kind,args,sig=job
     dest=out/ident
     def call(q):
@@ -155,7 +160,7 @@ def run(job,out,world=None):
         if world is None:
             raise ValueError("Missing verified World Polygons lease")
         args=[str(world) if arg is None else arg for arg in args]
-    with TemporaryDirectory(dir=out,prefix=".review-") as d:
+    with reserve_space(out, peak, "boundary batch"), TemporaryDirectory(dir=out,prefix=".review-") as d:
         generated=Path(d)/"result"
         extra={}
         if kind in ("historical","modern"):
@@ -181,6 +186,8 @@ def run(job,out,world=None):
         meta=dict(signature=sig,kind=kind,status="held" if code else ("diagnostic-only" if diagnostic else "review-only"),
                   message=message,outputs={f.name:digest(f) for f in generated.iterdir() if f.is_file()})
         write(generated/"batch-status.json",meta)
+        if sum(f.stat().st_size for f in Path(d).rglob("*") if f.is_file()) > peak:
+            raise OSError("Boundary batch exceeds --peak-mib per worker")
         generated.rename(dest)
     return {**meta,"id":ident,"reused":False}
 
@@ -196,7 +203,10 @@ def main():
     a.add_argument("--manifest",type=Path,required=True)
     a.add_argument("--out",type=Path,required=True)
     a.add_argument("--jobs",type=int,default=3)
+    a.add_argument("--peak-mib",type=int,default=64,help="Peak temporary MiB per running worker")
     x=a.parse_args()
+    if x.peak_mib<1:
+        a.error("Declare a positive peak")
     if not 1<=x.jobs<=12:
         a.error("Use one to twelve workers")
     jobs=prepare(x.manifest.resolve())
@@ -206,7 +216,7 @@ def main():
         needed=any(kind=="island" and None in args and not (x.out/ident).exists()
                    for ident,kind,args,_ in jobs)
         world=leases.enter_context(WorldPolygons().acquire()) if needed else None
-        todo={pool.submit(run,job,x.out,world):job[0] for job in jobs}
+        todo={pool.submit(run,job,x.out,world,x.peak_mib*1024**2):job[0] for job in jobs}
         for future in as_completed(todo):
             try:
                 row=future.result()

@@ -7,7 +7,8 @@ from pathlib import Path
 import re
 import uuid
 
-from _world_polygons import checked, headroom, serialized, stamp
+from _world_polygons import checked, serialized, stamp
+from workspace_storage import reserve_space
 
 
 def digest(path):
@@ -134,39 +135,42 @@ def review_outputs(directory, receipt_name, names, *, inputs, settings=None, pea
         if before and prior.get("signature") == signature:
             yield None
             return
-        headroom(directory, peak)
-        run = dict(names=names, receipt=receipt.name, before=before, id=uuid.uuid4().hex)
-        work.mkdir()
-        (work/"run.json").write_text(json.dumps(run), encoding="utf8")
-        info = {}
-        try:
-            yield work, info
-            if _state(receipt) != current or identities != [stamp(p, single=False) for p in inputs]:
-                raise RuntimeError("Inputs or current receipt changed during review")
-            hashes = {}
-            for n in names:
-                staged = _file(work,n)
-                if not stamp(staged)[2]:
-                    raise ValueError(f"Empty review output: {n}")
-                hashes[n] = digest(staged)
-            info["_generation"] = dict(id=run["id"], signature=signature, outputs=hashes)
-            (work/"receipt.tmp").write_text(json.dumps(info, allow_nan=False), encoding="utf8")
-            (work/"install.tmp").write_text(json.dumps(hashes), encoding="utf8")
-            (work/"install.tmp").rename(work/"install.json")
-            for name, p in targets.items():
-                if before:
-                    stamp(p)
-                    if digest(p) != before[name]:
-                        raise RuntimeError("Modified review preserved during install")
-                    p.rename(work/("previous."+name))
-                elif p.exists():
-                    raise FileExistsError(p)
-                (work/name).rename(p)
-            if _state(receipt) != current:
-                raise RuntimeError("Review receipt changed during install")
-            (work/"receipt.tmp").replace(receipt)
-        finally:
-            _finish(work, receipt, names)
+        budget = peak or 64 * 1024**2
+        with reserve_space(directory, budget, "GIS review"):
+            run = dict(names=names, receipt=receipt.name, before=before, id=uuid.uuid4().hex)
+            work.mkdir()
+            (work/"run.json").write_text(json.dumps(run), encoding="utf8")
+            info = {}
+            try:
+                yield work, info
+                if _state(receipt) != current or identities != [stamp(p, single=False) for p in inputs]:
+                    raise RuntimeError("Inputs or current receipt changed during review")
+                if sum(stamp(_file(work, n))[2] for n in names) > budget:
+                    raise OSError("Review exceeds reserved peak. Declare peak or split the batch")
+                hashes = {}
+                for n in names:
+                    staged = _file(work,n)
+                    if not stamp(staged)[2]:
+                        raise ValueError(f"Empty review output: {n}")
+                    hashes[n] = digest(staged)
+                info["_generation"] = dict(id=run["id"], signature=signature, outputs=hashes)
+                (work/"receipt.tmp").write_text(json.dumps(info, allow_nan=False), encoding="utf8")
+                (work/"install.tmp").write_text(json.dumps(hashes), encoding="utf8")
+                (work/"install.tmp").rename(work/"install.json")
+                for name, p in targets.items():
+                    if before:
+                        stamp(p)
+                        if digest(p) != before[name]:
+                            raise RuntimeError("Modified review preserved during install")
+                        p.rename(work/("previous."+name))
+                    elif p.exists():
+                        raise FileExistsError(p)
+                    (work/name).rename(p)
+                if _state(receipt) != current:
+                    raise RuntimeError("Review receipt changed during install")
+                (work/"receipt.tmp").replace(receipt)
+            finally:
+                _finish(work, receipt, names)
 
 
 @contextmanager

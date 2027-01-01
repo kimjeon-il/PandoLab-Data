@@ -7,11 +7,13 @@ import shutil
 import sqlite3
 import threading
 import time
+import sys
 from contextlib import closing, contextmanager
 if __name__ == '__main__':
-    import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from editing import APP
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from workspace_storage import reserve_space
 
 _limits = json.loads((APP / 'config/local-cache.json').read_text(encoding='utf8'))
 if any(type(n) is not int or n <= 0 for n in _limits.values()) or sum(_limits.values()) > 2048:
@@ -208,38 +210,39 @@ def compact_journal(path, *, min_free=64*1024**2):
             return 'deferred: insufficient headroom'
         if any(Path(str(target)+s).exists() for s in ('-wal','-shm','-journal')):
             return 'deferred: inspect previous attempt'
-        with target.open('xb'):
-            pass
-        identity = target.stat().st_ino
-        try:
-            db.execute('PRAGMA auto_vacuum=INCREMENTAL')
-            db.execute('VACUUM INTO ?', (str(target),))
-            if scalar('PRAGMA data_version') != version:
-                return 'deferred: concurrent save'
-            expected = _receipt(db)
-            with closing(sqlite3.connect(target.as_uri()+'?immutable=1',uri=True)) as candidate:
-                if candidate.execute('PRAGMA auto_vacuum').fetchone()[0] != 2 or _receipt(candidate) != expected:
-                    return 'deferred: journal mismatch'
-            with _switch(gate,.25):
-                if db.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()[0]:
-                    return 'deferred: reader'
-                db.execute('BEGIN IMMEDIATE')
+        with reserve_space(path.parent, original.st_size, "journal compaction"):
+            with target.open('xb'):
+                pass
+            identity = target.stat().st_ino
+            try:
+                db.execute('PRAGMA auto_vacuum=INCREMENTAL')
+                db.execute('VACUUM INTO ?', (str(target),))
                 if scalar('PRAGMA data_version') != version:
                     return 'deferred: concurrent save'
-                with path.open('rb') as src:
-                    header=src.read(100)
-                db.close()
-                # No open SQLite client may survive cutover. Unmodified clients
-                # deny deletion on Windows. A racing commit also changes WAL/header.
-                _check_path(path)
-                if any(Path(str(path)+s).exists() for s in ('-wal','-shm','-journal')):
-                    return 'deferred: database in use'
-                if path.stat().st_ino != original.st_ino or target.stat().st_ino != identity:
-                    raise ValueError('Territory file identity changed')
-                return _exclusive_replace(path,target,header)
-        finally:
-            if target.exists() and target.stat().st_ino == identity and not target.is_symlink():
-                target.unlink()
+                expected = _receipt(db)
+                with closing(sqlite3.connect(target.as_uri()+'?immutable=1',uri=True)) as candidate:
+                    if candidate.execute('PRAGMA auto_vacuum').fetchone()[0] != 2 or _receipt(candidate) != expected:
+                        return 'deferred: journal mismatch'
+                with _switch(gate,.25):
+                    if db.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()[0]:
+                        return 'deferred: reader'
+                    db.execute('BEGIN IMMEDIATE')
+                    if scalar('PRAGMA data_version') != version:
+                        return 'deferred: concurrent save'
+                    with path.open('rb') as src:
+                        header=src.read(100)
+                    db.close()
+                    # No open SQLite client may survive cutover. Unmodified clients
+                    # deny deletion on Windows. A racing commit also changes WAL/header.
+                    _check_path(path)
+                    if any(Path(str(path)+s).exists() for s in ('-wal','-shm','-journal')):
+                        return 'deferred: database in use'
+                    if path.stat().st_ino != original.st_ino or target.stat().st_ino != identity:
+                        raise ValueError('Territory file identity changed')
+                    return _exclusive_replace(path,target,header)
+            finally:
+                if target.exists() and target.stat().st_ino == identity and not target.is_symlink():
+                    target.unlink()
 
 
 if __name__ == '__main__':

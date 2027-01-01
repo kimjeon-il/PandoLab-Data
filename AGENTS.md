@@ -124,6 +124,18 @@ never a substitute for replacing the underlying licensed data.
 
 ## Data, reports and cleanup
 
+Use the paired Pando scripts/lib/workspace-storage.mjs reserveSpace function
+(release in finally) or tools/gis/workspace_storage.py reserve_space for peak
+additional bytes before creating work files, including one-off jobs in TEMP.
+Reuse verified inputs and stream or split outputs. Keep registered caches
+within 2 GiB and shared temporary reservations across volumes within 5 GiB.
+New scratch growth of 1 GiB or more must leave 30 GiB on its volume.
+Existing edits, recovery and transfers retain the 5 GiB large-write margin.
+Use existing scoped publication tools. For standalone transfers use transferChange
+with a stable job, immutable base, bounded delta, idempotent send and remote
+readback. Keep pending changes until verified. Never copy an entire edition
+into a new per-run recovery directory.
+
 Use `geography/POLICY.md` for regional navigation, source identity, extensions and retention.
 Group research by region and subject, keep one original for shared features and link related entities.
 The reports channel and reports/ keys identify immutable release records. Never derive a local path

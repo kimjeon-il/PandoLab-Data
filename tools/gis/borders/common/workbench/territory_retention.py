@@ -3,7 +3,7 @@ import json, shutil, sqlite3, subprocess, sys, time
 from contextlib import closing, nullcontext
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
-from storage_limits import APP, _check_path, _receipt, drain_readers, finish_retention
+from storage_limits import APP, reserve_space, _check_path, _receipt, drain_readers, finish_retention
 from retention_snapshot import copy_snapshot, copy_table, _retired
 JOURNAL=Path(__file__).resolve().parents[5]/'.pando-store'/'world-face-edits.sqlite'
 
@@ -138,6 +138,11 @@ def rebuild(path):
         raise OSError('Insufficient compaction headroom')
     if any(Path(str(target)+s).exists() for s in ('-wal','-shm','-journal')):
         raise RuntimeError('Unresolved retention sidecar')
+    with reserve_space(path.parent, before, "territory retention"):
+        return _rebuild(path,target,before)
+
+
+def _rebuild(path,target,before):
     roots=selection()
     emit(protected=len(roots['blocks']),editions=roots['editions'])
     with target.open('xb'):pass

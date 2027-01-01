@@ -4,7 +4,7 @@ from hashlib import file_digest, sha256
 import json
 import os
 from pathlib import Path
-import shutil
+import sys
 import sqlite3
 import stat
 import time
@@ -14,6 +14,9 @@ import io
 import urllib.request
 
 LIBRARY = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(LIBRARY / "tools/gis"))
+from workspace_storage import reserve_space
+
 SOURCES = LIBRARY / "geography/global/reference-maps/.private/lsib"
 ZIP_SHA = "6b1bbad9d2c8ad4326db957756aa197d9bb0db907e1cdd36aa86a4bbf758e421"
 GPKG_SHA = "55fab422ef09e35eb48d68141b9ece0ace86d4276dfe332a04dfd401c0bfc80c"
@@ -102,11 +105,6 @@ def stamp(path, *, single=True):
     if not stat.S_ISREG(s.st_mode) or (single and s.st_nlink != 1):
         raise ValueError(f"Unexpected GIS file identity: {path}")
     return [s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns]
-
-
-def headroom(directory, extra):
-    if extra >= 1024**3 and shutil.disk_usage(directory).free < extra + 5 * 1024**3:
-        raise OSError("Insufficient space for GIS output and 5 GiB headroom")
 
 
 def try_lock(handle):
@@ -274,7 +272,6 @@ class WorldPolygons:
             raise RuntimeError("Incomplete extraction has active readers")
         if state:
             self._discard(state)
-        headroom(self.root, self.receipt["gpkgBytes"])
         with (_RemoteArchive(self.receipt) if remote else self.archive.open("rb")) as raw:
             if not remote and (original[2] != self.receipt["zipBytes"]
                                or file_digest(raw, "sha256").hexdigest() != self.receipt["zipSha256"]):
@@ -295,29 +292,30 @@ class WorldPolygons:
     @contextmanager
     def acquire(self):
         self.root.mkdir(parents=True, exist_ok=True)
-        marker = self.root / f"reader-{uuid.uuid4().hex}.lease"
-        with serialized(self.lock):
-            try:
-                self._prepare()
-            except BaseException:
-                state = self._state()
-                if state and "complete" not in state and not self._readers():
-                    self._discard(state)
-                raise
-            handle = marker.open("x+b")
-            if not try_lock(handle):
-                handle.close()
-                raise RuntimeError("Cannot claim extraction")
-        try:
-            yield self.path
-        finally:
+        with reserve_space(self.root, self.receipt["gpkgBytes"], "WorldPolygons", resource=self.receipt["gpkgSha256"]):
+            marker = self.root / f"reader-{uuid.uuid4().hex}.lease"
             with serialized(self.lock):
-                handle.close()
-                marker.unlink()
-                if not self._readers():
+                try:
+                    self._prepare()
+                except BaseException:
                     state = self._state()
-                    if state and state.get("archive") == self._archive_identity():
+                    if state and "complete" not in state and not self._readers():
                         self._discard(state)
+                    raise
+                handle = marker.open("x+b")
+                if not try_lock(handle):
+                    handle.close()
+                    raise RuntimeError("Cannot claim extraction")
+            try:
+                yield self.path
+            finally:
+                with serialized(self.lock):
+                    handle.close()
+                    marker.unlink()
+                    if not self._readers():
+                        state = self._state()
+                        if state and state.get("archive") == self._archive_identity():
+                            self._discard(state)
 
     @contextmanager
     def connect(self):
