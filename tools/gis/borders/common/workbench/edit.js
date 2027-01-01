@@ -815,7 +815,8 @@ el('open-publish').onclick=async()=>{
      txt('publication-state','통합 판본 준비 및 원격 검증 중…');
      try{
        const result=await api('release',{revision:listedRevision,token});
-       txt('publication-state','게시 완료 · '+result.revision+(result.retries?' · 자동 재시도 '+result.retries+'회':''));
+       txt('publication-state',(result.held?.length?'일부 게시 · 보류 '+result.held.length+'건':'게시 완료')+
+         ' · '+result.revision+(result.retries?' · 자동 재시도 '+result.retries+'회':''));
        await refresh(date,true);
      }catch(error){txt('publication-state',error.message)}
      finally{publishing=false}

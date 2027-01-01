@@ -511,6 +511,10 @@ def anchor(request,line):
     request['inside']=anchored
 
 
+class ChangedSelection(ValueError):
+    pass
+
+
 def replay(rev,edits,record,*,db=None):
     request=record['request']
     interval=request.get('periodRange')
@@ -523,7 +527,7 @@ def replay(rev,edits,record,*,db=None):
         prior=[edits[i] for i in required_indices(scopes,target,interval)]
     result,stamp=preview(rev,prior,request)
     if stamp!=(record['approvedScope'] if map_sync.WORK else record['stamp']):
-        raise ValueError('공유 국경의 좌표·소속 또는 적용 기간이 달라졌습니다.')
+        raise ChangedSelection('공유 국경의 좌표·소속 또는 적용 기간이 달라졌습니다.')
     return dict(record,request=request,before=result.get('before'))
 
 
@@ -1118,6 +1122,14 @@ def query_scope(db,rev,request,record=None,owners=(),interval=None):
     # Read only incident faces of this immutable edition, including ancestors.
     boundary=request.get('boundary')
     if not isinstance(boundary,dict) or not boundary.get('edge'):return target
+    if map_sync.WORK:
+        names=set()
+        for side in call(rev,'incidentOwners',edge=int(boundary['edge']),interval=interval):
+            face=side['face']
+            target['refs']['face'].append([face,face])
+            names.update(side['owners'])
+        target['adjacent']=sorted(names.difference(target['names']))
+        return target
     if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='edition'").fetchone():return target
     edition=db.execute('SELECT id FROM edition WHERE revision=?',(rev,)).fetchone()
     if not edition:
@@ -1594,6 +1606,34 @@ def _publication_queue_revision(db,rev,rows):
     raise ValueError('게시 준비 중 선택한 편집이 변경되었습니다. 게시 목록을 다시 확인하세요.')
 
 
+def revalidate_selection(db,base,rows,selected,published):
+    remaining,records,edits,held=[],[],[],[]
+    for row,record in zip(rows,selected,strict=True):
+        _,key,body=row
+        operation=record.get('operationId')
+        if operation in published:
+            if published[operation]!=key:raise ValueError('게시 번호에 다른 승인이 연결되었습니다.')
+        else:
+            if held:
+                target=query_scope(db,base,record['request'],record,interval=record['request'].get('periodRange'))
+                if any(publication_dependency(db,other,indexed_scope(db,other),target) for _,other,_ in held):
+                    held.append((key,body,'보류된 선행 편집과 연결된 구간'))
+                    continue
+            try:edits.append(replay(base,edits,record))
+            except ChangedSelection as error:
+                held.append((key,body,str(error)))
+                continue
+        remaining.append(row)
+        records.append(record)
+    if held:
+        with db:
+            for key,body,reason in held:
+                if db.execute('''UPDATE pending_edits SET error=?
+                                 WHERE stamp=? AND body=? AND error IS NULL''',(reason,key,body)).rowcount!=1:
+                    raise ValueError('게시 중 편집이 변경되었습니다. 다시 확인하세요.')
+    return remaining,records,edits,[key for key,_,_ in held]
+
+
 def store(rev,publish=False,token=None,*,stamps=None):
     if stamps is None and token is None:
         raise ValueError('게시할 편집 stamp 목록 또는 확인한 게시 목록이 필요합니다.')
@@ -1607,6 +1647,7 @@ def store(rev,publish=False,token=None,*,stamps=None):
         rows,selected=publication_selection(db,rev,stamps,token,independent=independent)
         for e in selected:check_approval(e,e['stamp'])
         base,edits=rev,selected
+        deferred=[]
         for attempt in range(4):
             candidate=call(base,'prepare',edits=edits)
             verify_prepared_territories(candidate['revision'],edits,base=base,independent=independent)
@@ -1621,18 +1662,15 @@ def store(rev,publish=False,token=None,*,stamps=None):
             base=result['retryBase']
             independent.clear()
             published=dict(call(base,'publishedOperations'))
-            edits=[]
-            for record in selected:
-                if published.get(record.get('operationId'))==record['stamp']:continue
-                try:edits.append(replay(base,edits,record))
-                except ValueError as error:
-                    raise ValueError(f"공유 경계 충돌로 게시 보류 · {record['reason']} · {error}") from error
+            rows,selected,edits,held=revalidate_selection(db,base,rows,selected,published)
+            deferred.extend(held)
+            if not rows:raise ValueError('공유 경계 충돌로 게시 보류 · '+str(len(deferred))+'건')
             if not edits:
                 await_viewer(db,base,rows)
-                return resume_viewer(db,base,rows)
+                return dict(resume_viewer(db,base,rows),held=deferred)
         with db:
             db.executemany('DELETE FROM pending_edits WHERE stamp=? AND rev=? AND body=? AND error IS NULL',
                            [(key,queue_revision,body) for _,key,body in rows])
         # A parallel reader may have observed the channel before the pin.
         finish_viewer(db,result['revision'],rows)
-        return dict(result,retries=attempt+int(bool(result.get('duplicate'))))
+        return dict(result,retries=attempt+int(bool(result.get('duplicate'))),held=deferred)

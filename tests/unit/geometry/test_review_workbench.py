@@ -615,6 +615,31 @@ class ReviewWorkbench(unittest.TestCase):
         self.assertEqual(calls,['head','faces','preview','save','preview'])
         self.assertNotIn('rev',q)
 
+    def test_changed_shared_edge_holds_its_dependents_only(self):
+        import world_faces as faces
+        from contextlib import closing
+        from tempfile import TemporaryDirectory
+        def fake(rev,prior,record):
+            if record['stamp']=='first':raise faces.ChangedSelection('changed')
+            return record
+        with TemporaryDirectory() as root,patch.object(faces,'JOURNAL',Path(root)/'edits.sqlite'), \
+             patch.object(faces.map_sync,'WORK','fixture'),patch.object(faces.map_sync,'resume'), \
+             patch.object(faces,'call',return_value=[dict(face=1,owners=['A']),dict(face=2,owners=['B'])]), \
+             patch.object(faces,'replay',side_effect=fake),closing(faces.journal()) as db:
+            for i,(key,owner,year) in enumerate([('first','A','1930'),('peer','B','1930'),
+                                                   ('later','B','1950'),('other','D','1930')]):
+                request=dict(id=owner)
+                if key in ('peer','later'):request['boundary']=dict(edge=14)
+                record=dict(request=request,stamp=key,operationId=key,
+                            ranges=[dict(owners=[owner],start=year+'-01-01',end=year+'-12-31')])
+                self.assertTrue(faces.append_record(db,'old',i,record))
+            rows,records=faces.publication_selection(db,'old',None)
+            rest,approved,edits,held=faces.revalidate_selection(db,'new',rows,records,{})
+            self.assertEqual(held,['first','peer'])
+            self.assertEqual([e['stamp'] for e in edits],['later','other'])
+            self.assertEqual(db.execute('SELECT count(*) FROM pending_edits').fetchone()[0],4)
+            self.assertEqual(db.execute('SELECT count(*) FROM pending_edits WHERE error IS NOT NULL').fetchone()[0],2)
+
     def test_independent_work_reopens_accepted_edit_after_a_held_attempt(self):
         import world_faces as faces
         from contextlib import closing
