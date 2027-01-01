@@ -1,3 +1,4 @@
+import {verifyQgisInputs} from './native-inputs.mjs';
 import {execFileSync,spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {existsSync,mkdirSync,readFileSync,statSync,writeFileSync} from 'node:fs';
@@ -39,6 +40,7 @@ export async function startNativeQgis(config,{root,signal,qgisIsRunning=()=>{
   signal?.throwIfAborted();validateNativeQgisConfig(config);
   if(process.platform!=='win32')throw Error('Native QGIS startup currently requires Windows');
   const projectRoot=resolve(root),artifact=safePath(config.artifactDirectory),qgisRoot=safePath(config.qgisRoot),profilesRoot=safePath(config.profilesRoot);
+  verifyQgisInputs();
   const verified=verifyNativeTool({root:projectRoot,directory:artifact,target:'qgis-native-bridge',executable:'pando_qgis_bridge.dll',sourceFiles:qgisNativeSourceFiles});
   if(verified.manifest.runtimeVersion!=='qgis-3.44.15-qt-5.15.13')throw Error('Native QGIS artifact runtime mismatch');
   const launcher=join(qgisRoot,'bin','qgis-ltr.bat');if(!statSync(launcher).isFile())throw Error('QGIS LTR launcher is not a regular file');

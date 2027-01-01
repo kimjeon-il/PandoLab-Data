@@ -71,7 +71,7 @@ export async function runNativeBridge(args,{signal}={}){
     offset=parsePage(values.offset,0,100000000);limit=parsePage(values.limit,command==='features'?10:50,100);
     if(limit===0)throw Error('Invalid layer pagination');
   }
-  const raw=readFileSync(resolve(values.config||join(root,'.library-data/qgis-native.json')),'utf8');
+  const raw=readFileSync(resolve(values.config||process.env.PANDO_QGIS_NATIVE_CONFIG||join(process.env.PANDO_CONSUMER_ROOT,'.library-data/qgis-native.json')),'utf8');
   let config;
   try{config=JSON.parse(raw);}catch(error){throw new Error('Invalid QGIS configuration JSON',{cause:error});}
   if(command==='start')return startNativeQgis(config,{root,signal});

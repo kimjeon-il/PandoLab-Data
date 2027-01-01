@@ -1,3 +1,4 @@
+import {verifyQgisInputs} from '../../../tools/qgis/native-inputs.mjs';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
@@ -51,4 +52,16 @@ test('native QGIS does not start a second instance when another QGIS is running'
   await assert.rejects(startNativeQgis({host:'127.0.0.1',port,token:'secret',qgisRoot:sdk,profilesRoot,profile:'proof',artifactDirectory:artifact},
     {root:resolve('.'),qgisIsRunning:async()=>true}),/already running/i);
   assert.equal(existsSync(profilesRoot),false);
+});
+
+test('native QGIS rejects a modified shared codec header',t=>{
+  const root=mkdtempSync(join(tmpdir(),'pando-qgis-codec-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const cpp='src/data/native/src/losslessjson.cpp',header='src/data/native/include/pandolab/losslessjson.h';
+  for(const name of [cpp,header]){
+    mkdirSync(resolve(root,name,'..'),{recursive:true});
+    writeFileSync(join(root,name),readFileSync(join(process.env.PANDO_CONSUMER_ROOT,name)));
+  }
+  verifyQgisInputs(root);
+  writeFileSync(join(root,header),'changed');
+  assert.throws(()=>verifyQgisInputs(root),/dependency mismatch: .*losslessjson.h/);
 });

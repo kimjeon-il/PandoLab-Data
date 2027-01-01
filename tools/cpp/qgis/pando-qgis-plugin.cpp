@@ -1,7 +1,7 @@
 // Native QGIS 3.44 bridge. QGIS owns this plugin and dispatches socket events
 // on its GUI thread; no arbitrary code execution is exposed.
 #include "qgis-export.h"
-#include <pandoeditor/losslessjson.h>
+#include <pandolab/losslessjson.h>
 #include <qgis.h>
 #include <qgisinterface.h>
 #include <qgisplugin.h>
@@ -103,8 +103,8 @@ void validateFilter(QgsVectorLayer* layer,const QString& expression){
     QgsExpressionContext context(QgsExpressionContextUtils::globalProjectLayerScopes(layer));
     if(!parsed.prepare(&context)||parsed.hasEvalError())throw QStringLiteral("Expression error: ")+parsed.evalErrorString();
 }
-QVariant exactJsonValue(const pandoeditor::codecjson::Value& value){
-    using Value=pandoeditor::codecjson::Value;
+QVariant exactJsonValue(const pandolab::codecjson::Value& value){
+    using Value=pandolab::codecjson::Value;
     switch(value.kind){
     case Value::Null:return QVariant();
     case Value::Bool:return QVariant(value.raw=="true");
@@ -120,7 +120,7 @@ QVariant exactJsonValue(const pandoeditor::codecjson::Value& value){
             if(!raw.startsWith(QLatin1Char('-'))){const auto unsignedValue=raw.toULongLong(&valid);if(valid)return QVariant::fromValue(unsignedValue);}
             throw QStringLiteral("Integer attribute is outside the 64-bit range");
         }
-        return QVariant(pandoeditor::codecjson::finiteNumber(value));
+        return QVariant(pandolab::codecjson::finiteNumber(value));
     }
     case Value::Array:{QVariantList list;for(const auto& item:value.array)list.append(exactJsonValue(item));return list;}
     case Value::Object:{
@@ -130,23 +130,23 @@ QVariant exactJsonValue(const pandoeditor::codecjson::Value& value){
     }
     throw QStringLiteral("Unsupported JSON attribute");
 }
-QVariant attributeValue(const QgsField& field,const pandoeditor::codecjson::Value& parsed,const QString& json){
+QVariant attributeValue(const QgsField& field,const pandolab::codecjson::Value& parsed,const QString& json){
     auto value=exactJsonValue(parsed);const auto kind=field.type();
     const bool jsonText=kind==QVariant::String&&(field.typeName().compare(QStringLiteral("json"),Qt::CaseInsensitive)==0||field.typeName().compare(QStringLiteral("jsonb"),Qt::CaseInsensitive)==0)&&
-        (parsed.kind==pandoeditor::codecjson::Value::Object||parsed.kind==pandoeditor::codecjson::Value::Array);
-    const bool accepted=parsed.kind==pandoeditor::codecjson::Value::Null||
-        (parsed.kind==pandoeditor::codecjson::Value::String&&kind==QVariant::String)||
-        (parsed.kind==pandoeditor::codecjson::Value::Bool&&kind==QVariant::Bool)||
-        (parsed.kind==pandoeditor::codecjson::Value::Number&&field.isNumeric())||
-        (parsed.kind==pandoeditor::codecjson::Value::Object&&kind==QVariant::Map)||
-        (parsed.kind==pandoeditor::codecjson::Value::Array&&(kind==QVariant::List||kind==QVariant::StringList))||jsonText;
+        (parsed.kind==pandolab::codecjson::Value::Object||parsed.kind==pandolab::codecjson::Value::Array);
+    const bool accepted=parsed.kind==pandolab::codecjson::Value::Null||
+        (parsed.kind==pandolab::codecjson::Value::String&&kind==QVariant::String)||
+        (parsed.kind==pandolab::codecjson::Value::Bool&&kind==QVariant::Bool)||
+        (parsed.kind==pandolab::codecjson::Value::Number&&field.isNumeric())||
+        (parsed.kind==pandolab::codecjson::Value::Object&&kind==QVariant::Map)||
+        (parsed.kind==pandolab::codecjson::Value::Array&&(kind==QVariant::List||kind==QVariant::StringList))||jsonText;
     if(!accepted)throw QStringLiteral("JSON value type does not match the QGIS field");
-    if(parsed.kind==pandoeditor::codecjson::Value::Array&&kind==QVariant::StringList&&
-        std::any_of(parsed.array.begin(),parsed.array.end(),[](const auto& item){return item.kind!=pandoeditor::codecjson::Value::String;}))
+    if(parsed.kind==pandolab::codecjson::Value::Array&&kind==QVariant::StringList&&
+        std::any_of(parsed.array.begin(),parsed.array.end(),[](const auto& item){return item.kind!=pandolab::codecjson::Value::String;}))
         throw QStringLiteral("A string-list field requires only JSON strings");
-    if(parsed.kind==pandoeditor::codecjson::Value::Number&&value.type()==QVariant::Double&&kind!=QVariant::Double)
+    if(parsed.kind==pandolab::codecjson::Value::Number&&value.type()==QVariant::Double&&kind!=QVariant::Double)
         throw QStringLiteral("Fractional value cannot be assigned to an integer field");
-    if(parsed.kind==pandoeditor::codecjson::Value::Number&&value.type()!=QVariant::Double&&kind!=QVariant::Double){
+    if(parsed.kind==pandolab::codecjson::Value::Number&&value.type()!=QVariant::Double&&kind!=QVariant::Double){
         const bool isUnsigned=value.type()==QVariant::ULongLong;
         const auto unsignedValue=value.toULongLong();const auto signedValue=value.toLongLong();
         if((kind==QVariant::Int&&((isUnsigned&&unsignedValue>static_cast<qulonglong>((std::numeric_limits<int>::max)()))||
@@ -155,7 +155,7 @@ QVariant attributeValue(const QgsField& field,const pandoeditor::codecjson::Valu
             (kind==QVariant::LongLong&&isUnsigned&&unsignedValue>static_cast<qulonglong>((std::numeric_limits<qlonglong>::max)()))||
             (kind==QVariant::ULongLong&&!isUnsigned&&signedValue<0))throw QStringLiteral("Integer exceeds the QGIS field range");
     }
-    if(parsed.kind==pandoeditor::codecjson::Value::Number&&kind==QVariant::Double&&value.type()!=QVariant::Double&&
+    if(parsed.kind==pandolab::codecjson::Value::Number&&kind==QVariant::Double&&value.type()!=QVariant::Double&&
         (value.toDouble()>9007199254740991.0||value.toDouble()<-9007199254740991.0))throw QStringLiteral("Integer exceeds exact floating-point range");
     if(jsonText)value=json;
     QString conversionError;if(!jsonText&&!field.convertCompatible(value,&conversionError))throw QStringLiteral("Invalid QGIS field value: ")+conversionError;
@@ -549,8 +549,8 @@ class Bridge final:public QObject,public QgisPlugin {
             if(command==QStringLiteral("add-feature")){
                 const auto json=request.value(QStringLiteral("json"));
                 if(!json.isString()||json.toString().isEmpty()||json.toString().size()>500000)throw QStringLiteral("Bounded JSON attributes are required");
-                const auto parsed=pandoeditor::codecjson::parse(json.toString().toUtf8().toStdString());
-                if(parsed.kind!=pandoeditor::codecjson::Value::Object)throw QStringLiteral("Feature attributes must be a JSON object");
+                const auto parsed=pandolab::codecjson::parse(json.toString().toUtf8().toStdString());
+                if(parsed.kind!=pandolab::codecjson::Value::Object)throw QStringLiteral("Feature attributes must be a JSON object");
                 QgsFeature feature(layer->fields());feature.setGeometry(geographicGeometry(layer,request.value(QStringLiteral("wkt")),layer->geometryType()));
                 for(const auto& entry:parsed.object){
                     const auto name=QString::fromUtf8(entry.first.data(),static_cast<int>(entry.first.size()));
@@ -585,7 +585,7 @@ class Bridge final:public QObject,public QgisPlugin {
                 throw QStringLiteral("A field and bounded JSON value are required");
             const auto index=layer->fields().indexOf(nameValue.toString());
             if(index<0)throw QStringLiteral("An existing field is required");
-            const auto parsed=pandoeditor::codecjson::parse(jsonValue.toString().toUtf8().toStdString());
+            const auto parsed=pandolab::codecjson::parse(jsonValue.toString().toUtf8().toStdString());
             const auto value=attributeValue(layer->fields().at(index),parsed,jsonValue.toString());
             layer->beginEditCommand(QStringLiteral("Pando attribute edit"));
             if(!layer->changeAttributeValue(fid,index,value,feature.attribute(index),true)){
