@@ -579,12 +579,17 @@ def request(path,q,progress=None):
         return rooms.handle(q)
     if path=='/rooms.js':return 'text/javascript',(CODE/'rooms.js').read_bytes()
     if path=='/session':
-        return dict(token=TOKEN)
+        import world_faces
+        return dict(token=TOKEN,work=world_faces.map_sync.WORK)
     if path=='/presence':return publication.touch(git,q)
     if path in ('/publications','/release'):
         import world_faces
         rev=head()
         if path=='/publications':
+            if q.get('action')=='restoreWork':
+                if not world_faces.map_sync.WORK or q.get('work')!=world_faces.map_sync.WORK:
+                    raise ValueError('다시 열 작업을 확인하세요.')
+                return world_faces.restore_work(rev)
             # Refresh the list, never the selection already confirmed by /release.
             if 'stamps' in q:
                 approved=world_faces.edit_base(rev,q.get('revision'))
@@ -646,6 +651,7 @@ def request(path,q,progress=None):
         result=dict(workbench=27,displayFormat=DISPLAY_FORMAT,
                     rev=wire_revision,generation=generation,carry=bool(pending),
                     pendingKey=pending_key,syncWarning=sync_error,sync=sync)
+        if world_faces.map_sync.WORK:result['transfer']=world_faces.map_sync.status()
         if q.get('rev')==wire_revision and (q.get('generation')!=generation or q.get('pendingKey')!=pending_key):
             result['faceState']=world_faces.snapshot(rev,True,q.get('generation') if q.get('incremental') else 0)
             result['generation']=result['faceState']['generation']

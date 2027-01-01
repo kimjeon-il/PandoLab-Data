@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import subprocess
 import re
 import sys
@@ -30,6 +31,11 @@ class Workbench:
         self.timeout = timeout
 
     def call(self, endpoint, payload=None):
+        if os.environ.get("PANDO_MAP_WORK") and not os.environ.get("PANDO_REVIEW_TEST_BRANCH"):
+            # A running server may own a different work. Execute the very same
+            # request handler here so its journal and Node workers inherit ours.
+            import review
+            return review.request("/" + endpoint, payload or {})
         headers = {"Content-Type": "application/json"}
         if endpoint in ("save", "rooms"):
             headers["Origin"] = self.origin
@@ -596,6 +602,10 @@ def work_item(value):
 
 
 def main():
+    # Choose the work once before importing the request handler or starting
+    # any children. Never change a running server's process-wide environment.
+    if os.environ.get("CODEX_THREAD_ID") and not os.environ.get("PANDO_REVIEW_TEST_BRANCH"):
+        os.environ.setdefault("PANDO_MAP_WORK", os.environ["CODEX_THREAD_ID"])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("rooms", "catalog", "faces", "face-preview", "face-save", "face-publications", "face-prepare", "face-publish", "review", "recommend", "sources", "vertices",
                                             "check", "difference", "preview", "save", "toolkit-export",
@@ -604,6 +614,12 @@ def main():
     args = parser.parse_args()
     payload = json.load(sys.stdin)
     client = Workbench()
+    if os.environ.get("PANDO_MAP_WORK") and args.command in (
+            "faces","vertices","check","review","recommend","face-preview","face-save",
+            "face-publications","face-prepare","face-publish","preview","save"):
+        import world_faces
+        if world_faces.restore_needed():
+            client.call("publications",dict(action="restoreWork",work=world_faces.map_sync.WORK))
     if args.command == "rooms":
         result = client.call("rooms", payload)
     elif args.command in ("face-publications","face-prepare","face-publish"):

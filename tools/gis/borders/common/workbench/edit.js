@@ -3,7 +3,18 @@ const repairQueue=[];let repairRevision='';
 const note=message=>txt('edit-note',message);
 const settings=['lakes','overlay'];
 const fail=err=>txt('msg',err.message);
+let lastTransfer='';
 function status(session){
+ const t=session.transfer;
+ if(t?.work){
+   const state=JSON.stringify(t);
+   if(lastTransfer!==state){
+     lastTransfer=state;
+     if(t.pending||t.error)txt('msg',t.error?'전송 대기 · 재시도 중':'전송 대기 '+t.pending+'건');
+     else if(t.confirmed)txt('msg','원격 저장 완료'+(t.warning?' · 관련 작업 조회 실패':
+       t.related.length?' · 관련 작업 '+[...new Set(t.related.map(row=>row.work))].join(', '):''));
+   }
+ }
  const wasPending=locallyQueued||!!pending;
  pending=session.pending===true?session.revision:session.pending||'';
  locallyQueued=!!session.queued;
@@ -46,7 +57,15 @@ async function openReview(){
  if(!location.hash&&workrooms.first())initialFocus=picked=workrooms.first();
  await refresh(state.date||workrooms.day()||localDay(),true,state.before||'');
  if(pinned)txt('sync','고정 판본 · '+pinned.slice(0,10));
- status(await api('session'))
+ const session=await api('session');
+ status(session);
+ if(session.work&&!pinned){
+   try{
+     const result=await api('publications',{action:'restoreWork',work:session.work});
+     if(result.restored)await refreshEdits();
+     if(result.held)txt('msg','검토 대기 '+result.held+'건');
+   }catch(error){txt('msg','원격 작업 확인 실패 · '+error.message)}
+ }
 }
 el('latest').onclick=async()=>{
  try{
@@ -725,7 +744,11 @@ el('save').onclick=async()=>{
  try{
    const reason=el('reason').value.trim();
    if(!reason)throw Error('변경 근거를 입력하세요.');
-   const payload={...edit.q,...await approvalInput(),reason,compareConflict:true};
+   if(edit.approvedStamp!==edit.q.stamp){
+     edit.approvedStamp=edit.q.stamp;
+     edit.operationId=crypto.randomUUID();
+   }
+   const payload={...edit.q,...await approvalInput(),reason,operationId:edit.operationId,compareConflict:true};
    const r=await api('save',selectionRequest(payload));
    if(r.conflict){
      edit.conflictPaths=r.paths;
@@ -739,7 +762,9 @@ el('save').onclick=async()=>{
    editing(null);status(r);
    if(r.faceSaved){
      await refreshEdits();
-     txt('msg',r.queued?'로컬 저장 완료 · 적용 대기 중':r.duplicate?'이미 적용된 수정입니다.':'로컬에 저장했습니다.');
+     txt('msg',r.remote==='failed'?'로컬 저장됨 · 전송 대기열 기록 실패':
+       r.remote==='pending'?'전송 대기':r.queued?'로컬 저장 완료 · 적용 대기 중':
+       r.duplicate?'이미 적용된 수정입니다.':'로컬에 저장했습니다.');
    }
  }catch(e){if(edit)note(e.message);else fail(e)}
  finally{if(edit){edit.saving=false;updateReady()}el('tools').inert=false}

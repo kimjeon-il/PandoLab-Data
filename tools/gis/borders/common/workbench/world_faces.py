@@ -8,6 +8,7 @@ import sqlite3
 import zlib
 import subprocess
 import threading
+import uuid
 from queue import LifoQueue
 from contextlib import closing
 from datetime import date,timedelta
@@ -21,7 +22,7 @@ from editing import APP
 from storage_limits import cache_bytes, opening_journal
 from workbench.source_cut import source_tokens
 from workbench.boundary_restore import display_coordinates
-from workbench import edit_payloads
+from workbench import edit_payloads, map_sync
 
 
 def check_approval(q,stamp):
@@ -34,7 +35,7 @@ def check_approval(q,stamp):
         if not item.get('reference') or not re.fullmatch('[0-9a-f]{64}',item.get('sha256','')):
             raise ValueError('Missing source, comparison or visual evidence')
 
-JOURNAL=Path(__file__).resolve().parents[5]/'.pando-store'/'world-face-edits.sqlite'
+JOURNAL=map_sync.path()
 class FaceWorker:
     def __init__(self):
         self.process=None
@@ -148,6 +149,15 @@ def journal(*,check_same_thread=True):
                 db.execute("""CREATE TABLE IF NOT EXISTS draft_topology(
                     cache_key TEXT PRIMARY KEY,checksum TEXT NOT NULL,body BLOB NOT NULL,size INTEGER NOT NULL)""")
                 edit_payloads.initialize(db)
+                if map_sync.WORK:
+                    db.execute("""CREATE TABLE IF NOT EXISTS work_previews(
+                        stamp TEXT PRIMARY KEY,rev TEXT NOT NULL,generation INTEGER NOT NULL,
+                        subject BLOB NOT NULL) WITHOUT ROWID""")
+                    db.execute('CREATE INDEX IF NOT EXISTS preview_origin ON work_previews(rev,generation)')
+                    db.execute("""CREATE TABLE IF NOT EXISTS transfer_intent(
+                        edit TEXT PRIMARY KEY,body BLOB NOT NULL,rev TEXT NOT NULL,generation INTEGER NOT NULL,error TEXT)""")
+                    db.execute('CREATE TABLE IF NOT EXISTS restored_work(name TEXT PRIMARY KEY) WITHOUT ROWID')
+                    map_sync.resume()
                 if mode=='wal':_initialized.add(identity)
         return db
     except BaseException:
@@ -161,6 +171,58 @@ _record_lock=threading.RLock()
 
 def generation(db,rev):
     return db.execute('SELECT coalesce(max(generation),0) FROM edits WHERE rev=?',(rev,)).fetchone()[0]
+
+
+def restore_needed():
+    if not map_sync.WORK:return False
+    with closing(journal()) as db:
+        return db.execute('SELECT 1 FROM restored_work WHERE name=?',(map_sync.WORK,)).fetchone() is None
+
+
+def restore_work(current):
+    """Rehydrate the selected work only. Never approve or publish on restore."""
+    if not map_sync.WORK:raise ValueError('작업을 먼저 선택하세요.')
+    items=map_sync.command('restore')
+    accepted={item['edit']:item['body']['record'] for item in items if not item['body'].get('error')}
+    published=dict(call(current,'publishedOperations')) if items else {}
+    result=dict(restored=0,existing=0,published=0,held=0)
+    with closing(journal()) as db:
+        for item in items:
+            rev=item['base']
+            saved=item['body']
+            record=saved['record']
+            key=record['stamp']
+            check_approval(record,key)
+            if item['work']!=map_sync.WORK or record['operationId']!=item['edit']:
+                raise ValueError('작업과 편집 번호가 일치하지 않습니다.')
+            if saved.get('error') and item['edit'].startswith('held-'):
+                operation=item['edit'][5:]
+                record=dict(record,operationId=operation)
+                if operation in accepted:
+                    if any(record.get(k)!=accepted[operation].get(k) for k in
+                           ('stamp','approvedScope','approval','reason','origin')):
+                        raise ValueError('Conflicting submission does not match its approved edit')
+                    continue
+            if item['edit'] in published:
+                if published[item['edit']]!=key:raise ValueError('게시한 편집과 승인 기록이 다릅니다.')
+                result['published']+=1
+                continue
+            prior=db.execute('SELECT body FROM pending_edits WHERE stamp=?',(key,)).fetchone()
+            if prior:
+                if json.loads(edit_payloads.read(db,prior[0]))['operationId']!=record['operationId']:
+                    raise ValueError('같은 승인에 다른 수정안이 있습니다. 두 원문을 대조하세요.')
+                result['existing']+=1
+                continue
+            if saved.get('error'):
+                with db:edit_payloads.queue(db,key,rev,json.dumps(record,ensure_ascii=False),saved['error'])
+                result['held']+=1
+                continue
+            count=generation(db,rev)
+            if not append_record(db,rev,count,record):raise ValueError('복원 중 작업이 변경되었습니다.')
+            result['restored']+=1
+        with db:
+            db.execute('INSERT OR IGNORE INTO restored_work VALUES (?)',(map_sync.WORK,))
+    return result
 
 def records(db,rev):
     end=generation(db,rev)
@@ -378,6 +440,16 @@ def digest(value):
 
 
 def approval_key(request,result):
+    if map_sync.WORK:
+        if 'boundary' in request:
+            line=result.get('exactLine',result['line'])
+            subject=[min(result['source'],result['reversedSource']),
+                     min(line,line[::-1],key=lambda x:json.dumps(x,sort_keys=True)),
+                     sorted(result['ranges'],key=lambda x:json.dumps(x,sort_keys=True)),
+                     request.get('sourceSubdivision',False)]
+        else:
+            subject=[request,{k:v for k,v in result.items() if k!='counts'}]
+        return json.dumps(subject,sort_keys=True,separators=(',',':'),allow_nan=False)
     if 'boundary' not in request:
         return digest([request,{k:v for k,v in result.items() if k!='counts'}])
     # Run numbers, offsets and the untouched ends of the run can change.
@@ -390,6 +462,26 @@ def approval_key(request,result):
         return digest([source,min(digest(raw),digest(raw[::-1])),scope,request.get('sourceSubdivision',False)])
     return digest([source,
                    min(line,line[::-1]),scope,request.get('sourceSubdivision',False)])
+
+
+def work_preview(db,rev,count,subject,approved=None):
+    # UUIDs are assigned only to new reviews. Compare the actual selected
+    # coordinates and dated ownership, including across worker restarts.
+    if approved is not None:
+        row=db.execute('SELECT subject FROM work_previews WHERE stamp=? AND rev=? AND generation=?',
+                       (approved,rev,count)).fetchone()
+        if not row or zlib.decompress(row[0]).decode()!=subject:
+            raise ValueError('The approved map selection has changed')
+        return approved
+    encoded=zlib.compress(subject.encode(),1)
+    with db:
+        db.execute('BEGIN IMMEDIATE')
+        row=db.execute('SELECT stamp FROM work_previews WHERE rev=? AND generation=? AND subject=?',
+                       (rev,count,encoded)).fetchone()
+        if row:return row[0]
+        stamp=str(uuid.uuid4())
+        db.execute('INSERT INTO work_previews VALUES (?,?,?,?)',(stamp,rev,count,encoded))
+        return stamp
 
 
 def selected_range(q,line):
@@ -430,12 +522,12 @@ def replay(rev,edits,record,*,db=None):
         scopes=[dependency_scope(e['request'],e) for e in edits]
         prior=[edits[i] for i in required_indices(scopes,target,interval)]
     result,stamp=preview(rev,prior,request)
-    if stamp!=record['stamp']:
+    if stamp!=(record['approvedScope'] if map_sync.WORK else record['stamp']):
         raise ValueError('공유 국경의 좌표·소속 또는 적용 기간이 달라졌습니다.')
     return dict(record,request=request,before=result.get('before'))
 
 
-def append_record(db,rev,count,record,*,expected=None):
+def append_record(db,rev,count,record,*,expected=None,send=False):
     # Compare and append under a short write transaction. No geometry work here.
     prepared=edit_payloads.prepare(json.dumps(record,ensure_ascii=False))
     ranges=json.dumps(record['ranges'])
@@ -452,12 +544,17 @@ def append_record(db,rev,count,record,*,expected=None):
         prior=db.execute('SELECT body FROM pending_edits WHERE stamp=?',(record['stamp'],)).fetchone()
         db.execute('INSERT INTO edits VALUES (?,?,?)',(rev,count+1,body))
         db.execute('INSERT INTO edit_ranges VALUES (?,?,?,?)',(rev,count+1,record['stamp'],ranges))
-        db.execute('INSERT OR REPLACE INTO pending_edits VALUES (?,?,?,NULL)',(record['stamp'],rev,body))
+        if prior and expected is None and prior[0]!=body:
+            raise ValueError('기존 수정안과 겹칩니다. 현재 작업의 미게시 편집을 먼저 확인하세요.')
+        db.execute('''INSERT INTO pending_edits VALUES (?,?,?,NULL)
+            ON CONFLICT(stamp) DO UPDATE SET rev=excluded.rev,body=excluded.body,error=NULL''',(record['stamp'],rev,body))
+        if send:map_sync.remember(db,record,rev,count+1)
         if prior and prior[0]!=body:_release_pending(db,prior[0])
     return True
 
 
 def _release_pending(db,body):
+    if map_sync.WORK and db.execute('SELECT 1 FROM transfer_intent WHERE body=?',(body,)).fetchone():return
     # A conflict raised during save may never have entered the edits table.
     if not db.execute('SELECT 1 FROM resolved_conflicts WHERE body=? LIMIT 1',(body,)).fetchone():
         edit_payloads.release(db,body)
@@ -697,8 +794,8 @@ def _carry_records(db,rev,attempt=0,*,target=None,interval=None,recheck=frozense
                 return [body for _,body in selected_bodies(db,edition,count,span,target=scope)]
             identical=inputs(base,original[0]-1)==inputs(rev,end)
         if not identical:
-            if published is None:published=set(call(rev,'publishedStamps'))
-            if key in published:
+            if published is None:published=dict(call(rev,'publishedOperations'))
+            if published.get(record.get('operationId'))==key:
                 # A channel move can succeed while the Viewer pin fails.
                 # Do not replay the geometry or acknowledge the approval.
                 await_viewer(db,rev,[(0,key,row[0])])
@@ -1147,10 +1244,20 @@ def handle(r,route,q,rev,current):
         prior=scoped_records(db,rev,count,span,request,worker=True)
         inputs=tuple((e['stamp'],e['journalBody']) for e in prior)
         result,stamp=cached_preview(rev,inputs,json.dumps(request,sort_keys=True))
+        if map_sync.WORK:
+            subject=stamp
+            stamp=work_preview(db,rev,count,subject,q['stamp'] if route=='/save' else None)
         if route=='/save':
             check_approval(q,stamp)
-            record=dict(request=request,stamp=stamp,operationId=f'{rev}:{count}:{stamp}',approval=q['approval'],reason=q['reason'],
+            operation=stamp if map_sync.WORK else (str(uuid.UUID(q['operationId'])) if q.get('operationId') else str(uuid.uuid4()))
+            previous=db.execute('SELECT body,error FROM pending_edits WHERE stamp=?',(stamp,)).fetchone()
+            if previous and previous[1]:
+                old=json.loads(edit_payloads.read(db,previous[0]))
+                if (old.get('request'),old.get('approval'),old.get('reason'))==(request,q['approval'],q['reason']):
+                    operation=old['operationId']
+            record=dict(request=request,stamp=stamp,operationId=operation,approval=q['approval'],reason=q['reason'],
                         ranges=result['ranges'],before=result.get('before'),origin=rev)
+            if map_sync.WORK:record['approvedScope']=subject
             if 'boundary' in request:
                 record['bounds']=sh.MultiPoint(result['before']+result['line']).bounds
             for attempt in range(4):
@@ -1160,7 +1267,7 @@ def handle(r,route,q,rev,current):
                 _range_rows(db,latest)
                 # A deliberate repeat after undo has a fresh baseline.
                 if has_stamp(db,latest,stamp,active,count if latest==rev else 0) or (
-                        latest!=rev and stamp in call(latest,'publishedStamps')):
+                        latest!=rev and dict(call(latest,'publishedOperations')).get(operation)==stamp):
                     return dict(localSaved=True,faceSaved=True,revision=latest,generation=active,queued=False,duplicate=True)
                 if result.get('counts') and 'allocation' not in record:
                     record['allocation']=call(rev,'reserve',counts=result['counts'],operationId=record['operationId'])
@@ -1175,18 +1282,23 @@ def handle(r,route,q,rev,current):
                     place=f"{q['id']} · {q['date']} · {request.get('boundary','영토')} · {error}"
                     with db:
                         edit_payloads.queue(db,stamp,rev,json.dumps(record,ensure_ascii=False),place)
+                        map_sync.remember(db,record,rev,count+1,place)
+                    transfer=map_sync.saved(record,rev,count+1,place,db=db)
                     if 'boundary' in request and q.get('compareConflict'):
                         prior=scoped_records(db,latest,active,interval,target=target,worker=True)
                         paths=call(latest,'near',edits=prior,id=request['id'],date=request['date'],
                                    box=sh.LineString(record['before']).bounds)
-                        return dict(localSaved=False,conflict=place,
+                        return dict(localSaved=False,conflict=place,**transfer,
                                     paths=[project(r,line).tolist() for _,line in paths])
                     raise ValueError(place+' 해당 구간만 다시 확인하세요.') from error
-                if append_record(db,latest,active,moved):
-                    return dict(localSaved=True,faceSaved=True,revision=latest,generation=active+1,queued=False)
+                if append_record(db,latest,active,moved,send=True):
+                    return dict(localSaved=True,faceSaved=True,revision=latest,generation=active+1,queued=False,
+                                **map_sync.saved(moved,latest,active+1,db=db))
             with db:
                 edit_payloads.queue(db,stamp,'',json.dumps(record,ensure_ascii=False))
-            return dict(localSaved=True,faceSaved=True,revision=latest,queued=True)
+                map_sync.remember(db,record,rev,count+1)
+            return dict(localSaved=True,faceSaved=True,revision=latest,queued=True,
+                        **map_sync.saved(record,rev,count+1,db=db))
         if q.get('faceAction')=='delta':
             return dict(stamp=stamp,affected=result['ranges'])
         if 'face' in request or 'frontier' in request or 'restore' in request or 'territories' in request:return dict(stamp=stamp,change=result)
@@ -1204,7 +1316,7 @@ def selected_stamps(stamps):
 def publication_token(rev,rows):
     # Bind the exact approval bodies and their journal order, never a prefix length.
     keys=[stamp for n,stamp,body in rows]
-    receipt=digest([rev,[(n,stamp,body.hex()) for n,stamp,body in rows]])
+    receipt=[rev,[(n,body.hex()) for n,stamp,body in rows]]
     return json.dumps([keys,receipt],separators=(',',':'))
 
 
@@ -1368,7 +1480,7 @@ def publication_list(rev,*,stamps=None):
         rows,edits=publication_selection(db,rev,stamps)
         conflicts=[dict(stamp=k,message=msg) for k,msg in db.execute(
             'SELECT stamp,error FROM pending_edits WHERE error IS NOT NULL')]
-    return dict(revision=rev,conflicts=conflicts,
+    return dict(revision=rev,conflicts=conflicts,transfer=map_sync.status(),
                 items=[dict(stamp=e['stamp'],reason=e['reason'],ranges=e['ranges']) for e in edits],
                 token=publication_token(rev,rows))
 
@@ -1384,10 +1496,11 @@ def publish_candidate(base,source):
 
 
 def resume_viewer(db,rev,rows):
-    published=set(call(rev,'publishedStamps'))
+    published=dict(call(rev,'publishedOperations'))
     for _,key,body in rows:
-        check_approval(json.loads(edit_payloads.read(db,body)),key)
-        if key not in published:raise ValueError('게시한 편집과 원격 판본이 다릅니다.')
+        record=json.loads(edit_payloads.read(db,body))
+        check_approval(record,key)
+        if published.get(record.get('operationId'))!=key:raise ValueError('게시한 편집과 원격 판본이 다릅니다.')
     result=publish_candidate(None,rev)
     if result.get('revision')!=rev:raise ValueError('Viewer 연결 중 원격 판본이 변경되었습니다.')
     finish_viewer(db,rev,rows)
@@ -1507,10 +1620,10 @@ def store(rev,publish=False,token=None,*,stamps=None):
                 raise ValueError('원격 판본이 계속 변경되어 게시를 보류했습니다. 저장한 변경은 유지됩니다.')
             base=result['retryBase']
             independent.clear()
-            published=set(call(base,'publishedStamps'))
+            published=dict(call(base,'publishedOperations'))
             edits=[]
             for record in selected:
-                if record['stamp'] in published:continue
+                if published.get(record.get('operationId'))==record['stamp']:continue
                 try:edits.append(replay(base,edits,record))
                 except ValueError as error:
                     raise ValueError(f"공유 경계 충돌로 게시 보류 · {record['reason']} · {error}") from error

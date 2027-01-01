@@ -615,6 +615,35 @@ class ReviewWorkbench(unittest.TestCase):
         self.assertEqual(calls,['head','faces','preview','save','preview'])
         self.assertNotIn('rev',q)
 
+    def test_independent_work_reopens_accepted_edit_after_a_held_attempt(self):
+        import world_faces as faces
+        from contextlib import closing
+        from tempfile import TemporaryDirectory
+        from uuid import UUID
+        sync=faces.map_sync
+        items=[]
+        def transport(action,**params):
+            if action=='restore':return items
+            self.assertEqual(action,'queue')
+            items.append(dict(params,work=sync.WORK))
+            return params
+        with patch.object(sync,'WORK','fixture'),patch.object(sync,'resume'), \
+             patch.object(sync,'_sending',set()),patch.object(sync,'_ranges',[]), \
+             patch.object(sync,'command',side_effect=transport):
+            self.test_approved_face_save_replays_only_on_verified_descendants()
+            self.assertEqual(len(items),2)
+            operation=str(UUID(items[1]['edit']))
+            self.assertEqual(items[0]['edit'],'held-'+operation)
+            self.assertEqual(items[1]['body']['record']['stamp'],operation)
+            with TemporaryDirectory() as root,patch.object(faces,'JOURNAL',Path(root)/'cold.sqlite'), \
+                 patch.object(faces,'call',return_value=[]):
+                rev=items[1]['base']
+                self.assertEqual(faces.restore_work(rev)['restored'],1)
+                self.assertEqual(faces.restore_work(rev)['existing'],1)
+                with closing(faces.journal()) as db:
+                    self.assertEqual(faces.generation(db,rev),1)
+                    self.assertEqual(faces.records(db,rev)[0]['operationId'],operation)
+
     def test_approved_face_save_replays_only_on_verified_descendants(self):
         import review, world_faces as faces
         from contextlib import closing
@@ -626,7 +655,7 @@ class ReviewWorkbench(unittest.TestCase):
                                                       owner='B',**{'from':'A'}))
         boundary=['unchanged']
         def service(rev,action,**params):
-            if action=='publishedStamps':return []
+            if action=='publishedOperations':return []
             self.assertEqual(action,'preview')
             return dict(ids=['B'],previous=['A'],boundary=boundary[0] if rev==second else 'unchanged')
         def source(op,**fields):
@@ -766,12 +795,12 @@ class ReviewWorkbench(unittest.TestCase):
         from contextlib import closing
         old,head='a'*40,'b'*40
         proof=dict(reference='fixture',sha256='c'*64)
-        record=dict(reason='test',request=dict(id='A'),stamp='one',ranges=[],
+        record=dict(reason='test',request=dict(id='A'),operationId='sample-edit',stamp='one',ranges=[],
                     approval=dict(confirmed=True,stamp='one',visual=proof,reference=proof,sources=[proof]))
         with closing(faces.journal()) as db:
             self.assertTrue(faces.append_record(db,old,0,record))
         with patch.object(faces,'topology_tree',side_effect=lambda rev:rev),patch.object(
-                faces,'call',return_value=['one']) as service:
+                faces,'call',return_value=[['sample-edit','one']]) as service:
             listing=faces.publication_list(head)
             self.assertTrue(listing['resumeViewer'])
             self.assertEqual([e['stamp'] for e in listing['items']],['one'])
@@ -784,7 +813,7 @@ class ReviewWorkbench(unittest.TestCase):
                 self.assertTrue(faces.store(head,True,token)['resumed'])
                 resume.assert_called_once_with(None,head)
                 with self.assertRaises(ValueError):faces.store(head,True,token)
-            self.assertTrue(all(args[1]=='publishedStamps' for args,kwargs in service.call_args_list))
+            self.assertTrue(all(args[1]=='publishedOperations' for args,kwargs in service.call_args_list))
             self.assertFalse(faces.publication_list(head)['items'])
         with closing(faces.journal()) as db:
             self.assertFalse(db.execute('SELECT 1 FROM pending_edits').fetchone())
