@@ -463,11 +463,16 @@ def _release_pending(db,body):
         edit_payloads.release(db,body)
 
 
-def conflict_readback(rev,stamps):
+def conflict_readback(rev,stamps,*,identities=None,replacements=None):
     """Bind a superseding review to the exact failed edits and published dated outlines."""
     import review
     keys=sorted(stamps)
     if not keys or len(set(keys))!=len(keys):raise ValueError('Select distinct conflicts')
+    identities=identities or {}
+    replacements=replacements or {}
+    if replacements and (set(replacements)-set(keys) or
+                         set(replacements.values())-set(call(rev,'publishedStamps'))):
+        raise ValueError('Missing published replacement')
     conflicts={}
     spans=set()
     with closing(journal()) as db:
@@ -479,16 +484,37 @@ def conflict_readback(rev,stamps):
             record=json.loads(edit_payloads.read(db,body))
             check_approval(record,key)
             request=record['request']
-            if set(request)-{'territories','definitions'} or request.get('definitions'):
-                raise ValueError('Only dated territory conflicts can be reconciled')
-            targets=request.get('territories')
-            if not targets or not record['ranges']:raise ValueError('Missing conflict coverage')
+            targets=request.get('territories',[])
+            if not record['ranges'] or any(not r['owners'] for r in record['ranges']):
+                raise ValueError('Missing conflict coverage')
+            if request.get('boundary'):
+                if (set(request)!={'id','boundary','date','inside','periodRange','section'} or
+                    len(request['section'])<2 or not any(request['id'] in r['owners'] for r in record['ranges'])):
+                    raise ValueError('Incomplete boundary review')
+            elif not targets or set(request)-{'territories','definitions'}:
+                raise ValueError('Only dated territory or boundary conflicts can be reconciled')
+            if request.get('definitions') and key not in replacements:
+                raise ValueError('Definitions require a published replacement')
+            if key in replacements:
+                replacement=db.execute('SELECT ranges FROM edit_ranges WHERE stamp=? LIMIT 1',
+                                       (replacements[key],)).fetchone()
+                def coverage(ranges):
+                    return {(identities.get(o,o),r['start'],r['end']) for r in ranges for o in r['owners']}
+                if not replacement or coverage(json.loads(replacement[0]))!=coverage(record['ranges']):
+                    raise ValueError('Published replacement coverage changed')
             spans.update((t['id'],t['start'],t['end']) for t in targets)
             spans.update((owner,r['start'],r['end']) for r in record['ranges'] for owner in r['owners'])
             conflicts[key]=dict(base=base,body=body.hex(),error=error)
             del targets,request,record
     catalog,_=review.base_catalog(rev)
     owners={i for i,_,_ in spans}
+    if identities:
+        live={t['id'] for t in catalog['rows']}
+        if (set(identities)-owners or set(identities)&live or set(identities.values())-live or
+            len({identities.get(i,i) for i in owners})!=len(owners)):
+            raise ValueError('Ambiguous published identity')
+        spans={(identities.get(i,i),a,b) for i,a,b in spans}
+        owners={i for i,_,_ in spans}
     bindings={t['id']:sorted(t['geo']) for t in catalog['rows'] if t['id'] in owners}
     outlines=set()
     for owner,start,end in sorted(spans):
@@ -501,12 +527,15 @@ def conflict_readback(rev,stamps):
             cursor=None if right==end else (date.fromisoformat(right)+timedelta(days=1)).isoformat()
         if cursor is not None:raise ValueError('Incomplete published coverage '+owner+' '+cursor)
     if remote('head')!=rev:raise ValueError('Published edition changed')
-    return dict(revision=rev,conflicts=conflicts,outlines=list(map(list,sorted(outlines))))
+    result=dict(revision=rev,conflicts=conflicts,outlines=list(map(list,sorted(outlines))))
+    if identities:result['identities']=identities
+    if replacements:result['replacements']=replacements
+    return result
 
 
 def resolve_published_conflicts(rev,stamps,review):
     """Retire only conflicts re-reviewed against an immutable published comparison."""
-    snapshot=conflict_readback(rev,stamps)
+    snapshot=conflict_readback(rev,stamps,identities=review.get('identities'),replacements=review.get('replacements'))
     check_approval(review,digest(snapshot))
     ref=review['approval']['reference']
     path=ref['reference']

@@ -409,6 +409,18 @@ class ReviewWorkbench(unittest.TestCase):
             self.assertEqual(db.execute('SELECT stamp FROM pending_edits').fetchall(),[('other',)])
             body,=db.execute('SELECT body FROM resolved_conflicts').fetchone()
             self.assertEqual(json.loads(faces.edit_payloads.read(db,body))['stamp'],'first')
+            old['request']=dict(id='old-A',boundary=1,date=source['start'],inside=[],
+                                periodRange=True,section=[[0,0],[1,1]])
+            old['ranges'][0]['owners']=['old-A']
+            old.update(approved('shore',proof))
+            with db:faces.edit_payloads.queue(db,'shore','old',json.dumps(old),'changed')
+            with self.assertRaisesRegex(ValueError,'Ambiguous'):
+                faces.conflict_readback('current',['shore'],identities={'old-A':'missing'})
+            bound=faces.conflict_readback('current',['shore'],identities={'old-A':'A'})
+            self.assertEqual(bound['outlines'],rb['outlines'])
+            self.assertEqual(bound['identities'],{'old-A':'A'})
+            with patch.object(faces,'call',return_value=[]),self.assertRaisesRegex(ValueError,'published replacement'):
+                faces.conflict_readback('current',['other'],replacements={'other':'pending'})
 
     def test_shared_edit_payload_preserves_revisions_and_pending_on_restart(self):
         import json
