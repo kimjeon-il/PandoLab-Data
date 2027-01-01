@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { validateGeometry } from "pando:src/geometry/geometry-validation.js";
+import { validateGeometry } from "pando:viewer/src/geometry/geometry-validation.js";
 import {updateTerritorialSource} from "pando:tools/data/territorial-entity-sources.mjs";
 
 const root = process.env.PANDO_CONSUMER_ROOT;

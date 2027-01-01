@@ -29,7 +29,7 @@ def remote(op,**fields):
     with _remote_lock:
         if _remote_reader is None or _remote_reader.poll() is not None:
             _remote_reader=subprocess.Popen(['node','tools/data/library-reader.mjs'],
-                cwd=os.environ.get('PANDO_CONSUMER_ROOT','D:/dev/PandoLab'),
+                cwd=os.environ.get('PANDO_CONSUMER_ROOT','D:/dev/worktrees/PandoLab/development'),
                 stdin=subprocess.PIPE,stdout=subprocess.PIPE,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         p=_remote_reader
         p.stdin.write(json.dumps(dict(op=op,**fields)).encode()+b'\n')

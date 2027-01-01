@@ -1,4 +1,4 @@
-import {compareTemporalKeys, normalizeTemporalInterval, temporalFollowingDay} from 'pando:src/document/temporal.js';
+import {compareTemporalKeys, normalizeTemporalInterval, temporalFollowingDay} from 'pando:viewer/src/document/temporal.js';
 
 const key = ref => JSON.stringify([ref.id, ref.version]);
 const day = (value, end) => value ? (end ? value.endKey : value.startKey) : null;

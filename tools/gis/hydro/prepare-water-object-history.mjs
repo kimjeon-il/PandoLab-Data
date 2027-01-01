@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import "pando:assets/js-vendor/polygon-clipping.min.js";
 import {normalizeTerritorialLibraryEntity} from 'pando:tools/gis/territorial-library.js';
 import {territorialIndexEntry} from 'pando:tools/gis/territorial-index-entry.js';
-import {sharedCalculationCore} from "pando:src/document/temporal.js";
+import {sharedCalculationCore} from "pando:viewer/src/document/temporal.js";
 import {withLibraryWrite} from "pando:tools/data/library-runtime.mjs";
 import {writeTerritorialSource} from 'pando:tools/data/territorial-entity-sources.mjs';
 

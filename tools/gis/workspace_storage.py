@@ -8,7 +8,7 @@ import subprocess
 @contextmanager
 def reserve_space(directory, peak, label, purpose="scratch", *, resource=None):
     library = Path(__file__).resolve().parents[2]
-    root = Path(os.environ.get("PANDO_CONSUMER_ROOT", library.parent / "PandoLab")).resolve()
+    root = Path(os.environ.get("PANDO_CONSUMER_ROOT", library.parent / "development")).resolve()
     hook = (library / "tools/register-consumer.mjs").as_uri()
     tool = root / "scripts/lib/workspace-storage.mjs"
 

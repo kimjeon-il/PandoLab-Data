@@ -31,7 +31,7 @@ export function consumerResolver({root,pin,libraryRoot}) {
     }
     if(specifier.startsWith('pando:')){
       const name=specifier.slice(6);
-      if(!/^(src|tools|scripts|tests|assets)\/[\w./-]+$/.test(name)||name.split('/').includes('..'))throw Error('Invalid Pando module path.');
+      if(!/^(viewer\/(?:src|assets)|src|tools|scripts|tests|assets)\/[\w./-]+$/.test(name)||name.split('/').includes('..'))throw Error('Invalid Pando module path.');
       const path=resolve(root,name);verify(path);specifier=pathToFileURL(path).href;
     }
     const result=nextResolve(specifier,context);

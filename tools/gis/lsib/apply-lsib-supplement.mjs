@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {sharedCalculationCore} from "pando:src/document/temporal.js";
+import {sharedCalculationCore} from "pando:viewer/src/document/temporal.js";
 import {normalizeTerritorialLibraryEntity} from "pando:tools/gis/territorial-library.js";
 import {entityFileName,territorialSourceRoot,readTerritorialSource,writeTerritorialSource} from "pando:tools/data/territorial-entity-sources.mjs";
 

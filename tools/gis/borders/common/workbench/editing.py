@@ -22,7 +22,7 @@ import history_sources as sources
 import float32_geometry as precision
 from boundary_migration import project_shared_draft
 
-APP = Path(os.environ.get('PANDO_CONSUMER_ROOT', 'D:/dev/PandoLab'))
+APP = Path(os.environ.get('PANDO_CONSUMER_ROOT', 'D:/dev/worktrees/PandoLab/development'))
 
 
 def screen(r, points):
